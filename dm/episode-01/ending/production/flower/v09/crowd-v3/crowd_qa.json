@@ -1,0 +1,320 @@
+[
+  {
+    "name": "FL01_P0_closed_LOD1",
+    "triangles": 1936,
+    "vertices": 1470,
+    "materials": 4,
+    "bounds_m": [
+      0.107948,
+      0.065697,
+      0.113333
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_P0_closed_LOD2",
+    "triangles": 426,
+    "vertices": 394,
+    "materials": 4,
+    "bounds_m": [
+      0.107948,
+      0.063572,
+      0.112358
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_P0_closed_LOD3",
+    "triangles": 196,
+    "vertices": 214,
+    "materials": 4,
+    "bounds_m": [
+      0.107948,
+      0.065114,
+      0.106472
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_P0_opening_LOD1",
+    "triangles": 2368,
+    "vertices": 1750,
+    "materials": 7,
+    "bounds_m": [
+      0.107948,
+      0.057012,
+      0.113205
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_P0_opening_LOD2",
+    "triangles": 523,
+    "vertices": 499,
+    "materials": 7,
+    "bounds_m": [
+      0.107948,
+      0.056435,
+      0.112239
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_P0_opening_LOD3",
+    "triangles": 268,
+    "vertices": 303,
+    "materials": 7,
+    "bounds_m": [
+      0.107948,
+      0.061128,
+      0.106472
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_P0_open_LOD1",
+    "triangles": 2367,
+    "vertices": 1763,
+    "materials": 7,
+    "bounds_m": [
+      0.107948,
+      0.059909,
+      0.113228
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_P0_open_LOD2",
+    "triangles": 523,
+    "vertices": 500,
+    "materials": 7,
+    "bounds_m": [
+      0.107948,
+      0.059237,
+      0.112239
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_P0_open_LOD3",
+    "triangles": 268,
+    "vertices": 298,
+    "materials": 7,
+    "bounds_m": [
+      0.107948,
+      0.066411,
+      0.106472
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_S1_closed_LOD1",
+    "triangles": 1936,
+    "vertices": 1470,
+    "materials": 4,
+    "bounds_m": [
+      0.107948,
+      0.065697,
+      0.113333
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_S1_closed_LOD2",
+    "triangles": 426,
+    "vertices": 394,
+    "materials": 4,
+    "bounds_m": [
+      0.107948,
+      0.063572,
+      0.112358
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_S1_closed_LOD3",
+    "triangles": 196,
+    "vertices": 214,
+    "materials": 4,
+    "bounds_m": [
+      0.107948,
+      0.065114,
+      0.106472
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_S1_opening_LOD1",
+    "triangles": 2368,
+    "vertices": 1760,
+    "materials": 8,
+    "bounds_m": [
+      0.107948,
+      0.057012,
+      0.113205
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_S1_opening_LOD2",
+    "triangles": 523,
+    "vertices": 509,
+    "materials": 8,
+    "bounds_m": [
+      0.107948,
+      0.056435,
+      0.112239
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_S1_opening_LOD3",
+    "triangles": 270,
+    "vertices": 314,
+    "materials": 8,
+    "bounds_m": [
+      0.107948,
+      0.061128,
+      0.106472
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_S1_open_LOD1",
+    "triangles": 2367,
+    "vertices": 1773,
+    "materials": 8,
+    "bounds_m": [
+      0.107948,
+      0.059909,
+      0.113228
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_S1_open_LOD2",
+    "triangles": 523,
+    "vertices": 510,
+    "materials": 8,
+    "bounds_m": [
+      0.107948,
+      0.059237,
+      0.112239
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_S1_open_LOD3",
+    "triangles": 270,
+    "vertices": 309,
+    "materials": 8,
+    "bounds_m": [
+      0.107948,
+      0.066411,
+      0.106472
+    ],
+    "detached": []
+  },
+  {
+    "name": "FL01_S1_partial_LOD1",
+    "triangles": 2175,
+    "vertices": 1632,
+    "materials": 8,
+    "bounds_m": [
+      0.107948,
+      0.058282,
+      0.113228
+    ],
+    "detached": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "name": "FL01_S1_partial_LOD2",
+    "triangles": 475,
+    "vertices": 459,
+    "materials": 8,
+    "bounds_m": [
+      0.107948,
+      0.057587,
+      0.112239
+    ],
+    "detached": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "name": "FL01_S1_partial_LOD3",
+    "triangles": 232,
+    "vertices": 266,
+    "materials": 8,
+    "bounds_m": [
+      0.107948,
+      0.064761,
+      0.106472
+    ],
+    "detached": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "name": "FL01_S1_spent_LOD1",
+    "triangles": 2047,
+    "vertices": 1538,
+    "materials": 6,
+    "bounds_m": [
+      0.107948,
+      0.058282,
+      0.113228
+    ],
+    "detached": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "name": "FL01_S1_spent_LOD2",
+    "triangles": 443,
+    "vertices": 425,
+    "materials": 6,
+    "bounds_m": [
+      0.107948,
+      0.057587,
+      0.112239
+    ],
+    "detached": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "name": "FL01_S1_spent_LOD3",
+    "triangles": 208,
+    "vertices": 238,
+    "materials": 6,
+    "bounds_m": [
+      0.107948,
+      0.064761,
+      0.106472
+    ],
+    "detached": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  }
+]

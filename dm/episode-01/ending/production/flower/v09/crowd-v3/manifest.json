@@ -1,0 +1,49 @@
+{
+  "version": "FL-01 v0.9 Crowd V3",
+  "date": "2026-11-29",
+  "assets": [
+    {
+      "file": "FL01_Crowd_V3_P0.blend",
+      "bytes": 4270741,
+      "sha256": "969cca195fa15aa6ed1526e2d8828981cefbb4bfccb5c34aa5b34ba2cdbe4c58",
+      "git_blob_sha1": "1836c381163bc0cde1672928a9b4c2b5eef0b349"
+    },
+    {
+      "file": "FL01_Crowd_V3_S1.blend",
+      "bytes": 4332572,
+      "sha256": "ec660d5f4cd5621a7a746b69f3eececa29790bf6782e24422a2ad14669514a57",
+      "git_blob_sha1": "01fcc83c4900875cd0542b629d65c68e3b75aa14"
+    },
+    {
+      "file": "build_crowd_v3.py",
+      "bytes": 10252,
+      "sha256": "08fdb383eec52f43f6eac894eed880db651f32e01e828652eca8f92ff0a56149",
+      "git_blob_sha1": "d215b1084e92088e3c16c5d3c90f443157c3b966"
+    },
+    {
+      "file": "review_crowd_v3.py",
+      "bytes": 4058,
+      "sha256": "4d8a8823097ecfd149f8cbbd3b595551c419ff01b4a73c13250f838aae9434b7",
+      "git_blob_sha1": "c89d21f57121ef795f7fa196d10def869729389c"
+    },
+    {
+      "file": "crowd_qa.json",
+      "bytes": 5323,
+      "sha256": "8f5931ef98b5c8dbf802df8fcca06080dc7eb55176eef88ec2ead4a4e2e5f8e1",
+      "git_blob_sha1": "3b3b91a7c6718ddfe86b1cf33a752f7898ada647"
+    },
+    {
+      "file": "LOD_comparison_front.jpg",
+      "bytes": 46138,
+      "sha256": "e38025462a98858bfa009922783b4279d3bb5421605f9158bb21afbfcb582ba8",
+      "git_blob_sha1": "566725e9f18121f43eca32550980401251c72279"
+    },
+    {
+      "file": "Crowd_480_preview_front.jpg",
+      "bytes": 103519,
+      "sha256": "c106b4b5ca222860f84d16f76cd7f1afd0c62530122eaf6a66f7333c6f2c00cb",
+      "git_blob_sha1": "dfdd23ce97d6c8b6996937036f30d53a46cc5062"
+    }
+  ],
+  "source": "hero-v5"
+}

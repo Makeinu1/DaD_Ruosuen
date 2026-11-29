@@ -1,5 +1,7 @@
 # 『空に降る雪』v15-omni｜Gemini Omni 1.2 Flash によるプリヴィズ→完成動画 PoC
 
+> **2026-11-29**：空雪花の形態は [FL-01 v0.9](../../flower.md)／[新美術正本](../../production/flower/v09/README.md) に更新。既存制御動画・画像は旧造形のため花が判読できるカットは更新待ち。鯨・照明・カットの既採用方針は維持。
+
 > **DM専用・ネタバレあり。プレイヤー閲覧禁止。GitHub Pagesへ掲載しない。**
 > 並行進行中の Blender 作り込み路線（[production-v15/](../production-v15/README.md)）とは独立した検証作業台。
 > 動き・タイミング・カメラ・色の設計は **プリヴィズ v14.10**（[previs/v14-director-rebuild/](../previs/v14-director-rebuild/README.md)）を唯一の正とする。
