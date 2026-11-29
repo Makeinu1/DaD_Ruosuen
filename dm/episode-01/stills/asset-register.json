@@ -9,7 +9,7 @@
       "title": "年の瀬のルオスエン",
       "priority": "P0",
       "mode": "new",
-      "status": "draft-unregistered",
+      "status": "approved",
       "task": "E01-08A-A01",
       "trigger": "開始前〜導入",
       "references": [
@@ -22,12 +22,12 @@
         "world/underground/terminal-geography.md",
         "dm/episode-01/terminal-art-handoff.md"
       ],
-      "brief": "生活の終わりと旅の始まり。既存の都市昼夜対と同じ建物・橋の配置を優先。目線高の街路、手前に荷造りと店じまい、中景に橋、遠景に断裂両岸の家。冬の日中。屋外の街灯は消灯し、必要な室内・日陰の作業灯のみ。厚手の外套、帰郷客、荷造り・店じまい、冬の淡い日差し。積雪・祭礼は未承認。試作WebPはreferencesに収録。投影採用は未決。 001/016の基準構図は西岸の旧市街側から東岸へ斜めに望む案を優先。石造アーチ橋は両岸に接続し、遠景には東岸の摩天楼を識別可能なシルエットで置く案。塔の正確な高さ・様式・位置は未決。滝と河港は同じ地理に属するが実際の視野に入る場合のみ。広域図を一枚の風景に詰め込まない。 海を市街の直下に描かない。川の全量を断裂へ落とさない。地上の日常的な魔導船飛行、地上河港と地下PORTの同高度化、伽藍の塔を地上の高塔とする描写を禁止。地図の正確な縮尺・橋数・街区境界・塔の詳細・地下水系を確定しない。 地表の裂け目幅約150m、東西各一基のHOME（地上乗降場）を基本配置。滝は主要街区北側寄り、昇降路・船の航行空間から離す。正確な座標・外形・機構は未決。 VIEW-01。西HOMEを中景候補、対岸HOMEは視野内のみ。地下全貌は温存。",
-      "approval": "pending",
+      "brief": "西岸旧市街の歩行者視点。手前の年末の日常・厚手の冬服・白い吐息、小雪、橋、遠くの西HOME、東岸の低い工房・住宅と唯一突出する摩天楼。街区と空気遠近を優先。016に相対配置を継承。地下全貌は023まで温存。 残事項：建物の厳密座標・摩天楼意匠・雪量は美術案。日中の不要な灯火、未承認の意匠は今後の作画で避ける。",
+      "approval": "approved",
       "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "projection": "projection/E01-ST-001-r04.webp",
+      "sha256": "019c0a82ed9dfcefaf8ef7d2c33846943bfb638d968dc72ca3cd96eef8007869",
+      "revision": 4,
       "location_id": "LOC-01",
       "prop_ids": [
         "PR-01",
@@ -35,7 +35,12 @@
         "PR-03",
         "PR-04",
         "PR-09"
-      ]
+      ],
+      "sha256_target": "projection WebP (local hash; remote raw verification pending)",
+      "review": "reviews/batch01-20261130.md",
+      "original_sha256": "1be480842aca3e11839733272ab9abaa62ddc1f170fe3e026ae130d36fe7b40c",
+      "transfer_verification": "blob_sha_matched; raw_download_pending",
+      "original_archive": "ruosuen_stills_batch01_originals.zip"
     },
     {
       "id": "E01-ST-002",
@@ -50,7 +55,7 @@
         "assets/ruosuen-walk-mole-inn-20261117.webp",
         "dm/episode-01/e01-04-town-preparation-v01.md"
       ],
-      "brief": "木梁・石壁・暖炉・食卓、帰省支度。既存画の空間と生活感を参照し、今回の美術ラインで新規制作。掲示板は文字なし、ベル・タッカーは別素材。会話を邪魔しない焦点と明度。",
+      "brief": "木梁・石壁・暖炉・食卓、帰省支度。既存画の空間と生活感を参照し、今回の美術ラインで新規制作。掲示板は文字なし、ベル・タッカーは別素材。会話を邪魔しない焦点と明度。 作者指示：別チーム制作。このスレッドでは新規作画しない。",
       "approval": "pending",
       "original": null,
       "projection": null,
@@ -205,7 +210,7 @@
       "title": "HOME 地下への降下",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "candidate",
       "task": "E01-08A-A03",
       "trigger": "実際に昇降機に乗った時",
       "references": [
@@ -216,19 +221,24 @@
         "world/underground/terminal-geography.md",
         "dm/episode-01/terminal-art-handoff.md"
       ],
-      "brief": "VIEW-02前半：HOME下降中。手前に手すり・人・荷、近い不規則な岩壁と視界の限られた昇降路を歩行者の目線で描く。明かりや足場の一端は視野に入ってよい。巨大空洞と船の往来の初開示は023に留保する。駆動詳細は未決。",
+      "brief": "西HOMEの開放昇降床上、地表下30〜50m目安、乗客目線。木鉄の手すり、吊索・軌条、荷物、近い岩壁、弱い地上光と青白い作業灯。狭さから023の開放へ。 残事項：未採用候補。床面積・岩壁・乗客数・深度は作画案。工学・実機未検証。",
       "approval": "pending",
       "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "projection": "projection/E01-ST-003-r01.webp",
+      "sha256": "82136f1ea02d20e69091295aebc447a84d2c4b0bf3c8dfdd53c1ed9158a89103",
+      "revision": 1,
       "location_id": "LOC-05",
       "prop_ids": [
         "PR-02",
         "PR-09",
         "PR-10",
         "PR-11"
-      ]
+      ],
+      "sha256_target": "projection WebP (local hash; remote raw verification pending)",
+      "review": "reviews/batch01-20261130.md",
+      "original_sha256": "6b62dec474278d621d8790867c517d2efd9ba12e066673fea6107bdaadb52abe",
+      "transfer_verification": "blob_sha_matched; raw_download_pending",
+      "original_archive": "ruosuen_stills_batch01_originals.zip"
     },
     {
       "id": "E01-ST-023",
@@ -331,7 +341,7 @@
       "title": "アルデン大街道 R3",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "approved",
       "task": "E01-08A-A04",
       "trigger": "R3を歩き始めた時",
       "references": [
@@ -340,18 +350,23 @@
         "world/underground/atlas.json",
         "dm/episode-01/stills/references/A04-R3-r01.webp"
       ],
-      "brief": "広い歩行路、灯守が整えた路肩の光苔・光草、分岐や橋の補助灯、遠くの往来。地面から見た自然と施工の対比。NODE:GATEからN103までのR3・S2逆方向に軌道は描かない。 GATE寄りの採用見本では、締め固めた路面に部分的な敷石補修、石の際に茶褐色の低い苔と短い枯れ草を置く。湿った継ぎ目の少量の光苔はほのかに光り、青白い補助灯は必要箇所の足元だけを照らす。灯色は街道全域に一律適用しない。",
-      "approval": "pending",
+      "brief": "GATEからN103へS2逆方向、約60m地点を想定。広大な地下原野に幅広い締め固め土・部分敷石の整備路。右手に離れたヴァルド岩山、左手は開ける。自生光苔と灯守の植栽が主体、青白い局所灯は補助。線路なし。 残事項：既存プリヴィズの局所再構成のみ、天井・道幅等は仮値。遠景岩アーチと光苔の花状表現は世界設定にしない。",
+      "approval": "approved",
       "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "projection": "projection/E01-ST-005-r02.webp",
+      "sha256": "5fe7011e983eb2dfd5e1ebff896e7c5d7ad6149558d8aa981d4574fd3799d15e",
+      "revision": 2,
       "location_id": "LOC-06",
       "prop_ids": [
         "PR-02",
         "PR-10",
         "PR-12"
-      ]
+      ],
+      "sha256_target": "projection WebP (local hash; remote raw verification pending)",
+      "review": "reviews/batch01-20261130.md",
+      "original_sha256": "3a0356bc1d238cd1104c0fc02dfc9309c98f194bb616a6131469416c51776245",
+      "transfer_verification": "blob_sha_matched; raw_download_pending",
+      "original_archive": "ruosuen_stills_batch01_originals.zip"
     },
     {
       "id": "E01-ST-006",
@@ -359,25 +374,30 @@
       "title": "R65 前半 人通りの減少",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "approved",
       "task": "E01-08A-A04",
       "trigger": "R65 S11に進んだ時",
       "references": [
         "dm/episode-01/road-encounters.md",
         "world/underground/atlas.json"
       ],
-      "brief": "整備された路面を維持しつつ人影・灯具を減らす。自然岩壁が近づく。R3と同じ道路素材・灯火の形。無人未踏路にしない。",
-      "approval": "pending",
+      "brief": "N103到着時、GATEから歩いてきた向きが基準。正面のR3、右前S40、左後方へ折れるR65を地図上で区別。採用画の右側は整備されたR3、左側は土・泥・水たまり・少ない敷石のR65。青白いランタン。選択と文明の幹線を離れる感覚。 残事項：採用画の厳密な分岐方向・S40の見え方は未照合、道標文字・旗は未承認。絵から地理を逆算しない。R65は整備済み、廃道ではない。",
+      "approval": "approved",
       "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "projection": "projection/E01-ST-006-r06.webp",
+      "sha256": "80ed89546f998dd7ac0c6bc03de7af749b6ab5234587cbc00158698f9a584511",
+      "revision": 6,
       "location_id": "LOC-06",
       "prop_ids": [
         "PR-02",
         "PR-10",
         "PR-12"
-      ]
+      ],
+      "sha256_target": "projection WebP (local hash; remote raw verification pending)",
+      "review": "reviews/batch01-20261130.md",
+      "original_sha256": "f2caf5e537a1c36c7b18fa87ae8494c37f3f93fa6f4e8a29d3e81f2eee9c456b",
+      "transfer_verification": "blob_sha_matched; raw_download_pending",
+      "original_archive": "ruosuen_stills_batch01_originals.zip"
     },
     {
       "id": "E01-ST-025",
@@ -385,25 +405,30 @@
       "title": "R65 後半 文明の外縁",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "approved",
       "task": "E01-08A-A04",
       "trigger": "R65 S12を進んだ時",
       "references": [
         "dm/episode-01/road-encounters.md",
         "world/underground/atlas.json"
       ],
-      "brief": "整備は続くが下りと岩壁が強まり人影は少ない。遠景の人工灯は点在。S34への分岐を絵だけで正解に誘導しない。地形の詳細は台帳以上に固定しない。",
-      "approval": "pending",
+      "brief": "N104→N108のS12、約450m地点の路肩から進行右へ谷を望む案。左の傷ついた整備路、浸食、割れた敷石、泥。右の岩棚とレムナ谷方面の高低差。画面内ランタン・人影なし、光苔のみ。文明から離れるほど自然の魅力を増す。 残事項：遠景の滝・水系や崖との間隔は未検証、美術上の表現。R65全域の灯具なしを意味しない。線路・遭遇固定なし。",
+      "approval": "approved",
       "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "projection": "projection/E01-ST-025-r01.webp",
+      "sha256": "e89942c14ac4ca9a5f43bc2fb102f0338e8cfe29cbb532cc1b655807df71fa3c",
+      "revision": 1,
       "location_id": "LOC-06",
       "prop_ids": [
         "PR-02",
         "PR-10",
         "PR-12"
-      ]
+      ],
+      "sha256_target": "projection WebP (local hash; remote raw verification pending)",
+      "review": "reviews/batch01-20261130.md",
+      "original_sha256": "f00ee217f4db3532b2ad968230e06c50662302002b276a4fb8990f306aca8a5f",
+      "transfer_verification": "blob_sha_matched; raw_download_pending",
+      "original_archive": "ruosuen_stills_batch01_originals.zip"
     },
     {
       "id": "E01-ST-007",
@@ -411,23 +436,28 @@
       "title": "未整備横道の先の洞窟入口",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "approved",
       "task": "E01-08A-A05",
       "trigger": "S34候補の先で実際に開口を確認",
       "references": [
         "dm/episode-01/cave-dungeon-v01.md",
         "dm/episode-01/road-encounters.md"
       ],
-      "brief": "整備の終わった岩の道と自然開口、天井2〜3mのAを想定。歩いて入れる幅・緩い下り。接続は候補のため周囲の固有地形を断定しない。",
-      "approval": "pending",
+      "brief": "N108→S34の先、開口手前約12mの歩行者目線案。未整備の土・石・泥、人工補修なし。自然岩の小さな開口、外側の自生光苔、奥は見通せない。旅から攻略へ、準備と進入の自由。狼・痕跡・PCの灯火を先に描かない。 残事項：開口の厳密幅・岩質未確定。008/009は洞窟立体造形確定待ち。",
+      "approval": "approved",
       "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "projection": "projection/E01-ST-007-r01.webp",
+      "sha256": "bd868df7ca5d5cc2ae48e617a5cfb4881d4056c78959b7c0c29bd8e6215d13da",
+      "revision": 1,
       "location_id": "LOC-07",
       "prop_ids": [
         "PR-13"
-      ]
+      ],
+      "sha256_target": "projection WebP (local hash; remote raw verification pending)",
+      "review": "reviews/batch01-20261130.md",
+      "original_sha256": "208aa7f13eb7cd9ddd4045236a9b069db9d28b63f6060b4a8c603ab9ff43d7dd",
+      "transfer_verification": "blob_sha_matched; raw_download_pending",
+      "original_archive": "ruosuen_stills_batch01_originals.zip"
     },
     {
       "id": "E01-ST-008",
@@ -435,13 +465,13 @@
       "title": "洞窟内の狭い接近通路",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "blocked",
       "task": "E01-08A-A05",
       "trigger": "Bで痕跡を認識できる時",
       "references": [
         "dm/episode-01/cave-dungeon-v01.md"
       ],
-      "brief": "低い目線の狭い通路、天井3〜4m、毛や骨は認識条件に従い控えめに。狼本体は描かない。携行光は実際のPCの光源条件に従い、暗部を完全黒にしない。",
+      "brief": "低い目線の狭い通路、天井3〜4m、毛や骨は認識条件に従い控えめに。狼本体は描かない。携行光は実際のPCの光源条件に従い、暗部を完全黒にしない。 作者指示：洞窟立体造形とバトルマップの確定まで作画保留。",
       "approval": "pending",
       "original": null,
       "projection": null,
@@ -458,14 +488,14 @@
       "title": "はぐれ狼の棲む広間",
       "priority": "P1",
       "mode": "new",
-      "status": "planned",
+      "status": "blocked",
       "task": "E01-08A-A05",
       "trigger": "C広間を視認／戦闘に入った時",
       "references": [
         "dm/episode-01/cave-dungeon-v01.md",
         "dm/episode-01/cave-battle-player-v02.svg"
       ],
-      "brief": "約80×70ft・天井6〜9m、岩柱・瓦礫・出口の位置関係はE01-01を参照。固定狼・魔石・PCを描かない環境背景。戦闘位置を静止画で裁定しない。",
+      "brief": "約80×70ft・天井6〜9m、岩柱・瓦礫・出口の位置関係はE01-01を参照。固定狼・魔石・PCを描かない環境背景。戦闘位置を静止画で裁定しない。 作者指示：洞窟立体造形とバトルマップの確定まで作画保留。",
       "approval": "pending",
       "original": null,
       "projection": null,
@@ -680,7 +710,7 @@
         "world/underground/terminal-geography.md",
         "dm/episode-01/terminal-art-handoff.md"
       ],
-      "brief": "既存の同一視点の昼夜対を都市形状の参考にして新規制作。001と建築配置を揃える。帰還時刻が未確定なら時間帯を断定せず、必要に応じ同母版の光差分を別途作者承認。時刻が合わない場合は002へ直行して省略。 001/016の基準構図は西岸の旧市街側から東岸へ斜めに望む案を優先。石造アーチ橋は両岸に接続し、遠景には東岸の摩天楼を識別可能なシルエットで置く案。塔の正確な高さ・様式・位置は未決。滝と河港は同じ地理に属するが実際の視野に入る場合のみ。広域図を一枚の風景に詰め込まない。 海を市街の直下に描かない。川の全量を断裂へ落とさない。地上の日常的な魔導船飛行、地上河港と地下PORTの同高度化、伽藍の塔を地上の高塔とする描写を禁止。地図の正確な縮尺・橋数・街区境界・塔の詳細・地下水系を確定しない。 地表の裂け目幅約150m、東西各一基のHOME（地上乗降場）を基本配置。滝は主要街区北側寄り、昇降路・船の航行空間から離す。正確な座標・外形・機構は未決。 冬の帰還。実際の時間で点灯を調整、001とHOME外形・位置を維持。",
+      "brief": "既存の同一視点の昼夜対を都市形状の参考にして新規制作。001と建築配置を揃える。帰還時刻が未確定なら時間帯を断定せず、必要に応じ同母版の光差分を別途作者承認。時刻が合わない場合は002へ直行して省略。 001/016の基準構図は西岸の旧市街側から東岸へ斜めに望む案を優先。石造アーチ橋は両岸に接続し、遠景には東岸の摩天楼を識別可能なシルエットで置く案。塔の正確な高さ・様式・位置は未決。滝と河港は同じ地理に属するが実際の視野に入る場合のみ。広域図を一枚の風景に詰め込まない。 海を市街の直下に描かない。川の全量を断裂へ落とさない。地上の日常的な魔導船飛行、地上河港と地下PORTの同高度化、伽藍の塔を地上の高塔とする描写を禁止。地図の正確な縮尺・橋数・街区境界・塔の詳細・地下水系を確定しない。 地表の裂け目幅約150m、東西各一基のHOME（地上乗降場）を基本配置。滝は主要街区北側寄り、昇降路・船の航行空間から離す。正確な座標・外形・機構は未決。 冬の帰還。実際の時間で点灯を調整、001とHOME外形・位置を維持。 採用001-r04の西岸・橋・東岸低層街区・摩天楼・遠いHOMEを継承。",
       "approval": "pending",
       "original": null,
       "projection": null,
@@ -701,26 +731,31 @@
       "title": "ラウルの製本工房兼自宅",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "approved",
       "task": "E01-08A-A07",
       "trigger": "訪問して入室した時",
       "references": [
         "dm/episode-01/epilogue-v01.md",
         "assets/ruosuen-walk-mole-inn-20261117.webp"
       ],
-      "brief": "こぢんまりした暖かな工房。製本プレス・紙・糸・本、古い背嚢と手紙、机に三通の封筒。魔石工房の流用禁止。ラウルは別の人物演技で、背景に固定しない。",
-      "approval": "pending",
+      "brief": "入室したPCの目線、机を挟みラウルが向こうに座る。作業机は一つ、製本プレスは独立器具。三通の封筒、紙、糸、修繕中の本、古い背嚢と手紙。58歳の元冒険者・現職人、白髪交じり、髭、革前掛け、眼鏡と赤褐色の首巻き。暖灯と冬の窓。冒険の成果が誰かの日常につながる。 残事項：作者了承で人物固定なしの旧案を017に限り改訂。手前椅子・机上の装飾花は作者が画として了承、空雪花や取得済み花と解釈しない。花を渡す前の表情。018は実物カード優先で後回し。",
+      "approval": "approved",
       "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "projection": "projection/E01-ST-017-r02.webp",
+      "sha256": "a6336e3a990aeec0e0c5ef161d3196d43601b647110d6c279ff2396c7684db51",
+      "revision": 2,
       "location_id": "LOC-09",
       "prop_ids": [
         "PR-02",
         "PR-15",
         "PR-16",
         "PR-17"
-      ]
+      ],
+      "sha256_target": "projection WebP (local hash; remote raw verification pending)",
+      "review": "reviews/batch01-20261130.md",
+      "original_sha256": "2127b38d4b150ac10c86022a026a71e3a38500e7c21ce525eb9fcb5ef5ecd32c",
+      "transfer_verification": "blob_sha_matched; raw_download_pending",
+      "original_archive": "ruosuen_stills_batch01_originals.zip"
     },
     {
       "id": "E01-ST-018",
@@ -734,7 +769,7 @@
       "references": [
         "dm/episode-01/epilogue-v01.md"
       ],
-      "brief": "017と同じ机・三通の封筒・道具の位置。花は受け取った事実と量に合う場合のみ、基本は花なしの机。実物カード配布を優先し不要なら017を保持。",
+      "brief": "017と同じ机・三通の封筒・道具の位置。花は受け取った事実と量に合う場合のみ、基本は花なしの机。実物カード配布を優先し不要なら017を保持。 017の一つの作業机を継承。現物カード優先で後回し。",
       "approval": "pending",
       "original": null,
       "projection": null,
