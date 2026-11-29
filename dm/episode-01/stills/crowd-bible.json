@@ -1,5 +1,5 @@
 {
-  "version": "0.3",
+  "version": "0.4",
   "scope": "E01-08A background art only",
   "author_direction": "多種族の生活する都市・28外見枠と8設定画を制作する方向を了承。個々の設定画・人口・種族の出自は未確定。",
   "source_commit": "2e5a99119941aad0e39a38f98324fad79578c5e2",
@@ -292,10 +292,17 @@
       "scope": "SP-01〜06、27/28は補助比較",
       "brief": "同一地面・同一縮尺、成人、前向き全身、無地の背景。人間を尺度に低身長・中型・大柄を比較。混合系譜は別枠、数値身長未決。",
       "depends": "基準6人の先行ラフ→必要に応じ混合系譜の補足",
-      "status": "planned",
-      "approval": "pending",
+      "status": "reference-ready-local",
+      "approval": "provisional",
       "reference": null,
-      "sha256": null
+      "sha256": null,
+      "working_reference": {
+        "id": "RACE-01-r01",
+        "decision": "batch_accepted",
+        "expected_path": "references/RACE-01-r01.webp",
+        "sha256": "6f4df76ca90501bca1dee709786c52db08da8347548398bff4d9e896583d9078",
+        "transfer": "pending"
+      }
     },
     {
       "id": "RACE-02",
@@ -303,10 +310,17 @@
       "scope": "SP-07/08/10/11/12",
       "brief": "頭部と全身、角・鱗・耳・尾の個体差。ゴブリンとコボルドの成人、衣服を共有文化に適合。",
       "depends": "01の人尺度",
-      "status": "planned",
-      "approval": "pending",
+      "status": "reference-ready-local",
+      "approval": "provisional",
       "reference": null,
-      "sha256": null
+      "sha256": null,
+      "working_reference": {
+        "id": "RACE-02-r01",
+        "decision": "batch_accepted",
+        "expected_path": "references/RACE-02-r01.webp",
+        "sha256": "79f2fc9289d3748da980517a4e7d3ab92621257ef6bfc6b5f68a4aaa14a6810f",
+        "transfer": "pending"
+      }
     },
     {
       "id": "RACE-03",
@@ -314,10 +328,17 @@
       "scope": "SP-13/14/15/19/20",
       "brief": "兎・狐・猫・犬科・熊の頭/耳/尾/手足と衣服。ベル・タッカーの個性を複製しない。FF9的なシルエット差を活かし背景はガッシュで統一。",
       "depends": "01、ベル・タッカー採用画",
-      "status": "planned",
-      "approval": "pending",
+      "status": "reference-ready-local",
+      "approval": "provisional",
       "reference": null,
-      "sha256": null
+      "sha256": null,
+      "working_reference": {
+        "id": "RACE-03-r01",
+        "decision": "batch_accepted",
+        "expected_path": "references/RACE-03-r01.webp",
+        "sha256": "b07df5c2738001c4808a61c1b839a04a33e10e354ef0613758e3ffc96541a1c1",
+        "transfer": "pending"
+      }
     },
     {
       "id": "RACE-04",
@@ -325,10 +346,17 @@
       "scope": "SP-16/17/18/24",
       "brief": "嘴・甲羅・鱗・翼と手足の構造。ケンクとアーラコクラの差、甲羅用の荷紐。翼や尾が服を貫通しない。",
       "depends": "01/02の尺度",
-      "status": "planned",
-      "approval": "pending",
+      "status": "reference-ready-local",
+      "approval": "provisional",
       "reference": null,
-      "sha256": null
+      "sha256": null,
+      "working_reference": {
+        "id": "RACE-04-r01",
+        "decision": "batch_accepted",
+        "expected_path": "references/RACE-04-r01.webp",
+        "sha256": "f792abd651cb2e6632ffe2de5dacb184af58b1d7a757d3eea896310f30a55440",
+        "transfer": "pending"
+      }
     },
     {
       "id": "RACE-05",
@@ -336,10 +364,17 @@
       "scope": "SP-09/21/22/23（25/26保留）",
       "brief": "大柄な成人の比較。角・腕・身長差、扉と人尺度。ジェナシ/アアシマールは出自が確定するまで生成・背景採用しない。",
       "depends": "01/02の尺度",
-      "status": "planned",
-      "approval": "pending",
+      "status": "reference-ready-local",
+      "approval": "provisional",
       "reference": null,
-      "sha256": null
+      "sha256": null,
+      "working_reference": {
+        "id": "RACE-05-r01",
+        "decision": "batch_accepted",
+        "expected_path": "references/RACE-05-r01.webp",
+        "sha256": "6fc74adffcdf6abcaa310380626affce8918d89bf7d59e77c333e614b4779f57",
+        "transfer": "pending"
+      }
     },
     {
       "id": "RACE-06",
@@ -347,10 +382,23 @@
       "scope": "横断",
       "brief": "同じ都市文化の外套・手袋・頭巾・靴、耳・角・尾・翼・甲羅に合わせた裁断。職業と種族を固定しない。 COST-01〜03に分解。9職業系統27パターンを各職業3例で設計し、種族対応は独立したFIT差分。",
       "depends": "01〜05の必要な造形",
-      "status": "planned",
-      "approval": "pending",
+      "status": "reference-ready-local",
+      "approval": "provisional",
       "reference": null,
-      "sha256": null
+      "sha256": null,
+      "child_references": [
+        "COST-01",
+        "JOB-01",
+        "JOB-02",
+        "JOB-03",
+        "JOB-04",
+        "JOB-05",
+        "JOB-06",
+        "JOB-07",
+        "JOB-08",
+        "JOB-09",
+        "COST-03"
+      ]
     },
     {
       "id": "RACE-07",
@@ -358,10 +406,17 @@
       "scope": "横断",
       "brief": "座面・足台・食器・高さ違いのカウンター、HOMEの広い入口、尾/甲羅の余裕、荷運び。既存LOC/PRの造形と統合。",
       "depends": "01〜06、LOC-01/02/05",
-      "status": "planned",
-      "approval": "pending",
+      "status": "reference-ready-local",
+      "approval": "provisional",
       "reference": null,
-      "sha256": null
+      "sha256": null,
+      "working_reference": {
+        "id": "RACE-07-r01",
+        "decision": "batch_accepted",
+        "expected_path": "references/RACE-07-r01.webp",
+        "sha256": "7f60d895c60a15cc505c9398bfe99f6d5db971f65f04c438e00b42b491ca17ad",
+        "transfer": "pending"
+      }
     },
     {
       "id": "RACE-08",
@@ -369,10 +424,13 @@
       "scope": "横断",
       "brief": "冬の日中の街路、帰郷客、店じまい、運搬、会話。複数身長・種族・年代が同じ暮らしの一場面に自然に混在。背景で種族図鑑・冒険者全員集合にしない。 COST-04に統合し、職業服と種族の組み合わせを実景で検証。",
       "depends": "01〜07の必要な見本",
-      "status": "planned",
-      "approval": "pending",
+      "status": "reference-ready-local",
+      "approval": "provisional",
       "reference": null,
-      "sha256": null
+      "sha256": null,
+      "child_references": [
+        "COST-04"
+      ]
     }
   ],
   "cast_examples": [
@@ -423,7 +481,7 @@
     }
   ],
   "costume": {
-    "version": "0.2",
+    "version": "0.3",
     "status": "proposal",
     "principle": "職業・生活役割と種族を独立させる。衣服は冬の共通部品＋職業機能＋体形差分＋個人差。パレットは色の目安で制服色・身分・国籍を確定しない。",
     "garments": [
@@ -505,8 +563,8 @@
             "props": "荷物・伝票"
           }
         ],
-        "status": "planned",
-        "approval": "pending",
+        "status": "reference-ready-local",
+        "approval": "provisional",
         "reference": null,
         "sha256": null,
         "creative_review": {
@@ -523,6 +581,13 @@
             "sha256": "8a0331246fa2fa95ac04e71a64f5efc62c21352a54cb97c471fca646d048bebd"
           },
           "transfer": "pending: local original verified; authenticated binary transfer not available"
+        },
+        "working_reference": {
+          "id": "JOB-01-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-01-r01.webp",
+          "sha256": "e89b0ed0cb4d4489ff0ffc95291c6a2c3c78509d9202351a9793574c5f4bc0ac",
+          "transfer": "pending"
         }
       },
       {
@@ -560,10 +625,17 @@
             "props": "布巾・食器"
           }
         ],
-        "status": "planned",
-        "approval": "pending",
+        "status": "reference-ready-local",
+        "approval": "provisional",
         "reference": null,
-        "sha256": null
+        "sha256": null,
+        "working_reference": {
+          "id": "JOB-02-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-02-r01.webp",
+          "sha256": "8222c14965990262ef853d2f465eb24ada359643c918858b9025fab382536617",
+          "transfer": "pending"
+        }
       },
       {
         "id": "JOB-03",
@@ -601,10 +673,17 @@
             "props": "石粉・加工道具"
           }
         ],
-        "status": "planned",
-        "approval": "pending",
+        "status": "reference-ready-local",
+        "approval": "provisional",
         "reference": null,
-        "sha256": null
+        "sha256": null,
+        "working_reference": {
+          "id": "JOB-03-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-03-r01.webp",
+          "sha256": "fd51541f5bdbdb41c1a33c2e29363ba4bbd9edb64ddfde765963ea8ed2978933",
+          "transfer": "pending"
+        }
       },
       {
         "id": "JOB-04",
@@ -641,10 +720,17 @@
             "props": "紙束・筆記具"
           }
         ],
-        "status": "planned",
-        "approval": "pending",
+        "status": "reference-ready-local",
+        "approval": "provisional",
         "reference": null,
-        "sha256": null
+        "sha256": null,
+        "working_reference": {
+          "id": "JOB-04-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-04-r01.webp",
+          "sha256": "da2d121dc70eadc406391180d812ddc727c35ec05781e5f776632fc4e470b3aa",
+          "transfer": "pending"
+        }
       },
       {
         "id": "JOB-05",
@@ -687,10 +773,17 @@
             "props": "旅の杖"
           }
         ],
-        "status": "planned",
-        "approval": "pending",
+        "status": "reference-ready-local",
+        "approval": "provisional",
         "reference": null,
-        "sha256": null
+        "sha256": null,
+        "working_reference": {
+          "id": "JOB-05-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-05-r01.webp",
+          "sha256": "b8428fb0afc81b60d752b1c563161f11c4cdcf4f3f3024be38d7b5768d028277",
+          "transfer": "pending"
+        }
       },
       {
         "id": "JOB-06",
@@ -728,10 +821,17 @@
             "props": "測量具"
           }
         ],
-        "status": "planned",
-        "approval": "pending",
+        "status": "reference-ready-local",
+        "approval": "provisional",
         "reference": null,
-        "sha256": null
+        "sha256": null,
+        "working_reference": {
+          "id": "JOB-06-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-06-r01.webp",
+          "sha256": "01e9264f0d0d67fd581af8a71d4abaa844401f54a92abbbb3ff61f9b2216251a",
+          "transfer": "pending"
+        }
       },
       {
         "id": "JOB-07",
@@ -770,10 +870,17 @@
             "props": "小さな鞄"
           }
         ],
-        "status": "planned",
-        "approval": "pending",
+        "status": "reference-ready-local",
+        "approval": "provisional",
         "reference": null,
-        "sha256": null
+        "sha256": null,
+        "working_reference": {
+          "id": "JOB-07-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-07-r01.webp",
+          "sha256": "39bec6ba405fa8cee6ece0668136da58fbc22148939d73732d25c00f11e2b9c5",
+          "transfer": "pending"
+        }
       },
       {
         "id": "JOB-08",
@@ -812,10 +919,17 @@
             "props": "帳簿"
           }
         ],
-        "status": "planned",
-        "approval": "pending",
+        "status": "reference-ready-local",
+        "approval": "provisional",
         "reference": null,
-        "sha256": null
+        "sha256": null,
+        "working_reference": {
+          "id": "JOB-08-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-08-r01.webp",
+          "sha256": "4ac431dd239ce3e5d408417f63b1ecc858484844f4c77189555b062095d65785",
+          "transfer": "pending"
+        }
       },
       {
         "id": "JOB-09",
@@ -853,8 +967,8 @@
             "props": "儀礼の具体的道具は未決"
           }
         ],
-        "status": "planned",
-        "approval": "pending",
+        "status": "reference-ready-local",
+        "approval": "provisional",
         "reference": null,
         "sha256": null,
         "creative_review": {
@@ -871,6 +985,13 @@
             "sha256": "7bd90816861863ceab26c1f91041061d7e71bbef75419145565b58cb299c2972"
           },
           "transfer": "pending: local original verified; authenticated binary transfer not completed"
+        },
+        "working_reference": {
+          "id": "JOB-09-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-09-r01.webp",
+          "sha256": "5c7780ac550ae69e95a22411583411ef3bb01cb9314f43ab22673eebf8faef96",
+          "transfer": "pending"
         }
       }
     ],
@@ -913,8 +1034,8 @@
         "brief": "GAR-01〜08の部品見本。着衣済み成人・上衣/下衣/外套の重ね方、丈・厚み・修繕・装飾の差を1枚",
         "depends": "RACE-01〜05試作",
         "parent": "RACE-06",
-        "status": "planned",
-        "approval": "pending",
+        "status": "reference-ready-local",
+        "approval": "provisional",
         "reference": null,
         "sha256": null,
         "creative_review": {
@@ -931,6 +1052,13 @@
             "sha256": "0a6ad2535e6c443d3d64afb7aef87263ee5023d66d1401125d4d4843ebf05ec0"
           },
           "transfer": "pending: local original verified; GitHub authenticated binary transfer not available"
+        },
+        "working_reference": {
+          "id": "COST-01-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/COST-01-r01.webp",
+          "sha256": "37c31af9e6a26f813caece2881dd87488f0d2817367bde00c50d88be0f5a8544",
+          "transfer": "pending"
         }
       },
       {
@@ -939,10 +1067,21 @@
         "brief": "JOB-01〜09、各1設定画3パターン、順次制作。各画で種族を混ぜ、同職業別種族・同種族別職業の比較を通す",
         "depends": "COST-01",
         "parent": "RACE-06",
-        "status": "planned",
-        "approval": "pending",
+        "status": "reference-ready-local",
+        "approval": "provisional",
         "reference": null,
-        "sha256": null
+        "sha256": null,
+        "child_references": [
+          "JOB-01",
+          "JOB-02",
+          "JOB-03",
+          "JOB-04",
+          "JOB-05",
+          "JOB-06",
+          "JOB-07",
+          "JOB-08",
+          "JOB-09"
+        ]
       },
       {
         "id": "COST-03",
@@ -950,8 +1089,8 @@
         "brief": "FIT-01〜06を正面・側背面の必要箇所で比較。職業衣服の形状を体格に合わせる",
         "depends": "COST-01/02、RACE-01〜05",
         "parent": "RACE-06",
-        "status": "planned",
-        "approval": "pending",
+        "status": "reference-ready-local",
+        "approval": "provisional",
         "reference": null,
         "sha256": null,
         "creative_review": {
@@ -968,6 +1107,13 @@
             "sha256": "e4a3fa117115f3f71a8455fc4fce745fcbaaf66d2bc515d7c4f58dbc6c5f6b55"
           },
           "transfer": "pending: local original verified; authenticated binary transfer not completed"
+        },
+        "working_reference": {
+          "id": "COST-03-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/COST-03-r01.webp",
+          "sha256": "1c167971bacafe16dbe452d1b2801735465c9beb8f36a8a4192420568e1fa03d",
+          "transfer": "pending"
         }
       },
       {
@@ -976,10 +1122,17 @@
         "brief": "5〜8人の自然な冬の街路。仕事・買物・帰郷の行為、同じ顔・服の反復なし。RACE-07家具との整合",
         "depends": "COST-01〜03、RACE-07",
         "parent": "RACE-08",
-        "status": "planned",
-        "approval": "pending",
+        "status": "reference-ready-local",
+        "approval": "provisional",
         "reference": null,
-        "sha256": null
+        "sha256": null,
+        "working_reference": {
+          "id": "COST-04-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/COST-04-r01.webp",
+          "sha256": "617f4271cb583ef09190b12f110ad1d99ca8edecce987db4e414f4f2c52f839c",
+          "transfer": "pending"
+        }
       }
     ],
     "individual_variation": [
@@ -1115,5 +1268,13 @@
         }
       ]
     }
+  },
+  "review_batch": {
+    "date": "2026-11-29",
+    "author_words": "いいね。すごい良い。一旦作成した文字をまとめるのと画像を軽くしてGithubにPR/マージしよう",
+    "decision": "working_reference_set_accepted_for_production",
+    "scope": "A11の18設定画を作業参照として採用。個別の世界設定・正式制服・身体規格・投影原画の採用ではない。過去の個別採用記録を維持。",
+    "binary_status": "pending",
+    "manifest": "reference-manifest.json"
   }
 }

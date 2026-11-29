@@ -1,0 +1,195 @@
+{
+  "version": "1.0",
+  "date": "2026-11-29",
+  "destination": "dm/episode-01/stills/references",
+  "format": "WebP quality 85; original dimensions",
+  "original_total_bytes": 69105374,
+  "derived_total_bytes": 7691436,
+  "status": "local_verified_remote_pending",
+  "assets": [
+    {
+      "id": "LOC-01-r01",
+      "path": "LOC-01-r01.webp",
+      "bytes": 298832,
+      "sha256": "287a89b003c08b8bae30eaa63ac45d4ec335c77007f6d1581c89aee7c7a14b21",
+      "creative_status": "historical_draft",
+      "remote_status": "pending"
+    },
+    {
+      "id": "LOC-01-r02",
+      "path": "LOC-01-r02.webp",
+      "bytes": 425212,
+      "sha256": "b30060ebf2c9cdccdacff9f2d73f83fe7f26adcfddc17c619c377106c4770e67",
+      "creative_status": "historical_draft",
+      "remote_status": "pending"
+    },
+    {
+      "id": "LOC-01-r03",
+      "path": "LOC-01-r03.webp",
+      "bytes": 461604,
+      "sha256": "1ce8b0708d47874c72b9526d340d8f4d418195631091e95999aef340b6bd3ad6",
+      "creative_status": "historical_draft",
+      "remote_status": "pending"
+    },
+    {
+      "id": "LOC-01-r04",
+      "path": "LOC-01-r04.webp",
+      "bytes": 428234,
+      "sha256": "372771cbacbff3852d110c7ee85430de6a4d118561564a7772b0437d5392e5df",
+      "creative_status": "current_draft",
+      "remote_status": "pending"
+    },
+    {
+      "id": "E01-ST-001-draft",
+      "path": "E01-ST-001-draft.webp",
+      "bytes": 397076,
+      "sha256": "5c8d9b7283bb05361dff2b11cbdc0e29443e9b773987921fbd8a3744e5a3cff9",
+      "creative_status": "historical_draft",
+      "remote_status": "pending"
+    },
+    {
+      "id": "RACE-01-r01",
+      "path": "RACE-01-r01.webp",
+      "bytes": 238588,
+      "sha256": "6f4df76ca90501bca1dee709786c52db08da8347548398bff4d9e896583d9078",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "RACE-02-r01",
+      "path": "RACE-02-r01.webp",
+      "bytes": 229770,
+      "sha256": "79f2fc9289d3748da980517a4e7d3ab92621257ef6bfc6b5f68a4aaa14a6810f",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "RACE-03-r01",
+      "path": "RACE-03-r01.webp",
+      "bytes": 218972,
+      "sha256": "b07df5c2738001c4808a61c1b839a04a33e10e354ef0613758e3ffc96541a1c1",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "RACE-04-r01",
+      "path": "RACE-04-r01.webp",
+      "bytes": 224320,
+      "sha256": "f792abd651cb2e6632ffe2de5dacb184af58b1d7a757d3eea896310f30a55440",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "RACE-05-r01",
+      "path": "RACE-05-r01.webp",
+      "bytes": 245470,
+      "sha256": "6fc74adffcdf6abcaa310380626affce8918d89bf7d59e77c333e614b4779f57",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "COST-01-r01",
+      "path": "COST-01-r01.webp",
+      "bytes": 268764,
+      "sha256": "37c31af9e6a26f813caece2881dd87488f0d2817367bde00c50d88be0f5a8544",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "JOB-01-r01",
+      "path": "JOB-01-r01.webp",
+      "bytes": 299096,
+      "sha256": "e89b0ed0cb4d4489ff0ffc95291c6a2c3c78509d9202351a9793574c5f4bc0ac",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "JOB-02-r01",
+      "path": "JOB-02-r01.webp",
+      "bytes": 297880,
+      "sha256": "8222c14965990262ef853d2f465eb24ada359643c918858b9025fab382536617",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "JOB-03-r01",
+      "path": "JOB-03-r01.webp",
+      "bytes": 307448,
+      "sha256": "fd51541f5bdbdb41c1a33c2e29363ba4bbd9edb64ddfde765963ea8ed2978933",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "JOB-04-r01",
+      "path": "JOB-04-r01.webp",
+      "bytes": 303024,
+      "sha256": "da2d121dc70eadc406391180d812ddc727c35ec05781e5f776632fc4e470b3aa",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "JOB-05-r01",
+      "path": "JOB-05-r01.webp",
+      "bytes": 332932,
+      "sha256": "b8428fb0afc81b60d752b1c563161f11c4cdcf4f3f3024be38d7b5768d028277",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "JOB-06-r01",
+      "path": "JOB-06-r01.webp",
+      "bytes": 328686,
+      "sha256": "01e9264f0d0d67fd581af8a71d4abaa844401f54a92abbbb3ff61f9b2216251a",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "JOB-07-r01",
+      "path": "JOB-07-r01.webp",
+      "bytes": 320062,
+      "sha256": "39bec6ba405fa8cee6ece0668136da58fbc22148939d73732d25c00f11e2b9c5",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "JOB-08-r01",
+      "path": "JOB-08-r01.webp",
+      "bytes": 345962,
+      "sha256": "4ac431dd239ce3e5d408417f63b1ecc858484844f4c77189555b062095d65785",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "JOB-09-r01",
+      "path": "JOB-09-r01.webp",
+      "bytes": 373538,
+      "sha256": "5c7780ac550ae69e95a22411583411ef3bb01cb9314f43ab22673eebf8faef96",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "COST-03-r01",
+      "path": "COST-03-r01.webp",
+      "bytes": 413430,
+      "sha256": "1c167971bacafe16dbe452d1b2801735465c9beb8f36a8a4192420568e1fa03d",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "RACE-07-r01",
+      "path": "RACE-07-r01.webp",
+      "bytes": 449238,
+      "sha256": "7f60d895c60a15cc505c9398bfe99f6d5db971f65f04c438e00b42b491ca17ad",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    },
+    {
+      "id": "COST-04-r01",
+      "path": "COST-04-r01.webp",
+      "bytes": 483298,
+      "sha256": "617f4271cb583ef09190b12f110ad1d99ca8edecce987db4e414f4f2c52f839c",
+      "creative_status": "working_reference",
+      "remote_status": "pending"
+    }
+  ]
+}

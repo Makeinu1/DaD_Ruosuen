@@ -10,7 +10,8 @@
 5. [environment-bible.md](environment-bible.md) / [JSON正本](environment-bible.json) — 9場所・17共通部品の固定案、可変条件、設定画の指示。
 6. [visual-development.md](visual-development.md) — 画風選択・基準原画5枚・001の構図候補・レビュー契約。
 7. [crowd-bible.md](crowd-bible.md) / [JSON正本](crowd-bible.json) — 28外見枠・8種族/群衆設定画・場面別キャスト案（A11）。
-8. [review-and-cues.md](review-and-cues.md) — 卓上キュー、レビュー票、原本移管、投影テスト。
+8. [reference-manifest.json](reference-manifest.json) — 23点の軽量参照画の予定ファイル・SHA-256（ローカル検証済、GitHub画像転送待ち）。
+9. [review-and-cues.md](review-and-cues.md) — 卓上キュー、レビュー票、原本移管、投影テスト。
 
 目的は第一話の体験を強めること。紙の探索地図・戦闘マップ・動くNPC・映像・カードは別工程。画像を増やしても卓上の切替を強制しない。
 参照基準: main `434b17847b78c953703fcd175d9d853f5efa307a`（2026-11-28）。[世界規約](../../../WORLD_POLICY.md)、[既存美術規約](../../../DESIGN.md)、[第一話](../README.md)、[導入](../e01-04-town-preparation-v01.md)、[街道](../road-encounters.md)、[洞窟](../cave-dungeon-v01.md)、[湖](../lake-exploration-v01.md)、[鯨](../e01-06-whale-rulings-v01.md)、[終幕](../epilogue-v01.md)、[花](../ending/flower.md)、[映像現行入口](../ending/current/README.md)、[地下地理](../../../world/underground/README.md)。
@@ -54,3 +55,10 @@
 |E01-ST-016|230|地上への帰還|P1|new|planned|pending|
 |E01-ST-017|240|ラウルの製本工房兼自宅|P0|new|planned|pending|
 |E01-ST-018|250|花便りの作業机|P2|new|planned|pending|
+
+## 2026-11-29 美術開発の区切り・作者了承
+A11の18点（種族5、基本服1、職業服9、仕立て1、家具1、群衆1）は作業参照として暫定採用。COST-04の実景は作者「いいね。すごい良い」。個別の世界設定・投影素材の採用とは別。種族と職業は独立。施設では既存JOBと組織別対応表を用い、不足する意匠だけ追加。世界整合待ちSP-25/26は引き続き保留。正式な制服・紋章・種族身体規格・人口比は定めない。
+- COST-04：買物、荷造り、帰郷、会話、遠近の群衆を同一画面に統合。服の差と生活行為が読める。人物が主題の見本なので、001では都市を主役とし人物の密度を下げる。背景の吊り籠はHOMEの正式形状ではない。
+- JOB-08右上の十字形アクセサリーは未承認の宗教意匠で参照対象外。RACE-07の昼の外灯・白い植物や背景形状は設定として引き継がない。各画の人物や道具は参照であり、同一人物を原画へコピーしない。毛皮・刺繍・似た顔の反復を実景で抑える。
+- [reference-manifest.json](reference-manifest.json)に23点の軽量WebP（旧都市試作5点を含む）を記録。元寸法維持、品質85、PNG原本不変。合計69,105,374→7,691,436 bytes。ローカルで全画像の読み込み・SHA-256を確認。現環境の認証済みバイナリ転送経路がないため全画像のremote_statusはpending。実体のないURLや正式referenceを設定しない。原本とは区別。後続PRでreferences/に軽量画像を登録し、再取得で全ハッシュ照合後に状態更新する。
+- A11の追加設定画制作はここで止め、A01の001の構図比較・原画制作へ進む。A11の登録完了条件は未達。A08の5枚比較とv1美術ロック、投影原画27枠の採用、実機検証はこれから。
