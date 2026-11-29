@@ -10,7 +10,7 @@
 5. [environment-bible.md](environment-bible.md) / [JSON正本](environment-bible.json) — 9場所・17共通部品の固定案、可変条件、設定画の指示。
 6. [visual-development.md](visual-development.md) — 画風選択・基準原画5枚・001の構図候補・レビュー契約。
 7. [crowd-bible.md](crowd-bible.md) / [JSON正本](crowd-bible.json) — 28外見枠・9職業系統27パターン・組織別対応・18点の作業参照（A11）。
-8. [reference-manifest.json](reference-manifest.json) — 31点の軽量参照画の予定ファイル・SHA-256（ローカル検証済、GitHub画像転送待ち）。
+8. [reference-manifest.json](reference-manifest.json) — 31点の軽量参照画とSHA-256（地下交通8点はGitHubで照合済み、他23点は転送待ち）。
 9. [review-and-cues.md](review-and-cues.md) — 卓上キュー、レビュー票、原本移管、投影テスト。
 
 目的は第一話の体験を強めること。紙の探索地図・戦闘マップ・動くNPC・映像・カードは別工程。画像を増やしても卓上の切替を強制しない。
@@ -60,4 +60,4 @@
 A11の詳細な採用判断と差戻し箇所は [群衆美術バイブルの最終節](crowd-bible.md) を参照。23点の軽量画像は [reference-manifest.json](reference-manifest.json) で管理。実体のGitHub登録は未完了。最新の花の設定は [FL-01 v0.9](../ending/flower.md) を優先し、湖7枠の依存待ちは維持。次はA01の構図比較と基準原画候補001→002→023→005→017、A08へ。
 
 ## 2026-11-29 地下交通美術開発
-[地下交通美術設定 v0.2](underground-transport-bible.md)を追加。HOME/機関室/縦軸浮羽/TREE/船型A・B・Cの承認済み参照7点と旧全景地形参考1点を[参照画転送台帳](reference-manifest.json)に追加。画像実体は未登録。A03は設備参照が揃った段階、023原画・全景刷新・A08は未完。
+[地下交通美術設定 v0.2](underground-transport-bible.md)を追加。HOME/機関室/縦軸浮羽/TREE/船型A・B・Cの承認済み参照7点と旧全景地形参考1点を[参照画転送台帳](reference-manifest.json)に登録し、GitHubから再取得して照合済み。A03は設備参照が揃った段階、023原画・全景刷新・A08は未完。

@@ -5,7 +5,7 @@
   "format": "WebP quality 85; original dimensions",
   "original_total_bytes": 96058659,
   "derived_total_bytes": 11404150,
-  "status": "local_verified_remote_pending",
+  "status": "partially_remote_verified",
   "assets": [
     {
       "id": "LOC-01-r01",
@@ -197,11 +197,12 @@
       "bytes": 470094,
       "sha256": "7a683f8a0c724417bd697dd303e13224d7e619d23b70aca0a985b8d05af47c12",
       "creative_status": "geography_reference_only",
-      "remote_status": "pending",
+      "remote_status": "verified",
       "original_bytes": 3405853,
       "original_sha256": "00d19f8352d44734456fd33f963896eeb4fa623a2d69b8fefc09bf8384f55657",
       "width": 1672,
-      "height": 941
+      "height": 941,
+      "git_blob_sha": "c1d3a38a2dc398c2048075579bb1f310e0f90091"
     },
     {
       "id": "UG-P01-r02",
@@ -209,11 +210,12 @@
       "bytes": 522734,
       "sha256": "b7d9ae0fadfaf6b47bb199d621cb0100ff761cfd480bb43c37f41f92986bd700",
       "creative_status": "approved_visual_reference",
-      "remote_status": "pending",
+      "remote_status": "verified",
       "original_bytes": 3516787,
       "original_sha256": "fd329d20e7ed8361e16bed77b06f9659f0a612735b6b76bdb32348b1253c1b46",
       "width": 1672,
-      "height": 941
+      "height": 941,
+      "git_blob_sha": "502536a97222da54a1f1bcdc8ed9083fece66f2a"
     },
     {
       "id": "UG-P01b-r01",
@@ -221,11 +223,12 @@
       "bytes": 501854,
       "sha256": "084bd328b4c435f12617caa7b8637bd6487ed22d4fe400f8431ad04072780da3",
       "creative_status": "approved_visual_reference",
-      "remote_status": "pending",
+      "remote_status": "verified",
       "original_bytes": 3455814,
       "original_sha256": "d9558ef61492b01deedabcdd21dc99d7657794ce284ceb65256c7a51e9cc3ce8",
       "width": 1672,
-      "height": 941
+      "height": 941,
+      "git_blob_sha": "c0c4da6b602dc389eddc13b39c9f2aef6652eb29"
     },
     {
       "id": "UG-P02-r02",
@@ -233,11 +236,12 @@
       "bytes": 405436,
       "sha256": "1716fb6de0ce5b7c705bbe1455e871526b7425fb33b8c51fa473408e9e95eb62",
       "creative_status": "approved_visual_reference",
-      "remote_status": "pending",
+      "remote_status": "verified",
       "original_bytes": 3085388,
       "original_sha256": "feed33fc2bfa0e88544cf301650e50cce304f1269d7fecc28ce6fc3c05e827fb",
       "width": 1672,
-      "height": 941
+      "height": 941,
+      "git_blob_sha": "799dc0ac162b3c767c3b40fc91184137c17fbadf"
     },
     {
       "id": "UG-P04-A-base-r02",
@@ -245,11 +249,12 @@
       "bytes": 517820,
       "sha256": "ff87c3d8c7866aee3ab58fc360f0ce4f2130ab08f20ece82a5b62d1a3586d147",
       "creative_status": "approved_visual_reference",
-      "remote_status": "pending",
+      "remote_status": "verified",
       "original_bytes": 3571650,
       "original_sha256": "52074f8517e618439e244d270096abbcf095cacd2f89cfb1ad24971b835c98b7",
       "width": 1448,
-      "height": 1086
+      "height": 1086,
+      "git_blob_sha": "00d7608aac0d97f4626b0e776c32ae83a197f80e"
     },
     {
       "id": "UG-P04-A-r01",
@@ -257,11 +262,12 @@
       "bytes": 476482,
       "sha256": "29f777edd986f9e55680a2e63179b40a72d2b4b04253567c1cfc521b636104e7",
       "creative_status": "approved_visual_reference",
-      "remote_status": "pending",
+      "remote_status": "verified",
       "original_bytes": 3448940,
       "original_sha256": "def219a64ee1db01d2d478518842941b6a608a5324dd60ba7a462f4505a2a782",
       "width": 1672,
-      "height": 941
+      "height": 941,
+      "git_blob_sha": "5c37b9433d21c1d8a8bfb9520e2b6a1579831a50"
     },
     {
       "id": "UG-P04-B01-r05",
@@ -269,11 +275,12 @@
       "bytes": 381438,
       "sha256": "0263f0bb13adbc2255fb76d4cc1adfda62079ecdfa53f8c76635d3c8903839a7",
       "creative_status": "approved_visual_reference",
-      "remote_status": "pending",
+      "remote_status": "verified",
       "original_bytes": 3173786,
       "original_sha256": "d87c9e9666858356a3dde0b7b1e4f8b2feba3a9140ec38a76ce3cbd860202177",
       "width": 1672,
-      "height": 941
+      "height": 941,
+      "git_blob_sha": "ecd8353f81995aa90c5e2f37ec6a46a40e5ee9fc"
     },
     {
       "id": "UG-P04-C01-r01",
@@ -281,11 +288,12 @@
       "bytes": 436856,
       "sha256": "f02ee4d412e5d078d848d5d929a1a380763ec2dfcc398d1120bc679a8a82a6ff",
       "creative_status": "approved_visual_reference",
-      "remote_status": "pending",
+      "remote_status": "verified",
       "original_bytes": 3295067,
       "original_sha256": "57dbab696b2c49328f98eb3b9e1950ebb5fad483ebf972c18ca2c68b849aa127",
       "width": 1672,
-      "height": 941
+      "height": 941,
+      "git_blob_sha": "fd79af4addc445fd64b85553d23d9652ef7f2edb"
     }
   ]
 }

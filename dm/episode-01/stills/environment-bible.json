@@ -141,7 +141,7 @@
         "decision": "geography_reference_only",
         "expected_path": "references/UG-01-r01.webp",
         "sha256": "7a683f8a0c724417bd697dd303e13224d7e619d23b70aca0a985b8d05af47c12",
-        "transfer": "pending"
+        "transfer": "verified"
       }
     },
     {
@@ -360,7 +360,7 @@
         "decision": "author_approved_visual_reference",
         "expected_path": "references/UG-P01-r02.webp",
         "sha256": "b7d9ae0fadfaf6b47bb199d621cb0100ff761cfd480bb43c37f41f92986bd700",
-        "transfer": "pending"
+        "transfer": "verified"
       }
     },
     {
@@ -379,7 +379,7 @@
         "decision": "author_approved_visual_reference",
         "expected_path": "references/UG-P02-r02.webp",
         "sha256": "1716fb6de0ce5b7c705bbe1455e871526b7425fb33b8c51fa473408e9e95eb62",
-        "transfer": "pending"
+        "transfer": "verified"
       }
     },
     {
