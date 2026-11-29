@@ -1,5 +1,5 @@
 {
-  "version": "0.4",
+  "version": "0.5",
   "status": "proposal",
   "locations": [
     {
@@ -17,7 +17,7 @@
         "PR-04",
         "PR-09"
       ],
-      "canon": "大断裂両岸に石造の街、複数層の橋。地上の自然光と日常の往来。 南北の大断裂、東西両岸市街と複数の石造アーチ橋、西から来る大河の南流（別の河口港・海へ）と断裂への滝、北へ続き南で閉じる断裂を世界正本に従い維持。西岸の旧市街・河港、東岸の工房街・摩天楼は作者承認の地方地図第一案。広域図の橋・塔は誇張した地図記号であり、実寸・視野・正確な配置は未決。 地表の裂け目幅約150m、東西各一基のHOME（地上乗降場）を基本配置。滝は主要街区北側寄り、昇降路・船の航行空間から離す。正確な座標・外形・機構は未決。 冬の年末の日常。",
+      "canon": "大断裂両岸に石造の街、複数層の橋。地上の自然光と日常の往来。 南北の大断裂、東西両岸市街と複数の石造アーチ橋、西から来る大河の南流（別の河口港・海へ）と断裂への滝、北へ続き南で閉じる断裂を世界正本に従い維持。西岸の旧市街・河港、東岸の工房街・摩天楼は作者承認の地方地図第一案。広域図の橋・塔は誇張した地図記号であり、実寸・視野・正確な配置は未決。 地表の裂け目幅約150m、東西各一基のHOME（地上乗降場）を基本配置。滝は主要街区北側寄り、昇降路・船の航行空間から離す。正確な座標・実寸・機構詳細は未決。HOMEの採用造形は地下交通美術設定参照。 冬の年末の日常。",
       "proposed_visual_locks": "既存昼夜対の街路・手すり・対岸とアーチ橋の配置を基に同一のランドマークを固定。石灰色・黄土の石、鈍い赤褐色の布、木・鉄。屋根形状は既存参照に基づく。 001/016の基準構図は西岸の旧市街側から東岸へ斜めに望む案を優先。石造アーチ橋は両岸に接続し、遠景には東岸の摩天楼を識別可能なシルエットで置く案。塔の正確な高さ・様式・位置は未決。滝と河港は同じ地理に属するが実際の視野に入る場合のみ。広域図を一枚の風景に詰め込まない。 冬の日中。屋外の街灯は消灯し、必要な室内・日陰の作業灯のみ。厚手の外套、帰郷客、荷造り・店じまい、冬の淡い日差し。積雪・祭礼は未承認。 西HOME乗降場を街路の中景候補、東HOMEは視野に入る場合のみ。地上から地下全貌を見せない。",
       "mutable": "時刻、影、店の営業、荷造り、通行人は可変。001と016の画角を可能なら固定、帰還時刻に応じる。027は同じ材質の別視点。",
       "unknown": "地上の港の位置、積雪、実在する紋章の新設、建物の正確な寸法は決めない。 海を市街の直下に描かない。川の全量を断裂へ落とさない。地上の日常的な魔導船飛行、地上河港と地下PORTの同高度化、伽藍の塔を地上の高塔とする描写を禁止。地図の正確な縮尺・橋数・街区境界・塔の詳細・地下水系を確定しない。",
@@ -119,10 +119,10 @@
         "PR-10",
         "PR-11"
       ],
-      "canon": "HOME=東西各一基の大昇降機。ターミナル=AREA1の地上接続部の局所活動圏。地表0m→広場層-150m→PORT層-200m→GATE層-265m→別の下行昇降機でNODE:GATE -345m。局所空洞最大幅約500m・南北約900m（AREA全体ではない）。東西TREEが岩壁から板状床版を伸ばし一部結合、中央最大結合部が広場。浮羽は床版の上、浮遊魔法を効率化する回転翼で推進・空力揚力ではない。全面床にしない。 中央広場にROUTE ZERO記念碑。PORTは浮いた係留船・倉庫・修理工房・横穴航路。GATE層は待機・通過階、R3/R7共通端点は下行後のNODE:GATE。",
-      "proposed_visual_locks": "地上HOMEはLOC-01と形状共有。岩壁側に店舗・作業場、開放側に通路・手すり。板状床版の枝、部分結合、上方の浮羽、下層の開放空域。003=下降、023=到着直前の全景、024=中央広場の歩行者目線、004=下行後の徒歩入口。自然光と作業灯、交通・物流・探索特化。現代駅意匠や観光市場にしない。",
+      "canon": "HOME=東西各一基の大昇降機。ターミナル=AREA1の地上接続部の局所活動圏。地表0m→広場層-150m→PORT層-200m→GATE層-265m→別の下行昇降機でNODE:GATE -345m。局所空洞最大幅約500m・南北約900m（AREA全体ではない）。東西TREEが岩壁から板状床版を伸ばし一部結合、中央最大結合部が広場。浮羽は床版の上、直線翼縦軸型で浮遊魔法を効率化する回転翼で推進・空力揚力ではない。全面床にしない。 中央広場にROUTE ZERO記念碑。PORTは浮いた係留船・倉庫・修理工房・横穴航路。GATE層は待機・通過階、R3/R7共通端点は下行後のNODE:GATE。",
+      "proposed_visual_locks": "地上HOMEはLOC-01と形状共有。岩壁側に店舗・作業場、開放側に通路・手すり。板状床版の枝、部分結合、上方の浮羽、下層の開放空域。003=下降、023=到着直前の全景、024=中央広場の歩行者目線、004=下行後の徒歩入口。自然光と作業灯、交通・物流・探索特化。現代駅意匠や観光市場にしない。 採用済みHOME/浮羽/A・B・C船型は地下交通美術設定参照。浮羽を備えたTREEは空洞側へ大胆に張り出す。023は空洞の広さと多数の船の往来の二重の驚き、近中遠の船影・空隙・人尺度を優先。",
       "mutable": "人流・荷役・帰郷客・出航待ち、係留船・照明。PORTは視野内の遠景でよく立寄り不要。",
-      "unknown": "HOME座標・駆動、浮羽数/速度/支持詳細、船の隙間・船型・横穴数・地上台帳XY変換は未決。Blender実寸検証は作者指示で省略。地上河港と地下PORT、GATE層とNODE:GATEを混同しない。滝は交通設備から離す。ROUTE ZEROは記念碑で現役ROUTEや測量原点ではない。",
+      "unknown": "HOME座標・機関詳細、浮羽数/速度/支持詳細、船の隙間・実寸・航行数・横穴数・地上台帳XY変換は未決。Blender実寸検証は作者指示で省略。地上河港と地下PORT、GATE層とNODE:GATEを混同しない。滝は交通設備から離す。ROUTE ZEROは記念碑で現役ROUTEや測量原点ではない。",
       "references": [
         "assets/ruosuen-walk-labyrinth-panorama-20261117.webp",
         "world/02_マナ・魔石・迷宮と社会.md",
@@ -130,11 +130,19 @@
         "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md",
         "notes/maps/ruosuen-regional-map-20261122-v1.webp",
         "world/underground/terminal-geography.md",
-        "dm/episode-01/terminal-art-handoff.md"
+        "dm/episode-01/terminal-art-handoff.md",
+        "dm/episode-01/stills/underground-transport-bible.md"
       ],
       "sheet": "正本の概念断面・平面図で高さと視点確認（Blenderなし）。東西HOME、板状床版、上方の浮羽、中央広場、PORT空域、GATE層と下行機・NODE:GATEの形状と人尺度。",
       "status": "planned",
-      "approved_reference": null
+      "approved_reference": null,
+      "working_reference": {
+        "id": "UG-01-r01",
+        "decision": "geography_reference_only",
+        "expected_path": "references/UG-01-r01.webp",
+        "sha256": "7a683f8a0c724417bd697dd303e13224d7e619d23b70aca0a985b8d05af47c12",
+        "transfer": "verified"
+      }
     },
     {
       "id": "LOC-06",
@@ -339,26 +347,40 @@
     {
       "id": "PR-09",
       "name": "昇降機の可視部",
-      "proposed_visual_locks": "東西HOME地上乗降場と広場層接続の共通意匠。下行昇降機は別設備。駆動機構は隠す。",
+      "proposed_visual_locks": "東西HOMEの共通意匠、木・金属の昇降床、案内軌条、吊索・釣合錘・固定巻上機。低純度魔石をシャベル投入する専任機関士。乗客視点では機関室が視野内にある場合のみ。下行昇降機は別設備。",
       "mutable": "位置、乗客、荷",
       "locations": [
         "LOC-01",
         "LOC-05"
       ],
-      "status": "planned",
-      "approved_reference": null
+      "status": "reference-ready-local",
+      "approved_reference": null,
+      "working_reference": {
+        "id": "UG-P01-r02",
+        "decision": "author_approved_visual_reference",
+        "expected_path": "references/UG-P01-r02.webp",
+        "sha256": "b7d9ae0fadfaf6b47bb199d621cb0100ff761cfd480bb43c37f41f92986bd700",
+        "transfer": "verified"
+      }
     },
     {
       "id": "PR-10",
       "name": "地下の足場・道標・補助灯",
-      "proposed_visual_locks": "岩壁からの板状床版・TREE部分結合・細い連絡橋・上方の浮羽・補助灯。浮羽は浮遊魔法の効率化、床下に付けない。",
+      "proposed_visual_locks": "岩壁から大きく張り出す板状床版・TREE部分結合・細い連絡橋・上方の直線翼縦軸型浮羽・補助灯。浮羽は浮遊魔法の効率化、床下に付けない。",
       "mutable": "配置は台帳と視野に従う",
       "locations": [
         "LOC-05",
         "LOC-06"
       ],
-      "status": "planned",
-      "approved_reference": null
+      "status": "reference-ready-local",
+      "approved_reference": null,
+      "working_reference": {
+        "id": "UG-P02-r02",
+        "decision": "author_approved_visual_reference",
+        "expected_path": "references/UG-P02-r02.webp",
+        "sha256": "1716fb6de0ce5b7c705bbe1455e871526b7425fb33b8c51fa473408e9e95eb62",
+        "transfer": "verified"
+      }
     },
     {
       "id": "PR-11",

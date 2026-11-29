@@ -105,7 +105,14 @@
   "verification": {
     "author_audition": "approved",
     "human_table_test": "pending",
-    "remote_raw_sha256": "pending",
-    "transfer_method": "Git Blob API, exact binary parts; no re-encoding"
+    "remote_raw_sha256": "partial_verified",
+    "transfer_method": "Git Blob API, exact binary parts; no re-encoding",
+    "remote_blob_sha1_and_size": "verified_all_six",
+    "remote_raw_sha256_verified_paths": [
+      "audio/A_upright_4min.mp3.part03",
+      "audio/A_upright.mid",
+      "source/quiet_road_R17A_reproduction_sources.zip"
+    ],
+    "remote_raw_sha256_note": "2026-11-29: GitHubから再取得したpart03、MIDI、ソースZIPのSHA-256一致。part00〜02は接続の大容量取得制限で生バイト再取得不可。全6点のリモートBlob SHA-1・サイズは台帳一致。連結MP3の独立SHA-256検証は未完。"
   }
 }
