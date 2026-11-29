@@ -1,11 +1,11 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "date": "2026-11-29",
   "destination": "dm/episode-01/stills/references",
   "format": "WebP quality 85; original dimensions",
   "original_total_bytes": 96058659,
   "derived_total_bytes": 11404150,
-  "status": "partially_remote_verified",
+  "status": "remote_verified",
   "assets": [
     {
       "id": "LOC-01-r01",
@@ -13,7 +13,12 @@
       "bytes": 298832,
       "sha256": "287a89b003c08b8bae30eaa63ac45d4ec335c77007f6d1581c89aee7c7a14b21",
       "creative_status": "historical_draft",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 2883460,
+      "original_sha256": "15f0503050db8fbd9d2d8cdedbf728fd21d45b4e3e14794f6781909cf8473e01",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "54b179808c0528790fb14953230e682b44339418"
     },
     {
       "id": "LOC-01-r02",
@@ -21,7 +26,12 @@
       "bytes": 425212,
       "sha256": "b30060ebf2c9cdccdacff9f2d73f83fe7f26adcfddc17c619c377106c4770e67",
       "creative_status": "historical_draft",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 3246174,
+      "original_sha256": "a99153e1b22c4d91d2b4af76604256dfca57dd47e97fad0bc35644efd9bfaa1e",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "c7f46ff2fc0dcd46d1d3122697d7d7dae1bedf2c"
     },
     {
       "id": "LOC-01-r03",
@@ -29,7 +39,12 @@
       "bytes": 461604,
       "sha256": "1ce8b0708d47874c72b9526d340d8f4d418195631091e95999aef340b6bd3ad6",
       "creative_status": "historical_draft",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 3509470,
+      "original_sha256": "82d233d003d5a97f5517cb6fce6b3e93eb06e044f21dcb09b8106825f7ed1e76",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "38fe8478fb786afbe0bde92518051c30359afcb7"
     },
     {
       "id": "LOC-01-r04",
@@ -37,7 +52,12 @@
       "bytes": 428234,
       "sha256": "372771cbacbff3852d110c7ee85430de6a4d118561564a7772b0437d5392e5df",
       "creative_status": "current_draft",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 3346407,
+      "original_sha256": "175d60d239e9b66b3ad529c6ed4f6ac76ae5a08c9e125df2f48e7114a5804228",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "5139c3a4ec626046150725fbf08f0a7ee20e5733"
     },
     {
       "id": "E01-ST-001-draft",
@@ -45,7 +65,12 @@
       "bytes": 397076,
       "sha256": "5c8d9b7283bb05361dff2b11cbdc0e29443e9b773987921fbd8a3744e5a3cff9",
       "creative_status": "historical_draft",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 3244158,
+      "original_sha256": "113d03a81325e385ebb1a2de8e445e8b322a8d5dabb1763e3692877aa9414fa7",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "acab8a5ee0e894083384e5afa484b391d6f57c2c"
     },
     {
       "id": "RACE-01-r01",
@@ -53,7 +78,12 @@
       "bytes": 238588,
       "sha256": "6f4df76ca90501bca1dee709786c52db08da8347548398bff4d9e896583d9078",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 2823419,
+      "original_sha256": "c6d6f8b748a58d5bced7839ee86961f52f064f205c0e898969bef474bf7d340f",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "803e98cda7d8f5bbef0567361cbd1bef00a0ecd7"
     },
     {
       "id": "RACE-02-r01",
@@ -61,7 +91,12 @@
       "bytes": 229770,
       "sha256": "79f2fc9289d3748da980517a4e7d3ab92621257ef6bfc6b5f68a4aaa14a6810f",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 2723256,
+      "original_sha256": "4d2af76efadfc9c8091522511e57ab2bb5f6ae9910218521cf28de369af9712b",
+      "width": 1671,
+      "height": 941,
+      "git_blob_sha": "a19b023cab3732ab8ab680b0de9231f85ea8db8a"
     },
     {
       "id": "RACE-03-r01",
@@ -69,7 +104,12 @@
       "bytes": 218972,
       "sha256": "b07df5c2738001c4808a61c1b839a04a33e10e354ef0613758e3ffc96541a1c1",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 2643097,
+      "original_sha256": "518e3cf99590d73b64a1aad05bfc290cfbf58d328f86b3caf4d9781864ec3ad8",
+      "width": 1671,
+      "height": 941,
+      "git_blob_sha": "50662b8f59646326f13918a278982052972f222a"
     },
     {
       "id": "RACE-04-r01",
@@ -77,7 +117,12 @@
       "bytes": 224320,
       "sha256": "f792abd651cb2e6632ffe2de5dacb184af58b1d7a757d3eea896310f30a55440",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 2637025,
+      "original_sha256": "667755748f467dd22fc033713a61d981d906b469cd1f2904ef44b95012e647e5",
+      "width": 1671,
+      "height": 941,
+      "git_blob_sha": "f8324b2de83c62d2af11aaa6cac004444743eff8"
     },
     {
       "id": "RACE-05-r01",
@@ -85,7 +130,12 @@
       "bytes": 245470,
       "sha256": "6fc74adffcdf6abcaa310380626affce8918d89bf7d59e77c333e614b4779f57",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 2709149,
+      "original_sha256": "7607c0be304115635294c720d44ecc16b35580de0192879f88916ac93d478d6a",
+      "width": 1670,
+      "height": 941,
+      "git_blob_sha": "09483f90a55f8272911906b7630b8b278c338a06"
     },
     {
       "id": "COST-01-r01",
@@ -93,7 +143,12 @@
       "bytes": 268764,
       "sha256": "37c31af9e6a26f813caece2881dd87488f0d2817367bde00c50d88be0f5a8544",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 2858889,
+      "original_sha256": "0a6ad2535e6c443d3d64afb7aef87263ee5023d66d1401125d4d4843ebf05ec0",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "a2976ee73e2c2ed6e213b6013daabc373e24ec94"
     },
     {
       "id": "JOB-01-r01",
@@ -101,7 +156,12 @@
       "bytes": 299096,
       "sha256": "e89b0ed0cb4d4489ff0ffc95291c6a2c3c78509d9202351a9793574c5f4bc0ac",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 2872833,
+      "original_sha256": "8a0331246fa2fa95ac04e71a64f5efc62c21352a54cb97c471fca646d048bebd",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "0e4532e37bd1df19bf9eaf89dce6e36932ab49c9"
     },
     {
       "id": "JOB-02-r01",
@@ -109,7 +169,12 @@
       "bytes": 297880,
       "sha256": "8222c14965990262ef853d2f465eb24ada359643c918858b9025fab382536617",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 2883212,
+      "original_sha256": "ccadd50a4e6ff73315fcf353bd9c6a0345adeb3604aa1ddc9276c44d280ae396",
+      "width": 1671,
+      "height": 941,
+      "git_blob_sha": "757bc7ab9b0f3de7e5749f7de8d76a640f64dbe3"
     },
     {
       "id": "JOB-03-r01",
@@ -117,7 +182,12 @@
       "bytes": 307448,
       "sha256": "fd51541f5bdbdb41c1a33c2e29363ba4bbd9edb64ddfde765963ea8ed2978933",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 2888666,
+      "original_sha256": "d2416d92694b41b02b5a5cc8c2bb906672bfd28d44c6070213602c340fa19324",
+      "width": 1671,
+      "height": 941,
+      "git_blob_sha": "abc33b1b2c17faeaedf32fce692b278d82fc8c98"
     },
     {
       "id": "JOB-04-r01",
@@ -125,7 +195,12 @@
       "bytes": 303024,
       "sha256": "da2d121dc70eadc406391180d812ddc727c35ec05781e5f776632fc4e470b3aa",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 2870462,
+      "original_sha256": "1c6bf80f23abe59a5ba90c80c954041ab76bd41db1717055233d409c3fcaac3b",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "cce044b9fb2a852ad9ee40d42b49f19357b272dc"
     },
     {
       "id": "JOB-05-r01",
@@ -133,7 +208,12 @@
       "bytes": 332932,
       "sha256": "b8428fb0afc81b60d752b1c563161f11c4cdcf4f3f3024be38d7b5768d028277",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 3012113,
+      "original_sha256": "a6708616cb10faec08c6ca9378b306e1898a99330822507fe517e38931562b4f",
+      "width": 1671,
+      "height": 941,
+      "git_blob_sha": "5030b85d50cb1c6fcf8420625c0351d3e982f6bf"
     },
     {
       "id": "JOB-06-r01",
@@ -141,7 +221,12 @@
       "bytes": 328686,
       "sha256": "01e9264f0d0d67fd581af8a71d4abaa844401f54a92abbbb3ff61f9b2216251a",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 2959468,
+      "original_sha256": "d2bd6f24e83007f6162e6aa34d167439d34a9b5b8b00885a113081a85c1f0882",
+      "width": 1670,
+      "height": 941,
+      "git_blob_sha": "9c277effd0e95cf6a5020734fb104a8864ae0f7d"
     },
     {
       "id": "JOB-07-r01",
@@ -149,7 +234,12 @@
       "bytes": 320062,
       "sha256": "39bec6ba405fa8cee6ece0668136da58fbc22148939d73732d25c00f11e2b9c5",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 2932298,
+      "original_sha256": "d938680b1449a50012ff9845a931ca3f872042bb70b0d0264030d68084ef01a1",
+      "width": 1671,
+      "height": 941,
+      "git_blob_sha": "fdf4360a5883ea5071f756f3dfddf0ceb6d34085"
     },
     {
       "id": "JOB-08-r01",
@@ -157,7 +247,12 @@
       "bytes": 345962,
       "sha256": "4ac431dd239ce3e5d408417f63b1ecc858484844f4c77189555b062095d65785",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 2930481,
+      "original_sha256": "a72c2b7e4113ed99aa05528ea2e0fc0827e807f06989bf3c5993283e48df2587",
+      "width": 1670,
+      "height": 941,
+      "git_blob_sha": "72bb94a43040e900974aa56570da01aa10faee78"
     },
     {
       "id": "JOB-09-r01",
@@ -165,7 +260,12 @@
       "bytes": 373538,
       "sha256": "5c7780ac550ae69e95a22411583411ef3bb01cb9314f43ab22673eebf8faef96",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 3118515,
+      "original_sha256": "7bd90816861863ceab26c1f91041061d7e71bbef75419145565b58cb299c2972",
+      "width": 1671,
+      "height": 941,
+      "git_blob_sha": "68f1eac4e4b6a32d1011cc04611d66c422330d42"
     },
     {
       "id": "COST-03-r01",
@@ -173,7 +273,12 @@
       "bytes": 413430,
       "sha256": "1c167971bacafe16dbe452d1b2801735465c9beb8f36a8a4192420568e1fa03d",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 3246082,
+      "original_sha256": "e4a3fa117115f3f71a8455fc4fce745fcbaaf66d2bc515d7c4f58dbc6c5f6b55",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "9ed2a604d8df763eed8aefaedf78dcb34ba89b96"
     },
     {
       "id": "RACE-07-r01",
@@ -181,7 +286,12 @@
       "bytes": 449238,
       "sha256": "7f60d895c60a15cc505c9398bfe99f6d5db971f65f04c438e00b42b491ca17ad",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 3327592,
+      "original_sha256": "42e444fa9287500d5ec278f51a65eec56ddfb31879ca30fff7bcaadabca66ee6",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "3fa55b01094fa359cdd96f5087f55bac59f7b79c"
     },
     {
       "id": "COST-04-r01",
@@ -189,7 +299,12 @@
       "bytes": 483298,
       "sha256": "617f4271cb583ef09190b12f110ad1d99ca8edecce987db4e414f4f2c52f839c",
       "creative_status": "working_reference",
-      "remote_status": "pending"
+      "remote_status": "verified",
+      "original_bytes": 3439148,
+      "original_sha256": "63be3072c10fb3da520db67bac64c3e0d398a5dcd8f732c5f4bfe16d38dc550e",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "4586cd30e81e3c294962b61c848ebf0e36fbee88"
     },
     {
       "id": "UG-01-r01",
