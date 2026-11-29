@@ -19,6 +19,12 @@ If the user is a player visiting the public portal, preparing a character, or as
 - The former extensive Notion world draft remains migration/reference material for items not yet transferred, NOT a second independently maintained canonical copy.
 - **CRITICAL**: This GitHub repo is PUBLIC; excluding a file from Pages navigation does NOT make it private. Author-approved fictional DM spoilers belong in `dm/**` (not player-facing). Never put personal data, credentials, or actually confidential information here; use a permission-controlled store for those. Do not add DM materials to SECTIONS, llms.txt, public article links or player-facing assets. Keep spoiler warnings in the root README and dm/README.md.
 
+## Current canon consistency (author/DM maintenance)
+
+- 第一話は [現行DM設計](dm/episode-01/README.md) と [制作タスク](dm/episode-01/production-tasks-v01.md)、映像は [現行制作入口](dm/episode-01/ending/current/README.md) から着手する。
+- 採用済みの担当稿を更新したときは、同じPRで上位README、関連の裁定・素材台帳、公開原稿（公開対象の場合のみ）の矛盾・旧リンクを確認する。旧版の文言を現行欄に追記し続けない。履歴は固定コミットまたは明示したアーカイブへ、現行本文は最新版だけを保つ。旧資料の採用記録・原本・未決事項を無断変更しない。
+- 未マージの提案をmainの採用設定としない。採用済み設計・マージ状態・実装済み・実卓検証済みは別。未決の仕様は作者判断に残す。
+
 ## Media assets (mandatory; author/DM maintenance)
 
 2026-11-29 作者指定：**画像を含むすべてのPRは、登録前に画像の軽量化を必ず行う。MP3も可能な範囲で圧縮する。** Applies to all new or replaced images and audio, including draft PRs.
