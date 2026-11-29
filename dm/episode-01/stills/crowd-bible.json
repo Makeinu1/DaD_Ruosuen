@@ -508,7 +508,22 @@
         "status": "planned",
         "approval": "pending",
         "reference": null,
-        "sha256": null
+        "sha256": null,
+        "creative_review": {
+          "date": "2026-11-29",
+          "revision": "r01",
+          "decision": "provisional_acceptance",
+          "author_words": "いいんじゃないかな。",
+          "usage": "荷役・船員・配達員の職業服参照。種族との組合せは固定しない。短丈・補強・防風・荷物の機能差を後続JOBへ引き継ぐ。",
+          "source": {
+            "filename": "JOB-01-r01.png",
+            "bytes": 2872833,
+            "width": 1672,
+            "height": 941,
+            "sha256": "8a0331246fa2fa95ac04e71a64f5efc62c21352a54cb97c471fca646d048bebd"
+          },
+          "transfer": "pending: local original verified; authenticated binary transfer not available"
+        }
       },
       {
         "id": "JOB-02",
