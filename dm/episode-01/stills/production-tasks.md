@@ -55,7 +55,7 @@ Notion登録済みSkillとGitHub内の既存Skillを照合。新規インスト�
 
 A01追加ゲート（作者指示・2026-11-28）：地方地図の採用画像・作図仕様・世界正本を実際に確認し、LOC-01の方位と都市ランドマークを照合。既存設定画r01は部品候補のみ。001/016の共通視点を決める前に都市地理の簡易配置を確認し、画角の妥当性を評価する。広域地図の記号を測量図扱いしない。
 
-A03追加ゲート（PR #69）：[ターミナル立体地理v0.4](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/world/underground/terminal-geography.md)、[美術引き継ぎ](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/dm/episode-01/terminal-art-handoff.md)を必須参照。023の表示順を65へ（003→023→024→004）。VIEW-04は023/024から見えるPORTの遠景とし、追加必須素材なし。LOC-01とLOC-05はPR-09共有。当時の造形承認待ちは後段A03設備設定で更新。広場・PORT・GATEの詳細は引き続き未決。世界正本・台帳座標は変更しない。
+A03追加ゲート（PR #69）：[ターミナル立体地理v0.5](../../../world/underground/terminal-geography.md)、[美術引き継ぎ](../terminal-art-handoff.md)、[地下交通美術設定](underground-transport-bible.md)を必須参照。023の表示順を65へ（003→023→024→004）。VIEW-04は023/024から見えるPORTの遠景とし、追加必須素材なし。LOC-01とLOC-05はPR-09共有。当時の造形承認待ちは後段A03設備設定で更新。広場・PORT・GATEの詳細は引き続き未決。世界正本・台帳座標は変更しない。
 
 A11追加：2026-11-29作者了承。[種族・群衆バイブル](crowd-bible.md)とJSONを参照。種族の見た目は設定画で順次承認。群衆を描くA01/A02/A03/A04では該当RACEを参照しQG3で人物識別を確認。原画は従来27枠のまま。世界整合待ちのSP-25/26は描かない。既存Skill character-location-prop-bible、style-cinematography-director、prompt-iteration-and-diagnosticsを使用。
 
