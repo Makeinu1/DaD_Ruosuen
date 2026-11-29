@@ -845,7 +845,22 @@
         "status": "planned",
         "approval": "pending",
         "reference": null,
-        "sha256": null
+        "sha256": null,
+        "creative_review": {
+          "date": "2026-11-29",
+          "revision": "r01",
+          "decision": "provisional_acceptance",
+          "author_words": "うん、いいね。一旦これで行こうか",
+          "usage": "COST-02以降の服飾基準。職業別差分・種族対応は今後検証。",
+          "source": {
+            "filename": "COST-01-r01.png",
+            "bytes": 2858889,
+            "width": 1672,
+            "height": 941,
+            "sha256": "0a6ad2535e6c443d3d64afb7aef87263ee5023d66d1401125d4d4843ebf05ec0"
+          },
+          "transfer": "pending: local original verified; GitHub authenticated binary transfer not available"
+        }
       },
       {
         "id": "COST-02",
