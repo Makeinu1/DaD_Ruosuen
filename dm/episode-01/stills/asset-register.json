@@ -260,7 +260,7 @@
         "dm/episode-01/terminal-art-handoff.md",
         "dm/episode-01/stills/references/E01-ST-023-draft.webp"
       ],
-      "brief": "VIEW-02/03間：下降終盤または広場到着直前の全景。局所空洞最大幅約500m・南北約900m、TREEと部分結合の広場、下層PORT桟橋・係留船・開放空域を視野内で描く。上方の浮羽、自然光と人工灯。AREA1全体を局所空洞と同一視しない。地上船・湖の光柱なし。",
+      "brief": "VIEW-02/03間。西HOME下降終盤、広場到着前の視界の開放。003の狭さから、A自然のみ→B浮遊建築・中央広場→C魔導船・PORTの順に上から下へ見せる。A/Bは作者採用、Cは仮決定。各3:2原画を独立生成し、合成マスター9:16（目標2160×3840、各原画を2160×1440へ調整する場合は上下各240px重複）、16:9で8〜10秒程度の下向きスクロール、終端静止、DM任意再生・スキップ、ループなし。局所幅約500m・南北約900m、広場−150m、PORT−200m、GATE層−265m、NODE:GATE−345mの地理を維持。真の下降視差ではなく視線移動の演出。Aは自然のみ、人工物・船・人物・浮羽禁止。Bは張出TREE・中央広場・上置き直線翼縦軸三枚浮羽、空隙を主役。Cは青白い人工灯、上方からの自然光、A/B/C三系統の採用船型、浮いた係留と空中航路、水面なし。船と桟橋は空域を埋めない。合成・透視・接合・最終フレーム・実機未検証。Cの造形は仮採用で設定正本に変更なし。",
       "approval": "pending",
       "original": null,
       "projection": null,
@@ -272,7 +272,30 @@
         "PR-09",
         "PR-10",
         "PR-11"
-      ]
+      ],
+      "review": "reviews/023-scroll-20261130.md",
+      "component_manifest": "projection-manifest-023.json",
+      "components": [
+        {
+          "id": "E01-ST-023-A-r02",
+          "approval": "approved",
+          "path": "projection/E01-ST-023-A-r02.webp",
+          "sha256": "f8a8a9c440853f9a220663db822bb617f9560b82ee63fe34dd54652f9767427f"
+        },
+        {
+          "id": "E01-ST-023-B-r02",
+          "approval": "approved",
+          "path": "projection/E01-ST-023-B-r02.webp",
+          "sha256": "ab263a6c906609399b27e6e2394b166b17b4a87a3ae6b1b99433c6e9f9861c3a"
+        },
+        {
+          "id": "E01-ST-023-C-r06",
+          "approval": "provisional",
+          "path": "projection/E01-ST-023-C-r06.webp",
+          "sha256": "897a8b13584540cb6e847712378325000d18dd5f8d15caf1b4d8ccc2b7b96c00"
+        }
+      ],
+      "delivery": "scroll-master-pending"
     },
     {
       "id": "E01-ST-024",
