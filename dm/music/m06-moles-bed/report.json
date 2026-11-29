@@ -1,0 +1,80 @@
+{
+  "source": "S13_Natural_Tone_loop.wav",
+  "source_sha256": "dae20dab60794abb0bc45d256744fb1b2b6eaf63f2e598ac9f40fd4efdd33d9b",
+  "midi_sha256": "1440be578ca4344c15db6139fcf9e8daf3cea5eba9c28cda5c16dc79172c8ba7",
+  "midi_unchanged": true,
+  "listening": {
+    "samples": 2646000,
+    "seconds": 60.0,
+    "lufs": -19.6,
+    "lra_lu": 4.2,
+    "true_peak_dbtp": -3.7,
+    "clip_samples": 0,
+    "seam_delta": 9.119510650634766e-05,
+    "adjacent_diff_p95": 0.020969867706298828,
+    "speech_band_rms_dbfs": -28.90012848963728,
+    "mono_loss_db": -0.1439415505036295
+  },
+  "table": {
+    "samples": 2646000,
+    "seconds": 60.0,
+    "lufs": -26.0,
+    "lra_lu": 3.5,
+    "true_peak_dbtp": -10.3,
+    "clip_samples": 0,
+    "seam_delta": 3.921985626220703e-05,
+    "adjacent_diff_p95": 0.008901119232177734,
+    "speech_band_rms_dbfs": -36.51830180441077,
+    "mono_loss_db": -0.13873941051635824
+  },
+  "table_eq": {
+    "1800_hz_db": -2.2,
+    "3500_hz_db": -0.65
+  },
+  "repeat_checks": {
+    "Listening": {
+      "decoded_samples": 26460000,
+      "decoded_seconds": 600.0,
+      "max_seam_delta": 0.00021522128372453153,
+      "seam_deltas": [
+        6.497875438071787e-05,
+        0.0001257942058146,
+        0.00019309893832542002,
+        7.219155668281019e-05,
+        6.854027742519975e-05,
+        0.00012577776215039194,
+        0.00021522128372453153,
+        0.00013931229477748275,
+        6.497875438071787e-05
+      ],
+      "clip_samples": 0
+    },
+    "Table": {
+      "decoded_samples": 26460000,
+      "decoded_seconds": 600.0,
+      "max_seam_delta": 0.00012433991651050746,
+      "seam_deltas": [
+        4.031736170873046e-05,
+        1.4084507711231709e-05,
+        0.00012433991651050746,
+        7.047096733003855e-05,
+        3.622221993282437e-05,
+        1.4112272765487432e-05,
+        4.5681954361498356e-05,
+        5.8060046285390854e-05,
+        4.031736170873046e-05
+      ],
+      "clip_samples": 0
+    }
+  },
+  "dialogue": {
+    "language": "English synthetic eSpeak; not Japanese or human speech",
+    "duration_each": 24,
+    "offset": 34.285714285714285,
+    "voice_lufs": -18.00000001036766,
+    "shared_gain_db": -0.15675970219171134,
+    "peak_dbfs_A": -0.2645650584840801,
+    "peak_dbfs_B": -1.421720811591004,
+    "audition": "pending"
+  }
+}

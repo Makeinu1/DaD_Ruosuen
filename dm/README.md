@@ -9,6 +9,8 @@
 
 ## 現在の資料
 
+- [ルオスエン音楽制作台帳](music/README.md)：モグラの寝床S14・制作振り返り・音楽制作エンジンv1.0計画。
+
 - [第一話エンディング制作記録](episode-01/ending/README.md)：演出・設定・採用履歴・次工程
 - [空雪花の設定](episode-01/ending/flower.md)：現在値と旧案の区別
 - [原画台帳](episode-01/ending/art-manifest.md)：生成ID・採否・利用区分
