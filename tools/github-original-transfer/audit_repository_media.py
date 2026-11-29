@@ -57,8 +57,9 @@ def require_sha(field: str, value: str, regex: re.Pattern) -> None:
         raise AuditError('Invalid ' + field)
 
 
-def audit(root: Path, manifest_path: Path) -> dict:
+def audit(root: Path, manifest_path: Path, variant_root: Path | None = None) -> dict:
     root = root.resolve()
+    variant_root = variant_root.resolve() if variant_root is not None else root
     manifest_path = manifest_path.resolve()
     if not manifest_path.is_relative_to(root):
         raise AuditError('Manifest is outside repo')
@@ -72,11 +73,11 @@ def audit(root: Path, manifest_path: Path) -> dict:
     seen = set()
     records = []
 
-    def register(value: str, kind: str, *, expected_sha256=None, expected_size=None, expected_blob=None, compare_path=None):
+    def register(value: str, kind: str, *, expected_sha256=None, expected_size=None, expected_blob=None, compare_path=None, source_root=None):
         if not value.lower().endswith('.png') or value in seen:
             raise AuditError('Duplicate or non-PNG path: ' + value)
         seen.add(value)
-        info = digests(safe_file(root, value))
+        info = digests(safe_file(source_root or root, value))
         if expected_size is not None and (type(expected_size) is not int or info['size'] != expected_size):
             raise AuditError('Byte count mismatch: ' + value)
         if expected_sha256 is not None:
@@ -108,8 +109,8 @@ def audit(root: Path, manifest_path: Path) -> dict:
     # Validate the directory path without requiring it to be a file.
     if var_dir.startswith('/') or '\\' in var_dir or any(p in ('', '..') for p in var_dir.rstrip('/').split('/')):
         raise AuditError('Unsafe variants directory')
-    var_path = (root / var_dir).resolve()
-    if not var_path.is_relative_to(root) or not var_path.is_dir():
+    var_path = (variant_root / var_dir).resolve()
+    if not var_path.is_relative_to(variant_root) or not var_path.is_dir():
         raise AuditError('Missing or unsafe variants directory')
     candidate_files = sorted(p for p in var_path.rglob('*') if p.is_file())
     if any(p.suffix.lower() != '.png' or p.is_symlink() for p in candidate_files):
@@ -118,7 +119,7 @@ def audit(root: Path, manifest_path: Path) -> dict:
     if type(expected_count) is not int or len(candidate_files) != expected_count:
         raise AuditError(f'Variant count differs: actual={len(candidate_files)} expected={expected_count}')
     for path in candidate_files:
-        register(path.relative_to(root).as_posix(), 'variant_unanchored')
+        register(path.relative_to(variant_root).as_posix(), 'variant_unanchored', source_root=variant_root)
 
     old_entries = legacy.get('archive_copies')
     if not isinstance(old_entries, list) or len(old_entries) != 2:
@@ -131,7 +132,7 @@ def audit(root: Path, manifest_path: Path) -> dict:
     if len(records) != 45:
         raise AuditError(f'Expected 45 original PNG entries, got {len(records)}')
     return {'schema_version': 1, 'result': 'PASS',
-            'scope': 'committed checkout bytes (downloaded by GitHub Actions checkout)',
+            'scope': 'current checkout originals and explicitly pinned historical variant bytes' if variant_root != root else 'committed checkout bytes (downloaded by GitHub Actions checkout)',
             'checks': {'total_png': len(records), 'selected_candidate_sha256_anchored': len(images),
                        'variants_hashed_without_source_sha256': len(candidate_files), 'legacy_archive_blob_and_source_identical': 2},
             'limitations': [
@@ -147,9 +148,10 @@ def main(argv=None) -> int:
     parser.add_argument('--repo-root', type=Path, default=Path('.'))
     parser.add_argument('--manifest', type=Path, required=True)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--variant-root', type=Path, help='Pinned source snapshot for historical variants only')
     args = parser.parse_args(argv)
     try:
-        result = audit(args.repo_root, (args.repo_root / args.manifest))
+        result = audit(args.repo_root, (args.repo_root / args.manifest), args.variant_root)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
