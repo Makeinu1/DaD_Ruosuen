@@ -112,7 +112,9 @@
     "human_table_test": "pending",
     "midi_roundtrip": "verified_at_generation",
     "remote_blob_sha1": "verified_on_creation_all_seven",
-    "remote_tree_and_raw": "pending_at_initial_commit",
-    "lossless_regeneration": "not independently tested"
+    "remote_tree_and_raw": "verified_all_seven",
+    "lossless_regeneration": "not independently tested",
+    "remote_verification_method": "2026-11-29: branch tree/contents listing path, byte size and Git Blob SHA-1 matched all 7; independent GitHub file fetch (base64) compared byte-for-byte to local exported packets for every file. Ordered audio parts match source slices, full MP3 identity follows.",
+    "verified_commit": "da612009486bac0c864cc0e5d6bb3497cf4b1d2e"
   }
 }
