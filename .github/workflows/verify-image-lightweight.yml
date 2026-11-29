@@ -1,0 +1,23 @@
+name: Verify image lightweight snapshot
+on:
+  pull_request:
+    paths:
+      - 'dm/media-lightweight-20261129.json'
+      - 'tools/media-optimize/verify_report.py'
+      - '.github/workflows/verify-image-lightweight.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'dm/media-lightweight-20261129.json'
+      - 'tools/media-optimize/verify_report.py'
+      - '.github/workflows/verify-image-lightweight.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 tools/media-optimize/verify_report.py

@@ -108,7 +108,10 @@
     "source": "conversation original PNG (unmodified)",
     "github_directory": "dm/episode-01/ending/v8/keyframe-test/results/C11-C19-2026-11-21/variants/",
     "github_binary_status": "UPLOADED_VERIFIED_GIT_BLOB_SHA1_AND_SIZE",
-    "note": "all 34 trial originals checked against local Git blob SHA1 and byte size; duplicated selected image blobs intentionally retained as trial history"
+    "note": "all 34 trial originals checked against local Git blob SHA1 and byte size; duplicated selected image blobs intentionally retained as trial history",
+    "historical_original_commit": "41bd228884d883e49fa6f41899440822b1147649",
+    "historical_original_url": "https://github.com/Makeinu1/DaD_Ruosuen/tree/41bd228884d883e49fa6f41899440822b1147649/dm/episode-01/ending/v8/keyframe-test/results/C11-C19-2026-11-21/variants",
+    "lightweight_view_note": "2026-11-29: old comparison variants may be replaced with lightweight WebP in current tree; original PNGs remain byte-identical at pinned commit. See dm/media-lightweight-20261129.json for actual per-file status. Selected/candidate and Old originals remain unchanged; original verification still checks current selected/candidate/Old and pinned variants."
   },
   "legacy_C16": {
     "state": "Old",

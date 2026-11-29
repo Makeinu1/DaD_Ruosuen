@@ -24,12 +24,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Compute SHA-256 from checkout and compare Git blob SHA-1
         shell: bash
         run: |
+          # The historical variants are preserved in the exact pre-optimization commit.
+          mkdir -p "$RUNNER_TEMP/original-variants"
+          git archive 41bd228884d883e49fa6f41899440822b1147649 dm/episode-01/ending/v8/keyframe-test/results/C11-C19-2026-11-21/variants | tar -x -C "$RUNNER_TEMP/original-variants"
           python3 tools/github-original-transfer/audit_repository_media.py \
             --repo-root . \
             --manifest dm/episode-01/ending/v8/keyframe-test/results/C11-C19-2026-11-21/manifest.json \
+            --variant-root "$RUNNER_TEMP/original-variants" \
             --output original-media-audit.json
       - name: Verify 2026-11-22 user-uploaded six original PNGs against SHA-256 manifest
         shell: bash
