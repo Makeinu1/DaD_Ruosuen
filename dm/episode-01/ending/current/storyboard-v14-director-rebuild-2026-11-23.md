@@ -304,7 +304,7 @@ v14.8を全編見直した問題点（感情への影響順）と、その対処
 
 ## 関連資料
 
-- [v13全編プリヴィズ（レビュー対象）](previs/v13-25shot-experiment/full70-preview-2026-11-23.md)
+- v13全編プリヴィズ（当時のレビュー対象）：全編レビュー資料の参照先は現行ツリーに存在しない。関連する[旧25カット設計案](previs/v13-25shot-experiment/25shot-cut-design-proposal-2026-11-22.md)を参照（現行制作基準ではない）。
 - [v12.5・19カット（旧現行）](storyboard-v12-5-19shot-ab-review-2026-11-22.md)／[v12.1監督レビュー](storyboard-v12-1-redraw-director-review-2026-11-22.md)／[25カット設計書（作者の見せ場判断）](previs/v13-25shot-experiment/25shot-cut-design-proposal-2026-11-22.md)
 - [鯨の設定集](../v8/whale-setting-current.md)／[空雪花FL-01 v0.9](../flower.md)
 - [感情ラインv9](../archive/2026-11-22-pre-v12/v8/emotion-line-v9.md)／[鯨の動線と花吹雪v10](../archive/2026-11-22-pre-v12/v8/whale-motion-v10.md)／[空間・月光の設定整理](../archive/2026-11-22-pre-v12/v8/cavern-moonlight-current.md)
