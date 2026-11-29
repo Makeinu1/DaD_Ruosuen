@@ -19,6 +19,16 @@ If the user is a player visiting the public portal, preparing a character, or as
 - The former extensive Notion world draft remains migration/reference material for items not yet transferred, NOT a second independently maintained canonical copy.
 - **CRITICAL**: This GitHub repo is PUBLIC; excluding a file from Pages navigation does NOT make it private. Author-approved fictional DM spoilers belong in `dm/**` (not player-facing). Never put personal data, credentials, or actually confidential information here; use a permission-controlled store for those. Do not add DM materials to SECTIONS, llms.txt, public article links or player-facing assets. Keep spoiler warnings in the root README and dm/README.md.
 
+## Media assets (mandatory; author/DM maintenance)
+
+2026-11-29 作者指定：**画像を含むすべてのPRは、登録前に画像の軽量化を必ず行う。MP3も可能な範囲で圧縮する。** Applies to all new or replaced images and audio, including draft PRs.
+
+- 画像：原則WebP（品質85を開始点とし用途に応じ調整）。投影・閲覧・印刷に必要な解像度・可読性・透過・色を維持する。PNG等が必要な場合も可逆最適化・適切な寸法で軽量化。既に最適化済みのファイルを不要に再圧縮しない。元画像は改変せず別途保全する。
+- MP3：試聴・卓上用は必要な聴感品質を満たす最小容量を目指し、可能ならWAV原本からVBRまたは128 kbps程度を比較試聴する。長尺の繰返し派生は再生成またはループ再生を優先し、不要な重複を登録しない。既存MP3からの再圧縮は劣化を確認し、採用音源を無断で置換しない。
+- 音楽の保全はPython・MIDI・楽譜・演奏／ミックス設定・依存音源の版、入手条件、ライセンス、ハッシュを優先。クリーン環境で再生成・検証できるまではソースだけで完全再現可能と断定しない。承認済みWAV/MP3や必要な中間資産は別途保全し、リポジトリへの原本格納が必要な場合は理由と保管先を台帳へ記録する。
+- PR本文に形式・寸法または尺/ビットレート・圧縮前後のbytes・削減率・画質／聴感確認・原本保全状況を記載。転送後は実ファイルの存在・サイズ・ハッシュを照合し、未検証は明示。[原本転送手順](tools/github-original-transfer/SKILL.md)を参照。
+- 未軽量化画像の新規追加・置換はマージしない。原本をGitHubへ登録する場合にも、閲覧用軽量版を用意し用途・原本の必要性を明示する。MP3を追加圧縮できない場合は理由を明記する。既存履歴の破壊的な書き換えや承認原本の削除は別途作者判断。
+
 ## Underground atlas (author/DM maintenance)
 
 - Before preparing or editing any underground scenario, read [the underground atlas v0.2](world/underground/README.md), [the world atlas](world/underground/atlas.json), [the DM supplement](dm/underground/README.md) and the related played-session records. Use the Institute's own NODE / SEGMENT / ROUTE / FACILITY registration identifiers; never invent a number, distance or connection to fill a gap. The named/schematic initial links are not navigable survey data.
