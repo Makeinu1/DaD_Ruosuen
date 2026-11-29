@@ -7,9 +7,9 @@
 - 作画ロック案：既存昼夜対の街路・手すり・対岸とアーチ橋の配置を基に同一のランドマークを固定。石灰色・黄土の石、鈍い赤褐色の布、木・鉄。屋根形状は既存参照に基づく。 001/016の基準構図は西岸の旧市街側から東岸へ斜めに望む案を優先。石造アーチ橋は両岸に接続し、遠景には東岸の摩天楼を識別可能なシルエットで置く案。塔の正確な高さ・様式・位置は未決。滝と河港は同じ地理に属するが実際の視野に入る場合のみ。広域図を一枚の風景に詰め込まない。 冬の日中。屋外の街灯は消灯し、必要な室内・日陰の作業灯のみ。厚手の外套、帰郷客、荷造り・店じまい、冬の淡い日差し。積雪・祭礼は未承認。 西HOME乗降場を街路の中景候補、東HOMEは視野に入る場合のみ。地上から地下全貌を見せない。
 - 可変：時刻、影、店の営業、荷造り、通行人は可変。001と016の画角を可能なら固定、帰還時刻に応じる。027は同じ材質の別視点。
 - 未決・禁止：地上の港の位置、積雪、実在する紋章の新設、建物の正確な寸法は決めない。 海を市街の直下に描かない。川の全量を断裂へ落とさない。地上の日常的な魔導船飛行、地上河港と地下PORTの同高度化、伽藍の塔を地上の高塔とする描写を禁止。地図の正確な縮尺・橋数・街区境界・塔の詳細・地下水系を確定しない。
-- 設定画の発注：街路の断面、欄干と橋、窓・屋根・石壁の材質、荷造り・通行人の尺度を一枚の設定資料で比較。 広域図から都市部の地理関係を抽出した簡易方位・視点検討図を先に作る（正確な地図の追加制作ではない）。LOC-01設定画r01は未承認、部品見本の候補に限定。 地上HOME可視部をLOC-05と共通化。
-- 参照：[assets/reuna-turn-10.webp](../../../assets/reuna-turn-10.webp)、[assets/ruosuen-street-night-oil.webp](../../../assets/ruosuen-street-night-oil.webp)、[assets/ruosuen-street-market-gouache.webp](../../../assets/ruosuen-street-market-gouache.webp)、[world/02_マナ・魔石・迷宮と社会.md](../../../world/02_マナ・魔石・迷宮と社会.md)、[notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md](../../../notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md)、[notes/maps/ruosuen-regional-map-20261122-v1.webp](../../../notes/maps/ruosuen-regional-map-20261122-v1.webp)、[world/underground/terminal-geography.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/world/underground/terminal-geography.md)、[dm/episode-01/terminal-art-handoff.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/dm/episode-01/terminal-art-handoff.md)
-- 状態：planned（未承認）
+- 設定画の発注：街路の断面、欄干と橋、窓・屋根・石壁の材質、荷造り・通行人の尺度を確認する。[LOC-01-r04](references/LOC-01-r04.webp)の地上HOME意匠と美術方向を採用参照とし、地上HOME可視部をLOC-05と共通化する。地理座標と001/016の投影原画は別途確認する。
+- 参照：[assets/reuna-turn-10.webp](../../../assets/reuna-turn-10.webp)、[assets/ruosuen-street-night-oil.webp](../../../assets/ruosuen-street-night-oil.webp)、[assets/ruosuen-street-market-gouache.webp](../../../assets/ruosuen-street-market-gouache.webp)、[world/02_マナ・魔石・迷宮と社会.md](../../../world/02_マナ・魔石・迷宮と社会.md)、[notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md](../../../notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md)、[notes/maps/ruosuen-regional-map-20261122-v1.webp](../../../notes/maps/ruosuen-regional-map-20261122-v1.webp)、[world/underground/terminal-geography.md](../../../world/underground/terminal-geography.md)、[dm/episode-01/terminal-art-handoff.md](../terminal-art-handoff.md)
+- 状態：地上HOMEの意匠と美術方向を作者採用。軽量設定画を登録・照合済み。
 
 ### LOC-02 モグラの寝床
 - 素材：E01-ST-002／部品：PR-02 / PR-05 / PR-06
@@ -48,7 +48,7 @@
 - 可変：人流・荷役・帰郷客・出航待ち、係留船・照明。PORTは視野内の遠景でよく立寄り不要。
 - 未決・禁止：HOME座標・機関詳細、浮羽数/速度/支持詳細、船の隙間・実寸・航行数・横穴数・地上台帳XY変換は未決。Blender実寸検証は作者指示で省略。地上河港と地下PORT、GATE層とNODE:GATEを混同しない。滝は交通設備から離す。ROUTE ZEROは記念碑で現役ROUTEや測量原点ではない。
 - 設定画の発注：正本の概念断面・平面図で高さと視点確認（Blenderなし）。東西HOME、板状床版、上方の浮羽、中央広場、PORT空域、GATE層と下行機・NODE:GATEの形状と人尺度。
-- 参照：[assets/ruosuen-walk-labyrinth-panorama-20261117.webp](../../../assets/ruosuen-walk-labyrinth-panorama-20261117.webp)、[world/02_マナ・魔石・迷宮と社会.md](../../../world/02_マナ・魔石・迷宮と社会.md)、[world/underground/README.md](../../../world/underground/README.md)、[notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md](../../../notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md)、[notes/maps/ruosuen-regional-map-20261122-v1.webp](../../../notes/maps/ruosuen-regional-map-20261122-v1.webp)、[world/underground/terminal-geography.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/world/underground/terminal-geography.md)、[dm/episode-01/terminal-art-handoff.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/dm/episode-01/terminal-art-handoff.md)
+- 参照：[assets/ruosuen-walk-labyrinth-panorama-20261117.webp](../../../assets/ruosuen-walk-labyrinth-panorama-20261117.webp)、[world/02_マナ・魔石・迷宮と社会.md](../../../world/02_マナ・魔石・迷宮と社会.md)、[world/underground/README.md](../../../world/underground/README.md)、[notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md](../../../notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md)、[notes/maps/ruosuen-regional-map-20261122-v1.webp](../../../notes/maps/ruosuen-regional-map-20261122-v1.webp)、[world/underground/terminal-geography.md](../../../world/underground/terminal-geography.md)、[dm/episode-01/terminal-art-handoff.md](../terminal-art-handoff.md)
 - 状態：planned（未承認）
 
 ### LOC-06 地下街道 R3/R65
@@ -104,7 +104,7 @@
 |PR-08|塔の研究・標本道具|棚・容器・研究机・書物の形。花の形態はFL-01のみ|閲覧・保管状態、開示条件|LOC-04|
 |PR-09|昇降機の可視部|東西HOMEの共通意匠、木・金属の昇降床、案内軌条、吊索・釣合錘・固定巻上機。低純度魔石をシャベル投入する専任機関士。乗客視点では機関室が視野内にある場合のみ。下行昇降機は別設備。|位置、乗客、荷|LOC-01 / LOC-05|
 |PR-10|地下の足場・道標・補助灯|岩壁から大きく張り出す板状床版・TREE部分結合・細い連絡橋・上方の直線翼縦軸型浮羽・補助灯。浮羽は浮遊魔法の効率化、床下に付けない。|配置は台帳と視野に従う|LOC-05 / LOC-06|
-|PR-11|GATEの閾|GATE層の待機場と中央下行昇降機、80m下のNODE:GATE徒歩入口を区別。R3/R7は下側。|通行者、光、見え方。門形式は作者承認待ち|LOC-05|
+|PR-11|GATEの閾|GATE層の待機場と中央下行昇降機、80m下のNODE:GATE徒歩入口を区別。R3/R7は下側。 下側NODE:GATEの青白い局所灯・淡い青緑の光苔・両側の歩行面・R7側の路外鉱山軌道を採用参照に合わせる。 [地下側採用画](references/A03-GATE-01-r01.webp)。|通行者、刻々の光、見え方。上側待機場と下行設備の詳細は未決。|LOC-05|
 |PR-12|街道路肩の光苔・光草|低く地表に沿うシルエット、控えめな発光の試作案。強烈なネオンや巨大結晶なし|密度、可視光。生態・照度は未確定|LOC-06|
 |PR-13|自然岩・岩柱|地域ごとの岩質、割れ目・重力方向。洞窟と湖は別ロック|水濡れ、影、視認。地質は確定しない|LOC-07 / LOC-08|
 |PR-14|空雪花 FL-01|FL-01 v0.9：乳白〜真珠色の尖った二重星形（外側の花弁状の萼5＋内側の真の花弁5）、金色粒状の花芯。閉蕾の外面は灰褐〜黒褐、葉は最新正本。若齢花は非発光・非散布。成熟S1の内花弁＋対応小果実だけが離脱し、果実だけ淡金白色微光。外萼は散布後も残る。|閉蕾/開花/採集。成熟群落と混同不可|LOC-08|
@@ -117,4 +117,4 @@
 承認時はID、版、実際の参照画像/パス、承認日、変更理由をJSONに登録。固定形状変更時は使用素材の再検査を行う。画像の新しい意匠は卓の美術上の採用であり、世界設定の公式化とは別。
 
 ## 2026-11-29 地下交通美術追加
-[地下交通美術設定 v0.2](underground-transport-bible.md)をLOC-05・PR-09/10の造形詳細・船型・参照画の基準として参照。HOME/浮羽/A・B・Cの作業参照7枚は作者了承、UG-01は地形のみ参考。参照8点はGitHubに登録・照合済み。023は空洞の広さと多数の船の往来を主役とする。投影原画の完成・採用ではない。
+[地下交通美術設定](underground-transport-bible.md)をLOC-05・PR-09/10/11の造形詳細・船型・参照画の基準として参照。HOME/浮羽/A・B・Cの作業参照7枚は作者了承、UG-01は地形のみ参考。参照8点はGitHubに登録・照合済み。023は空洞の広さと多数の船の往来を主役とする。投影原画の完成・採用ではない。

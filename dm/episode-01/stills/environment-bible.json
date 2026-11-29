@@ -29,11 +29,19 @@
         "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md",
         "notes/maps/ruosuen-regional-map-20261122-v1.webp",
         "world/underground/terminal-geography.md",
-        "dm/episode-01/terminal-art-handoff.md"
+        "dm/episode-01/terminal-art-handoff.md",
+        "dm/episode-01/stills/references/LOC-01-r04.webp"
       ],
-      "sheet": "街路の断面、欄干と橋、窓・屋根・石壁の材質、荷造り・通行人の尺度を一枚の設定資料で比較。 広域図から都市部の地理関係を抽出した簡易方位・視点検討図を先に作る（正確な地図の追加制作ではない）。LOC-01設定画r01は未承認、部品見本の候補に限定。 地上HOME可視部をLOC-05と共通化。",
-      "status": "planned",
-      "approved_reference": null
+      "sheet": "街路の断面、欄干と橋、窓・屋根・石壁の材質、荷造り・通行人の尺度を確認する。LOC-01-r04の地上HOME意匠と美術方向を採用参照とし、地上HOME可視部をLOC-05と共通化する。地理座標と001/016の投影原画は別途確認する。",
+      "status": "reference-ready-local",
+      "approved_reference": null,
+      "working_reference": {
+        "id": "LOC-01-r04",
+        "decision": "author_approved_visual_reference",
+        "expected_path": "references/LOC-01-r04.webp",
+        "sha256": "372771cbacbff3852d110c7ee85430de6a4d118561564a7772b0437d5392e5df",
+        "transfer": "verified"
+      }
     },
     {
       "id": "LOC-02",
@@ -387,13 +395,21 @@
     {
       "id": "PR-11",
       "name": "GATEの閾",
-      "proposed_visual_locks": "GATE層の待機場と中央下行昇降機、80m下のNODE:GATE徒歩入口を区別。R3/R7は下側。",
-      "mutable": "通行者、光、見え方。門形式は作者承認待ち",
+      "proposed_visual_locks": "GATE層の待機場と中央下行昇降機、80m下のNODE:GATE徒歩入口を区別。R3/R7は下側。 下側NODE:GATEの青白い局所灯・淡い青緑の光苔・両側の歩行面・R7側の路外鉱山軌道を採用参照に合わせる。",
+      "mutable": "通行者、刻々の光、見え方。上側待機場と下行設備の詳細は未決。",
       "locations": [
         "LOC-05"
       ],
-      "status": "planned",
-      "approved_reference": null
+      "status": "reference-ready-local",
+      "approved_reference": null,
+      "working_reference": {
+        "id": "A03-GATE-01-r01",
+        "decision": "author_approved_visual_reference",
+        "expected_path": "references/A03-GATE-01-r01.webp",
+        "sha256": "b562d6f31e10f4d4c9c3997839b256466d51c609f44ebf45d1b4a1cb75f4d8b1",
+        "transfer": "verified",
+        "scope": "地下側NODE:GATEの美術設定。上側待機場・投影原画は対象外。"
+      }
     },
     {
       "id": "PR-12",
