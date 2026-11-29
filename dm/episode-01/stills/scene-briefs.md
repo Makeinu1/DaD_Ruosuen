@@ -65,19 +65,19 @@
 - 合格条件：共通style・表示条件・上記ロックに適合し、前後の場面と対比または連続性が読める。未決の地理・設備は担当資料を優先。
 
 ## E01-ST-023 — ファーストライト大空洞
-- P0／new／planned／投影順 65／E01-08A-A03
+- P0／new／candidate／投影順 65／E01-08A-A03
 - 美術設定：LOC-05／PR-02、PR-09、PR-10、PR-11（[背景美術設定](environment-bible.md)）
 - 表示条件：HOME下降終盤〜広場到着で大空洞を視認した時
 - 作画指示：VIEW-02/03間：下降終盤または広場到着直前の全景。局所空洞最大幅約500m・南北約900m、TREEと部分結合の広場、下層PORT桟橋・係留船・開放空域を視野内で描く。上方の浮羽、自然光と人工灯。AREA1全体を局所空洞と同一視しない。地上船・湖の光柱なし。
-- 参照：[assets/ruosuen-walk-labyrinth-panorama-20261117.webp](../../../assets/ruosuen-walk-labyrinth-panorama-20261117.webp)、[world/underground/README.md](../../../world/underground/README.md)、[DESIGN.md](../../../DESIGN.md)、[world/02_マナ・魔石・迷宮と社会.md](../../../world/02_マナ・魔石・迷宮と社会.md)、[notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md](../../../notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md)、[notes/maps/ruosuen-regional-map-20261122-v1.webp](../../../notes/maps/ruosuen-regional-map-20261122-v1.webp)、[world/underground/terminal-geography.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/world/underground/terminal-geography.md)、[dm/episode-01/terminal-art-handoff.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/dm/episode-01/terminal-art-handoff.md)
+- 参照：[assets/ruosuen-walk-labyrinth-panorama-20261117.webp](../../../assets/ruosuen-walk-labyrinth-panorama-20261117.webp)、[world/underground/README.md](../../../world/underground/README.md)、[DESIGN.md](../../../DESIGN.md)、[world/02_マナ・魔石・迷宮と社会.md](../../../world/02_マナ・魔石・迷宮と社会.md)、[notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md](../../../notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md)、[notes/maps/ruosuen-regional-map-20261122-v1.webp](../../../notes/maps/ruosuen-regional-map-20261122-v1.webp)、[world/underground/terminal-geography.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/world/underground/terminal-geography.md)、[dm/episode-01/terminal-art-handoff.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/dm/episode-01/terminal-art-handoff.md)、[E01-ST-023-draft](references/E01-ST-023-draft.webp)
 - 合格条件：共通style・表示条件・上記ロックに適合し、前後の場面と対比または連続性が読める。未決の地理・設備は担当資料を優先。
 
 ## E01-ST-024 — ターミナル 活動圏
-- P1／new／planned／投影順 70／E01-08A-A03
+- P1／new／candidate／投影順 70／E01-08A-A03
 - 美術設定：LOC-05／PR-02、PR-09、PR-10、PR-11（[背景美術設定](environment-bible.md)）
 - 表示条件：広場層に降車して中央広場を視認した時
 - 作画指示：VIEW-03：広場層-150mの歩行者目線。中央最大結合部とROUTE ZERO記念碑。待ち合わせ、乗換、積荷整理、帰郷客・船員。岩壁側の補給店・食堂・酒場、開放側の通路。現代駅・観光市場・一般住宅にしない。刻字が見える場合だけ正確にROUTE ZERO（物理的刻字のみ）。PORTは遠景のみ、立寄り不要。
-- 参照：[world/02_マナ・魔石・迷宮と社会.md](../../../world/02_マナ・魔石・迷宮と社会.md)、[assets/ruosuen-walk-labyrinth-panorama-20261117.webp](../../../assets/ruosuen-walk-labyrinth-panorama-20261117.webp)、[world/underground/terminal-geography.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/world/underground/terminal-geography.md)、[dm/episode-01/terminal-art-handoff.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/dm/episode-01/terminal-art-handoff.md)
+- 参照：[world/02_マナ・魔石・迷宮と社会.md](../../../world/02_マナ・魔石・迷宮と社会.md)、[assets/ruosuen-walk-labyrinth-panorama-20261117.webp](../../../assets/ruosuen-walk-labyrinth-panorama-20261117.webp)、[world/underground/terminal-geography.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/world/underground/terminal-geography.md)、[dm/episode-01/terminal-art-handoff.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/dm/episode-01/terminal-art-handoff.md)、[E01-ST-024-draft](references/E01-ST-024-draft.webp)
 - 合格条件：共通style・表示条件・上記ロックに適合し、前後の場面と対比または連続性が読める。未決の地理・設備は担当資料を優先。
 
 ## E01-ST-004 — GATE 探索の出入口

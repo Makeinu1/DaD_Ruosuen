@@ -236,7 +236,7 @@
       "title": "ファーストライト大空洞",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "candidate",
       "task": "E01-08A-A03",
       "trigger": "HOME下降終盤〜広場到着で大空洞を視認した時",
       "references": [
@@ -247,7 +247,8 @@
         "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md",
         "notes/maps/ruosuen-regional-map-20261122-v1.webp",
         "world/underground/terminal-geography.md",
-        "dm/episode-01/terminal-art-handoff.md"
+        "dm/episode-01/terminal-art-handoff.md",
+        "dm/episode-01/stills/references/E01-ST-023-draft.webp"
       ],
       "brief": "VIEW-02/03間：下降終盤または広場到着直前の全景。局所空洞最大幅約500m・南北約900m、TREEと部分結合の広場、下層PORT桟橋・係留船・開放空域を視野内で描く。上方の浮羽、自然光と人工灯。AREA1全体を局所空洞と同一視しない。地上船・湖の光柱なし。",
       "approval": "pending",
@@ -269,14 +270,15 @@
       "title": "ターミナル 活動圏",
       "priority": "P1",
       "mode": "new",
-      "status": "planned",
+      "status": "candidate",
       "task": "E01-08A-A03",
       "trigger": "広場層に降車して中央広場を視認した時",
       "references": [
         "world/02_マナ・魔石・迷宮と社会.md",
         "assets/ruosuen-walk-labyrinth-panorama-20261117.webp",
         "world/underground/terminal-geography.md",
-        "dm/episode-01/terminal-art-handoff.md"
+        "dm/episode-01/terminal-art-handoff.md",
+        "dm/episode-01/stills/references/E01-ST-024-draft.webp"
       ],
       "brief": "VIEW-03：広場層-150mの歩行者目線。中央最大結合部とROUTE ZERO記念碑。待ち合わせ、乗換、積荷整理、帰郷客・船員。岩壁側の補給店・食堂・酒場、開放側の通路。現代駅・観光市場・一般住宅にしない。刻字が見える場合だけ正確にROUTE ZERO（物理的刻字のみ）。PORTは遠景のみ、立寄り不要。",
       "approval": "pending",

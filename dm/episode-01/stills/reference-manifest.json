@@ -1,10 +1,10 @@
 {
-  "version": "1.4",
+  "version": "1.5",
   "date": "2026-11-29",
   "destination": "dm/episode-01/stills/references",
   "format": "WebP quality 85; original dimensions",
-  "original_total_bytes": 100879340,
-  "derived_total_bytes": 11799626,
+  "original_total_bytes": 108534229,
+  "derived_total_bytes": 12358158,
   "status": "remote_verified",
   "assets": [
     {
@@ -435,6 +435,45 @@
       "width": 1672,
       "height": 941,
       "git_blob_sha": "32c14ed0c85afc4d2a26734f7d27d911b11621ba"
+    },
+    {
+      "id": "UG-TERMINAL-01-r01",
+      "path": "UG-TERMINAL-01-r01.webp",
+      "bytes": 150592,
+      "sha256": "8c543bf82bf5d28bea7a7191539491a866776f8438a4aae2a403b533730d4282",
+      "original_bytes": 2413699,
+      "original_sha256": "b14f0b61f75f329b21e4011c3e462c474b191a3b42dbfc3d5cdc87b8ad89e432",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "a0250b0e5ecf51b8cdbae7b0da85a7562e371f9e",
+      "creative_status": "current_draft",
+      "remote_status": "verified"
+    },
+    {
+      "id": "E01-ST-023-draft",
+      "path": "E01-ST-023-draft.webp",
+      "bytes": 157140,
+      "sha256": "4fbb214ac5b47b1bbd84d4ddbeec1e68693fa4cf12b03640df88256571e05652",
+      "original_bytes": 2493064,
+      "original_sha256": "3271511f8a9c544049bfc8299ece02f097bb26b9a4a7b7294150c997a4dc9a60",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "60453b84072686f923bbba856625d01e7a383126",
+      "creative_status": "current_draft",
+      "remote_status": "verified"
+    },
+    {
+      "id": "E01-ST-024-draft",
+      "path": "E01-ST-024-draft.webp",
+      "bytes": 250800,
+      "sha256": "edbccf87330853a508eddc84f328515e2c0b2af4c9189d8692c5de9a9f52eee9",
+      "original_bytes": 2748126,
+      "original_sha256": "b9783fff4b34bcf863b55fecb5e13476cfc8035509e448525508b7bfba61c14c",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "6336cf4001becac8ddda9569e8a04f8ce9db22c6",
+      "creative_status": "current_draft",
+      "remote_status": "verified"
     }
   ]
 }
