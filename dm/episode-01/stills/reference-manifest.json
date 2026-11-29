@@ -1,10 +1,10 @@
 {
-  "version": "1.2",
+  "version": "1.3",
   "date": "2026-11-29",
   "destination": "dm/episode-01/stills/references",
   "format": "WebP quality 85; original dimensions",
-  "original_total_bytes": 96058659,
-  "derived_total_bytes": 11404150,
+  "original_total_bytes": 98732653,
+  "derived_total_bytes": 11658420,
   "status": "remote_verified",
   "assets": [
     {
@@ -409,6 +409,19 @@
       "width": 1672,
       "height": 941,
       "git_blob_sha": "fd79af4addc445fd64b85553d23d9652ef7f2edb"
+    },
+    {
+      "id": "UG-PORT-04-r01",
+      "path": "UG-PORT-04-r01.webp",
+      "bytes": 254270,
+      "sha256": "6ec46879505368aa48b14c35ecb48a613bd26e190a79a440b29682edbd4f8f70",
+      "creative_status": "approved_visual_reference",
+      "remote_status": "verified",
+      "original_bytes": 2673994,
+      "original_sha256": "761f731132e0c00ed95db1b209145ed4196d08301681beb55c68dfad557b99a5",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "f159e87e3fdf79ffebe96c28e9c66e60e0b3fc8a"
     }
   ]
 }
