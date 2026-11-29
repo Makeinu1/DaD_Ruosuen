@@ -140,56 +140,56 @@
 - P0／new／blocked／投影順 160／E01-08A-A06
 - 美術設定：LOC-08／PR-13、PR-14（[背景美術設定](environment-bible.md)）
 - 表示条件：湖岸に出て視認できた時
-- 作画指示：閉塞から解放。入口から見える岸と水面、暗い奥行き、閉花株を自然に配置。最終映画と同じ地形を参照。白花の大群落や鯨は見せない。
-- 参照：[dm/episode-01/lake-exploration-v01.md](../../../dm/episode-01/lake-exploration-v01.md)、[dm/episode-01/ending/current/README.md](../../../dm/episode-01/ending/current/README.md)
+- 作画指示：閉塞から解放。入口から見える岸と水面、暗い奥行き、閉花株を自然に配置。最終映画と同じ地形を参照。白花の大群落や鯨は見せない。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。
+- 参照：[dm/episode-01/lake-exploration-v01.md](../../../dm/episode-01/lake-exploration-v01.md)、[dm/episode-01/ending/current/README.md](../../../dm/episode-01/ending/current/README.md)、[dm/episode-01/ending/flower.md](../../../dm/episode-01/ending/flower.md)、[dm/episode-01/ending/production/flower/v09/README.md](../../../dm/episode-01/ending/production/flower/v09/README.md)
 - 合格条件：共通style・表示条件・上記ロックに適合し、前後の場面と対比または連続性が読める。未決の地理・設備は担当資料を優先。
 
 ## E01-ST-011 — A 最初の一輪
 - P0／new／blocked／投影順 170／E01-08A-A06
 - 美術設定：LOC-08／PR-13、PR-14（[背景美術設定](environment-bible.md)）
 - 表示条件：Aを探索し開花株を発見
-- 作画指示：若齢の白五弁・淡金中心、青緑の葉と岩。接写だが葉と周囲を覚えられる構図。花は自発光しない。早着・遅着は実際の状態優先。
-- 参照：[dm/episode-01/lake-exploration-v01.md](../../../dm/episode-01/lake-exploration-v01.md)、[dm/episode-01/ending/flower.md](../../../dm/episode-01/ending/flower.md)
+- 作画指示：若齢の乳白色の二重星形（外萼5＋内花弁5）・金色粒状中心、青緑の葉と岩。接写だが葉と周囲を覚えられる構図。花は自発光しない。早着・遅着は実際の状態優先。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。
+- 参照：[dm/episode-01/lake-exploration-v01.md](../../../dm/episode-01/lake-exploration-v01.md)、[dm/episode-01/ending/flower.md](../../../dm/episode-01/ending/flower.md)、[dm/episode-01/ending/production/flower/v09/README.md](../../../dm/episode-01/ending/production/flower/v09/README.md)
 - 合格条件：共通style・表示条件・上記ロックに適合し、前後の場面と対比または連続性が読める。未決の地理・設備は担当資料を優先。
 
 ## E01-ST-012 — B 閉じた蕾
 - P0／new／blocked／投影順 180／E01-08A-A06
 - 美術設定：LOC-08／PR-13、PR-14（[背景美術設定](environment-bible.md)）
 - 表示条件：Bを観察し閉蕾が見える時
-- 作画指示：平たい岩を目印、灰褐色のうつむく蕾とAに似た葉。岩の形・株数・固定カメラ・地形を013に固定。白い蕾や矢印なし。
-- 参照：[dm/episode-01/lake-exploration-v01.md](../../../dm/episode-01/lake-exploration-v01.md)、[dm/episode-01/ending/flower.md](../../../dm/episode-01/ending/flower.md)
+- 作画指示：平たい岩を目印、灰褐色のうつむく蕾とAに似た葉。岩の形・株数・固定カメラ・地形を013に固定。白い蕾や矢印なし。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。
+- 参照：[dm/episode-01/lake-exploration-v01.md](../../../dm/episode-01/lake-exploration-v01.md)、[dm/episode-01/ending/flower.md](../../../dm/episode-01/ending/flower.md)、[dm/episode-01/ending/production/flower/v09/README.md](../../../dm/episode-01/ending/production/flower/v09/README.md)
 - 合格条件：共通style・表示条件・上記ロックに適合し、前後の場面と対比または連続性が読める。未決の地理・設備は担当資料を優先。
 
 ## E01-ST-013 — B 同構図の開花後
 - P0／delta／blocked／投影順 190／E01-08A-A06
 - 美術設定：LOC-08／PR-13、PR-14（[背景美術設定](environment-bible.md)）
 - 表示条件：開花時刻後にBを再視認した時
-- 作画指示：012の母版から該当若齢花の茎・萼・花弁と物理的な照明変化だけ編集。岩・背景・株の根元・画角を維持。未観察なら『さっきと違う』と強制しない。
-- 参照：[dm/episode-01/lake-exploration-v01.md](../../../dm/episode-01/lake-exploration-v01.md)、[dm/episode-01/ending/flower.md](../../../dm/episode-01/ending/flower.md)
+- 作画指示：012の母版から該当若齢花の茎・萼・花弁と物理的な照明変化だけ編集。岩・背景・株の根元・画角を維持。未観察なら『さっきと違う』と強制しない。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。
+- 参照：[dm/episode-01/lake-exploration-v01.md](../../../dm/episode-01/lake-exploration-v01.md)、[dm/episode-01/ending/flower.md](../../../dm/episode-01/ending/flower.md)、[dm/episode-01/ending/production/flower/v09/README.md](../../../dm/episode-01/ending/production/flower/v09/README.md)
 - 合格条件：共通style・表示条件・上記ロックに適合し、前後の場面と対比または連続性が読める。未決の地理・設備は担当資料を優先。
 
 ## E01-ST-014 — C 月光が届く直前
 - P0／new／blocked／投影順 200／E01-08A-A06
 - 美術設定：LOC-08／PR-13、PR-14（[背景美術設定](environment-bible.md)）
 - 表示条件：Cで実際に照射前を観察
-- 作画指示：影の移動、月光の縁と閉蕾。原因を説明する記号なし。026との固定母版。S1成熟群落の開花を描かない。
-- 参照：[dm/episode-01/lake-exploration-v01.md](../../../dm/episode-01/lake-exploration-v01.md)、[dm/episode-01/ending/flower.md](../../../dm/episode-01/ending/flower.md)
+- 作画指示：影の移動、月光の縁と閉蕾。原因を説明する記号なし。026との固定母版。S1成熟群落の開花を描かない。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。
+- 参照：[dm/episode-01/lake-exploration-v01.md](../../../dm/episode-01/lake-exploration-v01.md)、[dm/episode-01/ending/flower.md](../../../dm/episode-01/ending/flower.md)、[dm/episode-01/ending/production/flower/v09/README.md](../../../dm/episode-01/ending/production/flower/v09/README.md)
 - 合格条件：共通style・表示条件・上記ロックに適合し、前後の場面と対比または連続性が読める。未決の地理・設備は担当資料を優先。
 
 ## E01-ST-026 — C 月光で開いた若齢花
 - P0／delta／blocked／投影順 210／E01-08A-A06
 - 美術設定：LOC-08／PR-13、PR-14（[背景美術設定](environment-bible.md)）
 - 表示条件：C照射後、開花を視認した時
-- 作画指示：014の同構図で自然開花を示す。変えるのは実際に照射された株と光・影のみ。粒子・発光・広範囲一斉開花なし。採集量を絵で固定しない。
-- 参照：[dm/episode-01/lake-exploration-v01.md](../../../dm/episode-01/lake-exploration-v01.md)、[dm/episode-01/ending/flower.md](../../../dm/episode-01/ending/flower.md)
+- 作画指示：014の同構図で自然開花を示す。変えるのは実際に照射された株と光・影のみ。粒子・発光・広範囲一斉開花なし。採集量を絵で固定しない。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。
+- 参照：[dm/episode-01/lake-exploration-v01.md](../../../dm/episode-01/lake-exploration-v01.md)、[dm/episode-01/ending/flower.md](../../../dm/episode-01/ending/flower.md)、[dm/episode-01/ending/production/flower/v09/README.md](../../../dm/episode-01/ending/production/flower/v09/README.md)
 - 合格条件：共通style・表示条件・上記ロックに適合し、前後の場面と対比または連続性が読める。未決の地理・設備は担当資料を優先。
 
 ## E01-ST-015 — 鯨が去った後の湖
 - P0／new／blocked／投影順 220／E01-08A-A06
 - 美術設定：LOC-08／PR-13、PR-14（[背景美術設定](environment-bible.md)）
 - 表示条件：今日の鯨の退場を実際に経験し、余韻を描写する時
-- 作画指示：最終映像の静かな終端フレームを空間・光・状態の参照とし、今回の静止画の筆致で新規制作。花の残存は実際の結果に従い、今日の現象不成立の場合は010等を使用。過去上映C/Dを現在の現象と混同しない。
-- 参照：[dm/episode-01/return-journey-v01.md](../../../dm/episode-01/return-journey-v01.md)、[dm/episode-01/e01-06-whale-rulings-v01.md](../../../dm/episode-01/e01-06-whale-rulings-v01.md)、[dm/episode-01/ending/current/README.md](../../../dm/episode-01/ending/current/README.md)
+- 作画指示：最終映像の静かな終端フレームを空間・光・状態の参照とし、今回の静止画の筆致で新規制作。花の残存は実際の結果に従い、今日の現象不成立の場合は010等を使用。過去上映C/Dを現在の現象と混同しない。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。
+- 参照：[dm/episode-01/return-journey-v01.md](../../../dm/episode-01/return-journey-v01.md)、[dm/episode-01/e01-06-whale-rulings-v01.md](../../../dm/episode-01/e01-06-whale-rulings-v01.md)、[dm/episode-01/ending/current/README.md](../../../dm/episode-01/ending/current/README.md)、[dm/episode-01/ending/flower.md](../../../dm/episode-01/ending/flower.md)、[dm/episode-01/ending/production/flower/v09/README.md](../../../dm/episode-01/ending/production/flower/v09/README.md)
 - 合格条件：共通style・表示条件・上記ロックに適合し、前後の場面と対比または連続性が読める。未決の地理・設備は担当資料を優先。
 
 ## E01-ST-016 — 地上への帰還
