@@ -1,0 +1,1280 @@
+{
+  "version": "0.4",
+  "scope": "E01-08A background art only",
+  "author_direction": "多種族の生活する都市・28外見枠と8設定画を制作する方向を了承。個々の設定画・人口・種族の出自は未確定。",
+  "source_commit": "2e5a99119941aad0e39a38f98324fad79578c5e2",
+  "species": [
+    {
+      "id": "SP-01",
+      "name": "ヒューマン",
+      "group": "日常",
+      "evidence": "確定登場",
+      "sheet": "RACE-01",
+      "anchor": "人間的な輪郭、成人の尺度。肌・髪・年齢・体格の幅",
+      "source": "ラウル",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-02",
+      "name": "エルフ",
+      "group": "日常",
+      "evidence": "確定登場",
+      "sheet": "RACE-01",
+      "anchor": "尖った耳、長めの線。体格や老いの描き方は個人差",
+      "source": "古き森・クェンサの歴史素案",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-03",
+      "name": "ドワーフ",
+      "group": "日常",
+      "evidence": "既存配役案",
+      "sheet": "RACE-01",
+      "anchor": "小柄で厚みのある体格。髭は必須ではない",
+      "source": "既存街角配役・マルタ案",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-04",
+      "name": "ハーフリング",
+      "group": "日常",
+      "evidence": "既存配役案",
+      "sheet": "RACE-01",
+      "anchor": "低身長の成人、成人の顔・手・所作",
+      "source": "既存街角配役・マーロウ案",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-05",
+      "name": "ノーム",
+      "group": "日常",
+      "evidence": "既存配役案",
+      "sheet": "RACE-01",
+      "anchor": "小柄、耳・顔・手の個体差。ハーフリングとの造形差",
+      "source": "既存街角配役・ニルス案",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-06",
+      "name": "オーク",
+      "group": "日常",
+      "evidence": "既存配役案",
+      "sheet": "RACE-01",
+      "anchor": "下顎の牙、筋肉と骨格。肌色・体格・年齢に幅",
+      "source": "既存街角配役",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-07",
+      "name": "ドラゴンボーン",
+      "group": "特色",
+      "evidence": "既存配役案",
+      "sheet": "RACE-02",
+      "anchor": "竜の頭部、鱗。角・鱗色・顔の差。尾は自動付与しない",
+      "source": "竜骨亭命名の契機・ガルド案",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-08",
+      "name": "ティーフリング",
+      "group": "特色",
+      "evidence": "既存配役案",
+      "sheet": "RACE-02",
+      "anchor": "角、尾など。角形・髪・肌の幅。紫色固定不可",
+      "source": "既存街角配役・ヴィクトル案",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-09",
+      "name": "ゴライアス",
+      "group": "特色",
+      "evidence": "既存配役案",
+      "sheet": "RACE-05",
+      "anchor": "長身で大柄。人の尺度との比較、巨人そのものではない",
+      "source": "既存街角配役",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-10",
+      "name": "ゴブリン",
+      "group": "特色",
+      "evidence": "市民登場承認",
+      "sheet": "RACE-02",
+      "anchor": "小柄で大きな耳。成人の表情と衣服、戦闘的な記号を必須にしない",
+      "source": "ロロ案の市民登場承認注記",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-11",
+      "name": "ホブゴブリン",
+      "group": "特色",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-02",
+      "anchor": "人型の成人、特徴的な耳や顔。軍装固定不可",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-12",
+      "name": "コボルド",
+      "group": "特色",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-02",
+      "anchor": "小型の爬虫類的二足歩行。竜人との体格差",
+      "source": "追加候補、旧ポッケ不採用と別",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-13",
+      "name": "ハレンゴン（兎人）",
+      "group": "獣人系",
+      "evidence": "確定登場",
+      "sheet": "RACE-03",
+      "anchor": "兎の頭・耳・毛。ベルの顔や服を複製しない",
+      "source": "ベル（ハレンゴン想定）",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-14",
+      "name": "狐人",
+      "group": "獣人系",
+      "evidence": "確定登場",
+      "sheet": "RACE-03",
+      "anchor": "狐の頭・尾・毛。タッカーの服と容姿を複製しない",
+      "source": "タッカー。ヴァルピンは候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-15",
+      "name": "タバクシー（猫人）",
+      "group": "獣人系",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-03",
+      "anchor": "猫科の頭部、毛柄、尾。多様な猫科輪郭",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-16",
+      "name": "ケンク（烏人）",
+      "group": "獣人系",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-04",
+      "anchor": "烏様の頭・嘴・羽毛、手を使う二足歩行",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-17",
+      "name": "トートル（亀人）",
+      "group": "獣人系",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-04",
+      "anchor": "甲羅と爬虫類の頭、衣服・荷の取り付けを甲羅に合わせる",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-18",
+      "name": "リザードフォーク（蜥蜴人）",
+      "group": "獣人系",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-04",
+      "anchor": "蜥蜴様の頭と鱗、体型をドラゴンボーンと区別",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-19",
+      "name": "犬人・狼人",
+      "group": "獣人系",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-03",
+      "anchor": "犬科の頭・耳・毛・尾。狐人との輪郭差。狼男の変身設定ではない",
+      "source": "レウナ独自候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-20",
+      "name": "熊人",
+      "group": "獣人系",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-03",
+      "anchor": "丸い耳、大きい胴、厚みのある手足。成人として描く",
+      "source": "レウナ独自候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-21",
+      "name": "ファーボルグ",
+      "group": "珍しい",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-05",
+      "anchor": "長身、特徴的な顔・耳、服装で個性",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-22",
+      "name": "ミノタウロス",
+      "group": "珍しい",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-05",
+      "anchor": "牛の頭部、角、大柄な体格。角・通路幅に注意",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-23",
+      "name": "バグベア",
+      "group": "珍しい",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-05",
+      "anchor": "長い腕、毛深い大柄な成人。凶暴さを前提にしない",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-24",
+      "name": "アーラコクラ",
+      "group": "珍しい",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-04",
+      "anchor": "鳥の頭部と翼、手・腕・翼の接続は設定画で統一。飛行能力は未決",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-25",
+      "name": "ジェナシ",
+      "group": "珍しい",
+      "evidence": "世界整合待ち",
+      "sheet": "RACE-05",
+      "anchor": "元素を思わせる肌・髪等の控えめな表現候補。発光・浮遊を既定にしない",
+      "source": "宇宙観・マナと要照合",
+      "visual_status": "blocked"
+    },
+    {
+      "id": "SP-26",
+      "name": "アアシマール",
+      "group": "珍しい",
+      "evidence": "世界整合待ち",
+      "sheet": "RACE-05",
+      "anchor": "人型の控えめな特徴候補。光輪・神の実在証明を描かない",
+      "source": "神々・創世と要照合",
+      "visual_status": "blocked"
+    },
+    {
+      "id": "SP-27",
+      "name": "ハーフエルフ",
+      "group": "混合系譜",
+      "evidence": "既存配役案",
+      "sheet": "RACE-01",
+      "anchor": "人間とエルフ双方の特徴の個体差。単一の中間顔を固定しない",
+      "source": "シルヴァ案、2024独立種族扱いは別",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-28",
+      "name": "ハーフオーク",
+      "group": "混合系譜",
+      "evidence": "既存配役案",
+      "sheet": "RACE-01",
+      "anchor": "人間・オーク双方の特徴の個体差。牙や体格の固定なし",
+      "source": "バルク案、2024独立種族扱いは別",
+      "visual_status": "planned"
+    }
+  ],
+  "sheets": [
+    {
+      "id": "RACE-01",
+      "title": "基本人型の体格比較",
+      "scope": "SP-01〜06、27/28は補助比較",
+      "brief": "同一地面・同一縮尺、成人、前向き全身、無地の背景。人間を尺度に低身長・中型・大柄を比較。混合系譜は別枠、数値身長未決。",
+      "depends": "基準6人の先行ラフ→必要に応じ混合系譜の補足",
+      "status": "reference-ready-local",
+      "approval": "provisional",
+      "reference": null,
+      "sha256": null,
+      "working_reference": {
+        "id": "RACE-01-r01",
+        "decision": "batch_accepted",
+        "expected_path": "references/RACE-01-r01.webp",
+        "sha256": "6f4df76ca90501bca1dee709786c52db08da8347548398bff4d9e896583d9078",
+        "transfer": "pending"
+      }
+    },
+    {
+      "id": "RACE-02",
+      "title": "竜人・角・牙",
+      "scope": "SP-07/08/10/11/12",
+      "brief": "頭部と全身、角・鱗・耳・尾の個体差。ゴブリンとコボルドの成人、衣服を共有文化に適合。",
+      "depends": "01の人尺度",
+      "status": "reference-ready-local",
+      "approval": "provisional",
+      "reference": null,
+      "sha256": null,
+      "working_reference": {
+        "id": "RACE-02-r01",
+        "decision": "batch_accepted",
+        "expected_path": "references/RACE-02-r01.webp",
+        "sha256": "79f2fc9289d3748da980517a4e7d3ab92621257ef6bfc6b5f68a4aaa14a6810f",
+        "transfer": "pending"
+      }
+    },
+    {
+      "id": "RACE-03",
+      "title": "哺乳類系獣人",
+      "scope": "SP-13/14/15/19/20",
+      "brief": "兎・狐・猫・犬科・熊の頭/耳/尾/手足と衣服。ベル・タッカーの個性を複製しない。FF9的なシルエット差を活かし背景はガッシュで統一。",
+      "depends": "01、ベル・タッカー採用画",
+      "status": "reference-ready-local",
+      "approval": "provisional",
+      "reference": null,
+      "sha256": null,
+      "working_reference": {
+        "id": "RACE-03-r01",
+        "decision": "batch_accepted",
+        "expected_path": "references/RACE-03-r01.webp",
+        "sha256": "b07df5c2738001c4808a61c1b839a04a33e10e354ef0613758e3ffc96541a1c1",
+        "transfer": "pending"
+      }
+    },
+    {
+      "id": "RACE-04",
+      "title": "鳥人・爬虫類",
+      "scope": "SP-16/17/18/24",
+      "brief": "嘴・甲羅・鱗・翼と手足の構造。ケンクとアーラコクラの差、甲羅用の荷紐。翼や尾が服を貫通しない。",
+      "depends": "01/02の尺度",
+      "status": "reference-ready-local",
+      "approval": "provisional",
+      "reference": null,
+      "sha256": null,
+      "working_reference": {
+        "id": "RACE-04-r01",
+        "decision": "batch_accepted",
+        "expected_path": "references/RACE-04-r01.webp",
+        "sha256": "f792abd651cb2e6632ffe2de5dacb184af58b1d7a757d3eea896310f30a55440",
+        "transfer": "pending"
+      }
+    },
+    {
+      "id": "RACE-05",
+      "title": "大型・珍しい種族",
+      "scope": "SP-09/21/22/23（25/26保留）",
+      "brief": "大柄な成人の比較。角・腕・身長差、扉と人尺度。ジェナシ/アアシマールは出自が確定するまで生成・背景採用しない。",
+      "depends": "01/02の尺度",
+      "status": "reference-ready-local",
+      "approval": "provisional",
+      "reference": null,
+      "sha256": null,
+      "working_reference": {
+        "id": "RACE-05-r01",
+        "decision": "batch_accepted",
+        "expected_path": "references/RACE-05-r01.webp",
+        "sha256": "6fc74adffcdf6abcaa310380626affce8918d89bf7d59e77c333e614b4779f57",
+        "transfer": "pending"
+      }
+    },
+    {
+      "id": "RACE-06",
+      "title": "冬服",
+      "scope": "横断",
+      "brief": "同じ都市文化の外套・手袋・頭巾・靴、耳・角・尾・翼・甲羅に合わせた裁断。職業と種族を固定しない。 COST-01〜03に分解。9職業系統27パターンを各職業3例で設計し、種族対応は独立したFIT差分。",
+      "depends": "01〜05の必要な造形",
+      "status": "reference-ready-local",
+      "approval": "provisional",
+      "reference": null,
+      "sha256": null,
+      "child_references": [
+        "COST-01",
+        "JOB-01",
+        "JOB-02",
+        "JOB-03",
+        "JOB-04",
+        "JOB-05",
+        "JOB-06",
+        "JOB-07",
+        "JOB-08",
+        "JOB-09",
+        "COST-03"
+      ]
+    },
+    {
+      "id": "RACE-07",
+      "title": "家具・生活道具",
+      "scope": "横断",
+      "brief": "座面・足台・食器・高さ違いのカウンター、HOMEの広い入口、尾/甲羅の余裕、荷運び。既存LOC/PRの造形と統合。",
+      "depends": "01〜06、LOC-01/02/05",
+      "status": "reference-ready-local",
+      "approval": "provisional",
+      "reference": null,
+      "sha256": null,
+      "working_reference": {
+        "id": "RACE-07-r01",
+        "decision": "batch_accepted",
+        "expected_path": "references/RACE-07-r01.webp",
+        "sha256": "7f60d895c60a15cc505c9398bfe99f6d5db971f65f04c438e00b42b491ca17ad",
+        "transfer": "pending"
+      }
+    },
+    {
+      "id": "RACE-08",
+      "title": "群衆の作画見本",
+      "scope": "横断",
+      "brief": "冬の日中の街路、帰郷客、店じまい、運搬、会話。複数身長・種族・年代が同じ暮らしの一場面に自然に混在。背景で種族図鑑・冒険者全員集合にしない。 COST-04に統合し、職業服と種族の組み合わせを実景で検証。",
+      "depends": "01〜07の必要な見本",
+      "status": "reference-ready-local",
+      "approval": "provisional",
+      "reference": null,
+      "sha256": null,
+      "child_references": [
+        "COST-04"
+      ]
+    }
+  ],
+  "cast_examples": [
+    {
+      "scenes": "001",
+      "example": "人間の店主、兎人の旅客、ドワーフの家族、猫人の客、ゴブリンの荷造り、遠景のオーク・狐人・ハーフリング",
+      "rule": "帰郷支度・街の往来。主役は都市。ベル・タッカーに似せない。"
+    },
+    {
+      "scenes": "002",
+      "example": "オークの店員、ハーフリングの客、エルフの旅客、人間・ノームの相席、ドラゴンボーンの客",
+      "rule": "宿の会話空間。ベル・タッカーは別素材、固定NPCを勝手に描かない。"
+    },
+    {
+      "scenes": "019/020",
+      "example": "ドワーフの測量士、ゴブリンの書記、エルフの閲覧者、人間の運搬係",
+      "rule": "閲覧・記録。二枚の同一場所は必要時だけ人物を共有。"
+    },
+    {
+      "scenes": "021/022",
+      "example": "ティーフリングの学徒、ノームの閲覧者、オークの研究員、人間の助手",
+      "rule": "研究・資料。空雪花の答えは描かない。"
+    },
+    {
+      "scenes": "027",
+      "example": "猫人の店員、人間の買物客、コボルドの客、ドワーフの運搬係、兎人の家族",
+      "rule": "年末の買物。希少種は無理に加えない。"
+    },
+    {
+      "scenes": "003/023/024/004",
+      "example": "狐人の荷主、ゴライアスの旅客、ドラゴンボーンの船員、ハーフリングの係員、ゴブリンの旅客、人間・他種族",
+      "rule": "移動・荷捌き。場所ごとに異なる人物、同じ旅客が実際に続く場合のみ連続。"
+    },
+    {
+      "scenes": "005/006/025",
+      "example": "人間・エルフ・オーク・獣人等の少人数の旅客、街道維持者",
+      "rule": "人影を順次減らす。未承認のPC外見を置かない。"
+    },
+    {
+      "scenes": "016",
+      "example": "001と同じ市街の生活。別の帰郷客、店の閉まり具合や灯火は時刻に従う",
+      "rule": "同一顔の群衆をコピーしない。"
+    },
+    {
+      "scenes": "017/018",
+      "example": "ラウルは独立NPC、背景は原則無人",
+      "rule": "家の余韻を群衆で壊さない。"
+    }
+  ],
+  "costume": {
+    "version": "0.3",
+    "status": "proposal",
+    "principle": "職業・生活役割と種族を独立させる。衣服は冬の共通部品＋職業機能＋体形差分＋個人差。パレットは色の目安で制服色・身分・国籍を確定しない。",
+    "garments": [
+      {
+        "id": "GAR-01",
+        "name": "肌着・下衣",
+        "rule": "無染色の布、袖と裾の重なり。露出させる必要なし"
+      },
+      {
+        "id": "GAR-02",
+        "name": "上衣・ベスト",
+        "rule": "長短・身幅・袖の形。屋内着の差"
+      },
+      {
+        "id": "GAR-03",
+        "name": "ズボン・スカート",
+        "rule": "仕事・動き・個人の好みに応じる"
+      },
+      {
+        "id": "GAR-04",
+        "name": "外套・ケープ・ショール",
+        "rule": "短丈/膝丈/長丈、防寒の厚さ。毛皮は一部に限定"
+      },
+      {
+        "id": "GAR-05",
+        "name": "靴・脚絆",
+        "rule": "作業靴、旅靴、屋内靴、足の形に応じた型"
+      },
+      {
+        "id": "GAR-06",
+        "name": "手袋・袖当て",
+        "rule": "手仕事の可動域と防寒を両立"
+      },
+      {
+        "id": "GAR-07",
+        "name": "頭巾・帽子・マフラー",
+        "rule": "耳・角の可動域を尊重。全員に付けない"
+      },
+      {
+        "id": "GAR-08",
+        "name": "鞄・荷紐・前掛け",
+        "rule": "手仕事や体格に合う固定方法、肩や翼を邪魔しない"
+      }
+    ],
+    "jobs": [
+      {
+        "id": "JOB-01",
+        "name": "物流・交通",
+        "palette": [
+          "#686D69",
+          "#8E8068",
+          "#A58A62",
+          "#535958"
+        ],
+        "scenes": [
+          "E01-ST-001",
+          "E01-ST-003",
+          "E01-ST-023",
+          "E01-ST-024",
+          "E01-ST-027"
+        ],
+        "variants": [
+          {
+            "id": "JOB-01-01",
+            "role": "荷役人",
+            "garment": "短めの上着、厚い手袋、丈夫なズボン、荷役用革ベルト",
+            "props": "荷縄・運搬具"
+          },
+          {
+            "id": "JOB-01-02",
+            "role": "船員",
+            "garment": "防風襟または頭巾、肩の動きを確保",
+            "props": "船の仕事に合う道具"
+          },
+          {
+            "id": "JOB-01-03",
+            "role": "運送・配達員",
+            "garment": "軽い外衣、手が空く鞄や荷紐",
+            "props": "荷物・伝票"
+          }
+        ],
+        "status": "reference-ready-local",
+        "approval": "provisional",
+        "reference": null,
+        "sha256": null,
+        "creative_review": {
+          "date": "2026-11-29",
+          "revision": "r01",
+          "decision": "provisional_acceptance",
+          "author_words": "いいんじゃないかな。",
+          "usage": "荷役・船員・配達員の職業服参照。種族との組合せは固定しない。短丈・補強・防風・荷物の機能差を後続JOBへ引き継ぐ。",
+          "source": {
+            "filename": "JOB-01-r01.png",
+            "bytes": 2872833,
+            "width": 1672,
+            "height": 941,
+            "sha256": "8a0331246fa2fa95ac04e71a64f5efc62c21352a54cb97c471fca646d048bebd"
+          },
+          "transfer": "pending: local original verified; authenticated binary transfer not available"
+        },
+        "working_reference": {
+          "id": "JOB-01-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-01-r01.webp",
+          "sha256": "e89b0ed0cb4d4489ff0ffc95291c6a2c3c78509d9202351a9793574c5f4bc0ac",
+          "transfer": "pending"
+        }
+      },
+      {
+        "id": "JOB-02",
+        "name": "商業・接客",
+        "palette": [
+          "#876A50",
+          "#C4AC88",
+          "#7C604D",
+          "#788377"
+        ],
+        "scenes": [
+          "E01-ST-001",
+          "E01-ST-002",
+          "E01-ST-024",
+          "E01-ST-027"
+        ],
+        "variants": [
+          {
+            "id": "JOB-02-01",
+            "role": "市場商人",
+            "garment": "巻き前掛け、袖をまくれる上衣",
+            "props": "商品・財布"
+          },
+          {
+            "id": "JOB-02-02",
+            "role": "商館の商人",
+            "garment": "整ったベストと外出コート",
+            "props": "帳簿・鞄"
+          },
+          {
+            "id": "JOB-02-03",
+            "role": "酒場・食堂の店員",
+            "garment": "洗える前掛け、腕を動かしやすい屋内着",
+            "props": "布巾・食器"
+          }
+        ],
+        "status": "reference-ready-local",
+        "approval": "provisional",
+        "reference": null,
+        "sha256": null,
+        "working_reference": {
+          "id": "JOB-02-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-02-r01.webp",
+          "sha256": "8222c14965990262ef853d2f465eb24ada359643c918858b9025fab382536617",
+          "transfer": "pending"
+        }
+      },
+      {
+        "id": "JOB-03",
+        "name": "工房・職人",
+        "palette": [
+          "#655344",
+          "#92775D",
+          "#B7AD97",
+          "#535451"
+        ],
+        "scenes": [
+          "E01-ST-001",
+          "E01-ST-016",
+          "E01-ST-017",
+          "E01-ST-018",
+          "E01-ST-024"
+        ],
+        "variants": [
+          {
+            "id": "JOB-03-01",
+            "role": "金属加工職人",
+            "garment": "短い作業上着、丈夫な革前掛け",
+            "props": "金属加工道具"
+          },
+          {
+            "id": "JOB-03-02",
+            "role": "製本・裁縫職人",
+            "garment": "袖のまとまる上衣、厚布の前掛け",
+            "props": "紙・糸・裁縫道具"
+          },
+          {
+            "id": "JOB-03-03",
+            "role": "魔石加工職人",
+            "garment": "粉じんに配慮した実務着・道具差し",
+            "props": "石粉・加工道具"
+          }
+        ],
+        "status": "reference-ready-local",
+        "approval": "provisional",
+        "reference": null,
+        "sha256": null,
+        "working_reference": {
+          "id": "JOB-03-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-03-r01.webp",
+          "sha256": "fd51541f5bdbdb41c1a33c2e29363ba4bbd9edb64ddfde765963ea8ed2978933",
+          "transfer": "pending"
+        }
+      },
+      {
+        "id": "JOB-04",
+        "name": "学問・記録",
+        "palette": [
+          "#65717E",
+          "#666E55",
+          "#B7AA90",
+          "#80665A"
+        ],
+        "scenes": [
+          "E01-ST-019",
+          "E01-ST-020",
+          "E01-ST-021",
+          "E01-ST-022"
+        ],
+        "variants": [
+          {
+            "id": "JOB-04-01",
+            "role": "地図技師",
+            "garment": "歩行・計測できる上着、図面ケース",
+            "props": "図面・定規"
+          },
+          {
+            "id": "JOB-04-02",
+            "role": "研究員",
+            "garment": "実務的研究着、短い肩掛け",
+            "props": "標本箱・ノート"
+          },
+          {
+            "id": "JOB-04-03",
+            "role": "書記・学徒",
+            "garment": "細身の長衣またはベスト、筆記具",
+            "props": "紙束・筆記具"
+          }
+        ],
+        "status": "reference-ready-local",
+        "approval": "provisional",
+        "reference": null,
+        "sha256": null,
+        "working_reference": {
+          "id": "JOB-04-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-04-r01.webp",
+          "sha256": "da2d121dc70eadc406391180d812ddc727c35ec05781e5f776632fc4e470b3aa",
+          "transfer": "pending"
+        }
+      },
+      {
+        "id": "JOB-05",
+        "name": "旅・冒険",
+        "palette": [
+          "#52636B",
+          "#8B5946",
+          "#807C61",
+          "#B5A18A"
+        ],
+        "scenes": [
+          "E01-ST-001",
+          "E01-ST-002",
+          "E01-ST-003",
+          "E01-ST-023",
+          "E01-ST-024",
+          "E01-ST-004",
+          "E01-ST-005",
+          "E01-ST-006",
+          "E01-ST-025",
+          "E01-ST-016"
+        ],
+        "variants": [
+          {
+            "id": "JOB-05-01",
+            "role": "帰郷する旅客",
+            "garment": "冬の外套、旅行鞄・包み",
+            "props": "土産・包み"
+          },
+          {
+            "id": "JOB-05-02",
+            "role": "冒険者",
+            "garment": "実用的重ね着・背嚢、必要な装備だけ",
+            "props": "探索道具"
+          },
+          {
+            "id": "JOB-05-03",
+            "role": "巡礼者",
+            "garment": "素朴な旅装、杖と荷、宗教紋章は未決",
+            "props": "旅の杖"
+          }
+        ],
+        "status": "reference-ready-local",
+        "approval": "provisional",
+        "reference": null,
+        "sha256": null,
+        "working_reference": {
+          "id": "JOB-05-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-05-r01.webp",
+          "sha256": "b8428fb0afc81b60d752b1c563161f11c4cdcf4f3f3024be38d7b5768d028277",
+          "transfer": "pending"
+        }
+      },
+      {
+        "id": "JOB-06",
+        "name": "地下開拓",
+        "palette": [
+          "#4B514C",
+          "#6D776B",
+          "#91805A",
+          "#AA9375"
+        ],
+        "scenes": [
+          "E01-ST-004",
+          "E01-ST-005",
+          "E01-ST-006",
+          "E01-ST-025",
+          "E01-ST-024"
+        ],
+        "variants": [
+          {
+            "id": "JOB-06-01",
+            "role": "灯守",
+            "garment": "補強衣、補助灯、保守工具",
+            "props": "保守工具"
+          },
+          {
+            "id": "JOB-06-02",
+            "role": "地下作業員",
+            "garment": "防塵布、丈夫な靴、屈伸しやすい作業着",
+            "props": "作業工具"
+          },
+          {
+            "id": "JOB-06-03",
+            "role": "測量・探索員",
+            "garment": "動きやすい外衣、測量具・記録具",
+            "props": "測量具"
+          }
+        ],
+        "status": "reference-ready-local",
+        "approval": "provisional",
+        "reference": null,
+        "sha256": null,
+        "working_reference": {
+          "id": "JOB-06-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-06-r01.webp",
+          "sha256": "01e9264f0d0d67fd581af8a71d4abaa844401f54a92abbbb3ff61f9b2216251a",
+          "transfer": "pending"
+        }
+      },
+      {
+        "id": "JOB-07",
+        "name": "一般市民",
+        "palette": [
+          "#A77662",
+          "#8B917C",
+          "#C6B9A2",
+          "#798B9B"
+        ],
+        "scenes": [
+          "E01-ST-001",
+          "E01-ST-002",
+          "E01-ST-016",
+          "E01-ST-027",
+          "E01-ST-003",
+          "E01-ST-024"
+        ],
+        "variants": [
+          {
+            "id": "JOB-07-01",
+            "role": "日常着",
+            "garment": "素朴な上衣、ズボンまたはスカート",
+            "props": "日用品"
+          },
+          {
+            "id": "JOB-07-02",
+            "role": "外出着",
+            "garment": "ショール、短い外套、買物袋",
+            "props": "買物袋"
+          },
+          {
+            "id": "JOB-07-03",
+            "role": "上質なよそ行き",
+            "garment": "良い仕立てと生地、少量の装飾",
+            "props": "小さな鞄"
+          }
+        ],
+        "status": "reference-ready-local",
+        "approval": "provisional",
+        "reference": null,
+        "sha256": null,
+        "working_reference": {
+          "id": "JOB-07-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-07-r01.webp",
+          "sha256": "39bec6ba405fa8cee6ece0668136da58fbc22148939d73732d25c00f11e2b9c5",
+          "transfer": "pending"
+        }
+      },
+      {
+        "id": "JOB-08",
+        "name": "公共・施設職",
+        "palette": [
+          "#495D65",
+          "#817C68",
+          "#AA9B7D",
+          "#635A50"
+        ],
+        "scenes": [
+          "E01-ST-001",
+          "E01-ST-003",
+          "E01-ST-004",
+          "E01-ST-024",
+          "E01-ST-019",
+          "E01-ST-020"
+        ],
+        "variants": [
+          {
+            "id": "JOB-08-01",
+            "role": "衛兵",
+            "garment": "機能的なベルトと実務上必要な防具、威圧的にしない",
+            "props": "巡回用装備（未決）"
+          },
+          {
+            "id": "JOB-08-02",
+            "role": "交通施設係員",
+            "garment": "整った上着・動きやすい靴",
+            "props": "荷役・案内道具"
+          },
+          {
+            "id": "JOB-08-03",
+            "role": "受付・案内係",
+            "garment": "屋内向けの軽い上衣・帳面",
+            "props": "帳簿"
+          }
+        ],
+        "status": "reference-ready-local",
+        "approval": "provisional",
+        "reference": null,
+        "sha256": null,
+        "working_reference": {
+          "id": "JOB-08-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-08-r01.webp",
+          "sha256": "4ac431dd239ce3e5d408417f63b1ecc858484844f4c77189555b062095d65785",
+          "transfer": "pending"
+        }
+      },
+      {
+        "id": "JOB-09",
+        "name": "信仰・聖職",
+        "palette": [
+          "#394B65",
+          "#D8D0BC",
+          "#A0A7AF",
+          "#817C68"
+        ],
+        "scenes": [
+          "E01-ST-001",
+          "E01-ST-002",
+          "E01-ST-003",
+          "E01-ST-024",
+          "E01-ST-027"
+        ],
+        "variants": [
+          {
+            "id": "JOB-09-01",
+            "role": "教会の聖職者（美術候補）",
+            "garment": "落ち着いた長衣と肩掛け、屋内向けの軽い重ね着",
+            "props": "書物・日常の持ち物"
+          },
+          {
+            "id": "JOB-09-02",
+            "role": "巡礼を支える聖職者（美術候補）",
+            "garment": "歩行用の短めの長衣、防寒着、丈夫な靴",
+            "props": "旅の杖・荷物"
+          },
+          {
+            "id": "JOB-09-03",
+            "role": "儀礼用聖職服（美術候補）",
+            "garment": "整った長衣と重ね布、控えめな装飾",
+            "props": "儀礼の具体的道具は未決"
+          }
+        ],
+        "status": "reference-ready-local",
+        "approval": "provisional",
+        "reference": null,
+        "sha256": null,
+        "creative_review": {
+          "date": "2026-11-29",
+          "revision": "r01",
+          "decision": "provisional_acceptance",
+          "author_words": "OK素晴らしい",
+          "usage": "聖職服の暫定美術基準。教義・階級・紋章を確定しない。",
+          "source": {
+            "filename": "JOB-09-r01.png",
+            "bytes": 3118515,
+            "width": 1671,
+            "height": 941,
+            "sha256": "7bd90816861863ceab26c1f91041061d7e71bbef75419145565b58cb299c2972"
+          },
+          "transfer": "pending: local original verified; authenticated binary transfer not completed"
+        },
+        "working_reference": {
+          "id": "JOB-09-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/JOB-09-r01.webp",
+          "sha256": "5c7780ac550ae69e95a22411583411ef3bb01cb9314f43ab22673eebf8faef96",
+          "transfer": "pending"
+        }
+      }
+    ],
+    "fits": [
+      {
+        "id": "FIT-01",
+        "name": "小型・大型体格",
+        "rule": "丈・身幅・袖・留め具を調整。成人の比率を保つ"
+      },
+      {
+        "id": "FIT-02",
+        "name": "耳・角",
+        "rule": "開口・前開き・紐留め、角や耳を布で貫通させない"
+      },
+      {
+        "id": "FIT-03",
+        "name": "尾",
+        "rule": "背面スリットまたは留め具、尾の根元と動きの余裕"
+      },
+      {
+        "id": "FIT-04",
+        "name": "翼",
+        "rule": "背面開口と側面固定、翼と腕が別の場合の肩・袖を保持。飛行能力は決めない"
+      },
+      {
+        "id": "FIT-05",
+        "name": "甲羅",
+        "rule": "前・側面固定、甲羅の上に無理な背嚢を付けない"
+      },
+      {
+        "id": "FIT-06",
+        "name": "手足・毛皮・鱗",
+        "rule": "指・爪・足形に対応する履物や手袋、必要に応じ開口。指本数は個別正本優先"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "COST-01",
+        "title": "冬の基本服",
+        "brief": "GAR-01〜08の部品見本。着衣済み成人・上衣/下衣/外套の重ね方、丈・厚み・修繕・装飾の差を1枚",
+        "depends": "RACE-01〜05試作",
+        "parent": "RACE-06",
+        "status": "reference-ready-local",
+        "approval": "provisional",
+        "reference": null,
+        "sha256": null,
+        "creative_review": {
+          "date": "2026-11-29",
+          "revision": "r01",
+          "decision": "provisional_acceptance",
+          "author_words": "うん、いいね。一旦これで行こうか",
+          "usage": "COST-02以降の服飾基準。職業別差分・種族対応は今後検証。",
+          "source": {
+            "filename": "COST-01-r01.png",
+            "bytes": 2858889,
+            "width": 1672,
+            "height": 941,
+            "sha256": "0a6ad2535e6c443d3d64afb7aef87263ee5023d66d1401125d4d4843ebf05ec0"
+          },
+          "transfer": "pending: local original verified; GitHub authenticated binary transfer not available"
+        },
+        "working_reference": {
+          "id": "COST-01-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/COST-01-r01.webp",
+          "sha256": "37c31af9e6a26f813caece2881dd87488f0d2817367bde00c50d88be0f5a8544",
+          "transfer": "pending"
+        }
+      },
+      {
+        "id": "COST-02",
+        "title": "職業服キット",
+        "brief": "JOB-01〜09、各1設定画3パターン、順次制作。各画で種族を混ぜ、同職業別種族・同種族別職業の比較を通す",
+        "depends": "COST-01",
+        "parent": "RACE-06",
+        "status": "reference-ready-local",
+        "approval": "provisional",
+        "reference": null,
+        "sha256": null,
+        "child_references": [
+          "JOB-01",
+          "JOB-02",
+          "JOB-03",
+          "JOB-04",
+          "JOB-05",
+          "JOB-06",
+          "JOB-07",
+          "JOB-08",
+          "JOB-09"
+        ]
+      },
+      {
+        "id": "COST-03",
+        "title": "種族対応差分",
+        "brief": "FIT-01〜06を正面・側背面の必要箇所で比較。職業衣服の形状を体格に合わせる",
+        "depends": "COST-01/02、RACE-01〜05",
+        "parent": "RACE-06",
+        "status": "reference-ready-local",
+        "approval": "provisional",
+        "reference": null,
+        "sha256": null,
+        "creative_review": {
+          "date": "2026-11-29",
+          "revision": "r01",
+          "decision": "provisional_acceptance",
+          "author_words": "OK",
+          "usage": "FIT-01〜06の衣服構造を暫定参照。個別種族の身体正本優先。",
+          "source": {
+            "filename": "COST-03-r01.png",
+            "bytes": 3246082,
+            "width": 1672,
+            "height": 941,
+            "sha256": "e4a3fa117115f3f71a8455fc4fce745fcbaaf66d2bc515d7c4f58dbc6c5f6b55"
+          },
+          "transfer": "pending: local original verified; authenticated binary transfer not completed"
+        },
+        "working_reference": {
+          "id": "COST-03-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/COST-03-r01.webp",
+          "sha256": "1c167971bacafe16dbe452d1b2801735465c9beb8f36a8a4192420568e1fa03d",
+          "transfer": "pending"
+        }
+      },
+      {
+        "id": "COST-04",
+        "title": "群衆サンプル",
+        "brief": "5〜8人の自然な冬の街路。仕事・買物・帰郷の行為、同じ顔・服の反復なし。RACE-07家具との整合",
+        "depends": "COST-01〜03、RACE-07",
+        "parent": "RACE-08",
+        "status": "reference-ready-local",
+        "approval": "provisional",
+        "reference": null,
+        "sha256": null,
+        "working_reference": {
+          "id": "COST-04-r01",
+          "decision": "batch_accepted",
+          "expected_path": "references/COST-04-r01.webp",
+          "sha256": "617f4271cb583ef09190b12f110ad1d99ca8edecce987db4e414f4f2c52f839c",
+          "transfer": "pending"
+        }
+      }
+    ],
+    "individual_variation": [
+      "年代と体格",
+      "丈・着重ね・素材",
+      "仕事による汚れと修繕",
+      "装飾・色・仕立て",
+      "屋内外・作業中と帰宅時"
+    ],
+    "constraints": [
+      "既存NPCは個別承認済み衣装を優先",
+      "全員に毛皮・マフラー・鞄・刺繍を付けない",
+      "職業・性格・善悪・国籍と種族を固定しない",
+      "未承認の制服・紋章・宗教印・法制度を作らない",
+      "世界整合待ちSP-25/26は描かない",
+      "屋外冬の日中は消灯",
+      "RACE-06/08の内訳であり投影27枠は不変"
+    ],
+    "organization_visuals": {
+      "status": "proposal",
+      "source": "world/05_ルオスエンの主要組織.md",
+      "rule": "既存JOBの機能を所属組織の理念・仕事内容に合わせて調整。色票は任意の作画目安で制服色・階級・紋章・教義・新しい権限や制度を確定しない。星路教会の信仰と神の実在を混同しない。施設ごとの原画作成前に必要な組織差分だけ検証。",
+      "entries": [
+        {
+          "name": "王立地図院",
+          "jobs": [
+            "JOB-04",
+            "JOB-06",
+            "JOB-08"
+          ],
+          "palette": [
+            "#596B78",
+            "#8B806A",
+            "#C3B59C"
+          ],
+          "visual": "歴史・堅実・使い込まれた記録と施工道具",
+          "status": "proposal"
+        },
+        {
+          "name": "伽藍の塔",
+          "jobs": [
+            "JOB-04",
+            "JOB-03",
+            "JOB-08"
+          ],
+          "palette": [
+            "#6E7162",
+            "#77788B",
+            "#D0C2AA"
+          ],
+          "visual": "研究分野別の衣服・標本・筆記具",
+          "status": "proposal"
+        },
+        {
+          "name": "星路教会",
+          "jobs": [
+            "JOB-05",
+            "JOB-09"
+          ],
+          "palette": [
+            "#394B65",
+            "#D8D0BC",
+            "#A0A7AF"
+          ],
+          "visual": "静謐・巡礼・素朴な衣服。教義や儀礼は未決",
+          "status": "proposal"
+        },
+        {
+          "name": "摩天楼",
+          "jobs": [
+            "JOB-03",
+            "JOB-04",
+            "JOB-02"
+          ],
+          "palette": [
+            "#41494B",
+            "#A78B63",
+            "#BCB7A8"
+          ],
+          "visual": "技術・精度・機能性。魔石を通常の宝石と同一視しない",
+          "status": "proposal"
+        },
+        {
+          "name": "竜骨亭",
+          "jobs": [
+            "JOB-01",
+            "JOB-03",
+            "JOB-08"
+          ],
+          "palette": [
+            "#536970",
+            "#8A6247",
+            "#AFA58D"
+          ],
+          "visual": "船大工・操縦士・船員の道具差。地上飛行なし",
+          "status": "proposal"
+        },
+        {
+          "name": "モグラ商館",
+          "jobs": [
+            "JOB-02",
+            "JOB-05",
+            "JOB-08"
+          ],
+          "palette": [
+            "#86634B",
+            "#9B8B68",
+            "#74816A"
+          ],
+          "visual": "交易・契約・探索者支援。宿の従業員と商館の役割を混同しない",
+          "status": "proposal"
+        },
+        {
+          "name": "白頭鷲商館",
+          "jobs": [
+            "JOB-01",
+            "JOB-02"
+          ],
+          "palette": null,
+          "visual": "外部交易・河川舟運。主要六組織とは別の追加商館",
+          "status": "proposal"
+        },
+        {
+          "name": "クェンサ",
+          "jobs": [
+            "JOB-02",
+            "JOB-05",
+            "JOB-07"
+          ],
+          "palette": null,
+          "visual": "通常の市民服を使用。悪役制服や固定の種族を創作しない",
+          "status": "proposal"
+        }
+      ]
+    }
+  },
+  "review_batch": {
+    "date": "2026-11-29",
+    "author_words": "いいね。すごい良い。一旦作成した文字をまとめるのと画像を軽くしてGithubにPR/マージしよう",
+    "decision": "working_reference_set_accepted_for_production",
+    "scope": "A11の18設定画を作業参照として採用。個別の世界設定・正式制服・身体規格・投影原画の採用ではない。過去の個別採用記録を維持。",
+    "binary_status": "pending",
+    "manifest": "reference-manifest.json"
+  }
+}
