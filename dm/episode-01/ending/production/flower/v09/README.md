@@ -35,4 +35,8 @@ python3 render_lowpoly.py FL01_v09_lowpoly.svg
 
 ## 近接撮影用3Dモデル
 
-[FL-01 v0.9 Hero V5](hero-v5/README.md)：若齢花P0・成熟花S1のBlender原本、再生成の固定入力・Python、比較レンダーと検証台帳。群生LOD・本編の差し替えは後続工程。
+[FL-01 v0.9 Hero V5](hero-v5/README.md)：若齢花P0・成熟花S1のBlender原本、再生成の固定入力・Python、比較レンダーと検証台帳。群生LODは下記Crowd V3を参照。本編の差し替えは後続工程。
+
+## 群生用静的LODモデル
+
+[FL-01 v0.9 Crowd V3](crowd-v3/README.md)：P0/S1の24メッシュ、3段階LOD、再生成Python、480株群生試験とQA。連続開花・散布体・本編統合は後続工程。
