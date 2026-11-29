@@ -1,5 +1,7 @@
 # 『空に降る雪』制作資産移植台帳
 
+> **2026-11-29**：空雪花の現行設定は [FL-01 v0.9](../flower.md)／[採用原画・技術図](flower/v09/README.md)。以下のv0.8形態・寸法・制作判定は旧履歴。現行映像の制作入口は [current/README.md](../current/README.md)。
+
 > **2026-11-22 更新**：本書冒頭の「V7・90秒が現行」は**移植当時の記録**。現在の映像検討は[約80秒・v10仮カット](../v8/v10-shotlist.md)から始め、設定と感情ラインの再検討後に大変更も可能。最新の文書入口：[原画一覧](../v8/keyframe-contact-2026-11-22.md)、[鯨](../v8/whale-setting-current.md)、[花](../flower.md)、[洞窟・月・光](../v8/cavern-moonlight-current.md)、[動線](../v8/whale-motion-v10.md)、[カメラ構成](../v8/camera-shot-review.md)。本書以下は移植・検証の履歴として保持。
 
 

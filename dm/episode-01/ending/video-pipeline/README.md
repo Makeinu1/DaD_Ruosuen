@@ -1,5 +1,7 @@
 # Episode 01 Ending Video Pipeline (V7.8 — Self-Contained Blender 5.0 Cycles GPU)
 
+> **2026-11-29**：この旧パイプラインの花モデルは旧形態。空雪花は [FL-01 v0.9](../flower.md)／[新美術正本](../production/flower/v09/README.md)、現行の映像実装は [current/README.md](../current/README.md) を参照。旧資産は履歴として保持する。
+
 **DM専用・ネタバレ注意。プレイヤーは閲覧しないこと。公開 Pages 対象外。**
 
 第一話エンディング『空に降る雪』（90 秒 / `2,160f @ 24fps` / 全 16 カット / 1080p / 16:9 / Rec.709 / `-14 LUFS`）の自己完結型 3D 映像制作パイプライン（**V7.8: Blender 5.0.1 Cycles GPU on Google Colab NVIDIA L4 OptiX**）。

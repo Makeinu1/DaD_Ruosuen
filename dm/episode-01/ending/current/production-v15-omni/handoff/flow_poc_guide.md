@@ -1,5 +1,7 @@
 # Google Flow × Gemini Omni 1.2 Flash｜パイロット3カット検証手順書（v14.10 基準）
 
+> **2026-11-29 形態差し替え**：[FL-01 v0.9](../../../flower.md) と [採用原画](../../../production/flower/v09/README.md) を花の参照画像・形態指示に使用する。旧参照動画の尺・演技は維持するが花の形態は未更新。
+
 > **DM専用・ネタバレあり。**
 > 対象環境：Google AI Pro アカウントの **Google Flow**（ブラウザ操作・追加課金なし。日次 50 クレジット＋月 1,000 クレジット枠）。
 
@@ -44,7 +46,7 @@ STRICTLY KEEP UNCHANGED from the base video:
 
 ENHANCE visually:
 - Whale appearance: smooth, majestic 24-meter white whale with subtle ventral grooves and a small dark eye (no barnacles, no horns, no scars, no ribbons). The whale itself is the luminous light source: bright pearl-white core, delicate sakura-pink luminous rim and aura, with a soft warm pale-gold wave pulsing from head to tail on each tail stroke (matching the color shifts already visible in the base video) before settling back to pearl-white and sakura.
-- Flower petals: delicate translucent five-petal blossoms/single white petals with tiny warm-gold seed tips, drifting slowly like snow with gentle shallow depth-of-field bokeh in the foreground. Distant petals stay crisp white snow; only petals near the whale borrow its soft sakura-pink and pale-gold glow.
+- Flower petals: FL-01 v0.9 ivory double-star blossoms (five large petal-like sepals and five smaller true petals), clustered gold centers, broad serrated dark-green leaves, pearl side buds and frosty bud clusters; only mature inner petals detach with their tiny attached fruit, leaving the outer sepals and buds in place. Single pointed white true petals with faintly luminous warm-gold fruit at their bases, drifting slowly like snow with gentle shallow depth-of-field bokeh in the foreground. Distant petals stay crisp white snow; only petals near the whale borrow its soft sakura-pink and pale-gold glow.
 - Lighting and mood: solemn, breathtaking, quiet nocturnal wonder. Natural painterly grain, smooth motion, zero flicker.
 - Audio: completely silent (no music, no speech, no sound effects). No text, no watermarks, no extra creatures, no people.
 ```
