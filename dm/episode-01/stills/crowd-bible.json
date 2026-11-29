@@ -856,7 +856,22 @@
         "status": "planned",
         "approval": "pending",
         "reference": null,
-        "sha256": null
+        "sha256": null,
+        "creative_review": {
+          "date": "2026-11-29",
+          "revision": "r01",
+          "decision": "provisional_acceptance",
+          "author_words": "OK素晴らしい",
+          "usage": "聖職服の暫定美術基準。教義・階級・紋章を確定しない。",
+          "source": {
+            "filename": "JOB-09-r01.png",
+            "bytes": 3118515,
+            "width": 1671,
+            "height": 941,
+            "sha256": "7bd90816861863ceab26c1f91041061d7e71bbef75419145565b58cb299c2972"
+          },
+          "transfer": "pending: local original verified; authenticated binary transfer not completed"
+        }
       }
     ],
     "fits": [
@@ -938,7 +953,22 @@
         "status": "planned",
         "approval": "pending",
         "reference": null,
-        "sha256": null
+        "sha256": null,
+        "creative_review": {
+          "date": "2026-11-29",
+          "revision": "r01",
+          "decision": "provisional_acceptance",
+          "author_words": "OK",
+          "usage": "FIT-01〜06の衣服構造を暫定参照。個別種族の身体正本優先。",
+          "source": {
+            "filename": "COST-03-r01.png",
+            "bytes": 3246082,
+            "width": 1672,
+            "height": 941,
+            "sha256": "e4a3fa117115f3f71a8455fc4fce745fcbaaf66d2bc515d7c4f58dbc6c5f6b55"
+          },
+          "transfer": "pending: local original verified; authenticated binary transfer not completed"
+        }
       },
       {
         "id": "COST-04",
