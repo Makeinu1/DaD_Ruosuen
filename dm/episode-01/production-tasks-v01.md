@@ -40,7 +40,7 @@
 補助制作（E01番号は増やさない）：
 - 地下交通美術：B-02/C-02/C-03は造形承認済み・画像未転送、C-04不採用・B-03制作中止。PORT全景→GATE周辺（A03-GATE-01）。最新の[地下交通美術設定](stills/underground-transport-bible.md)を参照。
 - 動くNPC：#66はDraft、実機導入・検証未完。#74の[モグラの寝床Lookdev](opening-mole-inn/README.md)は別成果として統合済み。
-- 音楽：[音楽制作台帳](../music/README.md)。#71はS14制作記録・共通エンジン計画（音声原本未転送、エンジン未実装）。#77は地下街道BGM R17-Aの作者採用・登録済み（MP3全体の独立再取得照合は未完）。街中探索BGMは制作中・採用版未確定。
+- 音楽：[音楽制作台帳](../music/README.md)。#71はS14制作記録・共通エンジン計画（音声原本未転送、エンジン未実装）。#77は地下街道BGM R17-Aの作者採用・登録済み（MP3全体の独立再取得照合は未完）。街中探索BGMは[The City's Little Secrets R12](../music/the-citys-little-secrets/README.md)を作者採用・完成（軽量MP3・MIDI・ソース、圧縮版試聴・実卓未検証）。
 - 画像PRは2026-11-29作者指示により軽量化必須、MP3も可能な範囲で圧縮。[AGENTS.mdのメディア資産規則](../../AGENTS.md#media-assets-mandatory-author-dm-maintenance)を適用する。原本保全・転送と投影／聴感採用を区別する。
 
 残作業の主依存は 09→02→湖の08→10→11。非依存の美術・音楽・カード・PC後の調整は並行可。現在値は各成果の実物・mainを確認して更新し、旧記録はGit履歴で保持する。
