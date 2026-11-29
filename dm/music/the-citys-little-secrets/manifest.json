@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0",
+  "title": "The City's Little Secrets — 街の小さな秘密",
+  "revision": "R12 — The Dancing City",
+  "approval": {
+    "status": "approved",
+    "date": "2026-11-29",
+    "author_quote": "これで完成としましょう。"
+  },
+  "scene": "第一話：依頼受注後の街中探索・準備",
+  "master_mp3": {
+    "name": "city_secrets_R12_96s.mp3",
+    "bytes": 1536878,
+    "sha256": "6c998fdd805d7e94f5a5694d671327593e6548afa5c6981eb426bca78525f58e",
+    "git_blob_sha1": "36335fd1649ae5be33a6166de513e45cd040ef32",
+    "storage": "split_binary",
+    "parts": [
+      {
+        "path": "audio/city_secrets_R12_96s.mp3.part00",
+        "bytes": 384000,
+        "sha256": "8713a64c89ca04ed44dff16df55f824492c50ec6a7b8772935356a1e2ce9c39b",
+        "git_blob_sha1": "af131d09d48db86f2477105e3f0f51c5d9c0ff57"
+      },
+      {
+        "path": "audio/city_secrets_R12_96s.mp3.part01",
+        "bytes": 384000,
+        "sha256": "e1d547a38debb10c8404f9a70ffc4590473d524d9e79464fcfda89caf1c97443",
+        "git_blob_sha1": "f18bfa9dacc1af5b3e56a072db7eba44d0b19d45"
+      },
+      {
+        "path": "audio/city_secrets_R12_96s.mp3.part02",
+        "bytes": 384000,
+        "sha256": "cc69b9a1e124c376c076c1d2a411a62912adddf45086496d3bb8b6da587d2b4c",
+        "git_blob_sha1": "d8eea5a29e4441aeb0086ae568e365bb2ae22a88"
+      },
+      {
+        "path": "audio/city_secrets_R12_96s.mp3.part03",
+        "bytes": 384000,
+        "sha256": "f740b3f5f8428ec3afa6febfe01fd7891b177d06c7720347986a276f9cb26f96",
+        "git_blob_sha1": "34dbb00cc8ff94783a0e6639a6c9d4b3f02ff02d"
+      },
+      {
+        "path": "audio/city_secrets_R12_96s.mp3.part04",
+        "bytes": 878,
+        "sha256": "585559c7398d491d96b5cb8ad63f2d0ff7f971095d75251a0a3353c93854441a",
+        "git_blob_sha1": "2a5a69e324ee1b549e85881ae251c1ba99c6d9a3"
+      }
+    ],
+    "role": "WAVから直接生成した軽量な1周期の配信用派生版。編曲は作者承認R12、圧縮版自体の人間による試聴は未実施。"
+  },
+  "midi": {
+    "path": "audio/R12_performance.mid",
+    "bytes": 5026,
+    "sha256": "7b148178e1fc612ba756bc98dd24ca6fd52aae9a37a2de070b0e95f80a912f42",
+    "git_blob_sha1": "0f90b7bcce9b132d7487716e61e3726509691794"
+  },
+  "source_bundle": {
+    "path": "source/city_secrets_R12_sources.zip",
+    "bytes": 199663,
+    "sha256": "ac67a3ed7877d8380dae25f44a8d7e530031427333c9fd4cdbc053fe90e8a7e6",
+    "git_blob_sha1": "22c2c18856c36603d4cc99ce49d18007050a1080",
+    "self_contained": false,
+    "notes": "R10/R11/R12の制作ソースと依存手順を含む。音源・外部ライブラリが必要。別環境での完全再現は未検証。"
+  },
+  "local_only": [
+    {
+      "name": "R12_preview.mp3",
+      "bytes": 4609296,
+      "sha256": "015c3bd1abd6f68384f5bbc1a6ee71bbc38c0b99aa0bad40891f4fe8c2fa8193",
+      "role": "作者試聴承認版、192秒・192kbps、保全"
+    },
+    {
+      "name": "R12_loop.wav",
+      "bytes": 25401644,
+      "sha256": "17f5d28859fcc2e3bc2ee6789bc67e8156f574dbc8a4dcaa7ccaa779a092f843",
+      "role": "96秒PCM24原本、保全"
+    }
+  ],
+  "audio": {
+    "bpm": 100,
+    "meter": "4/4",
+    "bars": 40,
+    "loop_seconds": 96,
+    "channels": 2,
+    "sample_rate": 44100,
+    "pcm_bits": 24,
+    "frames": 4233600,
+    "mp3_bitrate": 128000,
+    "mp3_decoded_frames": 4233600,
+    "mp3_lufs_i": -19.9,
+    "mp3_true_peak_dbtp": -4.3,
+    "wav_lufs_i": -19.5,
+    "wav_true_peak_dbtp": -3.8,
+    "wav_clip_samples": 0,
+    "soundfont": "TimGM6mb GM sample approximation (piano 0, acoustic bass 32; zero-based)",
+    "soundfont_sha256": "c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854",
+    "bass_events": 86,
+    "bass_changed_events": 21,
+    "bass_pitch_changes": 5,
+    "high_piano_lead_bars": [
+      25,
+      28
+    ],
+    "high_piano_section_bass_coverage_before": 0.8958333333333335,
+    "after": 0.734375,
+    "high_piano_section_bass_rms_before": -23.82440185546875,
+    "after_rms": -26.9716739654541
+  },
+  "verification": {
+    "author_audition": "approved_R12_original",
+    "compressed_audition": "pending",
+    "human_table_test": "pending",
+    "midi_roundtrip": "verified_at_generation",
+    "remote_blob_sha1": "verified_on_creation_all_seven",
+    "remote_tree_and_raw": "pending_at_initial_commit",
+    "lossless_regeneration": "not independently tested"
+  }
+}
