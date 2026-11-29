@@ -84,8 +84,8 @@
 - P0／new／planned／投影順 80／E01-08A-A03
 - 美術設定：LOC-05／PR-02、PR-09、PR-10、PR-11（[背景美術設定](environment-bible.md)）
 - 表示条件：GATE層から別の下行昇降機でNODE:GATEに到着した時
-- 作画指示：VIEW-05：GATE層-265mの待機場から別の下行昇降機で80m下のNODE:GATE -345mへ。画の主視点は下側NODE:GATE、R3/R7共通端点と徒歩の閾。上側待機場は見える範囲のみ。巨大封印扉、新通行資格、番号文字なし。
-- 参照：[world/underground/README.md](../../../world/underground/README.md)、[world/02_マナ・魔石・迷宮と社会.md](../../../world/02_マナ・魔石・迷宮と社会.md)、[dm/episode-01/e01-04-town-preparation-v01.md](../../../dm/episode-01/e01-04-town-preparation-v01.md)、[world/underground/terminal-geography.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/world/underground/terminal-geography.md)、[dm/episode-01/terminal-art-handoff.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/dm/episode-01/terminal-art-handoff.md)
+- 作画指示：VIEW-05：GATE層-265mの待機場から別の下行昇降機で80m下のNODE:GATE -345mへ。画の主視点は下側NODE:GATE、R3/R7共通端点と徒歩の閾。上側待機場は見える範囲のみ。巨大封印扉、新通行資格、番号文字なし。 青白いランタンの局所光と淡い青緑の光苔を併用し、上方からの光は弱い反射光に抑える。R3/R7の歩行面はどちらも明瞭にし、R7側の鉱山軌道（FACILITY:10）は奥の岩壁寄りで歩行面と分離する。
+- 参照：[world/underground/README.md](../../../world/underground/README.md)、[world/02_マナ・魔石・迷宮と社会.md](../../../world/02_マナ・魔石・迷宮と社会.md)、[dm/episode-01/e01-04-town-preparation-v01.md](../../../dm/episode-01/e01-04-town-preparation-v01.md)、[world/underground/terminal-geography.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/world/underground/terminal-geography.md)、[dm/episode-01/terminal-art-handoff.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/dm/episode-01/terminal-art-handoff.md)、[A03-GATE-01-r01](references/A03-GATE-01-r01.webp)
 - 合格条件：共通style・表示条件・上記ロックに適合し、前後の場面と対比または連続性が読める。未決の地理・設備は担当資料を優先。
 
 ## E01-ST-005 — アルデン大街道 R3

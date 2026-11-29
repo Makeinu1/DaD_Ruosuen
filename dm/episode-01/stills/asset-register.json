@@ -306,9 +306,10 @@
         "world/02_マナ・魔石・迷宮と社会.md",
         "dm/episode-01/e01-04-town-preparation-v01.md",
         "world/underground/terminal-geography.md",
-        "dm/episode-01/terminal-art-handoff.md"
+        "dm/episode-01/terminal-art-handoff.md",
+        "dm/episode-01/stills/references/A03-GATE-01-r01.webp"
       ],
-      "brief": "VIEW-05：GATE層-265mの待機場から別の下行昇降機で80m下のNODE:GATE -345mへ。画の主視点は下側NODE:GATE、R3/R7共通端点と徒歩の閾。上側待機場は見える範囲のみ。巨大封印扉、新通行資格、番号文字なし。",
+      "brief": "VIEW-05：GATE層-265mの待機場から別の下行昇降機で80m下のNODE:GATE -345mへ。画の主視点は下側NODE:GATE、R3/R7共通端点と徒歩の閾。上側待機場は見える範囲のみ。巨大封印扉、新通行資格、番号文字なし。 青白いランタンの局所光と淡い青緑の光苔を併用し、上方からの光は弱い反射光に抑える。R3/R7の歩行面はどちらも明瞭にし、R7側の鉱山軌道（FACILITY:10）は奥の岩壁寄りで歩行面と分離する。",
       "approval": "pending",
       "original": null,
       "projection": null,
