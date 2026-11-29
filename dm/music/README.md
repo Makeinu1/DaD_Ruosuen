@@ -6,10 +6,12 @@
 | キュー | 用途 | 現在の版 | 状態 |
 | --- | --- | --- | --- |
 | M06 / Beyond the Ridge（モグラの寝床） | 開始前・休憩・街での会話・帰還 | S14 Listening / Table | 作者が試聴して高評価。採用候補・実卓検証未完了 |
-| 次曲 | 未定 | 共通制作エンジン v1.0 で制作予定 | 未実装 |
+| The Quiet Road | GATE→洞窟入口・地下街道探索 | R17-A（4分） | 作者採用済み。MP3分割保管・MIDI・制作ソース登録、全体再取得照合と実卓は未完了 |
+| 街中探索BGM | 受注後の街中探索・準備 | 制作中 | 採用版未確定 |
 
 - [S14 楽曲仕様・制作履歴・検証](m06-moles-bed/README.md)
-- [S14 原本台帳](m06-moles-bed/artifacts.md)
+- [S14 原本台帳](m06-moles-bed/artifacts.md) — バイナリ原本未転送
+- [The Quiet Road R17-A](the-quiet-road/README.md) / [原本台帳](the-quiet-road/manifest.json) — 復元手順・検証状況
 - [制作振り返り・設計原則](retrospective-20261129.md)
 - [音楽制作エンジン v1.0 実装計画](engine-v1-plan.md)
 
