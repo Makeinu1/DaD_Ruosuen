@@ -148,7 +148,7 @@
 - P0／new／blocked／投影順 170／E01-08A-A06
 - 美術設定：LOC-08／PR-13、PR-14（[背景美術設定](environment-bible.md)）
 - 表示条件：Aを探索し開花株を発見
-- 作画指示：若齢の乳白色の二重星形（外萼5＋内花弁5）・金色粒状中心、青緑の葉と岩。接写だが葉と周囲を覚えられる構図。花は自発光しない。早着・遅着は実際の状態優先。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。
+- 作画指示：若齢の乳白色の二重星形（外萼5＋内花弁5）・金色粒状中心、幅広い深緑の鋸歯葉と岩。接写だが葉と周囲を覚えられる構図。花は自発光しない。早着・遅着は実際の状態優先。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。
 - 参照：[dm/episode-01/lake-exploration-v01.md](../../../dm/episode-01/lake-exploration-v01.md)、[dm/episode-01/ending/flower.md](../../../dm/episode-01/ending/flower.md)、[dm/episode-01/ending/production/flower/v09/README.md](../../../dm/episode-01/ending/production/flower/v09/README.md)
 - 合格条件：共通style・表示条件・上記ロックに適合し、前後の場面と対比または連続性が読める。未決の地理・設備は担当資料を優先。
 
