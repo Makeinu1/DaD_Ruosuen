@@ -9,7 +9,8 @@
 4. [production-tasks.md](production-tasks.md) — 依存関係、担当、品質ゲート、承認フロー。
 5. [environment-bible.md](environment-bible.md) / [JSON正本](environment-bible.json) — 9場所・17共通部品の固定案、可変条件、設定画の指示。
 6. [visual-development.md](visual-development.md) — 画風選択・基準原画5枚・001の構図候補・レビュー契約。
-7. [review-and-cues.md](review-and-cues.md) — 卓上キュー、レビュー票、原本移管、投影テスト。
+7. [crowd-bible.md](crowd-bible.md) / [JSON正本](crowd-bible.json) — 28外見枠・8種族/群衆設定画・場面別キャスト案（A11）。
+8. [review-and-cues.md](review-and-cues.md) — 卓上キュー、レビュー票、原本移管、投影テスト。
 
 目的は第一話の体験を強めること。紙の探索地図・戦闘マップ・動くNPC・映像・カードは別工程。画像を増やしても卓上の切替を強制しない。
 参照基準: main `434b17847b78c953703fcd175d9d853f5efa307a`（2026-11-28）。[世界規約](../../../WORLD_POLICY.md)、[既存美術規約](../../../DESIGN.md)、[第一話](../README.md)、[導入](../e01-04-town-preparation-v01.md)、[街道](../road-encounters.md)、[洞窟](../cave-dungeon-v01.md)、[湖](../lake-exploration-v01.md)、[鯨](../e01-06-whale-rulings-v01.md)、[終幕](../epilogue-v01.md)、[花](../ending/flower.md)、[映像現行入口](../ending/current/README.md)、[地下地理](../../../world/underground/README.md)。

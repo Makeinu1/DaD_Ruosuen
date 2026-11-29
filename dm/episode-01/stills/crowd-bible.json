@@ -1,0 +1,425 @@
+{
+  "version": "0.1",
+  "scope": "E01-08A background art only",
+  "author_direction": "多種族の生活する都市・28外見枠と8設定画を制作する方向を了承。個々の設定画・人口・種族の出自は未確定。",
+  "source_commit": "2e5a99119941aad0e39a38f98324fad79578c5e2",
+  "species": [
+    {
+      "id": "SP-01",
+      "name": "ヒューマン",
+      "group": "日常",
+      "evidence": "確定登場",
+      "sheet": "RACE-01",
+      "anchor": "人間的な輪郭、成人の尺度。肌・髪・年齢・体格の幅",
+      "source": "ラウル",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-02",
+      "name": "エルフ",
+      "group": "日常",
+      "evidence": "確定登場",
+      "sheet": "RACE-01",
+      "anchor": "尖った耳、長めの線。体格や老いの描き方は個人差",
+      "source": "古き森・クェンサの歴史素案",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-03",
+      "name": "ドワーフ",
+      "group": "日常",
+      "evidence": "既存配役案",
+      "sheet": "RACE-01",
+      "anchor": "小柄で厚みのある体格。髭は必須ではない",
+      "source": "既存街角配役・マルタ案",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-04",
+      "name": "ハーフリング",
+      "group": "日常",
+      "evidence": "既存配役案",
+      "sheet": "RACE-01",
+      "anchor": "低身長の成人、成人の顔・手・所作",
+      "source": "既存街角配役・マーロウ案",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-05",
+      "name": "ノーム",
+      "group": "日常",
+      "evidence": "既存配役案",
+      "sheet": "RACE-01",
+      "anchor": "小柄、耳・顔・手の個体差。ハーフリングとの造形差",
+      "source": "既存街角配役・ニルス案",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-06",
+      "name": "オーク",
+      "group": "日常",
+      "evidence": "既存配役案",
+      "sheet": "RACE-01",
+      "anchor": "下顎の牙、筋肉と骨格。肌色・体格・年齢に幅",
+      "source": "既存街角配役",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-07",
+      "name": "ドラゴンボーン",
+      "group": "特色",
+      "evidence": "既存配役案",
+      "sheet": "RACE-02",
+      "anchor": "竜の頭部、鱗。角・鱗色・顔の差。尾は自動付与しない",
+      "source": "竜骨亭命名の契機・ガルド案",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-08",
+      "name": "ティーフリング",
+      "group": "特色",
+      "evidence": "既存配役案",
+      "sheet": "RACE-02",
+      "anchor": "角、尾など。角形・髪・肌の幅。紫色固定不可",
+      "source": "既存街角配役・ヴィクトル案",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-09",
+      "name": "ゴライアス",
+      "group": "特色",
+      "evidence": "既存配役案",
+      "sheet": "RACE-05",
+      "anchor": "長身で大柄。人の尺度との比較、巨人そのものではない",
+      "source": "既存街角配役",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-10",
+      "name": "ゴブリン",
+      "group": "特色",
+      "evidence": "市民登場承認",
+      "sheet": "RACE-02",
+      "anchor": "小柄で大きな耳。成人の表情と衣服、戦闘的な記号を必須にしない",
+      "source": "ロロ案の市民登場承認注記",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-11",
+      "name": "ホブゴブリン",
+      "group": "特色",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-02",
+      "anchor": "人型の成人、特徴的な耳や顔。軍装固定不可",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-12",
+      "name": "コボルド",
+      "group": "特色",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-02",
+      "anchor": "小型の爬虫類的二足歩行。竜人との体格差",
+      "source": "追加候補、旧ポッケ不採用と別",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-13",
+      "name": "ハレンゴン（兎人）",
+      "group": "獣人系",
+      "evidence": "確定登場",
+      "sheet": "RACE-03",
+      "anchor": "兎の頭・耳・毛。ベルの顔や服を複製しない",
+      "source": "ベル（ハレンゴン想定）",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-14",
+      "name": "狐人",
+      "group": "獣人系",
+      "evidence": "確定登場",
+      "sheet": "RACE-03",
+      "anchor": "狐の頭・尾・毛。タッカーの服と容姿を複製しない",
+      "source": "タッカー。ヴァルピンは候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-15",
+      "name": "タバクシー（猫人）",
+      "group": "獣人系",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-03",
+      "anchor": "猫科の頭部、毛柄、尾。多様な猫科輪郭",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-16",
+      "name": "ケンク（烏人）",
+      "group": "獣人系",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-04",
+      "anchor": "烏様の頭・嘴・羽毛、手を使う二足歩行",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-17",
+      "name": "トートル（亀人）",
+      "group": "獣人系",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-04",
+      "anchor": "甲羅と爬虫類の頭、衣服・荷の取り付けを甲羅に合わせる",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-18",
+      "name": "リザードフォーク（蜥蜴人）",
+      "group": "獣人系",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-04",
+      "anchor": "蜥蜴様の頭と鱗、体型をドラゴンボーンと区別",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-19",
+      "name": "犬人・狼人",
+      "group": "獣人系",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-03",
+      "anchor": "犬科の頭・耳・毛・尾。狐人との輪郭差。狼男の変身設定ではない",
+      "source": "レウナ独自候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-20",
+      "name": "熊人",
+      "group": "獣人系",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-03",
+      "anchor": "丸い耳、大きい胴、厚みのある手足。成人として描く",
+      "source": "レウナ独自候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-21",
+      "name": "ファーボルグ",
+      "group": "珍しい",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-05",
+      "anchor": "長身、特徴的な顔・耳、服装で個性",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-22",
+      "name": "ミノタウロス",
+      "group": "珍しい",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-05",
+      "anchor": "牛の頭部、角、大柄な体格。角・通路幅に注意",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-23",
+      "name": "バグベア",
+      "group": "珍しい",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-05",
+      "anchor": "長い腕、毛深い大柄な成人。凶暴さを前提にしない",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-24",
+      "name": "アーラコクラ",
+      "group": "珍しい",
+      "evidence": "今回の美術候補",
+      "sheet": "RACE-04",
+      "anchor": "鳥の頭部と翼、手・腕・翼の接続は設定画で統一。飛行能力は未決",
+      "source": "追加候補",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-25",
+      "name": "ジェナシ",
+      "group": "珍しい",
+      "evidence": "世界整合待ち",
+      "sheet": "RACE-05",
+      "anchor": "元素を思わせる肌・髪等の控えめな表現候補。発光・浮遊を既定にしない",
+      "source": "宇宙観・マナと要照合",
+      "visual_status": "blocked"
+    },
+    {
+      "id": "SP-26",
+      "name": "アアシマール",
+      "group": "珍しい",
+      "evidence": "世界整合待ち",
+      "sheet": "RACE-05",
+      "anchor": "人型の控えめな特徴候補。光輪・神の実在証明を描かない",
+      "source": "神々・創世と要照合",
+      "visual_status": "blocked"
+    },
+    {
+      "id": "SP-27",
+      "name": "ハーフエルフ",
+      "group": "混合系譜",
+      "evidence": "既存配役案",
+      "sheet": "RACE-01",
+      "anchor": "人間とエルフ双方の特徴の個体差。単一の中間顔を固定しない",
+      "source": "シルヴァ案、2024独立種族扱いは別",
+      "visual_status": "planned"
+    },
+    {
+      "id": "SP-28",
+      "name": "ハーフオーク",
+      "group": "混合系譜",
+      "evidence": "既存配役案",
+      "sheet": "RACE-01",
+      "anchor": "人間・オーク双方の特徴の個体差。牙や体格の固定なし",
+      "source": "バルク案、2024独立種族扱いは別",
+      "visual_status": "planned"
+    }
+  ],
+  "sheets": [
+    {
+      "id": "RACE-01",
+      "title": "基本人型の体格比較",
+      "scope": "SP-01〜06、27/28は補助比較",
+      "brief": "同一地面・同一縮尺、成人、前向き全身、無地の背景。人間を尺度に低身長・中型・大柄を比較。混合系譜は別枠、数値身長未決。",
+      "depends": "基準6人の先行ラフ→必要に応じ混合系譜の補足",
+      "status": "planned",
+      "approval": "pending",
+      "reference": null,
+      "sha256": null
+    },
+    {
+      "id": "RACE-02",
+      "title": "竜人・角・牙",
+      "scope": "SP-07/08/10/11/12",
+      "brief": "頭部と全身、角・鱗・耳・尾の個体差。ゴブリンとコボルドの成人、衣服を共有文化に適合。",
+      "depends": "01の人尺度",
+      "status": "planned",
+      "approval": "pending",
+      "reference": null,
+      "sha256": null
+    },
+    {
+      "id": "RACE-03",
+      "title": "哺乳類系獣人",
+      "scope": "SP-13/14/15/19/20",
+      "brief": "兎・狐・猫・犬科・熊の頭/耳/尾/手足と衣服。ベル・タッカーの個性を複製しない。FF9的なシルエット差を活かし背景はガッシュで統一。",
+      "depends": "01、ベル・タッカー採用画",
+      "status": "planned",
+      "approval": "pending",
+      "reference": null,
+      "sha256": null
+    },
+    {
+      "id": "RACE-04",
+      "title": "鳥人・爬虫類",
+      "scope": "SP-16/17/18/24",
+      "brief": "嘴・甲羅・鱗・翼と手足の構造。ケンクとアーラコクラの差、甲羅用の荷紐。翼や尾が服を貫通しない。",
+      "depends": "01/02の尺度",
+      "status": "planned",
+      "approval": "pending",
+      "reference": null,
+      "sha256": null
+    },
+    {
+      "id": "RACE-05",
+      "title": "大型・珍しい種族",
+      "scope": "SP-09/21/22/23（25/26保留）",
+      "brief": "大柄な成人の比較。角・腕・身長差、扉と人尺度。ジェナシ/アアシマールは出自が確定するまで生成・背景採用しない。",
+      "depends": "01/02の尺度",
+      "status": "planned",
+      "approval": "pending",
+      "reference": null,
+      "sha256": null
+    },
+    {
+      "id": "RACE-06",
+      "title": "冬服",
+      "scope": "横断",
+      "brief": "同じ都市文化の外套・手袋・頭巾・靴、耳・角・尾・翼・甲羅に合わせた裁断。職業と種族を固定しない。",
+      "depends": "01〜05の必要な造形",
+      "status": "planned",
+      "approval": "pending",
+      "reference": null,
+      "sha256": null
+    },
+    {
+      "id": "RACE-07",
+      "title": "家具・生活道具",
+      "scope": "横断",
+      "brief": "座面・足台・食器・高さ違いのカウンター、HOMEの広い入口、尾/甲羅の余裕、荷運び。既存LOC/PRの造形と統合。",
+      "depends": "01〜06、LOC-01/02/05",
+      "status": "planned",
+      "approval": "pending",
+      "reference": null,
+      "sha256": null
+    },
+    {
+      "id": "RACE-08",
+      "title": "群衆の作画見本",
+      "scope": "横断",
+      "brief": "冬の日中の街路、帰郷客、店じまい、運搬、会話。複数身長・種族・年代が同じ暮らしの一場面に自然に混在。背景で種族図鑑・冒険者全員集合にしない。",
+      "depends": "01〜07の必要な見本",
+      "status": "planned",
+      "approval": "pending",
+      "reference": null,
+      "sha256": null
+    }
+  ],
+  "cast_examples": [
+    {
+      "scenes": "001",
+      "example": "人間の店主、兎人の旅客、ドワーフの家族、猫人の客、ゴブリンの荷造り、遠景のオーク・狐人・ハーフリング",
+      "rule": "帰郷支度・街の往来。主役は都市。ベル・タッカーに似せない。"
+    },
+    {
+      "scenes": "002",
+      "example": "オークの店員、ハーフリングの客、エルフの旅客、人間・ノームの相席、ドラゴンボーンの客",
+      "rule": "宿の会話空間。ベル・タッカーは別素材、固定NPCを勝手に描かない。"
+    },
+    {
+      "scenes": "019/020",
+      "example": "ドワーフの測量士、ゴブリンの書記、エルフの閲覧者、人間の運搬係",
+      "rule": "閲覧・記録。二枚の同一場所は必要時だけ人物を共有。"
+    },
+    {
+      "scenes": "021/022",
+      "example": "ティーフリングの学徒、ノームの閲覧者、オークの研究員、人間の助手",
+      "rule": "研究・資料。空雪花の答えは描かない。"
+    },
+    {
+      "scenes": "027",
+      "example": "猫人の店員、人間の買物客、コボルドの客、ドワーフの運搬係、兎人の家族",
+      "rule": "年末の買物。希少種は無理に加えない。"
+    },
+    {
+      "scenes": "003/023/024/004",
+      "example": "狐人の荷主、ゴライアスの旅客、ドラゴンボーンの船員、ハーフリングの係員、ゴブリンの旅客、人間・他種族",
+      "rule": "移動・荷捌き。場所ごとに異なる人物、同じ旅客が実際に続く場合のみ連続。"
+    },
+    {
+      "scenes": "005/006/025",
+      "example": "人間・エルフ・オーク・獣人等の少人数の旅客、街道維持者",
+      "rule": "人影を順次減らす。未承認のPC外見を置かない。"
+    },
+    {
+      "scenes": "016",
+      "example": "001と同じ市街の生活。別の帰郷客、店の閉まり具合や灯火は時刻に従う",
+      "rule": "同一顔の群衆をコピーしない。"
+    },
+    {
+      "scenes": "017/018",
+      "example": "ラウルは独立NPC、背景は原則無人",
+      "rule": "家の余韻を群衆で壊さない。"
+    }
+  ]
+}
