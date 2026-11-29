@@ -1,10 +1,10 @@
 {
-  "version": "1.5",
+  "version": "1.7",
   "date": "2026-11-29",
   "destination": "dm/episode-01/stills/references",
   "format": "WebP quality 85; original dimensions",
-  "original_total_bytes": 108534229,
-  "derived_total_bytes": 12358158,
+  "original_total_bytes": 119343961,
+  "derived_total_bytes": 13258802,
   "status": "remote_verified",
   "assets": [
     {
@@ -51,7 +51,7 @@
       "path": "LOC-01-r04.webp",
       "bytes": 428234,
       "sha256": "372771cbacbff3852d110c7ee85430de6a4d118561564a7772b0437d5392e5df",
-      "creative_status": "current_draft",
+      "creative_status": "approved_visual_reference",
       "remote_status": "verified",
       "original_bytes": 3346407,
       "original_sha256": "175d60d239e9b66b3ad529c6ed4f6ac76ae5a08c9e125df2f48e7114a5804228",
@@ -473,6 +473,58 @@
       "height": 941,
       "git_blob_sha": "6336cf4001becac8ddda9569e8a04f8ce9db22c6",
       "creative_status": "current_draft",
+      "remote_status": "verified"
+    },
+    {
+      "id": "UG-P04-B02-r01",
+      "path": "UG-P04-B02-r01.webp",
+      "bytes": 254758,
+      "sha256": "b0ad8abce3a806e5eea33e0e25ca6eade505a6fb7167581bb061efed5a932382",
+      "creative_status": "approved_visual_reference",
+      "remote_status": "verified",
+      "original_bytes": 2648367,
+      "original_sha256": "4a8fd277b4aa83224031cbf09837927290915806abc7285590162fc0246c0729",
+      "width": 1536,
+      "height": 1024,
+      "git_blob_sha": "250ebe5e6d4373f4c2dc324ee4961d6a802491e2"
+    },
+    {
+      "id": "UG-P04-C02-r01",
+      "path": "UG-P04-C02-r01.webp",
+      "bytes": 235520,
+      "sha256": "c464b95b84812cb89c10e761783dcf29594a1ea04f1dd38fe175a8170b35aff3",
+      "creative_status": "approved_visual_reference",
+      "remote_status": "verified",
+      "original_bytes": 2846245,
+      "original_sha256": "44c16a1ef4663a2b92bf93f06fe2a9f37e74befbe1fc7c43a32cf8e45554942f",
+      "width": 1536,
+      "height": 1024,
+      "git_blob_sha": "b822c088e23a38bc51f3bb9164d078c6d12a5625"
+    },
+    {
+      "id": "UG-P04-C03-r01",
+      "path": "UG-P04-C03-r01.webp",
+      "bytes": 232286,
+      "sha256": "f5918694a7afdc573bbb037c53c81040f30a0dac43c5546dc66b9910b41cc184",
+      "creative_status": "approved_visual_reference",
+      "remote_status": "verified",
+      "original_bytes": 2802686,
+      "original_sha256": "5eb1aae2ab0b6cc1e717bb54a0f21df053033c25b2e27c732553322eee3b81a2",
+      "width": 1448,
+      "height": 1086,
+      "git_blob_sha": "1fe21318da783686f8283254b05f48aa4ba59ee7"
+    },
+    {
+      "id": "A04-R3-r01",
+      "path": "A04-R3-r01.webp",
+      "bytes": 178080,
+      "sha256": "65e3faca105e1ef5c9ebe83daebdaa662fd9b7f4a6e486ef14c1c6bd7d5046e5",
+      "original_bytes": 2512434,
+      "original_sha256": "4422573cece8b392efad39f786274bfbd2390280e7a838aa60bddf5355470198",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "a288a45dcf54b63754c85fb48a18164767f940ef",
+      "creative_status": "approved_visual_reference",
       "remote_status": "verified"
     }
   ]

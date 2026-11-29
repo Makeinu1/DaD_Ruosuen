@@ -216,7 +216,7 @@
         "world/underground/terminal-geography.md",
         "dm/episode-01/terminal-art-handoff.md"
       ],
-      "brief": "VIEW-02：HOME下降中、狭い裂け目から広がる不規則な空洞へ視界が開く。手前の手すり・人・荷、岩壁から伸びる板状床版と上方の浮羽。広場-150mへ到着。駆動詳細は未決。",
+      "brief": "VIEW-02前半：HOME下降中。手前に手すり・人・荷、近い不規則な岩壁と視界の限られた昇降路を歩行者の目線で描く。明かりや足場の一端は視野に入ってよい。巨大空洞と船の往来の初開示は023に留保する。駆動詳細は未決。",
       "approval": "pending",
       "original": null,
       "projection": null,
@@ -337,9 +337,10 @@
       "references": [
         "dm/episode-01/road-encounters.md",
         "world/05_ルオスエンの主要組織.md",
-        "world/underground/atlas.json"
+        "world/underground/atlas.json",
+        "dm/episode-01/stills/references/A04-R3-r01.webp"
       ],
-      "brief": "広い歩行路、灯守が整えた路肩の光苔・光草、分岐や橋の補助灯、遠くの往来。地面から見た自然と施工の対比。線路を全域に敷かない。",
+      "brief": "広い歩行路、灯守が整えた路肩の光苔・光草、分岐や橋の補助灯、遠くの往来。地面から見た自然と施工の対比。NODE:GATEからN103までのR3・S2逆方向に軌道は描かない。 GATE寄りの採用見本では、締め固めた路面に部分的な敷石補修、石の際に茶褐色の低い苔と短い枯れ草を置く。湿った継ぎ目の少量の光苔はほのかに光り、青白い補助灯は必要箇所の足元だけを照らす。灯色は街道全域に一律適用しない。",
       "approval": "pending",
       "original": null,
       "projection": null,
