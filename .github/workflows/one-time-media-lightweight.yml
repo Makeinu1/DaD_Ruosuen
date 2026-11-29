@@ -2,17 +2,22 @@ name: One-time image optimization (author maintenance)
 on:
   push:
     branches: [maintenance/media-lightweight-20261129]
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/one-time-media-lightweight.yml'
 permissions:
   contents: write
 jobs:
   optimize:
-    if: github.repository == 'Makeinu1/DaD_Ruosuen' && github.ref == 'refs/heads/maintenance/media-lightweight-20261129'
+    if: github.repository == 'Makeinu1/DaD_Ruosuen' && (github.ref == 'refs/heads/maintenance/media-lightweight-20261129' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'maintenance/media-lightweight-20261129'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
