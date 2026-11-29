@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "title": "The Quiet Road",
+  "revision": "R17-A",
+  "approval": {
+    "status": "approved",
+    "date": "2026-11-29",
+    "author_quote": "Aを最終にしよう。これで完成だ。GithubのPRにまとめて"
+  },
+  "scene": "Episode 01: Gate → 洞窟入口（地下街道探索）",
+  "master_mp3": {
+    "name": "A_upright_4min.mp3",
+    "bytes": 5761610,
+    "sha256": "1f5fb0bec7e126ef656542bed25a746767c61d73ee70fb9430b40fbc8abbbea4",
+    "git_blob_sha1": "2db91a0fc5caea6fdf9c68d967061f5ea633a4ac",
+    "storage": "split_binary",
+    "parts": [
+      {
+        "path": "audio/A_upright_4min.mp3.part00",
+        "bytes": 1880064,
+        "sha256": "d31628777492c1987e44b7be1b49f99c4d3ea18fa10b3a6c37d741b76707ffa6",
+        "git_blob_sha1": "21fd31a64ced17e3c7b82d21b60f6efbbb3a0246"
+      },
+      {
+        "path": "audio/A_upright_4min.mp3.part01",
+        "bytes": 1880064,
+        "sha256": "053bbf6f74af618baf48e123e51398de17d9f61711f7d4f6dad0be24d8f3211d",
+        "git_blob_sha1": "5ceef71767e7ab530e15f1e1005f14dea542c478"
+      },
+      {
+        "path": "audio/A_upright_4min.mp3.part02",
+        "bytes": 1880064,
+        "sha256": "99a25377864cb32a46be93e463bcae1d85bce7b78c5e35154d10663d4446da92",
+        "git_blob_sha1": "608ac8f2642598e3a4f2ede3d692b99ddfed1987"
+      },
+      {
+        "path": "audio/A_upright_4min.mp3.part03",
+        "bytes": 121418,
+        "sha256": "d1c95dd9ade46831a58b6211e6d314d3dc356127dd7f013f6e4b84b2e80d966d",
+        "git_blob_sha1": "4f17e65b9d166a0918267d782d78099044add21b"
+      }
+    ]
+  },
+  "midi": {
+    "path": "audio/A_upright.mid",
+    "bytes": 105827,
+    "sha256": "bf972fbb6f9e5ac4878b557018feff9aa9bee507e7efbf618f850be6c42d78fc",
+    "git_blob_sha1": "9de723afc99a9dbe707b5571eef0d8162768401d"
+  },
+  "source_bundle": {
+    "path": "source/quiet_road_R17A_reproduction_sources.zip",
+    "bytes": 82470,
+    "sha256": "e1f95369ceabf079a36f45a3e8a1baf1ec1bb92963b59ed95943b01ef1ed7edc",
+    "git_blob_sha1": "c0d90b060ab05ba7f8d47bb63df8f4cc88e33406",
+    "self_contained": false
+  },
+  "local_only": [
+    {
+      "name": "A_upright_4min_loop.wav",
+      "bytes": 63504044,
+      "sha256": "1680d30a68f726bef579817d4b1c3c5604eb4ee71a5f09da0cc446de07a76599",
+      "role": "approved lossless loop master, not transferred"
+    },
+    {
+      "name": "A_upright_bass_60s.wav",
+      "bytes": 15876044,
+      "sha256": "1d5f85505c83816c31aac4313eff5d8744fd61cc12dc3022a00eb0c466d070d3",
+      "role": "bass stem, not transferred"
+    },
+    {
+      "name": "R16_4min_loop.wav",
+      "sha256": "9d8279829b1b305e5223512cfedb6014803c365c89b2396149bfd22a283b1044",
+      "role": "fixed piano/flute mix, not transferred"
+    }
+  ],
+  "audio": {
+    "bpm": 112,
+    "meter": "4/4",
+    "cycle_seconds": 60,
+    "variations": 4,
+    "loop_seconds": 240,
+    "sample_rate": 44100,
+    "channels": 2,
+    "pcm_bits": 24,
+    "frames": 10584000,
+    "mp3_duration_seconds": 240.039184,
+    "mp3_bitrate": 192000,
+    "base_lufs": -19.5583147166464,
+    "bass_lufs": -32.567186592205914,
+    "mix_lufs": -19.395280550674507,
+    "peak_dbfs": -6.583570957183838,
+    "clip_samples": 0,
+    "loop_boundary_max_delta": 0.00009882450103759766,
+    "original_tracks_midi_identical": true,
+    "bass_pulses_per_minute": 56,
+    "bass_pitch_midi": [
+      35,
+      47
+    ],
+    "gm_program_zero_based": 32,
+    "soundfont": "TimGM6mb GM sample approximation",
+    "soundfont_sha256": "c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854",
+    "base_reconstruction_max_abs_error_float32": 1.4901161193847656e-8
+  },
+  "verification": {
+    "author_audition": "approved",
+    "human_table_test": "pending",
+    "remote_raw_sha256": "pending",
+    "transfer_method": "Git Blob API, exact binary parts; no re-encoding"
+  }
+}
