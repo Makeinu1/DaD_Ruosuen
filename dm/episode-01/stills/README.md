@@ -1,6 +1,6 @@
 # E01-08A 投影静止画制作ハブ
 > DM専用・SPOILER WARNING。Public GitHubでありアクセス制御ではない。Pages・プレイヤー向けAIの導線には追加しない。
-2026-11-29 v0.5／A00制作基盤・A11群衆美術の文章統合を作者了承。A11は18点の作業参照を暫定採用、軽量画像23点はローカル検証済・GitHub転送待ち。投影原画の採用・A08の美術v1確定は別工程。
+2026-11-29 v0.5／A00制作基盤・A11群衆美術の文章統合を作者了承。A11は18点の作業参照を暫定採用、軽量WebP23点はGitHub登録・再取得照合済み。投影原画の採用・A08の美術v1確定は別工程。
 
 ## 読む順番
 1. [style.md](style.md) — 変更してはいけない画風・色・構図・投影規約。
@@ -10,7 +10,7 @@
 5. [environment-bible.md](environment-bible.md) / [JSON正本](environment-bible.json) — 9場所・17共通部品の固定案、可変条件、設定画の指示。
 6. [visual-development.md](visual-development.md) — 画風選択・基準原画5枚・001の構図候補・レビュー契約。
 7. [crowd-bible.md](crowd-bible.md) / [JSON正本](crowd-bible.json) — 28外見枠・9職業系統27パターン・組織別対応・18点の作業参照（A11）。
-8. [reference-manifest.json](reference-manifest.json) — 23点の軽量参照画の予定ファイル・SHA-256（ローカル検証済、GitHub画像転送待ち）。
+8. [reference-manifest.json](reference-manifest.json) — 軽量参照画のSHA-256と転送状態。実体は [references/](references/) に収録。
 9. [review-and-cues.md](review-and-cues.md) — 卓上キュー、レビュー票、原本移管、投影テスト。
 
 目的は第一話の体験を強めること。紙の探索地図・戦闘マップ・動くNPC・映像・カードは別工程。画像を増やしても卓上の切替を強制しない。
@@ -20,7 +20,7 @@
 
 ## 台帳の見方
 27素材枠（新規25・差分2）。作者指定により、既存画・映像フレームを直接投影する流用は廃止し、旧素材は参照専用とする。同じ画像を別用途で使う場合もIDは安定させる。直前の会話で合意した001〜022を維持し、補完023〜027を追番。投影順はIDでなく order。P0=体験の核、P1=場面を補強、P2=時間があれば。いずれも採用前。
-湖関連010〜015および026はE01-09→E01-02の確定待ち。Cの照射前後は014/026、Bの前後は012/013。016は帰還の時刻と整合する新規画。001のチャット試作は未登録・未採用。既存画像自体の公開採用と、今回の投影採用は別。
+湖関連010〜015および026はE01-09→E01-02の確定待ち。Cの照射前後は014/026、Bの前後は012/013。016は帰還の時刻と整合する新規画。001のチャット試作は[作業参照](references/E01-ST-001-draft.webp)として収録。投影採用は未決。既存画像自体の公開採用と、今回の投影採用は別。
 状態: planned / candidate / draft-unregistered / blocked / in-review / approved / transferred / projection-verified / retired。approvalは pending/approved/rejected。原本・派生・ハッシュが未登録の間はnull。採用後に実体を確認して更新する。
 
 ## 素材台帳（初期スナップショット）
@@ -57,4 +57,4 @@
 |E01-ST-018|250|花便りの作業机|P2|new|planned|pending|
 
 ## 2026-11-29 美術開発の区切り
-A11の詳細な採用判断と差戻し箇所は [群衆美術バイブルの最終節](crowd-bible.md) を参照。23点の軽量画像は [reference-manifest.json](reference-manifest.json) で管理。実体のGitHub登録は未完了。最新の花の設定は [FL-01 v0.9](../ending/flower.md) を優先し、湖7枠の依存待ちは維持。次はA01の構図比較と基準原画候補001→002→023→005→017、A08へ。
+A11の詳細な採用判断と差戻し箇所は [群衆美術バイブルの最終節](crowd-bible.md) を参照。都市景観の試作5点とA11の作業参照18点を [references/](references/) に収録。[reference-manifest.json](reference-manifest.json) に再取得照合済みのSHA-256を記録。最新の花の設定は [FL-01 v0.9](../ending/flower.md) を優先し、湖7枠の依存待ちは維持。次はA01の構図比較と基準原画候補001→002→023→005→017、A08へ。
