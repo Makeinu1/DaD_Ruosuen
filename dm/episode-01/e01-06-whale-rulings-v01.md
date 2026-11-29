@@ -12,7 +12,7 @@
 - 余韻：落ちた散布体を安全に拾う（1個は普通の物品操作、複数は1行動案）。若齢の採集花とは別。目撃者、観察事実、採集花数、散布体数、消費、HP、時刻を記録し帰還へ。
 
 ## 1. 監査・依存資料
-Guide [0.0.9](https://app.notion.com/p/40f0691fc97a81f0bd7ac9dacddfa963)、[タスク仕様](https://github.com/Makeinu1/DaD_Ruosuen/blob/plan/episode-01-production-tasks/dm/episode-01/production-tasks-v01.md)、[README](README.md)、[全体レビュー](full-session-review-v01.md)、[湖探索](lake-exploration-v01.md)、[鯨v0.5](whale-encounter-v01.md)、[WH-01](ending/v8/whale-setting-current.md)、[FL-01](ending/flower.md)、[v14.9b](ending/current/storyboard-v14-director-rebuild-2026-11-23.md)、[v14_world.py](ending/current/previs/v14-director-rebuild/v14_world.py)、[桜井式Skills（非公式要約）](https://app.notion.com/p/4230691fc97a81bcb907d5ea44f7056a) を確認。main参照時 f1912e5469e7401c6ab0f811f4d84b0be892198e。
+Guide [0.0.9](https://app.notion.com/p/40f0691fc97a81f0bd7ac9dacddfa963)、[タスク仕様](production-tasks-v01.md)、[README](README.md)、[全体レビュー](full-session-review-v01.md)、[湖探索](lake-exploration-v01.md)、[鯨v0.5](whale-encounter-v01.md)、[WH-01](ending/v8/whale-setting-current.md)、[FL-01](ending/flower.md)、[v14.10](ending/current/previs/v14-director-rebuild/README.md)、[v14_world.py](ending/current/previs/v14-director-rebuild/v14_world.py)、[桜井式Skills（非公式要約）](https://app.notion.com/p/4230691fc97a81bcb907d5ea44f7056a) を確認。main参照時 f1912e5469e7401c6ab0f811f4d84b0be892198e。
 [E01-02案](https://github.com/Makeinu1/DaD_Ruosuen/blob/ab19c360c7a01f0fe3055f7628e839963065d7dc/dm/episode-01/e01-02-lake-spatial-v01.md) は未承認、図面原本未登録。W=21:00（影）、S=20:35（通常到着）、A20:30、B20:47、C20:53–56、P0 20:58頃、S1は通常鯨の光で開花。S1の直射はW+46分頃から候補。地形・出発時間確定後に差分検証必須。
 問題：Vでの60ftをCに適用するとワープ、短射程呪文の誤裁定が起こる。映像尺を世界時刻にすると速度矛盾。伏せ・無力・速度0・ホバーの効果を混同すると誤裁定。映画が見えたことをPCの目撃に転用しない。
 

@@ -2,7 +2,7 @@
 
 > **2026-11-29**：空雪花の現行設定は [FL-01 v0.9](../flower.md)／[採用原画・技術図](flower/v09/README.md)。以下のv0.8形態・寸法・制作判定は旧履歴。現行映像の制作入口は [current/README.md](../current/README.md)。
 
-> **2026-11-22 更新**：本書冒頭の「V7・90秒が現行」は**移植当時の記録**。現在の映像検討は[約80秒・v10仮カット](../v8/v10-shotlist.md)から始め、設定と感情ラインの再検討後に大変更も可能。最新の文書入口：[原画一覧](../v8/keyframe-contact-2026-11-22.md)、[鯨](../v8/whale-setting-current.md)、[花](../flower.md)、[洞窟・月・光](../v8/cavern-moonlight-current.md)、[動線](../v8/whale-motion-v10.md)、[カメラ構成](../v8/camera-shot-review.md)。本書以下は移植・検証の履歴として保持。
+> **現行との区別（2026-11-29）**：本書は原本移植の履歴。最新の編集・運動・光は[v14.10](../current/previs/v14-director-rebuild/README.md)、花は[FL-01 v0.9](../flower.md)、鯨は[WH-01](../v8/whale-setting-current.md)。以下のV7制作値は当時の記録で現行指示ではない。
 
 
 **DM専用・プレイヤー閲覧禁止。** 2026-11-20。旧資料を消さずに、前セッションで作成した設計・美術・試写・技術データの実体を順に移植する。これは移植管理の文書であり、新たな世界設定・作画指示の承認ではない。
