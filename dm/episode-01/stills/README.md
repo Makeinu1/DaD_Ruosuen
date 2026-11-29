@@ -16,7 +16,7 @@
 目的は第一話の体験を強めること。紙の探索地図・戦闘マップ・動くNPC・映像・カードは別工程。画像を増やしても卓上の切替を強制しない。
 参照基準: main `434b17847b78c953703fcd175d9d853f5efa307a`（2026-11-28）。[世界規約](../../../WORLD_POLICY.md)、[既存美術規約](../../../DESIGN.md)、[第一話](../README.md)、[導入](../e01-04-town-preparation-v01.md)、[街道](../road-encounters.md)、[洞窟](../cave-dungeon-v01.md)、[湖](../lake-exploration-v01.md)、[鯨](../e01-06-whale-rulings-v01.md)、[終幕](../epilogue-v01.md)、[花](../ending/flower.md)、[映像現行入口](../ending/current/README.md)、[地下地理](../../../world/underground/README.md)。
 
-ターミナル最新正本（PR #69）：[world/underground/terminal-geography.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/world/underground/terminal-geography.md)、[dm/episode-01/terminal-art-handoff.md](https://github.com/Makeinu1/DaD_Ruosuen/blob/8899462088c7d6cd2b0924567c60ab98c1f30653/dm/episode-01/terminal-art-handoff.md)。素材ID・総数は維持、023の順を65へ変更。
+ターミナル現行正本（v0.5）：[world/underground/terminal-geography.md](../../../world/underground/terminal-geography.md)、[dm/episode-01/terminal-art-handoff.md](../terminal-art-handoff.md)。素材ID・総数は維持、023の順を65へ変更。
 
 ## 台帳の見方
 27素材枠（新規25・差分2）。作者指定により、既存画・映像フレームを直接投影する流用は廃止し、旧素材は参照専用とする。同じ画像を別用途で使う場合もIDは安定させる。直前の会話で合意した001〜022を維持し、補完023〜027を追番。投影順はIDでなく order。P0=体験の核、P1=場面を補強、P2=時間があれば。いずれも採用前。
@@ -58,3 +58,8 @@
 
 ## 2026-11-29 美術開発の区切り
 A11の詳細な採用判断と差戻し箇所は [群衆美術バイブルの最終節](crowd-bible.md) を参照。都市景観の試作5点とA11の作業参照18点を [references/](references/) に収録。[reference-manifest.json](reference-manifest.json) に再取得照合済みのSHA-256を記録。最新の花の設定は [FL-01 v0.9](../ending/flower.md) を優先し、湖7枠の依存待ちは維持。次はA01の構図比較と基準原画候補001→002→023→005→017、A08へ。
+
+## 2026-11-29 地下交通美術開発
+[地下交通美術設定 v0.3](underground-transport-bible.md)を追加。HOME/機関室/縦軸浮羽/TREE/船型A・B・Cの承認済み参照7点と旧全景地形参考1点を[参照画転送台帳](reference-manifest.json)に登録し、GitHubから再取得して照合済み。A03は設備参照が揃った段階、023原画・全景刷新・A08は未完。
+
+B-02・C-02・C-03は造形承認済み、画像実体は未転送。C-04白鳥型は不採用。GATE周辺はA03-GATE-01で管理。登録済みの31点（都市5・群衆18・地下交通8）は全て既存PRの照合記録を継承。投影原画の採用とは別。
