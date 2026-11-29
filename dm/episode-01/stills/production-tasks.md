@@ -59,4 +59,6 @@ A03追加ゲート（PR #69）：[ターミナル立体地理v0.4](https://githu
 
 A11追加：2026-11-29作者了承。[種族・群衆バイブル](crowd-bible.md)とJSONを参照。種族の見た目は設定画で順次承認。群衆を描くA01/A02/A03/A04では該当RACEを参照しQG3で人物識別を確認。原画は従来27枠のまま。世界整合待ちのSP-25/26は描かない。既存Skill character-location-prop-bible、style-cinematography-director、prompt-iteration-and-diagnosticsを使用。
 
-A11服飾追加：作者了承により[crowd-bible.md](crowd-bible.md) v0.2にGAR-01〜08、JOB-01〜08（24例）、FIT-01〜06、COST-01〜04を追加。COST-01→JOB-01〜08→COST-03→RACE-07→COST-04。RACE-06/08のサブ工程であり別の台帳や投影IDを増やさない。職業と種族を独立させ、服装の反復をQG3/4で確認。既存NPC衣装・世界設定は変更しない。
+A11服飾追加：作者了承により[crowd-bible.md](crowd-bible.md) v0.2にGAR-01〜08、JOB-01〜09（27例）、FIT-01〜06、COST-01〜04を追加。COST-01→JOB-01〜09→COST-03→RACE-07→COST-04。RACE-06/08のサブ工程であり別の台帳や投影IDを増やさない。職業と種族を独立させ、服装の反復をQG3/4で確認。既存NPC衣装・世界設定は変更しない。
+
+A11追加：星路教会の服飾不足を補うJOB-09（信仰・聖職、3例）を制作候補に追加。COST-02は9系統27例。各施設の構成員はcrowd-bible.jsonのorganization_visualsで既存JOBを照合し、原画時に不足する意匠のみ補う。色票・教義・制服・階級の確定ではない。
