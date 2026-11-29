@@ -63,4 +63,6 @@ A11の詳細な採用判断と差戻し箇所は [群衆美術バイブルの最
 
 [地下交通美術設定](underground-transport-bible.md)にA03の制作記録を集約。PORT単独全景と地下側GATEの青白いランタン版は作者採用。ターミナル全景 [UG-TERMINAL-01-r01](references/UG-TERMINAL-01-r01.webp) は空間設定の候補、[E01-ST-023-draft](references/E01-ST-023-draft.webp) と [E01-ST-024-draft](references/E01-ST-024-draft.webp) は投影候補。A08の画風確認・投影機での実機確認と、E01-ST-003／004の原画制作は後続。
 
-[参照画転送台帳](reference-manifest.json)に軽量WebP39点を収録。B-02・C-02・C-03の採用造形も原寸WebPに軽量化して登録済み。C-04白鳥型は不採用。
+[参照画転送台帳](reference-manifest.json)に軽量WebP40点を収録。B-02・C-02・C-03の採用造形も原寸WebPに軽量化して登録済み。C-04白鳥型は不採用。
+
+A04のR3は、茶褐色の苔、点在する光苔、敷石補修、局所灯を示す[A04-R3-r01](references/A04-R3-r01.webp)を作者採用。E01-ST-005の投影原画とは別の作画参照。

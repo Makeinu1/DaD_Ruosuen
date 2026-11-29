@@ -92,8 +92,8 @@
 - P0／new／planned／投影順 100／E01-08A-A04
 - 美術設定：LOC-06／PR-02、PR-10、PR-12（[背景美術設定](environment-bible.md)）
 - 表示条件：R3を歩き始めた時
-- 作画指示：広い歩行路、灯守が整えた路肩の光苔・光草、分岐や橋の補助灯、遠くの往来。地面から見た自然と施工の対比。線路を全域に敷かない。
-- 参照：[dm/episode-01/road-encounters.md](../../../dm/episode-01/road-encounters.md)、[world/05_ルオスエンの主要組織.md](../../../world/05_ルオスエンの主要組織.md)、[world/underground/atlas.json](../../../world/underground/atlas.json)
+- 作画指示：広い歩行路、灯守が整えた路肩の光苔・光草、分岐や橋の補助灯、遠くの往来。地面から見た自然と施工の対比。線路を全域に敷かない。 GATE寄りの採用見本では、締め固めた路面に部分的な敷石補修、石の際に茶褐色の低い苔と短い枯れ草を置く。湿った継ぎ目の少量の光苔はほのかに光り、青白い補助灯は必要箇所の足元だけを照らす。灯色は街道全域に一律適用しない。
+- 参照：[dm/episode-01/road-encounters.md](../../../dm/episode-01/road-encounters.md)、[world/05_ルオスエンの主要組織.md](../../../world/05_ルオスエンの主要組織.md)、[world/underground/atlas.json](../../../world/underground/atlas.json)、[A04-R3-r01](references/A04-R3-r01.webp)
 - 合格条件：共通style・表示条件・上記ロックに適合し、前後の場面と対比または連続性が読める。未決の地理・設備は担当資料を優先。
 
 ## E01-ST-006 — R65 前半 人通りの減少

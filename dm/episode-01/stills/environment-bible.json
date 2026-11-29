@@ -167,18 +167,27 @@
         "PR-12"
       ],
       "canon": "灯守の道づくり、R3→R65前半→後半はいずれも整備済み。光苔・光草は景観の試作方針。",
-      "proposed_visual_locks": "同じ石・補修痕・路肩の植物・分岐や橋の補助灯。舗装は均一な近代道路にせず地形に馴染ませる。進むごとに自然岩壁と地形が画面を占める。 R3への出だしは、地下側NODE:GATEで採用した石の路面・路肩の光苔・局所灯と連続させる。",
+      "proposed_visual_locks": "同じ石・補修痕・路肩の植物・分岐や橋の補助灯。舗装は均一な近代道路にせず地形に馴染ませる。進むごとに自然岩壁と地形が画面を占める。 R3への出だしは、地下側NODE:GATEで採用した石の路面・路肩の光苔・局所灯と連続させる。 GATE寄りの採用見本では、締め固めた路面に部分的な敷石補修、石の際に茶褐色の低い苔と短い枯れ草を置く。湿った継ぎ目の少量の光苔はほのかに光り、青白い補助灯は必要箇所の足元だけを照らす。灯色は街道全域に一律適用しない。",
       "mutable": "005は人・往来、006は人がまばら、025は少数または遠景のみ。幅や明度の変化は連続的、光苔は道の縁の柔らかな光。",
       "unknown": "R65を未整備・廃道にしない。R65の番号表示を絵の文字にしない。軌道は採用位置以外に描かない。S34への正解を露骨に示さない。",
       "references": [
         "world/05_ルオスエンの主要組織.md",
         "world/underground/atlas.json",
         "dm/episode-01/road-encounters.md",
-        "dm/episode-01/stills/references/A03-GATE-01-r01.webp"
+        "dm/episode-01/stills/references/A03-GATE-01-r01.webp",
+        "dm/episode-01/stills/references/A04-R3-r01.webp"
       ],
       "sheet": "路面・路肩・灯具の三面見本、3区間の明暗/人工物密度の小さな比較図。",
-      "status": "planned",
-      "approved_reference": null
+      "status": "reference-ready-local",
+      "approved_reference": null,
+      "working_reference": {
+        "id": "A04-R3-r01",
+        "decision": "author_approved_visual_reference",
+        "expected_path": "references/A04-R3-r01.webp",
+        "sha256": "65e3faca105e1ef5c9ebe83daebdaa662fd9b7f4a6e486ef14c1c6bd7d5046e5",
+        "transfer": "verified",
+        "scope": "R3の路面・路肩・局所灯の採用見本。光苔と光草の全域仕様および投影原画は別工程。"
+      }
     },
     {
       "id": "LOC-07",
@@ -414,13 +423,21 @@
     {
       "id": "PR-12",
       "name": "街道路肩の光苔・光草",
-      "proposed_visual_locks": "低く地表に沿うシルエット、控えめな発光の試作案。強烈なネオンや巨大結晶なし",
+      "proposed_visual_locks": "低く地表に沿うシルエット、控えめな発光の試作案。強烈なネオンや巨大結晶なし R3の採用見本では茶褐色の低い苔を主体とし、淡く光る苔は湿った石の継ぎ目に点在させる。",
       "mutable": "密度、可視光。生態・照度は未確定",
       "locations": [
         "LOC-06"
       ],
-      "status": "planned",
-      "approved_reference": null
+      "status": "reference-ready-local",
+      "approved_reference": null,
+      "working_reference": {
+        "id": "A04-R3-r01",
+        "decision": "author_approved_visual_reference",
+        "expected_path": "references/A04-R3-r01.webp",
+        "sha256": "65e3faca105e1ef5c9ebe83daebdaa662fd9b7f4a6e486ef14c1c6bd7d5046e5",
+        "transfer": "verified",
+        "scope": "R3の路面・路肩・局所灯の採用見本。光苔と光草の全域仕様および投影原画は別工程。"
+      }
     },
     {
       "id": "PR-13",

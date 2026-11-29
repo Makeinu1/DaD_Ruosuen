@@ -1,10 +1,10 @@
 {
-  "version": "1.6",
+  "version": "1.7",
   "date": "2026-11-29",
   "destination": "dm/episode-01/stills/references",
   "format": "WebP quality 85; original dimensions",
-  "original_total_bytes": 116831527,
-  "derived_total_bytes": 13080722,
+  "original_total_bytes": 119343961,
+  "derived_total_bytes": 13258802,
   "status": "remote_verified",
   "assets": [
     {
@@ -513,6 +513,19 @@
       "width": 1448,
       "height": 1086,
       "git_blob_sha": "1fe21318da783686f8283254b05f48aa4ba59ee7"
+    },
+    {
+      "id": "A04-R3-r01",
+      "path": "A04-R3-r01.webp",
+      "bytes": 178080,
+      "sha256": "65e3faca105e1ef5c9ebe83daebdaa662fd9b7f4a6e486ef14c1c6bd7d5046e5",
+      "original_bytes": 2512434,
+      "original_sha256": "4422573cece8b392efad39f786274bfbd2390280e7a838aa60bddf5355470198",
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha": "a288a45dcf54b63754c85fb48a18164767f940ef",
+      "creative_status": "approved_visual_reference",
+      "remote_status": "verified"
     }
   ]
 }
