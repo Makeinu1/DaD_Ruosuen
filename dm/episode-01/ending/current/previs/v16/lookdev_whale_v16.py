@@ -57,6 +57,7 @@ def main(argv):
     bg = next(n for n in wd.node_tree.nodes if n.type == 'BACKGROUND')
     bg.inputs['Color'].default_value = (0.006, 0.009, 0.018, 1); bg.inputs['Strength'].default_value = 1.0
     # the moon: a cool sun from the opening
+    core_light = look.pop('core_light', 1500.0)
     md = bpy.data.lights.new('Moon', 'SUN'); md.color = (0.74, 0.84, 1.0); md.energy = look.pop('moon', 2.2)
     md.angle = math.radians(1.0)
     mo = bpy.data.objects.new('Moon', md); sc.collection.objects.link(mo)
@@ -93,7 +94,7 @@ def main(argv):
             if hue:
                 x = rest['V'][:, 0]; h = np.exp(-((x - 2.0) / 1.6) ** 2)
             wl.set_glow(me, gl, h); me.update()
-            wd_.energy = 4.0e4 * gl
+            wd_.energy = core_light * gl
             sc.render.filepath = str(a.out / f'ld_{vn}_{sn}.png')
             bpy.ops.render.render(write_still=True)
             print('rendered', vn, sn, flush=True)

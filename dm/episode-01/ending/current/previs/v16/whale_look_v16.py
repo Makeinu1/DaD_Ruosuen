@@ -34,17 +34,17 @@ except ImportError:          # the bake is plain numpy and can be checked outsid
     bpy = None
 
 LOOK_V16 = dict(
-    core=(1.0, 0.93, 0.82),        # warm white (linear-ish, set as is)
-    core_emit=9.0,                 # emission strength of the core at full glow, facing
+    core=(1.0, 0.80, 0.58),        # warm white (linear; reads as a warm cream after the view transform)
+    core_emit=1.6,                 # emission strength of the core at full glow, facing
     core_grazing=0.18,             # share of the core left at grazing angles
     core_tex=0.75,                 # how much the albedo strokes shade the light (0 none .. 1 all)
-    thin=(0.98, 0.72, 0.78),       # pale sakura in the fins and flukes
-    thin_emit=7.0,
-    edge_emit=10.0,
-    mark=(1.0, 0.74, 0.80),        # pale sakura in the marks
-    mark_emit=14.0,
-    gold=(1.0, 0.72, 0.32),        # the wave
-    gold_emit=22.0,
+    thin=(1.0, 0.42, 0.52),        # pale sakura in the fins and flukes (linear)
+    thin_emit=1.4,
+    edge_emit=2.4,
+    mark=(1.0, 0.36, 0.48),        # pale sakura in the marks (linear)
+    mark_emit=3.0,
+    gold=(1.0, 0.52, 0.12),        # the wave (linear)
+    gold_emit=7.0,
     skin_rough=0.48,
     skin_sss=0.12,
     skin_tint=(0.55, 0.62, 0.72),  # the albedo is multiplied by this (cool slate, so the core reads warm)
