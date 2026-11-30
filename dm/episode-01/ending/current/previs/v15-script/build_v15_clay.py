@@ -1,4 +1,6 @@
-"""v15 script clay previs: stills (in / mid / out) of the 11 cuts of the v15 script (2026-11-30).
+"""v15 script clay previs: stills (in / mid / out) of the cuts of the v15 script (2026-11-30).
+
+The whale is posed from ONE continuous route (v15_route.py, path time t): no per-cut hand placement.
 
 Grey clay, white light, the whale WH-01 v21 as a static pose per still. Not animation: each still poses the
 whale, the petals and the camera as the script describes them. Geography from the v14 world (v14_world):
@@ -16,6 +18,7 @@ sys.path.insert(0, str(HERE.parent / 'v14-director-rebuild'))
 sys.path.insert(0, str(HERE.parent.parent / 'production-v15' / 'blender'))
 import v14_world as w
 import render_cut as rc
+from v15_route import PATH, EXIT, frame, bloom_time
 
 GLB = HERE.parent.parent.parent / 'video-pipeline' / 'v7_blender_cycles' / 'assets' / 'wh01_v21_hero.glb'
 UP = np.array([0.0, 0.0, 1.0])
@@ -89,6 +92,15 @@ class Whale:
                 self.ob.data.materials[i] = self.body
         ld = bpy.data.lights.new('WhaleLight', 'POINT'); rc.try_set(ld, shadow_soft_size=4.0)
         self.light = bpy.data.objects.new('WhaleLight', ld); bpy.context.scene.collection.objects.link(self.light)
+
+    def pose_t(self, t, glow=0.0):
+        p, f, l, u = frame(t)
+        self.ob.hide_render = False
+        M = Matrix(((f[0], l[0], u[0], p[0]), (f[1], l[1], u[1], p[1]), (f[2], l[2], u[2], p[2]), (0, 0, 0, 1)))
+        self.ob.matrix_world = M
+        self.bsdf.inputs['Emission Color'].default_value = (1, 0.97, 0.92, 1)
+        self.bsdf.inputs['Emission Strength'].default_value = 3.0 * glow
+        self.light.location = Vector(tuple(np.asarray(p) - 4.0 * u)); self.light.data.energy = 6.0e4 * glow
 
     def pose(self, p=None, fwd=(1, 0, 0), bank=0.0, glow=0.0):
         if p is None:
@@ -201,101 +213,76 @@ def pitch_dir(az_vec, pitch):
     return h * math.cos(p) + UP * math.sin(p)
 
 
+def az(deg):
+    return np.array([math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0.0])
+
+
+def pdir(azd, pit):
+    return az(azd) * math.cos(math.radians(pit)) + UP * math.sin(math.radians(pit))
+
+
+def ground_cam(x, y, h):
+    return np.array([x, y, max(gz(x, y), 0.0) + h])
+
+
 def shots():
+    """Every whale pose comes from the one route (v15_route, path time t). Screen direction: right -> left in
+    every cut where it crosses the frame (C1, C2, C3 after the turn, C5, C6, C8, C9); C3 and C9/C10 are on-axis."""
     S = []
-    # C1 / C11: the opening view from the shore (players' eye), the beam on the lake.
-    # The whale is a shadow just under the surface, close enough (~45 m) to read as something huge.
+    def add(cut, key, t, cam, f, lens, glow=1.0, hide=False, **kw):
+        S.append(dict(cut=cut, key=key, t=t, cam=cam, f=f, lens=lens, whale=dict(route=t, glow=glow, hide=hide), **kw))
+    # C1 / C11: the players' eye on the shore, the beam on the lake. The whale is a dark shape under the
+    # surface ~70 m out, crossing under the moonlit water right -> left (the light is on the water, not on it).
     f1 = look_dir(PC, (-5, -30, 14))
-    for k, x in (('in', 5), ('mid', -20), ('out', -40)):
-        S.append(dict(cut='C1', key=k, t={'in': 0.5, 'mid': 2.5, 'out': 4.5}[k], cam=PC, f=f1, lens=24,
-                      whale=dict(p=(x, -48, -2.8), fwd=(-1, 0, 0))))  # fully under: no moonlight on its skin
-    # C2: 30 deg left of the players' line, low, 35 mm: the beam column stands behind the whale, low over the water, 50 mm: the whale surfaces facing this camera.
-    # It is a different angle from C1/C3 (not the same axis), so the cut to the players' eye in C3 reads as a
-    # new view; the whale keeps this heading into C3, where we see it three-quarter, heading screen-left, then it curves back onto us.
-    # It surfaces in the dark just west of the moonlit water (the beam footprint is x -32..8): the moonlight must
-    # not touch its skin before C5, where that touch is the event. The beam stands behind it, unlit on it.
-    wp = np.array([-42.0, -50.0, 0.0]); hp = unit([PC[0] - wp[0], PC[1] - wp[1], 0]); t30 = math.radians(-30)
-    h2 = np.array([hp[0] * math.cos(t30) - hp[1] * math.sin(t30), hp[0] * math.sin(t30) + hp[1] * math.cos(t30), 0])
-    c2 = wp + h2 * 42 + np.array([0, 0, max(gz(*(wp + h2 * 42)[:2]), 0.0) + 1.0])
-    to_cam = unit([c2[0] - wp[0], c2[1] - wp[1], 0])
-    # aim 8 deg left, 5 deg up: the whale right of centre, the moonbeam column behind-left of it (not on it)
-    t11 = math.radians(8); tw = -to_cam
-    f2 = pitch_dir(np.array([tw[0] * math.cos(t11) - tw[1] * math.sin(t11), tw[0] * math.sin(t11) + tw[1] * math.cos(t11), 0]), 5)
-    for k, z, pit in (('in', -3.5, 25), ('mid', 1.5, 22), ('out', 4.0, 0)):
-        S.append(dict(cut='C2', key=k, t={'in': 5.5, 'mid': 7.5, 'out': 9.5}[k], cam=c2, f=f2, lens=35,
-                      whale=dict(p=wp + [0, 0, z], fwd=to_cam * math.cos(math.radians(pit)) + UP * math.sin(math.radians(pit)))))
-    # C3 (C3+C4 merged into one POV take, 18 mm, handheld): it comes at us three-quarter on and rising,
-    # passes ~7 m overhead (drop on the lens), the operator turns round and finds it going away, banking left
-    # back toward the moonlight. The line is crossed by this on-screen move, so C5 picks it up entering right.
-    start = np.array([wp[0], wp[1], PC[2]]); d3 = unit(PC - start); f3 = -d3; h3 = unit([d3[0], d3[1], 0])
-    def rotz(v, deg):
-        t = math.radians(deg); return np.array([v[0] * math.cos(t) - v[1] * math.sin(t), v[0] * math.sin(t) + v[1] * math.cos(t), v[2]])
-    def heading(v, pit):
-        return unit(v) * math.cos(math.radians(pit)) + UP * math.sin(math.radians(pit))
-    def az(deg):
-        return np.array([math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0.0])
-    f3az = math.degrees(math.atan2(f3[1], f3[0]))
-    take = (  # key, t, camera azimuth (deg from f3) & pitch, whale pos, heading (yaw from d3, pitch), bank
-        ('in', 10.5, 0, 6, PC - h3 * 37 + UP * 1.2, (-30, 5), -6),  # cut on its first stroke: same heading, centred
-        ('mid', 13.0, 0, 16, PC - h3 * 24 - rotz(h3, 90) * 4 + UP * 5.5, (6, 10), 4),  # curving back onto us
-        ('over', 15.5, 0, 78, PC - h3 * 2 + UP * 8.0, (-5, 6), 0),
-        # the operator turns right (~125 deg) and finds its back, banking left into a wide turn
-        ('turn', 17.3, -80 - f3az, 10, PC + az(-80) * 26 + UP * 8.0, (az(-25), 4), -35),
-        # and follows it back left to face east: it heads for the moonbeam (frame left) and leaves frame left.
-        # C5 faces north, 90 deg on, and it enters from the right still going left: one left-hand loop.
-        ('out', 19.0, 0 - f3az, 8, PC + az(-35) * 28 + UP * 9.0, (az(55), 3), -20),  # head stops just short of the beam (ray-tested)
-    )
-    for k, t, caz, cp, wp, (wy, wpit), bk in take:  # wy: yaw from d3 in deg, or an absolute heading vector
-        hd = wy if isinstance(wy, np.ndarray) else rotz(h3, wy)
-        S.append(dict(cut='C3', key=k, t=t, cam=PC, f=pitch_dir(rotz(f3, caz), cp), lens=18,
-                      whale=dict(p=wp, fwd=heading(hd, wpit), bank=bk),
-                      drop=(k in ('over', 'turn', 'out'))))
-    # C5: low at the water's edge, 24 mm, 22 deg up, north: it stops stroking, glides into the beam and lights up
-    c5 = np.array([-12.0, -70.0, gz(-12, -70) + 0.5]); f5 = pitch_dir((0, 1, 0), 22)
-    for k, x, gl in (('in', 20, 0.0), ('mid', 4, 0.45), ('out', -8, 1.0)):
-        S.append(dict(cut='C5', key=k, t={'in': 20.5, 'mid': 24, 'out': 27.5}[k], cam=c5, f=f5, lens=24, moon=True,
-                      whale=dict(p=(x, -24, 12), fwd=(-1, 0, 0.05), glow=gl)))
-    # C6: in the flower field (east bank), 1.6 m up, 24 mm, nearly level: the whale goes over low (glow 0.6)
-    # and its light pool sweeps right->left; behind the pool the heads are open, ahead still buds.
-    c6 = np.array([40.0, -54.0, gz(40, -54) + 1.6]); h6 = unit(np.array([6.0, -14.0, 0]) - [c6[0], c6[1], 0])
-    f6 = pitch_dir(h6, -3); r6 = unit(np.cross(f6, UP))
-    for k, s in (('in', 14), ('mid', 0), ('out', -14)):
-        p = c6 + h6 * 30 + r6 * s + UP * 6.5
-        S.append(dict(cut='C6', key=k, t={'in': 28.7, 'mid': 31, 'out': 33.5}[k], cam=c6, f=f6, lens=24,
-                      whale=dict(p=p, fwd=-r6, glow=0.6), field=s))
-    # C7: one flower, 0.3 m, 50 mm: a petal lets go, hangs, then the wind lifts them all
+    for k, t in (('in', 4.5), ('mid', 6.5), ('out', 8.5)):
+        add('C1', k, t, PC, f1, 24, glow=0.0)
+    # C2: 32 deg off the players' line on their shore, 1 m up, 35 mm: it surfaces in the dark (west of the
+    # moonbeam) heading south at the players, crossing right -> left and growing.
+    c2 = ground_cam(-36, -70, 1.0)
+    for k, t in (('in', 35.0), ('mid', 37.0), ('out', 39.0)):
+        add('C2', k, t, c2, pdir(128, 4), 35, glow=0.0)
+    # C3 (one handheld POV take, 18 mm): it comes straight at us at eye level, pulls up and passes ~9 m over
+    # (drop on the lens); the operator spins round to the right (through the east) and finds it going away,
+    # already banking left into its wide turn. On-axis, so it carries the direction into C5.
+    for k, t, a, p in (('in', 40.5, 95, 4), ('mid', 43.5, 93, 12), ('over', 46.5, 92, 70), ('turn', 48.5, -86, 45), ('out', 50.5, -80, 24)):
+        add('C3', k, t, PC, pdir(a, p), 18, glow=0.0, drop=(k in ('over', 'turn', 'out')))
+    # C5: low on the players' side, inside the turn, 35 mm, 22 deg up, south-east: it glides right -> left and
+    # away through the moonbeam (the sheet of light at x ~ 0, from the fissure behind us): dark, then lit by the
+    # moon, then out of the beam glowing by itself.
+    c5 = ground_cam(-50, -96, 1.2)
+    for k, t, g in (('in', 59.0, 0.0), ('mid', 62.5, 0.25), ('out', 66.0, 1.0)):
+        add('C5', k, t, c5, pdir(-40, 22), 35, glow=g)
+    # C6: in the flower field, 1.6 m up, 24 mm, 12 deg up, NE: it comes over us from behind-right ~9 m up and
+    # glides away left; the flowers open where its light has passed (bloom_time), buds ahead of it.
+    c6 = ground_cam(30, -56, 1.6)
+    for k, t in (('in', 83.0), ('mid', 85.0), ('out', 87.0)):
+        add('C6', k, t, c6, pdir(38, 12), 24, glow=0.8, field=t)
+    # C7: one flower, 0.3 m, 50 mm: a petal lets go, hangs, then the wind lifts them all (whale gone)
     fl = np.array([44.0, -47.0, gz(44, -47) + 0.40]); c7 = fl + np.array([-0.22, -0.2, 0.02]); f7 = look_dir(c7, fl)
-    for k in ('in', 'mid', 'out'):
-        S.append(dict(cut='C7', key=k, t={'in': 34.5, 'mid': 36, 'out': 38.5}[k], cam=c7, f=f7, lens=50, fstop=2.8,
-                      focus=0.3, flower=(fl, k), whale=dict(p=fl + np.array([-25, 20, 18]), fwd=(-1, 0, 0), glow=1.0, hide=True)))
-    # C8 (the key shot): field edge, 1.2 m, 30 deg up, NW over the lake, 50 mm (85 mm as a variant): it rises
-    # right-low -> left-high through the petal snow; 44 s one stroke + call, the ring wave; 46-48 s banks 50 deg
-    c8 = np.array([46.0, -48.0, gz(46, -48) + 1.2]); f8 = pitch_dir((-1, 1, 0), 30); r8 = unit(np.cross(f8, UP)); u8 = np.cross(r8, f8)
-    ctr = c8 + f8 * 70
-    for k, s, b in (('in', 1.0, 10), ('mid', 0.0, 50), ('out', -1.0, 10)):
-        p = ctr + r8 * 17 * s - u8 * 9 * s
+    for k, t in (('in', 90.0), ('mid', 91.5), ('out', 93.5)):
+        add('C7', k, t, c7, f7, 50, fstop=2.8, focus=0.3, flower=(fl, k))
+    # C8 (the key shot): the north tip of the field, 1.2 m, 19 deg up, 50 mm (85 mm variant): through the petal
+    # snow it climbs its left turn right -> left over the lake; mid = one stroke, the call and the ring wave.
+    c8 = ground_cam(60, -10, 1.2); f8 = pdir(82, 19)
+    for k, t in (('in', 100.0), ('mid', 104.5), ('out', 109.0)):
+        p, fw, l, u = frame(t)
         for lens in ((50, 85) if k == 'mid' else (50,)):
-            S.append(dict(cut='C8', key=k + ('' if lens == 50 else '_85mm'), t={'in': 40, 'mid': 46.5, 'out': 50.5}[k],
-                          cam=c8, f=f8, lens=lens, fstop=4.0, focus=70,
-                          whale=dict(p=p, fwd=unit(-r8 * 0.94 + UP * 0.34), bank=b, glow=1.0),
-                          petals=dict(c=ctr, r=34, n=5000, near=700, ring=(p + r8 * 11 - u8 * 3, 13) if k == 'mid' else None)))
-    # C9: inside the petal snow, 60 deg up toward the moon: it passes up and out, a tunnel stays in the petals
-    c9 = np.array([-5.0, -40.0, 22.0]); f9 = pitch_dir((0, 1, 0), 60); md = w.MOON_DIR; u9 = np.cross(unit(np.cross(f9, UP)), f9)
-    for k, d, s in (('in', 34, -12), ('mid', 30, 2), ('out', None, 0)):
-        wh = dict(p=c9 + f9 * d + u9 * s, fwd=md, glow=1.0) if d else dict(p=None)
-        S.append(dict(cut='C9', key=k, t={'in': 51.5, 'mid': 53, 'out': 54.8}[k], cam=c9, f=f9, lens=24,
-                      whale=wh, petals=dict(c=c9 + f9 * 25, r=30, n=4500, near=400,
-                                            hole=(c9 + f9 * 30 - md * 40, c9 + f9 * 30 + md * 120, 6.0) if k != 'in' else None)))
-    # C10: R18's camera (players' shore, 100 mm) on the fissure and the moon: it rises along the tunnel and is gone
+            add('C8', k + ('' if lens == 50 else '_85mm'), t, c8, f8 if lens == 50 else look_dir(c8, p - fw * 3), lens, fstop=4.0, focus=float(np.linalg.norm(p - c8)),
+                petals=dict(c=c8 + f8 * 55, r=42, n=5500, near=700, ring=(p - fw * 12.0, fw, 12.0) if k == 'mid' else None))
+    # C9: inside the petal snow, 60 deg up along its exit line: it comes past us from the right and recedes up
+    # into the fissure; the tunnel it bores stays open in the petals.
+    c9 = PATH.pos(143.0) + az(114) * 12 + np.array([0, 0, -8.0]); f9 = unit(EXIT + np.array([0, 0, 0.15]))
+    hole = (PATH.pos(141.0), PATH.pos(160.0), 6.0)
+    for k, t in (('in', 143.8), ('mid', 145.5), ('out', 149.0)):
+        add('C9', k, t, c9, f9, 24, petals=dict(c=c9 + f9 * 30, r=34, n=4500, near=400, hole=hole if k != 'in' else None))
+    # C10: R18's camera (players' shore, 100 mm) on the fissure and the moon: it rises up the tunnel into the moon
     c10 = np.array([-55.5, -85.0, 4.1]); f10 = unit([0.0988, 0.7470, 0.6574])
-    for k, p in (('in', (-22.9, 190.1, 207.5)), ('mid', (-12.0, 195.0, 226.0)), ('out', None)):
-        S.append(dict(cut='C10', key=k, t={'in': 56, 'mid': 59, 'out': 62.5}[k], cam=c10, f=f10, lens=100, moon=(-4.8, 212.6, 255.0, 0.040),
-                      whale=dict(p=p, fwd=unit([0.3, 0.15, 0.9]), glow=1.0) if p else dict(p=None),
-                      petals=dict(c=(-25, 175, 185), r=30, n=1500, near=0, hole=((-40, 160, 160), (-5, 205, 240), 6.0 if k != 'out' else 1.5))))
+    for k, t in (('in', 153.5), ('mid', 156.0), ('out', 160.0)):
+        add('C10', k, t, c10, f10, 100, hide=(k == 'out'), moon=(-4.8, 212.6, 255.0, 0.040),
+            petals=dict(c=PATH.pos(149.0), r=30, n=1500, near=0, hole=(PATH.pos(141.0), PATH.pos(160.0), 6.0 if k != 'out' else 1.5)))
     # C11 = C1's frame, the petals drift down through the beam
-    for k in ('in', 'mid', 'out'):
-        S.append(dict(cut='C11', key=k, t={'in': 63.5, 'mid': 66, 'out': 69.5}[k], cam=PC, f=f1, lens=24, whale=dict(p=None),
-                      petals=dict(c=(-8, -40, 16), r=30, n=2500, near=150, flat=0.6)))
+    for k, t in (('in', 0.0), ('mid', 0.0), ('out', 0.0)):
+        add('C11', k, t, PC, f1, 24, hide=True, petals=dict(c=(-8, -40, 16), r=30, n=2500, near=150, flat=0.6))
     return S
 
 
@@ -330,18 +317,18 @@ def main(argv):
         cd.lens = s['lens']
         rc.try_set(cd.dof, use_dof='fstop' in s, aperture_fstop=s.get('fstop', 8), focus_distance=s.get('focus', 10))
         wh = s['whale']
-        whale.pose(None if wh.get('p') is None else np.asarray(wh['p'], float), wh.get('fwd', (1, 0, 0)), wh.get('bank', 0), wh.get('glow', 0))
         if wh.get('hide'):
-            whale.ob.hide_render = True
+            whale.pose(None)
+        else:
+            whale.pose_t(wh['route'], wh.get('glow', 0.0))
         # petals
         pe = s.get('petals')
         if pe:
             petals.set(cloud(pe['c'], pe['r'], pe['n'], 11, pe.get('hole'), pe.get('flat', 1.0)), 0.22, r, u)
             nearp.set(near(c, f, pe['near'], 12) if pe.get('near') else [], 0.045, r, u)
             if pe.get('ring'):
-                rc_, rr = pe['ring']; g = np.random.default_rng(5); t = g.uniform(0, 2 * np.pi, 1500)
-                ax = unit(np.cross(r, UP)) if False else f
-                e1 = r; e2 = u
+                rc_, ax, rr = pe['ring']; g = np.random.default_rng(5); t = g.uniform(0, 2 * np.pi, 1500)
+                e1 = unit(np.cross(ax, UP)); e2 = np.cross(e1, ax)
                 P = np.asarray(rc_) + rr * (np.cos(t)[:, None] * e1 + np.sin(t)[:, None] * e2) + g.normal(0, 1.2, (1500, 3))
                 ring.set(P, 0.3, r, u)
             else:
@@ -353,8 +340,8 @@ def main(argv):
         gv = 0.09 if 'field' in s else 0.22; gb.inputs['Base Color'].default_value = (gv, gv, gv, 1)
         # flowers (C6 field, C7 one flower)
         if 'field' in s:
-            q = fp[np.linalg.norm(fp - c, axis=1) > 2.5]
-            op = (q - c) @ r > s['field']
+            q = fp[np.linalg.norm(fp - c, axis=1) > 2.5]; bloom_t = bloom_time(q)
+            op = bloom_t <= s['field']
             heads.set(q[op] + [0, 0, 0.42], 0.25, r, u); buds.set(q[~op] + [0, 0, 0.22], 0.09, r, u)
         elif 'flower' in s:
             fl, k = s['flower']
