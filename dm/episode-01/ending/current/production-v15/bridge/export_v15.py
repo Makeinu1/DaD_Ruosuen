@@ -219,13 +219,6 @@ def c8_amp(t):
     return 1.9 + 1.6 * math.exp(-((u + 0.5) / 0.9) ** 2)
 
 
-def near_pulse(t, cam_pos):
-    """the ring front reaching the lens (0..1)"""
-    c, fw, l, u = vr.frame(fx.RING_T)
-    d = float(np.linalg.norm(np.asarray(cam_pos) - (c - fw * 12.0)))
-    return float(math.exp(-((t - fx.RING_T - d / fx.RING_V) / 0.5) ** 2))
-
-
 def whale_light(t, p, up):
     return (p - up * 3.0).tolist(), float(smooth((t - CONTACT - 1.0) / 3.0))
 
@@ -255,8 +248,6 @@ def main():
                        'cam': cam_dict(pos, f, lens), 'whale': rec_wh,
                        'whale_light': {'p': wl[0], 'I': wl[1]}, 'climax': 0.0,
                        '_st': float(t) if t0 is not None else 30.0 + ft})
-        if a.cut == 'C8':
-            frames[-1]['near_pulse'] = near_pulse(t, pos)
     meta = {'cut': a.cut, 'route': 'v15', 'film_start_s': s0, 'film_end_s': s1, 'fps': a.fps, 'n_frames': n, 'every': 1,
             'moon': MOON.get(a.cut), 'previs_version': 'v15-script', 'coords': 'previs world: X east, Y north, Z up, metres; lake Z=0',
             'moon_dir': w.MOON_DIR.tolist(), 'ev_contact': CONTACT, 'rim_z': w.RIM_Z, 'top_z': w.TOP_Z,

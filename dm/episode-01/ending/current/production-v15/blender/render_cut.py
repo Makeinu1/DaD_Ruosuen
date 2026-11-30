@@ -1240,9 +1240,7 @@ class NearSnow:
         if sl > 0:
             gl = pal(self.look).get('gold_light', (1.0, 0.80, 0.62)); k = self.look.get('slow_gold', 0.6) * sl
             col = tuple(a * (1 - k) + b * k for a, b in zip(col, gl))
-        # v15 C8: the ring wave of the one stroke reaches the lens (near_pulse) - the near petals flare in the whale's light
-        pulse = fr.get('near_pulse', 0.0) * self.look.get('near_pulse_k', 3.0)
-        self.light.data.energy = self.look['near_light'] * fr['whale_light']['I'] * (1 + self.look.get('slow_glint', 0.5) * sl + pulse)
+        self.light.data.energy = self.look['near_light'] * fr['whale_light']['I'] * (1 + self.look.get('slow_glint', 0.5) * sl)
         self.light.data.color = col
 
 
