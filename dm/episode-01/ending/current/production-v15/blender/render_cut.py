@@ -1968,6 +1968,10 @@ def main(argv):
         whale.update(fr); wl.update(fr)
         if lake is not None:
             lake.update(fr)
+        if look.get('beam_haze', 0.0) > 0:            # the dust settles as the whale's own light takes over
+            hz = bpy.data.materials.get('BeamHaze')
+            vs = next(n for n in hz.node_tree.nodes if n.type == 'SCATTER' or n.bl_idname == 'ShaderNodeVolumeScatter')
+            vs.inputs['Density'].default_value = look['beam_haze'] * (1.0 - fr['whale_light']['I']) ** 3
         if flowers is not None:
             flowers.update(fr)
         # finish.py tints the near petals by this; R15's slow moment adds its gold glint (previs local_snow fk)
