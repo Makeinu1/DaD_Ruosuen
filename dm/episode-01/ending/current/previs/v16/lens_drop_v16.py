@@ -39,8 +39,10 @@ class LensDrop:
         L.new(fb.outputs['Image'], fac.inputs[0])
         L.new(fac.outputs[0], mx.inputs[0]); L.new(src, mx.inputs[6]); L.new(bl.outputs['Image'], mx.inputs[7])
         # the rim: a thin ring of the drop's edge catching light, added
+        rb = N.new('CompositorNodeBlur'); rb.inputs['Size'].default_value = (4.0, 4.0)
+        L.new(rim.outputs['Mask'], rb.inputs['Image'])
         rd = N.new('ShaderNodeMath'); rd.operation = 'SUBTRACT'
-        L.new(rim.outputs['Mask'], rd.inputs[0]); L.new(fb.outputs['Image'], rd.inputs[1])
+        L.new(rb.outputs['Image'], rd.inputs[0]); L.new(fb.outputs['Image'], rd.inputs[1])
         rk = N.new('ShaderNodeMath'); rk.operation = 'MULTIPLY'; rk.use_clamp = True
         L.new(rd.outputs[0], rk.inputs[0])
         add = N.new('ShaderNodeMix'); add.data_type = 'RGBA'; add.blend_type = 'ADD'
@@ -57,9 +59,9 @@ class LensDrop:
         a = (t - T_HIT) if (t is not None and cut == 'S3') else -1.0
         k = 0.0 if a < 0 else min(a / 0.06, 1.0)
         px, py = POS0[0], POS0[1] - CREEP * max(a, 0.0)
-        w = SIZE * (1.0 + 0.06 * min(max(a, 0.0), 2.0)); h = w * rx / ry * 1.12      # a little taller than wide
+        w = SIZE * (1.0 + 0.06 * min(max(a, 0.0), 2.0)); h = w * 1.12      # (both sizes are shares of the frame width) a little taller than wide
         n['em'].inputs['Position'].default_value = (px, py); n['em'].inputs['Size'].default_value = (w, h)
-        n['rim'].inputs['Position'].default_value = (px, py + 0.002); n['rim'].inputs['Size'].default_value = (w * 1.06, h * 1.06)
+        n['rim'].inputs['Position'].default_value = (px, py + 0.002); n['rim'].inputs['Size'].default_value = (w * 1.04, h * 1.04)
         n['xf'].inputs['X'].default_value = (px - 0.5) * rx; n['xf'].inputs['Y'].default_value = (py - 0.5) * ry
         n['fac'].inputs[1].default_value = 0.92 * k
-        n['rk'].inputs[1].default_value = 0.35 * k
+        n['rk'].inputs[1].default_value = 0.10 * k      # render 16-s3drop: at 0.35 a hard grey outline, like a UI ring

@@ -206,6 +206,27 @@ def ground_material(lk, name='GroundV16'):
     L.new(gr.outputs['Fac'], grm.inputs['Value'])
     c4 = N.new('ShaderNodeMix'); c4.data_type = 'RGBA'; c4.blend_type = 'MULTIPLY'; c4.inputs['Factor'].default_value = 1.0
     L.new(c3.outputs[2], c4.inputs[6]); L.new(grm.outputs['Result'], c4.inputs[7])
+    # metre-scale variation (gate C2 render 16-s3drop: lit by the beam, the even fine-grained floor read as pale
+    # sand dunes): darker and paler fields of gravel and rock a few metres across, and the shore wet and dark
+    # within a hand's height of the water, with a sheen
+    mn = N.new('ShaderNodeTexNoise'); mn.inputs['Scale'].default_value = lk.get('ground_macro_scale', 0.07)
+    mn.inputs['Detail'].default_value = 5.0; mn.inputs['Roughness'].default_value = 0.62
+    L.new(tc.outputs['Object'], mn.inputs['Vector'])
+    mm = N.new('ShaderNodeMapRange'); mm.inputs['From Min'].default_value = 0.32; mm.inputs['From Max'].default_value = 0.68
+    mm.inputs['To Min'].default_value = 0.30; mm.inputs['To Max'].default_value = 1.5
+    L.new(mn.outputs['Fac'], mm.inputs['Value'])
+    geo = N.new('ShaderNodeNewGeometry'); sz = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Position'], sz.inputs[0])
+    wet = N.new('ShaderNodeMapRange'); wet.interpolation_type = 'SMOOTHSTEP'
+    wet.inputs['From Min'].default_value = 0.45; wet.inputs['From Max'].default_value = 0.05
+    L.new(sz.outputs['Z'], wet.inputs['Value'])
+    wk = N.new('ShaderNodeMapRange'); wk.inputs['To Min'].default_value = 1.0; wk.inputs['To Max'].default_value = 0.4
+    L.new(wet.outputs['Result'], wk.inputs['Value'])
+    mk = N.new('ShaderNodeMath'); mk.operation = 'MULTIPLY'; L.new(mm.outputs['Result'], mk.inputs[0]); L.new(wk.outputs['Result'], mk.inputs[1])
+    c5 = N.new('ShaderNodeMix'); c5.data_type = 'RGBA'; c5.blend_type = 'MULTIPLY'; c5.inputs['Factor'].default_value = 1.0
+    L.new(c4.outputs[2], c5.inputs[6]); L.new(mk.outputs[0], c5.inputs[7])
+    rgh = N.new('ShaderNodeMapRange'); rgh.inputs['To Min'].default_value = 0.95; rgh.inputs['To Max'].default_value = 0.28
+    L.new(wet.outputs['Result'], rgh.inputs['Value']); L.new(rgh.outputs['Result'], b.inputs['Roughness'])
+    c4 = c5
     # the colony's carpet: leaves (dark green), buds/flowers too small to see one by one (pale specks), and the
     # petals that fell (pink specks, more as the film goes on: the material's 'petal_floor' value, set per frame)
     col = N.new('ShaderNodeAttribute'); col.attribute_name = 'pv_colony'
@@ -222,10 +243,12 @@ def ground_material(lk, name='GroundV16'):
     L.new(cc.outputs[2], cp.inputs[6]); cp.inputs[7].default_value = (*lk['carpet_petal'], 1)
     cmx = N.new('ShaderNodeMix'); cmx.data_type = 'RGBA'; L.new(col.outputs['Fac'], cmx.inputs['Factor'])
     L.new(c4.outputs[2], cmx.inputs[6]); L.new(cp.outputs[2], cmx.inputs[7])
-    L.new(cmx.outputs[2], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.95
+    L.new(cmx.outputs[2], b.inputs['Base Color'])
     hh = N.new('ShaderNodeMath'); hh.operation = 'ADD'; L.new(n3.outputs['Fac'], hh.inputs[0]); L.new(stn.outputs['Result'], hh.inputs[1])
     hh2 = N.new('ShaderNodeMath'); hh2.operation = 'SUBTRACT'; L.new(hh.outputs[0], hh2.inputs[0]); L.new(ck.outputs[0], hh2.inputs[1])
-    hh = hh2
+    hh3 = N.new('ShaderNodeMath'); hh3.operation = 'MULTIPLY_ADD'; L.new(mn.outputs['Fac'], hh3.inputs[0])
+    hh3.inputs[1].default_value = 3.0; L.new(hh2.outputs[0], hh3.inputs[2])         # the metre-scale fields, in relief
+    hh = hh3
     bm = N.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.7; bm.inputs['Distance'].default_value = 0.12
     L.new(hh.outputs[0], bm.inputs['Height']); L.new(bm.outputs['Normal'], b.inputs['Normal'])
     return m
