@@ -4,6 +4,10 @@ the light it catches, so a ring is a thin faint band of the cave's cool light, b
 touches. Drawn only near the camera (a ring 30 m off is under a pixel).
 
   ob = update_rings(ob, xy, t_land, t, cam_p, cam_f, lens)
+
+The same rings open the film (S1-S2, WAKE): the whale passing just under the surface leaves a trail of wide slow
+rings (whale_ring_events) - "something under the lake" - and S12 closes it with the petals' small ones.
+  ob = update_rings(ob, xy, t0, t, cam_p, cam_f, lens, style=WAKE, name='WakeRings')
 """
 import math
 import numpy as np
@@ -16,18 +20,30 @@ NEAR = 32.0         # m from the camera
 SEG = 20
 EMIT = 0.35         # cool light the ring catches, at its brightest
 Z = 0.024           # just over the water (world_v16.build_water at 0.02)
+PETAL = dict(life=LIFE, speed=SPEED, r0=R0, near=NEAR, w0=0.006, w1=0.012, emit=EMIT)
+WAKE = dict(life=5.0, speed=1.1, r0=0.8, near=140.0, w0=0.10, w1=0.35, emit=0.22)
 
 
-def _material():
-    m = bpy.data.materials.get('LakeRing')
+def whale_ring_events(path_pos, t0=-3.0, t1=14.0, step=0.32, depth=(-3.2, 0.5), seed=5):
+    """rings the whale's back leaves near the surface: one every step s along its way, a little to either side"""
+    g = np.random.default_rng(seed)
+    ts = np.arange(t0, t1, step)
+    P = np.array([path_pos(float(t)) for t in ts])
+    ok = (P[:, 2] > depth[0]) & (P[:, 2] < depth[1])
+    xy = P[ok, :2] + g.normal(0.0, 1.4, (int(ok.sum()), 2))
+    return xy, ts[ok]
+
+
+def _material(emit=EMIT, name='LakeRing'):
+    m = bpy.data.materials.get(name)
     if m is not None:
         return m
-    m = bpy.data.materials.new('LakeRing'); m.use_nodes = True
+    m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; N, L = nt.nodes, nt.links; N.clear()
     out = N.new('ShaderNodeOutputMaterial')
     at = N.new('ShaderNodeAttribute'); at.attribute_name = 'ring_a'; at.attribute_type = 'GEOMETRY'
     em = N.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (0.70, 0.78, 1.0, 1.0)
-    mul = N.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = EMIT
+    mul = N.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = emit
     L.new(at.outputs['Fac'], mul.inputs[0]); L.new(mul.outputs[0], em.inputs['Strength'])
     tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeAddShader')
     L.new(em.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1])
@@ -39,11 +55,11 @@ def _material():
     return m
 
 
-def _geometry(xy, age):
+def _geometry(xy, age, st):
     n = len(xy)
-    r = R0 + SPEED * age
-    w = 0.006 + 0.012 * age / LIFE
-    a = np.clip(1.0 - age / LIFE, 0.0, 1.0) ** 1.6 * np.clip(age / 0.08, 0.0, 1.0)
+    r = st['r0'] + st['speed'] * age
+    w = st['w0'] + st['w1'] * age / st['life']
+    a = np.clip(1.0 - age / st['life'], 0.0, 1.0) ** 1.6 * np.clip(age / 0.08, 0.0, 1.0)
     th = np.linspace(0, 2 * math.pi, SEG, endpoint=False)
     c, s = np.cos(th), np.sin(th)
     ri = (r - w / 2)[:, None]; ro = (r + w / 2)[:, None]
@@ -58,25 +74,27 @@ def _geometry(xy, age):
     return V.reshape(-1, 3), F, A
 
 
-def update_rings(ob, xy, t_land, t, cam_p, cam_f, lens):
+def update_rings(ob, xy, t_land, t, cam_p, cam_f, lens, style=None, name='LakeRings'):
+    st = style or PETAL
     age = t - t_land
-    keep = (age > 0) & (age < LIFE)
+    keep = (age > 0) & (age < st['life'])
     if keep.any():
         d = np.column_stack([xy[keep], np.full(int(keep.sum()), Z)]) - np.asarray(cam_p)[None]
         fz = d @ np.asarray(cam_f)
-        near = (np.linalg.norm(d, axis=1) < NEAR) & (fz > 0.2) & (np.abs(d[:, :2] @ np.array([-cam_f[1], cam_f[0]])) < fz * 18.0 / lens * 1.2 + 1.0)
+        near = (np.linalg.norm(d, axis=1) < st['near']) & (fz > 0.2) & (np.abs(d[:, :2] @ np.array([-cam_f[1], cam_f[0]])) < fz * 18.0 / lens * 1.2 + 1.0)
         idx = np.nonzero(keep)[0][near]
     else:
         idx = np.zeros(0, int)
     if ob is None:
-        me = bpy.data.meshes.new('LakeRings'); ob = bpy.data.objects.new('LakeRings', me)
-        bpy.context.scene.collection.objects.link(ob); me.materials.append(_material())
+        me = bpy.data.meshes.new(name); ob = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        me.materials.append(_material(st['emit'], 'LakeRing' if st is PETAL else name + 'Mat'))
     me = ob.data
     me.clear_geometry()
     if len(idx) == 0:
         ob.hide_render = True
         return ob
-    V, F, A = _geometry(xy[idx], age[idx])
+    V, F, A = _geometry(xy[idx], age[idx], st)
     me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel())
     me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.ravel())
     me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, 4, dtype=np.int32))
