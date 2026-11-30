@@ -25,6 +25,7 @@ def main(argv):
     ap.add_argument('--every', type=int, default=1); ap.add_argument('--width', type=int, default=1280)
     ap.add_argument('--voice', default='A'); ap.add_argument('--voice-at', type=float, default=VOICE_AT)
     ap.add_argument('--music', default=''); ap.add_argument('--ffmpeg', default='ffmpeg')
+    ap.add_argument('--no-sfx', action='store_true')
     a = ap.parse_args(argv)
     src = Path(a.src); out = Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
     cuts = sorted(vc.CUTS, key=lambda c: vc.CUTS[c][0])
@@ -43,20 +44,22 @@ def main(argv):
     lines.append(f"file '{last.as_posix()}'")              # the concat demuxer drops the last entry's duration
     lst.write_text('\n'.join(lines) + '\n', encoding='utf-8')
     cmd = [a.ffmpeg, '-y', '-f', 'concat', '-safe', '0', '-i', str(lst)]
-    fl = []; ins = 1
+    fl = []; tags = []
+    def add(path, chain, tag):
+        cmd.extend(['-i', str(path)]); fl.append(f'[{len(tags) + 1}:a]{chain}[{tag}]'); tags.append(f'[{tag}]')
     if a.voice:
         import whale_voice_v16 as wv
         wav = out.parent / f'whale_{a.voice}.wav'
         wv.write(wav, wv.render(wv.voice(**wv.VARIANTS[a.voice])))
-        cmd += ['-i', str(wav)]; ms = int(a.voice_at * 1000)
-        fl.append(f'[{ins}:a]adelay={ms}|{ms},volume=0.9[v]'); ins += 1
+        ms = int(a.voice_at * 1000); add(wav, f'adelay={ms}|{ms},volume=0.9', 'v')
+    if not a.no_sfx:
+        import sfx_v16
+        bed = out.parent / 'sfx_bed.wav'; sfx_v16.wv.write(bed, sfx_v16.bed()); add(bed, 'volume=0.8', 's')
     if a.music:
-        cmd += ['-i', a.music]; fl.append(f'[{ins}:a]volume=1.0[m]'); ins += 1
+        add(a.music, 'volume=1.0', 'm')
     vf = f'fps={FPS},scale={a.width}:-2:flags=lanczos,format=yuv420p'
     if fl:
-        tags = ''.join(t for t in ('[v]', '[m]') if any(f.endswith(t) for f in fl))
-        fl.append(f'{tags}amix=inputs={len(fl)}:normalize=0,apad,atrim=0:{film:.3f}[a]' if len(fl) > 1 else
-                  fl.pop().rsplit('[', 1)[0] + f',apad,atrim=0:{film:.3f}[a]')
+        fl.append(f'{"".join(tags)}amix=inputs={len(tags)}:normalize=0,apad,atrim=0:{film:.3f}[a]')
         cmd += ['-filter_complex', ';'.join(fl), '-map', '0:v', '-map', '[a]', '-c:a', 'aac', '-b:a', '192k']
     cmd += ['-vf', vf, '-c:v', 'libx264', '-crf', '18', '-preset', 'slow', '-t', f'{film:.3f}', str(out)]
     print(' '.join(cmd), flush=True)
