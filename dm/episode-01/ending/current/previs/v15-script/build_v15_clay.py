@@ -59,7 +59,7 @@ def build_world():
     rc.mesh_obj('CaveWall', [(r * math.cos(t), r * math.sin(t), z) for z in (-8.0, w.TOP_Z) for t in ang],
                 [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], clay('ClayWall', 0.25))
     wo = bpy.data.worlds.new('Clay'); sc.world = wo; rc.try_set(wo, use_nodes=True)
-    bg = wo.node_tree.nodes.get('Background'); bg.inputs['Color'].default_value = (0.02, 0.022, 0.026, 1)
+    bg = wo.node_tree.nodes.get('Background'); bg.inputs['Color'].default_value = (0.035, 0.04, 0.05, 1)
     bg.inputs['Strength'].default_value = 1.0
     # air: a thin volume so the moonbeam reads as a column
     air = bpy.data.materials.new('ClayAir'); rc.try_set(air, use_nodes=True); nt = air.node_tree
@@ -227,7 +227,7 @@ def shots():
         ('in', 10.5, 0, 6, PC - h3 * 62 + rotz(h3, 90) * 14 + UP * 3.0, (-32, 6), -8),
         ('mid', 13.0, 0, 16, PC - h3 * 24 + rotz(h3, 90) * 5 + UP * 5.5, (-20, 10), -5),
         ('over', 15.5, 0, 78, PC - h3 * 2 + UP * 8.0, (-5, 6), 0),
-        ('out', 18.5, 172, 9, PC + h3 * 42 + rotz(h3, 90) * 9 + UP * 11.0, (32, 8), -35),
+        ('out', 18.5, 172, 12, PC + h3 * 32 + rotz(h3, 90) * 7 + UP * 9.0, (32, 8), -35),
     )
     for k, t, az, cp, wp, (wy, wpit), bk in take:
         S.append(dict(cut='C3', key=k, t=t, cam=PC, f=pitch_dir(rotz(f3, az), cp), lens=18,
@@ -361,9 +361,9 @@ def main(argv):
         if drop is not None:
             bpy.data.objects.remove(drop, do_unlink=True); drop = None
         if s.get('drop'):
-            p = c + f * 0.06 + r * 0.012 + u * 0.006; ex = r; ey = u; n_ = 24; rr = 0.006
+            p = c + f * 0.06 + r * 0.019 + u * 0.008; ex = r; ey = u; n_ = 24; rr = 0.0028
             drop = rc.mesh_obj('Drop', [tuple(p)] + [tuple(p + rr * (math.cos(t) * ex + math.sin(t) * ey)) for t in np.linspace(0, 2 * np.pi, n_, endpoint=False)],
-                               [(0, i + 1, (i + 1) % n_ + 1) for i in range(n_)], clay('DropMat', 0.9, emit=0.3, alpha=0.35))
+                               [(0, i + 1, (i + 1) % n_ + 1) for i in range(n_)], clay('DropMat', 0.9, emit=0.15, alpha=0.22))
         sc.render.filepath = str(a.out / f"{s['cut']}_{s['key']}.png")
         bpy.ops.render.render(write_still=True)
         print('rendered', s['cut'], s['key'])
