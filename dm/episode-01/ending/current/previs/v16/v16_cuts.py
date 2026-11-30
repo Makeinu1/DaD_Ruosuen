@@ -212,14 +212,14 @@ def cam_s5(t):
 
 # S6 39-45 among the buds, the light comes: the glowing whale low over the field in the distance, its light
 #          crossing the ground toward the lens; the nearest buds catch it
-@cut('S6', 40.5, 46.5, 79.5, 'beat 4: its light reaches the flowers')
+@cut('S6', 40.5, 47.5, 79.5, 'beat 4: its light reaches the flowers')
 def cam_s6(t):
     # in the colony, low among the buds, facing the whale as it comes: it glides in overhead and out of the top of
     # the frame, and the waves of light it sends with each stroke run over the carpet towards us, opening it
     # (render 16-r4: from the field's edge the frame held bare ground; the flowers are the subject)
     # (path 79.5-85.5: the first wave of light that reaches the colony leaves the whale at 80.8 and opens the
     # south of the field from 81.5, then runs to the lens by ~84 while the whale passes over at ~82.5)
-    p = hermite([(79.5, ground(40.0, -49.5, 0.35)), (85.5, ground(40.0, -50.5, 0.35))], t)
+    p = hermite([(79.5, ground(40.0, -49.5, 0.35)), (86.5, ground(40.0, -50.67, 0.35))], t)   # gate D: a second longer (S7 starts later)
     yaw = math.atan2(-75.0 - (-50.0), 36.0 - 40.0)
     # the head starts up with the whale coming in, and settles down onto the flowers as it passes over
     return p, from_yp(yaw, math.radians(19.0 - 10.0 * smooth((t - 80.5) / 3.0))), 20.0
@@ -255,7 +255,7 @@ def hero_petal(t):
             + _hero_dir() * (1.4 * s) + side * (0.05 * math.sin(1.3 * a) + 0.3 * s))
 
 
-@cut('S7', 46.5, 56.5, 84.0, 'beat 4: bud, bloom, one petal flies')
+@cut('S7', 47.5, 56.5, 85.0, 'beat 4: bud, bloom, one petal flies')
 def cam_s7(t):
     # low at the flower, the whale off to the right: it opens in the whale's light (lit from the side); one petal
     # lets go and hangs; as it climbs the camera swings round behind it, a little low and to one side, so it hangs
@@ -276,11 +276,9 @@ def cam_s7(t):
     off = unit(unit(side) * (1 - s) - back * s) * (float(np.linalg.norm(side)) * (1 - s) + 0.42 * s)   # render 16-s7d: at 0.85 m the petal was a speck
     p = pp + off
     look = unit(unit(pp - p) * (1 - 0.3 * s) + unit(whale_pt(tf) - p) * 0.3 * s)
-    # held, the camera tilts after the petal as it climbs away into the snow; the whale (going away, tail-on - a
-    # glowing saucer in render 16-gateC2) drops out of the bottom of the frame and S8 shows it
-    u = 0.75 * smooth((float(t) - S7_HOLD) / 1.3)
-    if u > 0:
-        look = unit(look * (1 - u) + unit(hero_petal(t) - p) * u)
+    # held: the petal climbs out of the top of the frame and the shot ends on the flower it left (gate D: tilting
+    # after it, the petal was lost and the motion blur drew grey streaks; gate C2: racking to the whale showed a
+    # tail-on saucer). S7 starts at 85 (gate D: 84-85.5 was a blur before the bud is there), S6 runs a second on
     return p, look, 50.0 - 6.0 * s
 
 
