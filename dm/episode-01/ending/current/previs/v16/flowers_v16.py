@@ -26,7 +26,7 @@ import v15_fx as fx          # noqa: E402
 
 STATES = ('closed', 'opening', 'open', 'partial', 'spent')
 LOOK_F = dict(fill=5, flower_scale=0.1, flower_lod=2, flower_near_lod=1, flower_near_d=10.0,
-              glow_rgb=(1.0, 0.62, 0.70), glow_base=0.10, glow_open=0.55, glow_flash=2.2, glow_flash_t=1.6)
+              glow_rgb=(1.0, 0.42, 0.55), glow_base=0.10, glow_open=0.55, glow_flash=2.2, glow_flash_t=1.6)
 
 
 def _smooth(u):

@@ -45,7 +45,7 @@ LOOK_V16 = dict(
     gold_core=0.6,                 # the wave also warms the core it passes
     thin=(1.0, 0.42, 0.52),        # pale sakura in the fins and flukes (linear)
     thin_emit=1.4,
-    edge_emit=2.4,
+    edge_emit=1.3,                 # render 16-r3: 2.4 drew the fins as neon outlines
     mark=(1.0, 0.36, 0.48),        # pale sakura in the marks (linear)
     mark_emit=3.0,
     gold=(1.0, 0.52, 0.12),        # the wave (linear)
@@ -54,6 +54,7 @@ LOOK_V16 = dict(
     skin_sss=0.12,
     skin_tint=(0.55, 0.62, 0.72),  # the albedo is multiplied by this (cool slate, so the core reads warm)
     groove_pitch=0.30,             # m between ventral grooves (across y)
+    groove_k=0.28,                 # the grooves' share of the mark light (render 16-r4: at 1 the throat was a striped lamp)
     groove_x=(0.5, 10.6),          # ventral grooves run from the navel area to the chin
     flank_z=-0.2, flank_h=2.0,     # the flank's middle height and half-height (m, rest frame; v21: z -3.4..2.8)
     dot_rows=(0.30, -0.25),        # lateral dot rows: height above/below the flank's middle (share of half-height)
@@ -254,7 +255,8 @@ def build_material(mat, look=None, eyering=False):
     gx0, gx1 = lk['groove_x']
     gwin = g.math('MULTIPLY', g.smooth(rx, gx0, gx0 + 1.5), g.math('SUBTRACT', 1.0, g.smooth(rx, gx1 - 1.2, gx1)))
     gl = g.math('ABSOLUTE', g.math('SINE', g.math('MULTIPLY', ry, math.pi / lk['groove_pitch'])))
-    groove = g.math('MULTIPLY', g.math('MULTIPLY', g.smooth(gl, 0.82, 0.97), gwin), g.smooth(belly, 0.35, 0.8))
+    groove = g.math('MULTIPLY', g.math('MULTIPLY', g.smooth(gl, 0.86, 0.985), gwin), g.smooth(belly, 0.35, 0.8))
+    groove = g.math('MULTIPLY', groove, lk['groove_k'])
     # dots: two rows along the flank; the flank's middle height and half-height from x (a smooth profile)
     dots = None
     for row in lk['dot_rows']:

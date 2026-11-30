@@ -35,7 +35,7 @@ CONTACT = 60.5
 PULSES = fx.stroke_pulses(55.0, 162.0)
 
 LOOK = dict(
-    core_light=2.0e4, petal_size=0.035, petal_floor_px=1.6, fstop=0.0, glare=0.6,
+    core_light=1.2e4, petal_size=0.035, petal_floor_px=1.6, fstop=0.0, glare=0.6,
     gold_w=2.6, gold_dur=1.8,
 )
 CUT_LOOK = {          # per cut: depth of field (the lens and the subject distance decide it); focus: a fixed focus
@@ -73,7 +73,7 @@ class Whale:
             else:
                 wl.build_material(m, lk)
         self.rig = SpineRig(PATH, self.rest['V'])
-        ld = bpy.data.lights.new('WhaleCore', 'POINT'); ld.color = (1.0, 0.88, 0.74); ld.shadow_soft_size = 4.0
+        ld = bpy.data.lights.new('WhaleCore', 'POINT'); ld.color = (1.0, 0.80, 0.74); ld.shadow_soft_size = 4.0
         self.light = bpy.data.objects.new('WhaleCore', ld); bpy.context.scene.collection.objects.link(self.light)
         self.lk = lk
 
