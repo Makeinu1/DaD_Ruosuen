@@ -350,6 +350,20 @@ def _build_ground_water_air(sc, look, rock_soft):
     V = [(-e, -e, z0), (e, -e, z0), (e, e, z0), (-e, e, z0), (-e, -e, z1), (e, -e, z1), (e, e, z1), (-e, e, z1)]
     F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
     mesh_obj('CaveAir', V, F, air)
+    # v15 C5: dust in the beam. The camera looks away from the moon there, where the air's forward scattering
+    # (vol_aniso) shows almost nothing of the beam; an isotropic haze in a box round the crossing makes the sheet
+    # of moonlight read as a curtain (only the part the moon lights glows, so its edges are the beam's own)
+    if look.get('beam_haze', 0.0) > 0:
+        hz = bpy.data.materials.new('BeamHaze'); try_set(hz, use_nodes=True); nt2 = hz.node_tree
+        for nd in list(nt2.nodes):
+            if nd.type != 'OUTPUT_MATERIAL':
+                nt2.nodes.remove(nd)
+        vs = nt2.nodes.new('ShaderNodeVolumeScatter'); vs.inputs['Density'].default_value = look['beam_haze']
+        vs.inputs['Anisotropy'].default_value = 0.0; vs.inputs['Color'].default_value = (*look['air_color'], 1)
+        nt2.links.new(vs.outputs['Volume'], next(nd for nd in nt2.nodes if nd.type == 'OUTPUT_MATERIAL').inputs['Volume'])
+        x0, x1, y0, y1, za, zb = look.get('beam_haze_box', (-60.0, 60.0, -220.0, -60.0, -1.0, 150.0))
+        V = [(x0, y0, za), (x1, y0, za), (x1, y1, za), (x0, y1, za), (x0, y0, zb), (x1, y0, zb), (x1, y1, zb), (x0, y1, zb)]
+        mesh_obj('BeamHaze', V, F, hz)
     # moonlight
     ld = bpy.data.lights.new('Moon', 'SUN'); ld.energy = look['moon_strength']; ld.color = look['moon_color']
     try_set(ld, angle=math.radians(0.6))
@@ -813,8 +827,12 @@ class Whale:
         # glow: head->tail ignition (previs glow_level) + the light pulse after each stroke (previs pulse)
         x = self.V0[:, 0]
         dt = tau - self.contact
-        reach = (w.XMAX - x) / (w.XMAX - w.XMIN) * 4.2
-        g = w.smooth((dt - reach) / 1.4)
+        reach = (w.XMAX - x) / (w.XMAX - w.XMIN) * self.look.get('ignite_span', 4.2)
+        g = w.smooth((dt - reach) / self.look.get('ignite_ramp', 1.4))
+        # v15 C5: the front of the ignition flares as it runs head -> tail (the touch, made visible)
+        fl = self.look.get('ignite_flash', 0.0)
+        if fl > 0:
+            g = g * (1.0 + fl * np.exp(-((dt - reach - 0.35) / 0.35) ** 2))
         q = self.path.stroke_q(tau)
         u = np.mod(q - 0.42 - (w.XMAX - x) / (w.XMAX - w.XMIN) * 0.30, 1.0)
         pulse = np.exp(-(u / 0.07) ** 2) + np.exp(-((u - 1) / 0.07) ** 2)
