@@ -208,7 +208,7 @@ def shots():
     f1 = look_dir(PC, (-5, -30, 14))
     for k, x in (('in', 5), ('mid', -20), ('out', -40)):
         S.append(dict(cut='C1', key=k, t={'in': 0.5, 'mid': 2.5, 'out': 4.5}[k], cam=PC, f=f1, lens=24,
-                      whale=dict(p=(x, -48, -0.6), fwd=(-1, 0, 0))))
+                      whale=dict(p=(x, -48, -1.8), fwd=(-1, 0, 0))))  # fully under: no moonlight on its skin
     # C2: 30 deg left of the players' line, low, 35 mm: the beam column stands behind the whale, low over the water, 50 mm: the whale surfaces facing this camera.
     # It is a different angle from C1/C3 (not the same axis), so the cut to the players' eye in C3 reads as a
     # new view; the whale keeps this heading into C3, where we see it three-quarter, heading screen-left, then it curves back onto us.
