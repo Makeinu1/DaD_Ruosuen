@@ -247,12 +247,12 @@ def shots():
     # already banking left into its wide turn. On-axis, so it carries the direction into C5.
     for k, t, a, p in (('in', 40.5, 95, 4), ('mid', 43.5, 93, 12), ('over', 46.5, 92, 70), ('turn', 48.5, -86, 45), ('out', 50.5, -80, 24)):
         add('C3', k, t, PC, pdir(a, p), 18, glow=0.0, drop=(k in ('over', 'turn', 'out')))
-    # C5: low on the players' side, inside the turn, 35 mm, 22 deg up, south-east: it glides right -> left and
-    # away through the moonbeam (the sheet of light at x ~ 0, from the fissure behind us): dark, then lit by the
-    # moon, then out of the beam glowing by itself.
-    c5 = ground_cam(-50, -96, 1.2)
+    # C5: low at the west edge of the moonlit ground, 24 mm, 14 deg up, facing south along the moonbeam (a sheet
+    # of light at x ~ 0 falling from the fissure behind us, its pool a bright strip on the ground ahead-left):
+    # it glides right -> left out of the dark into the sheet, is lit by the moon, and leaves it glowing by itself.
+    c5 = ground_cam(-24, -104, 1.2)
     for k, t, g in (('in', 59.0, 0.0), ('mid', 62.5, 0.25), ('out', 66.0, 1.0)):
-        add('C5', k, t, c5, pdir(-40, 22), 35, glow=g)
+        add('C5', k, t, c5, pdir(-75, 14), 24, glow=g)
     # C6: in the flower field, 1.6 m up, 24 mm, 12 deg up, NE: it comes over us from behind-right ~9 m up and
     # glides away left; the flowers open where its light has passed (bloom_time), buds ahead of it.
     c6 = ground_cam(30, -56, 1.6)
