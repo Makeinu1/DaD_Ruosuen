@@ -1934,6 +1934,8 @@ def main(argv):
         wl.exclude(whale.ob)
         if look.get('whale_light_ground', 1.0) < 0.5:
             wl.exclude_more(('Ground', 'Water'))
+        if look.get('beam_haze', 0.0) > 0:          # the beam's dust shows the moon, not the whale (it washed C5 out)
+            wl.exclude_more(('BeamHaze',))
     if a.control in ('depth', 'depth_petals', 'petals', 'whale_matte'):
         hide_near()
     if a.control in ('depth', 'depth_petals'):
