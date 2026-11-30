@@ -41,6 +41,7 @@ LOOK = dict(
 )
 CUT_LOOK = {          # per cut: depth of field (the lens and the subject distance decide it); focus: a fixed focus
                       # distance in m where the subject is not the whale (S6: the flowers the light reaches)
+    'S2': dict(exposure=1.25), 'S3': dict(exposure=1.25),     # gate C2 16-s3b: under the canopy the approach was black
     'S6': dict(fstop=4.0, focus=1.4), 'S7': dict(fstop=2.8, focus='hero'), 'S8': dict(fstop=2.8), 'S9': dict(fstop=2.8), 'S10': dict(fstop=4.0),
 }
 
@@ -159,6 +160,7 @@ def main(argv):
     for name in cuts:
         s0, s1, t0, beat, camf = vc.CUTS[name]
         clk = dict(lk); clk.update(CUT_LOOK.get(name, {}))
+        sc.view_settings.exposure = float(clk.get("exposure", wv.LOOK_W["exposure"] if hasattr(wv, "LOOK_W") else 0.35))   # a cut may open up (a night shot's stop)
         od = a.out / name; od.mkdir(parents=True, exist_ok=True)
         n = int(round((s1 - s0) * a.fps)); ks = list(range(0, n, a.every))
         if a.frames:
