@@ -203,40 +203,48 @@ def pitch_dir(az_vec, pitch):
 
 def shots():
     S = []
-    # C1 / C11: the opening view from the shore (players' eye), the beam on the lake
+    # C1 / C11: the opening view from the shore (players' eye), the beam on the lake.
+    # The whale is a shadow just under the surface, close enough (~45 m) to read as something huge.
     f1 = look_dir(PC, (-5, -30, 14))
-    for k, x in (('in', 25), ('mid', -4), ('out', -34)):
+    for k, x in (('in', 5), ('mid', -20), ('out', -40)):
         S.append(dict(cut='C1', key=k, t={'in': 0.5, 'mid': 2.5, 'out': 4.5}[k], cam=PC, f=f1, lens=24,
-                      whale=dict(p=(x, -30, -1.2), fwd=(-1, 0, 0))))
+                      whale=dict(p=(x, -48, -0.6), fwd=(-1, 0, 0))))
     # C2: same axis, near the water, 50 mm: the whale surfaces facing us
     c2 = np.array([-44.0, -68.0, gz(-44, -68) + 1.0]); wp = np.array([-12.0, -40.0, 0.0])
     to_cam = unit([c2[0] - wp[0], c2[1] - wp[1], 0])
     for k, z, pit in (('in', -3.5, 25), ('mid', 1.5, 22), ('out', 4.0, 0)):
         S.append(dict(cut='C2', key=k, t={'in': 5.5, 'mid': 7.5, 'out': 9.5}[k], cam=c2, f=look_dir(c2, wp + [0, 0, 4]), lens=50,
                       whale=dict(p=wp + [0, 0, z], fwd=to_cam * math.cos(math.radians(pit)) + UP * math.sin(math.radians(pit)))))
-    # C3: players' eye, 24 mm: it glides at eye level straight at us, turned a little to look with one eye
-    start = np.array([-12.0, -40.0, PC[2]]); d3 = unit(PC - start); f3 = -d3
-    yaw = np.array([[math.cos(.2), -math.sin(.2), 0], [math.sin(.2), math.cos(.2), 0], [0, 0, 1]])
-    for k, dist in (('in', 60), ('mid', 28), ('out', 9)):
-        S.append(dict(cut='C3', key=k, t={'in': 10.3, 'mid': 12.3, 'out': 14.2}[k], cam=PC, f=f3, lens=24,
-                      whale=dict(p=PC + f3 * (dist + 12) + np.array([0, 0, 0.0]), fwd=yaw @ d3)))
-    # C4: players' eye, 16 mm, the only camera move: tilt up after it as it lifts and passes ~6 m overhead
-    for k, pit, off, z, wpit in (('in', 5, 16, 6.5, 22), ('mid', 60, 1, 10.5, 4), ('out', 88, -16, 12, -3)):
-        S.append(dict(cut='C4', key=k, t={'in': 14.8, 'mid': 16.5, 'out': 19.2}[k], cam=PC, f=pitch_dir(f3, pit), lens=16,
-                      whale=dict(p=PC + unit([f3[0], f3[1], 0]) * (off + (12 if k == 'in' else 0)) + np.array([0, 0, z - PC[2]]),
-                                 fwd=unit([d3[0], d3[1], 0]) * math.cos(math.radians(wpit)) + UP * math.sin(math.radians(wpit))),
-                      drop=(k == 'out')))
+    # C3 (C3+C4 merged into one POV take, 18 mm, handheld): it comes at us three-quarter on and rising,
+    # passes ~7 m overhead (drop on the lens), the operator turns round and finds it going away, banking left
+    # back toward the moonlight. The line is crossed by this on-screen move, so C5 picks it up entering right.
+    start = np.array([-12.0, -40.0, PC[2]]); d3 = unit(PC - start); f3 = -d3; h3 = unit([d3[0], d3[1], 0])
+    def rotz(v, deg):
+        t = math.radians(deg); return np.array([v[0] * math.cos(t) - v[1] * math.sin(t), v[0] * math.sin(t) + v[1] * math.cos(t), v[2]])
+    def heading(v, pit):
+        return unit(v) * math.cos(math.radians(pit)) + UP * math.sin(math.radians(pit))
+    take = (  # key, t, camera azimuth (deg from f3) & pitch, whale pos, heading (yaw from d3, pitch), bank
+        ('in', 10.5, 0, 6, PC - h3 * 62 + rotz(h3, 90) * 14 + UP * 3.0, (-32, 6), -8),
+        ('mid', 13.0, 0, 16, PC - h3 * 24 + rotz(h3, 90) * 5 + UP * 5.5, (-20, 10), -5),
+        ('over', 15.5, 0, 78, PC - h3 * 2 + UP * 8.0, (-5, 6), 0),
+        ('out', 18.5, 172, 9, PC + h3 * 42 + rotz(h3, 90) * 9 + UP * 11.0, (32, 8), -35),
+    )
+    for k, t, az, cp, wp, (wy, wpit), bk in take:
+        S.append(dict(cut='C3', key=k, t=t, cam=PC, f=pitch_dir(rotz(f3, az), cp), lens=18,
+                      whale=dict(p=wp, fwd=heading(rotz(h3, wy), wpit), bank=bk), drop=(k in ('over', 'out'))))
     # C5: low at the water's edge, 24 mm, 22 deg up, north: it stops stroking, glides into the beam and lights up
     c5 = np.array([-12.0, -70.0, gz(-12, -70) + 0.5]); f5 = pitch_dir((0, 1, 0), 22)
     for k, x, gl in (('in', 20, 0.0), ('mid', 4, 0.45), ('out', -8, 1.0)):
         S.append(dict(cut='C5', key=k, t={'in': 20.5, 'mid': 24, 'out': 27.5}[k], cam=c5, f=f5, lens=24, moon=True,
                       whale=dict(p=(x, -24, 12), fwd=(-1, 0, 0.05), glow=gl)))
-    # C6: in the flower field (east bank), 0.3 m up, 24 mm: its light sweeps the ground right->left, the flowers open
-    c6 = np.array([40.0, -54.0, gz(40, -54) + 0.3]); f6 = look_dir(c6, (6, -14, 2.5)); r6 = unit(np.cross(f6, UP))
-    for k, s in (('in', 18), ('mid', 0), ('out', -18)):
-        p = c6 + unit([f6[0], f6[1], 0]) * 22 + r6 * s + UP * 16
+    # C6: in the flower field (east bank), 1.6 m up, 24 mm, nearly level: the whale goes over low (glow 0.6)
+    # and its light pool sweeps right->left; behind the pool the heads are open, ahead still buds.
+    c6 = np.array([40.0, -54.0, gz(40, -54) + 1.6]); h6 = unit(np.array([6.0, -14.0, 0]) - [c6[0], c6[1], 0])
+    f6 = pitch_dir(h6, -3); r6 = unit(np.cross(f6, UP))
+    for k, s in (('in', 14), ('mid', 0), ('out', -14)):
+        p = c6 + h6 * 30 + r6 * s + UP * 6.5
         S.append(dict(cut='C6', key=k, t={'in': 28.7, 'mid': 31, 'out': 33.5}[k], cam=c6, f=f6, lens=24,
-                      whale=dict(p=p, fwd=-r6, glow=0.3), field=s))
+                      whale=dict(p=p, fwd=-r6, glow=0.6), field=s))
     # C7: one flower, 0.3 m, 50 mm: a petal lets go, hangs, then the wind lifts them all
     fl = np.array([44.0, -47.0, gz(44, -47) + 0.40]); c7 = fl + np.array([-0.22, -0.2, 0.02]); f7 = look_dir(c7, fl)
     for k in ('in', 'mid', 'out'):
@@ -322,11 +330,14 @@ def main(argv):
                 ring.set([], 0.1, r, u)
         else:
             petals.set([], 0.1, r, u); nearp.set([], 0.1, r, u); ring.set([], 0.1, r, u)
+        # flowers (C6 field, C7 one flower); the ground goes darker in C6 so the light pool reads
+        gb = next(nd for nd in bpy.data.materials['ClayGround'].node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
+        gv = 0.09 if 'field' in s else 0.22; gb.inputs['Base Color'].default_value = (gv, gv, gv, 1)
         # flowers (C6 field, C7 one flower)
         if 'field' in s:
             q = fp[np.linalg.norm(fp - c, axis=1) > 2.5]
             op = (q - c) @ r > s['field']
-            heads.set(q[op] + [0, 0, 0.42], 0.18, r, u); buds.set(q[~op] + [0, 0, 0.22], 0.07, r, u)
+            heads.set(q[op] + [0, 0, 0.42], 0.25, r, u); buds.set(q[~op] + [0, 0, 0.22], 0.09, r, u)
         elif 'flower' in s:
             fl, k = s['flower']
             build_flower(fl, k)
