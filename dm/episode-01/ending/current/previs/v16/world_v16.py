@@ -115,6 +115,16 @@ def _mesh(name, V, F, mat=None, smooth=True):
     return ob
 
 
+def _no_shadow(ob):
+    """emitters beyond the opening must not block the moon (the sun light) or catch the air"""
+    for k in ('visible_shadow', 'visible_volume_scatter'):
+        try:
+            setattr(ob, k, False)
+        except Exception:
+            pass
+    return ob
+
+
 def _grid_faces(nx, ny):
     ii, jj = np.meshgrid(np.arange(nx - 1), np.arange(ny - 1), indexing='ij')
     a = (ii * ny + jj).ravel()
@@ -265,43 +275,58 @@ def build_wall(lk, nu=720, dz=3.0):
     return _mesh('CaveWall', V, F, bpy.data.materials.get('RockV16') or rock_material(lk))
 
 
+def _rim_ring(k, z, jitter, seed, step=2.0):
+    """the fissure's outline at half-width ratio k, every ~step m, pushed out/in by a smooth noise (a rock lip)"""
+    ys = np.arange(w.FISSURE[0][0], w.FISSURE[-1][0] + 0.1, step)
+    yt = np.array([r[0] for r in w.FISSURE]); c = np.array([(r[1] + r[2]) / 2 for r in w.FISSURE]); h = np.array([(r[2] - r[1]) / 2 for r in w.FISSURE])
+    cc = np.interp(ys, yt, c); hh = np.interp(ys, yt, h) * k
+    # round the ends: shrink the half-width toward the first/last rows
+    endk = np.sqrt(np.clip(np.minimum(ys - ys[0], ys[-1] - ys) / 6.0, 0.0, 1.0)) * 0.85 + 0.15
+    hh = hh * endk
+    L_ = np.column_stack([cc - hh, ys]); R_ = np.column_stack([cc + hh, ys])
+    P = np.vstack([L_, R_[::-1]])
+    C = P.mean(0)
+    d = P - C; n = d / np.linalg.norm(d, axis=1, keepdims=True)
+    t = np.arange(len(P)) * step
+    P = P + n * (jitter * _N3(t + seed, np.full_like(t, z), scale=14.0))[:, None]
+    return P, C
+
+
+def _ring_slab(name, ring, C, scales, z, mat, drop):
+    """a slab as rings scaled out from the opening's centre (star-shaped round C)"""
+    m = len(ring); Vs = []
+    for s_ in scales:
+        P = C + (ring - C) * s_
+        Z = np.full(len(P), z)
+        if drop:
+            dist = np.linalg.norm((ring - C) * (s_ - 1.0), axis=1)
+            dz = (10.0 * (0.5 + 0.5 * _NC(P[:, 0], P[:, 1], scale=70.0)) + 4.0 * np.abs(_N2(P[:, 0], P[:, 1], scale=18.0)))
+            Z = z - dz * _smooth(dist / 25.0) - 1.5 * _smooth(dist / 4.0)
+        Vs.append(np.column_stack([P, Z]))
+    V = np.vstack(Vs)
+    F = [(j * m + i, j * m + (i + 1) % m, (j + 1) * m + (i + 1) % m, (j + 1) * m + i) for j in range(len(scales) - 1) for i in range(m)]
+    return _mesh(name, V, np.array(F), mat)
+
+
 def build_canopy(lk, step=3.0):
     rock = bpy.data.materials.get('RockV16') or rock_material(lk)
-    # the ceiling at RIM_Z: a grid with the fissure cut out, hanging down in ribs and lumps (more toward the wall)
-    xs = np.arange(-WALL_R - 30, WALL_R + 31, step); ys = np.arange(-WALL_R - 30, WALL_R + 31, step)
-    X, Y = np.meshgrid(xs, ys, indexing='ij')
-    ins, margin = w._inside_rim(X, Y, 1.0)
-    drop = 10.0 * (0.5 + 0.5 * _NC(X, Y, scale=70.0)) + 4.0 * np.abs(_N2(X, Y, scale=18.0))
-    drop *= _smooth((-margin) / 25.0)                          # thin at the opening's lip, heavier further in
-    Z = w.RIM_Z - drop
-    V = np.column_stack([X.ravel(), Y.ravel(), Z.ravel()])
-    F = _grid_faces(len(xs), len(ys))
-    cx = V[F, 0].mean(1); cy = V[F, 1].mean(1)
-    keep = ~w._inside_rim(cx, cy, 1.0)[0]
-    _mesh('Canopy190', V, F[keep], rock)
-    # slot walls between the rims: rings of the rim polygon from RIM_Z to TOP_Z, the half-width narrowing to
-    # TOP_NARROW, ragged by noise; densified along y
-    ys2 = np.arange(w.FISSURE[0][0], w.FISSURE[-1][0] + 0.1, 2.0)
-    yt = np.array([r[0] for r in w.FISSURE]); c = np.array([(r[1] + r[2]) / 2 for r in w.FISSURE]); h = np.array([(r[2] - r[1]) / 2 for r in w.FISSURE])
-    cc = np.interp(ys2, yt, c); hh = np.interp(ys2, yt, h)
-    zs = np.linspace(w.RIM_Z, w.TOP_Z, 14)
-    ring = []
+    # the ceiling at RIM_Z: rings round the fissure's outline (a smooth, ragged lip - not a grid's stair-steps),
+    # hanging down in lumps and ribs, heavier further from the opening
+    ring0, C0 = _rim_ring(1.0, w.RIM_Z, jitter=3.0, seed=0.0)
+    scales = np.array([1.0, 1.03, 1.08, 1.16, 1.3, 1.5, 1.8, 2.3, 3.0, 4.0, 5.5, 7.5, 10.0, 14.0])
+    _ring_slab('Canopy190', ring0, C0, scales, w.RIM_Z, rock, drop=True)
+    # slot walls between the rims: the same rings, the half-width narrowing to TOP_NARROW, the lip noise blending
+    zs = np.linspace(w.RIM_Z, w.TOP_Z, 14); ring = []
     for z in zs:
-        k = 1.0 + (w.TOP_NARROW - 1.0) * (z - w.RIM_Z) / (w.TOP_Z - w.RIM_Z)
-        jit = 2.5 * _N3(ys2, np.full_like(ys2, z), scale=9.0)
-        L_ = np.column_stack([cc - hh * k - jit, ys2, np.full_like(ys2, z)])
-        R_ = np.column_stack([cc + hh * k + jit, ys2, np.full_like(ys2, z)])
-        ring.append(np.vstack([L_, R_[::-1]]))
+        u = (z - w.RIM_Z) / (w.TOP_Z - w.RIM_Z)
+        P, _ = _rim_ring(1.0 + (w.TOP_NARROW - 1.0) * u, z, jitter=3.0 - u, seed=40.0 * u)
+        ring.append(np.column_stack([P, np.full(len(P), z)]))
     m_ = len(ring[0]); V = np.vstack(ring)
     F = [(j * m_ + i, j * m_ + (i + 1) % m_, (j + 1) * m_ + (i + 1) % m_, (j + 1) * m_ + i) for j in range(len(zs) - 1) for i in range(m_)]
     _mesh('SlotWall', V, np.array(F), rock)
-    # the top slab at TOP_Z with the narrow rim's hole
-    xs = np.arange(-WALL_R - 30, WALL_R + 31, 6.0); ys = xs
-    X, Y = np.meshgrid(xs, ys, indexing='ij')
-    V = np.column_stack([X.ravel(), Y.ravel(), np.full(X.size, w.TOP_Z)])
-    F = _grid_faces(len(xs), len(ys)); cx = V[F, 0].mean(1); cy = V[F, 1].mean(1)
-    keep = ~w._inside_rim(cx, cy, w.TOP_NARROW)[0]
-    _mesh('Canopy230', V, F[keep], rock, smooth=False)
+    # the top slab at TOP_Z round the narrow rim (seen only through the slot)
+    ring1, C1 = _rim_ring(w.TOP_NARROW, w.TOP_Z, jitter=2.0, seed=40.0)
+    _ring_slab('Canopy230', ring1, C1, scales * 1.0, w.TOP_Z, rock, drop=False)
 
 
 def build_water():
@@ -329,15 +354,15 @@ def build_sky(lk):
     mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(mr.outputs['Result'], mx.inputs['Factor'])
     mx.inputs[6].default_value = (*lk['sky_low'], 1); mx.inputs[7].default_value = (*lk['sky_high'], 1)
     L.new(mx.outputs[2], e.inputs['Color'])
-    _mesh('NightSky', V, F, m, smooth=False)
-    _mesh('NightSkyCap', V, [(0, 1 + (i + 1) % nu, 1 + i) for i in range(nu)], m, smooth=False)
+    for ob_ in (_mesh('NightSky', V, F, m, smooth=False), _mesh('NightSkyCap', V, [(0, 1 + (i + 1) % nu, 1 + i) for i in range(nu)], m, smooth=False)):
+        _no_shadow(ob_)
     # the moon: a disc at MOON_P facing the cave's centre, a faint face, and a soft halo disc behind it
     d = MOON_P - np.array([-20.0, -60.0, 10.0]); d /= np.linalg.norm(d)
     ex = np.cross(d, [0, 0, 1.0]); ex /= np.linalg.norm(ex); ey = np.cross(ex, d)
     def disc(name, R, mat, off=0.0, n=64):
         C = MOON_P + d * off
         V = [tuple(C)] + [tuple(C + R * (math.cos(a) * ex + math.sin(a) * ey)) for a in np.linspace(0, 2 * math.pi, n, endpoint=False)]
-        return _mesh(name, V, [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)], mat, smooth=False)
+        return _no_shadow(_mesh(name, V, [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)], mat, smooth=False))
     mm, N, L, e = _emit('MoonV16', (1.0, 0.97, 0.90), lk['moon_emit'])
     tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.25; nz.inputs['Detail'].default_value = 5.0
     L.new(tc.outputs['Object'], nz.inputs['Vector'])
