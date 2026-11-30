@@ -118,7 +118,7 @@ MOON = {'C10': {'p': [-4.8, 212.6, 255.0], 'ang_r': 0.040}}
 FX = {
 # base: how bright a petal is on its own (the petals borrow the whale's light: near it bright, far from it dim)
     'C6': dict(flowers=70.0, A=True, base=0.25),
-    'C7': dict(flowers=14.0, A=True, base=0.25),
+    'C7': dict(flowers=14.0, A=True, base=0.25, near_min=0.5),        # nothing white smeared over the lens
     'C8': dict(A=True, rho=0.10, dmax=170.0, ring=True, base=0.025, near_min=30.0),     # the near layer: NearSnow
     'C9': dict(rho=0.10, dmax=90.0, near=(0.12, 25.0), tunnel=True, tunnel_k=2.2, base=0.025, near_b=0.2),
     'C10': dict(rho=0.03, dmax=380.0, tunnel=True, tunnel_k=1.8, base=0.05),

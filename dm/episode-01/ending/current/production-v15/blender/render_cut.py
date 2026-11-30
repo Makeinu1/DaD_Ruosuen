@@ -1526,11 +1526,59 @@ class HeroFlower:
                 b.inputs['Emission Color'].default_value = (*_lin((236, 231, 214)), 1)
                 b.inputs['Emission Strength'].default_value = look.get('flower_emit', 0.12)
         self.f0, self.f1, self.n = hf['f0'], hf['f1'], meta['n_frames']
-        print(f'  hero flower: {len(coll.objects)} objects, frames {self.f0:.0f}-{self.f1:.0f}')
+        self.root = root; self.rz = root.rotation_euler.z; self.look = look
+        # v15 item 12 (2026-11-30): the release is ours, not the asset's (its petals drift ~10 cm and stop):
+        # the flower is held open (asset frame f_rest), sways as the whale's air arrives, one petal lifts and
+        # hangs for a second, then all five (with their fruit) let go and rise out of frame toward the whale
+        self.own = look.get('hero_own', 1.0) > 0.5
+        if self.own:
+            sc.frame_set(int(look.get('hero_rest_f', 85)))
+            self.piv = sorted([o for o in coll.objects if o.name.startswith('Petal_0') and 'Pivot' in o.name], key=lambda o: o.name)
+            self.M0 = [o.matrix_world.copy() for o in self.piv]
+            cp = Vector(meta['frames'][0]['cam']['pos']); hd = Vector(hf['head'])
+            fw = (hd - cp); fw.z = 0; fw.normalize(); self.side = Vector((-fw.y, fw.x, 0.0))   # the camera's left/right
+            self.fw = fw
+        print(f'  hero flower: {len(coll.objects)} objects, frames {self.f0:.0f}-{self.f1:.0f}, own release {self.own}')
 
     def frame(self, k):
-        f = self.f0 + (self.f1 - self.f0) * k / max(1, self.n - 1)
-        bpy.context.scene.frame_set(int(f), subframe=f - int(f))
+        if not self.own:
+            f = self.f0 + (self.f1 - self.f0) * k / max(1, self.n - 1)
+            bpy.context.scene.frame_set(int(f), subframe=f - int(f))
+            return
+        lk = self.look; t = k / 24.0
+        bpy.context.scene.frame_set(int(lk.get('hero_rest_f', 85)))
+        # sway: a gust that builds (the whale's air), the stem bending about its foot
+        g = min(1.0, t / 1.4) ** 1.5
+        amp = math.radians(0.6 + 3.4 * g)
+        sw = amp * math.sin(2 * math.pi * 0.85 * t) + 0.5 * amp * math.sin(2 * math.pi * 1.9 * t + 0.7)
+        lean = math.radians(2.5) * min(1.0, max(0.0, (t - 1.0) / 1.5))            # leaning with the rising air
+        ax = self.side
+        self.root.rotation_euler = (ax.x * (sw + lean), ax.y * (sw + lean), self.rz)
+        bpy.context.view_layer.update()
+        t1 = lk.get('hero_t1', 1.1); hang = lk.get('hero_hang', 1.1)
+        rel = [t1] + [t1 + hang + 0.12 * i for i in range(4)]                     # petal 1 alone, then the rest
+        order = lk.get('hero_first', 0)
+        rel = rel[-order:] + rel[:-order] if order else rel
+        for i, o in enumerate(self.piv):
+            a = t - rel[i]
+            if a <= 0:
+                continue
+            M0 = o.matrix_world.copy()                  # where it sits on the swaying head this frame
+            first = (rel[i] == min(rel))
+            if first:   # lifts ~1.5 cm, hangs turning slowly, then goes with the others
+                a2 = max(0.0, t - (t1 + hang))
+                up = 0.015 * (1 - math.exp(-a / 0.35)) + 0.004 * math.sin(2.2 * a) + 0.09 * a2 * a2 + 0.03 * a2
+                sd = 0.006 * math.sin(1.3 * a) + 0.02 * a2
+                rot = 0.35 * math.sin(1.1 * a) + 1.6 * a2
+            else:
+                up = 0.11 * a * a + 0.02 * a
+                sd = (0.03 * a + 0.01 * a * a) * (1 if i % 2 else -1)
+                rot = (1.8 + 0.4 * i) * a
+            P0 = M0.translation
+            fly = Vector((0, 0, up)) + self.side * sd + self.fw * (0.01 * a)
+            R = (Matrix.Rotation(rot, 4, (self.side + Vector((0, 0, 0.4))).normalized()))
+            M = Matrix.Translation(P0 + fly) @ R @ Matrix.Translation(-P0) @ M0
+            o.matrix_world = M
 
 
 class Ruins:
