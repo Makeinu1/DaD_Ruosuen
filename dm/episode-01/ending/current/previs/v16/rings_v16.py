@@ -24,7 +24,7 @@ PETAL = dict(life=LIFE, speed=SPEED, r0=R0, near=NEAR, w0=0.006, w1=0.012, emit=
 WAKE = dict(life=5.0, speed=1.1, r0=0.8, near=140.0, w0=0.10, w1=0.35, emit=0.45)   # render 16-s12wake: at 0.22 a few ticks at 80 m
 
 
-def whale_ring_events(path_pos, t0=-3.0, t1=14.0, step=0.32, depth=(-3.2, 0.5), seed=5):
+def whale_ring_events(path_pos, t0=-3.0, t1=46.0, step=0.32, depth=(-3.2, 0.5), seed=5):
     """rings the whale's back leaves near the surface: one every step s along its way, a little to either side"""
     g = np.random.default_rng(seed)
     ts = np.arange(t0, t1, step)

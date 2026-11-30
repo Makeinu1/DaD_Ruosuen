@@ -44,7 +44,7 @@ LOOK_W = dict(
     moon_strength=6.0, moon_color=(0.70, 0.80, 1.0),
     vol_density=0.0005, vol_aniso=0.55, air_color=(0.6, 0.74, 1.0),
     rock=(0.030, 0.032, 0.036), rock2=(0.055, 0.056, 0.058), soil=(0.009, 0.0085, 0.008), moss=(0.006, 0.010, 0.008),
-    stone=(0.026, 0.027, 0.029), bounce=2500.0, crack=(0.004, 0.004, 0.005), beam_haze=0.0010, air_streak=0.75, air_streak_scale=0.11,
+    stone=(0.026, 0.027, 0.029), bounce=2500.0, crack=(0.004, 0.004, 0.005), beam_haze=0.0010, stones=70000, air_streak=0.75, air_streak_scale=0.11,
     carpet=(0.006, 0.016, 0.009), carpet_bud=(0.30, 0.27, 0.24), carpet_petal=(0.70, 0.66, 0.58),
     sky_low=(0.010, 0.016, 0.040), sky_high=(0.004, 0.007, 0.020), moon_emit=14.0, moon_r=10.2, halo=1.2,
 )
@@ -325,6 +325,58 @@ def build_boulders(lk, n=420, seed=21):
         z0 = terrain_z(x[j], y[j]) - 0.3 * sc[2]
         Vs.append(Vb + np.array([x[j], y[j], z0])); Fs.append(F0 + i * len(V0))
     return _mesh('Boulders', np.vstack(Vs), np.vstack(Fs), bpy.data.materials.get('RockV16') or rock_material(lk))
+
+
+def build_stones(lk, n=70000, seed=33, box=(-115.0, 45.0, -140.0, -45.0)):
+    """the shore's loose stones, a hand to a knee high, half sunk, in drifts (gate C2 16-s123b: lit by the beam the
+    smooth floor read as pale sand dunes - stones give it grain, shadow and scale). Instanced: a few rock shapes
+    on points (Geometry Nodes), so tens of thousands cost little."""
+    g = np.random.default_rng(seed)
+    x = g.uniform(box[0], box[1], n * 3); y = g.uniform(box[2], box[3], n * 3)
+    z = terrain_z(x, y)
+    drift = Fbm(77, dims=2, waves=10, octaves=3)(x * 0.05, y * 0.05)            # drifts: denser here, bare there
+    ok = (z > 0.06) & (_in_box(x, y, FIELD, 2.0) < 0.05) & (g.random(len(x)) < np.clip(0.25 + 0.9 * drift, 0.0, 1.0))
+    # not at a lens
+    for c, _ in _sightlines(step=1.0):
+        ok &= np.hypot(x - c[0], y - c[1]) > 0.8
+    k = np.nonzero(ok)[0][:n]
+    x, y, z = x[k], y[k], z[k]
+    sc_ = np.exp(g.normal(-1.7, 0.65, len(k))).clip(0.04, 0.9)
+    # the shapes
+    coll = bpy.data.collections.new('StoneShapes')
+    V0, F0 = _ico(2)
+    rm = bpy.data.materials.get('RockV16') or rock_material(lk)
+    for v in range(6):
+        Vb = V0 * np.array([1.0, g.uniform(0.6, 1.0), g.uniform(0.35, 0.7)])[None]
+        Vb = Vb * (1.0 + 0.3 * Fbm(300 + v, dims=3, waves=10, octaves=3)(*(V0.T * 1.6)))[:, None]
+        ob = _mesh(f'Stone{v}', Vb, F0, rm)
+        for c_ in list(ob.users_collection):
+            c_.objects.unlink(ob)
+        coll.objects.link(ob)
+    me = bpy.data.meshes.new('StonePoints'); me.vertices.add(len(k))
+    P = np.column_stack([x, y, z - 0.25 * sc_ * 0.5]).astype(np.float32)
+    me.vertices.foreach_set('co', P.ravel())
+    me.attributes.new('variant', 'INT', 'POINT').data.foreach_set('value', g.integers(0, 6, len(k)).astype(np.int32))
+    me.attributes.new('rot', 'FLOAT', 'POINT').data.foreach_set('value', g.uniform(0, 2 * math.pi, len(k)).astype(np.float32))
+    me.attributes.new('scl', 'FLOAT', 'POINT').data.foreach_set('value', sc_.astype(np.float32))
+    pts = bpy.data.objects.new('Stones', me); bpy.context.scene.collection.objects.link(pts)
+    ng = bpy.data.node_groups.new('StoneInst', 'GeometryNodeTree')
+    ng.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')
+    ng.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
+    N, L = ng.nodes, ng.links
+    gi = N.new('NodeGroupInput'); go = N.new('NodeGroupOutput')
+    ci = N.new('GeometryNodeCollectionInfo'); ci.inputs['Collection'].default_value = coll
+    ci.inputs['Separate Children'].default_value = True; ci.inputs['Reset Children'].default_value = True
+    iop = N.new('GeometryNodeInstanceOnPoints'); iop.inputs['Pick Instance'].default_value = True
+    def attr(nm, typ):
+        a_ = N.new('GeometryNodeInputNamedAttribute'); a_.data_type = typ; a_.inputs['Name'].default_value = nm; return a_.outputs['Attribute']
+    cx = N.new('ShaderNodeCombineXYZ'); L.new(attr('rot', 'FLOAT'), cx.inputs['Z'])
+    L.new(gi.outputs[0], iop.inputs['Points']); L.new(ci.outputs['Instances'], iop.inputs['Instance'])
+    L.new(attr('variant', 'INT'), iop.inputs['Instance Index']); L.new(cx.outputs[0], iop.inputs['Rotation'])
+    L.new(attr('scl', 'FLOAT'), iop.inputs['Scale']); L.new(iop.outputs['Instances'], go.inputs[0])
+    md = pts.modifiers.new('StoneInst', 'NODES'); md.node_group = ng
+    print(f'  stones: {len(k)}', flush=True)
+    return pts
 
 
 def _sightlines(step=0.5):
@@ -625,6 +677,8 @@ def build(look=None, parts=('terrain', 'boulders', 'wall', 'canopy', 'water', 's
         build_terrain(lk)
     if 'boulders' in parts:
         build_boulders(lk)
+        if lk.get('stones', 0) > 0:
+            build_stones(lk, n=int(lk['stones']))
     if 'wall' in parts:
         build_wall(lk)
     if 'canopy' in parts:
