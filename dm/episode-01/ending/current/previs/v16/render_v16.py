@@ -6,8 +6,8 @@ What is in the scene and where it comes from (one source each - no per-cut patch
             its glow follows the film (dark until the moon touches it, path t 60.5), the gold wave runs head ->
             tail after each stroke while it glows, its core light lights the world
   petals    petals_v16.PetalSim (one air, the whale's wake), real petal shapes at their real size
-  flowers   the FL-01 Crowd V3 colony (render_cut.FlowerField: closed / opening / open / partial / spent from
-            the same bloom and release times the petals use)
+  flowers   flowers_v16.Field: the FL-01 Crowd V3 colony as a carpet (closed / opening / open / partial / spent
+            from the same bloom and release times the petals use; the light opens them with a flare)
   camera    v16_cuts (position, aim, lens); focus on the whale
 
   blender -b --factory-startup --python render_v16.py -- --out <dir> --cuts S5,S8 [--res 1280] [--samples 32]
@@ -36,7 +36,6 @@ PULSES = fx.stroke_pulses(55.0, 162.0)
 
 LOOK = dict(
     core_light=2.0e4, petal_size=0.035, petal_floor_px=1.6, fstop=0.0, glare=0.6,
-    flower_model='crowd_v3', flower_lod=2, flower_near_d=12.0, flower_near_lod=1, flower_scale=0.1, flower_emit=0.12,
     gold_w=2.6, gold_dur=1.8,
 )
 CUT_LOOK = {          # per cut: depth of field (the lens and the subject distance decide it); focus: a fixed focus
@@ -114,20 +113,6 @@ class Petals:
         self.ob.hide_render = False
 
 
-class Flowers:
-    """the colony through render_cut.FlowerField (Crowd V3 variants by state), from a small cache made here"""
-    def __init__(self, lk, out, cam_p):
-        import render_cut as rc
-        P, tb, det, _ = fx.field()
-        cache = out / '_flower_cache'; cache.mkdir(parents=True, exist_ok=True)
-        np.savez(cache / 'flowers.npz', p=P, tb=tb, det=det)
-        (cache / 'cut.json').write_text(json.dumps({'frames': [{'cam': {'pos': list(map(float, cam_p))}}]}), encoding='utf-8')
-        self.ff = rc.FlowerField(dict(lk), cache)
-
-    def update(self, t):
-        self.ff.update({'tau': -1e9 if t is None else t})
-
-
 def main(argv):
     ap = argparse.ArgumentParser(); ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--cuts', required=True); ap.add_argument('--res', type=int, default=1280)
@@ -173,8 +158,11 @@ def main(argv):
             cd.lens = lens
             g = whale.update(t)
             if flowers is None and not a.no_flowers:
-                flowers = Flowers(lk, a.out, c)
+                import flowers_v16
+                flowers = flowers_v16.Field(lk)
             if flowers is not None:
+                if k == ks[0]:
+                    flowers.set_camera(c)
                 flowers.update(t)
             if petals is not None:
                 petals.update(t, c, f, lens, g)

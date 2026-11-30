@@ -45,6 +45,7 @@ LOOK_W = dict(
     vol_density=0.0005, vol_aniso=0.55, air_color=(0.6, 0.74, 1.0),
     rock=(0.030, 0.032, 0.036), rock2=(0.055, 0.056, 0.058), soil=(0.016, 0.015, 0.014), moss=(0.008, 0.013, 0.010),
     stone=(0.042, 0.043, 0.045), crack=(0.004, 0.004, 0.005), beam_haze=0.0010,
+    carpet=(0.006, 0.016, 0.009), carpet_bud=(0.30, 0.27, 0.24), carpet_petal=(0.62, 0.34, 0.40),
     sky_low=(0.010, 0.016, 0.040), sky_high=(0.004, 0.007, 0.020), moon_emit=14.0, moon_r=10.2, halo=1.2,
 )
 
@@ -205,7 +206,23 @@ def ground_material(lk, name='GroundV16'):
     L.new(gr.outputs['Fac'], grm.inputs['Value'])
     c4 = N.new('ShaderNodeMix'); c4.data_type = 'RGBA'; c4.blend_type = 'MULTIPLY'; c4.inputs['Factor'].default_value = 1.0
     L.new(c3.outputs[2], c4.inputs[6]); L.new(grm.outputs['Result'], c4.inputs[7])
-    L.new(c4.outputs[2], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.95
+    # the colony's carpet: leaves (dark green), buds/flowers too small to see one by one (pale specks), and the
+    # petals that fell (pink specks, more as the film goes on: the material's 'petal_floor' value, set per frame)
+    col = N.new('ShaderNodeAttribute'); col.attribute_name = 'pv_colony'
+    sp = N.new('ShaderNodeTexVoronoi'); sp.inputs['Scale'].default_value = 26.0; L.new(tc.outputs['Object'], sp.inputs['Vector'])
+    spm = N.new('ShaderNodeMapRange'); spm.inputs['From Min'].default_value = 0.16; spm.inputs['From Max'].default_value = 0.06
+    L.new(sp.outputs['Distance'], spm.inputs['Value'])
+    cc = N.new('ShaderNodeMix'); cc.data_type = 'RGBA'; L.new(spm.outputs['Result'], cc.inputs['Factor'])
+    cc.inputs[6].default_value = (*lk['carpet'], 1); cc.inputs[7].default_value = (*lk['carpet_bud'], 1)
+    pf = N.new('ShaderNodeValue'); pf.name = 'petal_floor'; pf.label = 'petal_floor'; pf.outputs[0].default_value = 0.0
+    sp2 = N.new('ShaderNodeTexVoronoi'); sp2.inputs['Scale'].default_value = 41.0; L.new(tc.outputs['Object'], sp2.inputs['Vector'])
+    thr = N.new('ShaderNodeMath'); thr.operation = 'MULTIPLY'; thr.inputs[1].default_value = 0.22; L.new(pf.outputs[0], thr.inputs[0])
+    pk = N.new('ShaderNodeMath'); pk.operation = 'LESS_THAN'; L.new(sp2.outputs['Distance'], pk.inputs[0]); L.new(thr.outputs[0], pk.inputs[1])
+    cp = N.new('ShaderNodeMix'); cp.data_type = 'RGBA'; L.new(pk.outputs[0], cp.inputs['Factor'])
+    L.new(cc.outputs[2], cp.inputs[6]); cp.inputs[7].default_value = (*lk['carpet_petal'], 1)
+    cmx = N.new('ShaderNodeMix'); cmx.data_type = 'RGBA'; L.new(col.outputs['Fac'], cmx.inputs['Factor'])
+    L.new(c4.outputs[2], cmx.inputs[6]); L.new(cp.outputs[2], cmx.inputs[7])
+    L.new(cmx.outputs[2], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.95
     hh = N.new('ShaderNodeMath'); hh.operation = 'ADD'; L.new(n3.outputs['Fac'], hh.inputs[0]); L.new(stn.outputs['Result'], hh.inputs[1])
     hh2 = N.new('ShaderNodeMath'); hh2.operation = 'SUBTRACT'; L.new(hh.outputs[0], hh2.inputs[0]); L.new(ck.outputs[0], hh2.inputs[1])
     hh = hh2
@@ -239,11 +256,31 @@ def _emit(name, rgb, strength):
 
 
 # ------------------------------------------------------------------------------------------------ parts
+def colony_density(X, Y, step):
+    """0..1: how densely the colony (v15_fx.field, the flowers the petals come from) covers the ground at grid
+    points X, Y (spacing step) - the ground under the flowers is their carpet (render 16-r3: the flowers stood
+    one by one on bare sand)"""
+    p_ = HERE.parent.parent / 'production-v15' / 'bridge'
+    if str(p_) not in sys.path:
+        sys.path.insert(0, str(p_))
+    import v15_fx as fx
+    P = fx.field()[0]
+    xs, ys = X[:, 0], Y[0]
+    H, _, _ = np.histogram2d(P[:, 0], P[:, 1], bins=[np.append(xs - step / 2, xs[-1] + step / 2), np.append(ys - step / 2, ys[-1] + step / 2)])
+    for _ in range(2):                     # a little blur: the carpet's edge is soft
+        H = (H + np.roll(H, 1, 0) + np.roll(H, -1, 0) + np.roll(H, 1, 1) + np.roll(H, -1, 1)) / 5.0
+    full = step * step / 0.24 ** 2 * 0.75   # flowers per cell where the colony is dense
+    return np.clip(H / full, 0.0, 1.0)
+
+
 def build_terrain(lk, step=1.5):
     xs = np.arange(-WALL_R - 6, WALL_R + 6.1, step); ys = np.arange(-WALL_R - 6, 241.0, step)
     X, Y = np.meshgrid(xs, ys, indexing='ij'); Z = terrain_z(X, Y)
     V = np.column_stack([X.ravel(), Y.ravel(), Z.ravel()])
-    return _mesh('Ground', V, _grid_faces(len(xs), len(ys)), ground_material(lk))
+    ob = _mesh('Ground', V, _grid_faces(len(xs), len(ys)), ground_material(lk))
+    a = ob.data.attributes.new('pv_colony', 'FLOAT', 'POINT')
+    a.data.foreach_set('value', colony_density(X, Y, step).ravel().astype(np.float32))
+    return ob
 
 
 def build_boulders(lk, n=420, seed=21):
