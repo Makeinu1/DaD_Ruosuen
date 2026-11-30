@@ -44,10 +44,13 @@ LOOK_V16 = dict(
     tex_lo=0.05, tex_hi=0.14,      # v21 albedo luminance range of strokes .. clear skin
     rim_emit=0.7,
     gold_core=0.6,                 # the wave also warms the core it passes
-    thin=(1.0, 0.42, 0.52),        # pale sakura in the fins and flukes (linear)
-    thin_emit=1.4,
-    edge_emit=1.3,                 # render 16-r3: 2.4 drew the fins as neon outlines
-    mark=(1.0, 0.36, 0.48),        # pale sakura in the marks (linear)
+    thin=(1.0, 0.66, 0.70),        # pale sakura in the fins and flukes (linear; render 16-s7d: (1, .42, .52) with the
+                                   # edges at 1.3 read as pink neon tubes round the flukes)
+    thin_emit=1.0,
+    edge_emit=0.45,                # render 16-r3: 2.4 drew the fins as neon outlines
+    mark=(1.0, 0.58, 0.62),        # pale sakura in the marks (linear)
+    back_dim=0.55, back_z=(0.4, 2.6),   # the back's share of the core taken away, over this rest height (m)
+    dot_k=0.55,                    # the lateral dots' share of the mark light (at 1 they read as stitching)
     mark_emit=3.0,
     gold=(1.0, 0.52, 0.12),        # the wave (linear)
     gold_emit=10.0,
@@ -243,6 +246,10 @@ def build_material(mat, look=None, eyering=False):
     cx0, cx1 = lk['core_span']
     bell = g.math('SUBTRACT', 1.0, g.math('MULTIPLY', g.smooth(g.math('ABSOLUTE', g.math('SUBTRACT', rx, lk['core_x'])), cx0, cx1), 1.0 - lk['core_ends']))
     core_f = g.math('MULTIPLY', g.math('MULTIPLY', core_f, bell), g.math('SUBTRACT', 1.0, thin))
+    # the back is thicker (blubber, the light comes from the chest below): dimmer, so the body has a top and a
+    # bottom inside its glow (render 16-s8c: an even cream all over read as a white plastic toy)
+    back = g.math('SUBTRACT', 1.0, g.math('MULTIPLY', g.smooth(rz, lk['back_z'][0], lk['back_z'][1]), lk['back_dim']))
+    core_f = g.math('MULTIPLY', core_f, back)
     core_col = g.mix_rgb(g.math('MULTIPLY', hue, lk['gold_core']), lk['core'], lk['gold'])
     core = g.scale_col(core_col, g.math('MULTIPLY', core_f, lk['core_emit']))
     # the silhouette: light scattered through the thin outer skin -> a sakura rim round the thick body
@@ -270,7 +277,7 @@ def build_material(mat, look=None, eyering=False):
     dx0, dx1 = lk['dot_x']
     dwin = g.math('MULTIPLY', g.smooth(rx, dx0, dx0 + 1.0), g.math('SUBTRACT', 1.0, g.smooth(rx, dx1 - 1.0, dx1)))
     flank = g.math('SUBTRACT', 1.0, g.math('ADD', belly, thin, clamp=True))
-    dots = g.math('MULTIPLY', g.math('MULTIPLY', dots, dwin), flank)
+    dots = g.math('MULTIPLY', g.math('MULTIPLY', g.math('MULTIPLY', dots, dwin), flank), lk['dot_k'])
     marks = g.math('MAXIMUM', g.math('MAXIMUM', groove, dots), edge)
     mark_c = g.scale_col(g.mix_rgb(hue, lk['mark'], lk['gold']),
                          g.math('MULTIPLY', marks, g.madd(hue, lk['gold_emit'] - lk['mark_emit'], lk['mark_emit'])))
