@@ -22,6 +22,22 @@ from v15_route import PATH, bloom_time       # noqa: E402
 SNOW_T0 = 88.0
 
 
+class RigWhale(b15.Whale):
+    """the clay whale with the v16 spine rig: the body follows its own path and bends (world vertices per frame)"""
+    def __init__(self):
+        super().__init__()
+        from whale_rig_v16 import SpineRig
+        me = self.ob.data; n = len(me.vertices)
+        V0 = np.empty(n * 3); me.vertices.foreach_get('co', V0)
+        self.rig = SpineRig(PATH, V0.reshape(-1, 3))
+
+    def pose_t(self, t, glow=0.0):
+        super().pose_t(t, glow)
+        self.ob.matrix_world = Matrix.Identity(4)
+        W = self.rig.pose(float(t), amp=1.0)
+        self.ob.data.vertices.foreach_set('co', W.ravel()); self.ob.data.update()
+
+
 def petal_cloud(t, cam, f):
     """stand-in petals: none before the field lets go; then the colony's snow over the field, rising and drifting
     NNE; around the whale from the C8 turn on; the tunnel up to the opening; falling snow at the end"""
@@ -44,11 +60,12 @@ def main(argv):
     ap = argparse.ArgumentParser(); ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--res', type=int, default=640); ap.add_argument('--fps', type=int, default=12)
     ap.add_argument('--only', default=''); ap.add_argument('--samples', type=int, default=12)
+    ap.add_argument('--rig', action='store_true', help='v16 spine rig on the whale')
     ap.add_argument('--every', type=float, default=0.0, help='stills only: one frame every N seconds')
     a = ap.parse_args(argv)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
-    b15.build_world(); whale = b15.Whale()
+    b15.build_world(); whale = RigWhale() if a.rig else b15.Whale()
     try:
         sc.render.engine = 'BLENDER_EEVEE'
     except TypeError:
