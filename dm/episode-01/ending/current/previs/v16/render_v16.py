@@ -43,6 +43,7 @@ CUT_LOOK = {          # per cut: depth of field (the lens and the subject distan
                       # distance in m where the subject is not the whale (S6: the flowers the light reaches)
     'S2': dict(exposure=1.25), 'S3': dict(exposure=1.25),     # gate C2 16-s3b: under the canopy the approach was black
     'S6': dict(fstop=4.0, focus=1.4), 'S7': dict(fstop=2.8, focus='hero'), 'S8': dict(fstop=2.8), 'S9': dict(fstop=2.8), 'S10': dict(fstop=4.0),
+    'S12': dict(fstop=2.8, focus=7.0),       # the near snow soft, so it reads as snow and not as stars
 }
 
 
@@ -189,7 +190,7 @@ def main(argv):
                 hero.update(t)
             elif hero is not None:
                 hero.coll.hide_render = True
-            if clk.get('fstop', 0) > 0 and t is not None and t < 158.0:
+            if clk.get('fstop', 0) > 0 and t is not None and (t < 158.0 or clk.get('focus')):
                 cd.dof.use_dof = True; cd.dof.aperture_fstop = clk['fstop']
                 fd_w = float(np.linalg.norm(PATH.pos(t) - c))
                 if clk.get('focus') == 'hero':      # S7: the flower, the petal it follows, then the whale

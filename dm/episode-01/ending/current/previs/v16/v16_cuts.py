@@ -352,8 +352,9 @@ def cam_s11(t):
 @cut('S12', 88.5, 97.5, 160.0, 'release: the snow that stays')
 def cam_s12(t):
     p = hermite([(160.0, ground(-40.0, -80.0, 1.6)), (169.0, ground(-39.4, -79.0, 1.6))], t)
-    a = hermite([(160.0, (-8.0, -70.0, 5.0)), (169.0, (-8.0, -70.0, 6.0))], t)
-    return p, unit(a - p), 26.0
+    # (render 16-s12a: aimed at 5 m the frame was two thirds empty sky; lower, the lake and its rings fill it)
+    a = hermite([(160.0, (-8.0, -70.0, 0.6)), (169.0, (-8.0, -70.0, 1.4))], t)
+    return p, unit(a - p), 30.0
 
 
 # ------------------------------------------------------------------ frame check
