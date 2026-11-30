@@ -1291,6 +1291,53 @@ class FlowerField:
         self.ob.data.update()
 
 
+class Ruins:
+    """2026-11-30 (author): the sunken sanctuary of the Seiro (star-road) church, RU-01 "star canopy" (D1):
+    the drum colonnade of the v7 sanctuary rotunda (build_sunken_sanctuary_city) standing in the lake, its
+    shell fallen to a low band, the bare ribs of the dome rising out of the water (some broken), a star-map
+    stone just breaking the surface, small star lamps on the cornice. Something made, beside the whale, that
+    the eye reads as a place. One fixed spot in the world for every cut (ruins_x, ruins_y), its broken side
+    turned to the PCs' shore; lit like the rest (the moon beam, the whale's light). Off unless --set ruins=1.
+    Asset: ../../../production/ruins/RU01_D1_v01.blend (collection RU01, local +X = the front, waterline z=0).
+    Flowers: the FL-01 v0.9 Crowd V3 plants (as FlowerField) in patches on the ledges, ruins_flower_n per
+    stored point (RU01_flower_pts), mostly open."""
+    def __init__(self, look):
+        src = HERE.parent.parent.parent / 'production' / 'ruins' / 'RU01_D1_v01.blend'
+        with bpy.data.libraries.load(str(src), link=False) as (src_d, dst_d):
+            dst_d.collections = ['RU01']
+        coll = dst_d.collections[0]
+        x, y = look.get('ruins_x', 60.0), look.get('ruins_y', 100.0)
+        face = math.atan2(w.PC[1] - y, w.PC[0] - x) if look.get('ruins_face') is None else math.radians(look['ruins_face'])
+        self.ob = bpy.data.objects.new('Ruins', None)
+        self.ob.instance_type = 'COLLECTION'; self.ob.instance_collection = coll
+        self.ob.location = (x, y, 0.0); self.ob.rotation_euler = (0.0, 0.0, face)
+        self.ob.scale = (look.get('ruins_k', 1.0),) * 3
+        bpy.context.scene.collection.objects.link(self.ob)
+        st = bpy.data.materials.get('StarPt')
+        if st is not None:
+            em = next((n for n in st.node_tree.nodes if n.type == 'EMISSION'), None)
+            if em is not None:
+                em.inputs[1].default_value = look.get('ruins_lamp', 12.0)
+        pts = coll.objects.get('RU01_flower_pts')
+        if pts is not None and look.get('ruins_flower_n', 20.0) > 0:
+            self._flowers(look, pts, self.ob.matrix_world.copy())
+        print(f'  ruins: RU01 at ({x:.0f}, {y:.0f}), facing {math.degrees(face):.0f} deg')
+
+    def _flowers(self, look, pts, M):
+        n_per = int(look.get('ruins_flower_n', 20.0))
+        P = np.array([tuple(M @ v.co) for v in pts.data.vertices])
+        g = np.random.default_rng(1301)
+        P = np.repeat(P, n_per, 0) + np.column_stack([g.normal(0, 0.45, (len(P) * n_per, 2)), np.zeros(len(P) * n_per)])
+        n = len(P)
+        me = bpy.data.meshes.new('RuinFlowerPoints'); me.from_pydata(P.tolist(), [], [])
+        me.attributes.new('variant', 'INT', 'POINT').data.foreach_set('value', g.choice(4, n, p=(0.6, 0.2, 0.1, 0.1)).astype(np.int32))
+        me.attributes.new('rot', 'FLOAT', 'POINT').data.foreach_set('value', g.uniform(0, 2 * np.pi, n).astype(np.float32))
+        me.attributes.new('scl', 'FLOAT', 'POINT').data.foreach_set('value', (look.get('ruins_flower_scale', 0.1) * g.uniform(0.85, 1.15, n)).astype(np.float32))
+        ob = bpy.data.objects.new('RuinFlowers', me); bpy.context.scene.collection.objects.link(ob)
+        md = ob.modifiers.new('FlowerInst', 'NODES'); md.node_group = FlowerField._tree(FlowerField._variants_v09(look))
+        print(f'  ruins: {n} flowers')
+
+
 class Party:
     """v16 (R17b; also R06): the four adventurers, built in Blender (never drawn by an AI), seen from behind
     as dark silhouettes. Their looks are undecided, so - as in the previs draw_party - they are anonymous
@@ -1582,6 +1629,8 @@ def main(argv):
     if look.get('party', 0.0) > 0.5 and meta.get('party'):
         Party(look, meta)
     flowers = FlowerField(look, a.cache) if look.get('flowers', 0.0) > 0.5 and (a.cache / 'flowers.npz').exists() else None
+    if look.get('ruins', 0.0) > 0.5:
+        Ruins(look)
     if look.get('petal_near_r', 0.0) > 0:
         pet.add_near(look)
     if look['fstop'] > 0:                          # focus on the whale: the near petals go soft
