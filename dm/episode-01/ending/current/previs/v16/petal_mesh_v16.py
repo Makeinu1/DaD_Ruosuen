@@ -41,7 +41,7 @@ def petal_material(name='PetalV16', look=None):
     lk = dict(base=(0.86, 0.82, 0.74),         # white, a touch of gold (linear)
               lit=(1.0, 0.82, 0.74), lit_k=1.6,  # borrowed light from the whale's body (warm white, a little sakura)
               fruit=(1.0, 0.86, 0.60), fruit_emit=9.0,   # pale gold-white; the fruit is tiny, so its light is small
-              rough=0.55, transl=0.45)
+              rough=0.55, transl=0.40)       # diffuse translucency (a thin petal lit from behind glows)
     lk.update(look or {})
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
@@ -49,7 +49,9 @@ def petal_material(name='PetalV16', look=None):
         N.remove(n)
     out = N.new('ShaderNodeOutputMaterial'); bs = N.new('ShaderNodeBsdfPrincipled')
     bs.inputs['Base Color'].default_value = (*lk['base'], 1); bs.inputs['Roughness'].default_value = lk['rough']
-    for nm, v in (('Transmission Weight', lk['transl']), ('Subsurface Weight', 0.2)):
+    # render 16-s8ring: Principled transmission (glass) let the black cave probe through - petals in front of the
+    # whale read as dark specks of dirt on it. A thin petal is paper, not glass: diffuse translucency instead
+    for nm, v in (('Transmission Weight', 0.0), ('Subsurface Weight', 0.2)):
         if nm in bs.inputs:
             bs.inputs[nm].default_value = v
     def attr(nm):
@@ -69,12 +71,16 @@ def petal_material(name='PetalV16', look=None):
     # emission: the petal only its borrowed light, the fruit its own glow (pv_fglow: 0 before release .. 1, fading)
     e_pet = math_('MULTIPLY', math_('MULTIPLY', attr('pv_lit'), lk['lit_k']), math_('SUBTRACT', 1.0, fr))
     e_fru = math_('MULTIPLY', math_('MULTIPLY', attr('pv_fglow'), lk['fruit_emit']), fr)
-    L.new(math_('ADD', e_pet, e_fru), bs.inputs['Emission Strength'])
-    L.new(mixc(fr, lk['lit'], lk['fruit']), bs.inputs['Emission Color'])
     L.new(mixc(fr, lk['base'], (0.9, 0.78, 0.5)), bs.inputs['Base Color'])
     al = N.new('ShaderNodeAttribute'); al.attribute_name = 'pv_alpha'
+    tl = N.new('ShaderNodeBsdfTranslucent'); L.new(mixc(fr, lk['base'], (0.9, 0.78, 0.5)), tl.inputs['Color'])
+    ms = N.new('ShaderNodeMixShader'); ms.inputs['Fac'].default_value = lk['transl']
+    L.new(bs.outputs[0], ms.inputs[1]); L.new(tl.outputs[0], ms.inputs[2])
+    em = N.new('ShaderNodeEmission'); L.new(math_('ADD', e_pet, e_fru), em.inputs['Strength'])
+    L.new(mixc(fr, lk['lit'], lk['fruit']), em.inputs['Color'])
+    ad = N.new('ShaderNodeAddShader'); L.new(ms.outputs[0], ad.inputs[0]); L.new(em.outputs[0], ad.inputs[1])
     tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
-    L.new(al.outputs['Fac'], mx.inputs['Fac']); L.new(tr.outputs[0], mx.inputs[1]); L.new(bs.outputs[0], mx.inputs[2])
+    L.new(al.outputs['Fac'], mx.inputs['Fac']); L.new(tr.outputs[0], mx.inputs[1]); L.new(ad.outputs[0], mx.inputs[2])
     L.new(mx.outputs[0], out.inputs['Surface'])
     try:
         m.use_backface_culling = False
