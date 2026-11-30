@@ -79,12 +79,30 @@ def field(spacing=0.24):
     keep = (w.is_land(X, Y) & (w.shore_y(X) - Y > 2.0) & (g.random(X.size) < 0.55 + 0.45 * np.tanh(2.5 * (nz + 0.25))))
     X, Y = X[keep], Y[keep]
     P = np.column_stack([X, Y, mesh_z(X, Y) + 0.005])
-    tb = vr.bloom_time(P)
-    tb = tb + g.uniform(0.0, 0.6, len(tb))
+    tb = bloom_waves(P) + g.uniform(0.0, 0.35, len(P))
     u = g.random(len(P))
     det = tb[:, None] + 5.5 + 3.0 * u[:, None] + 0.35 * np.arange(5)[None, :] + g.uniform(0, 0.25, (len(P), 5))
     _FIELD = (P, tb, det, np.arange(len(P)))
     return _FIELD
+
+
+BLOOM_V, BLOOM_R = 4.5, 24.0      # m/s, m: the ring of light each stroke sends over the ground
+
+
+def stroke_pulses(t0=62.0, t1=100.0):
+    """path times of the light pulse after each stroke (whale_light / render_cut pulse phase q = 0.42)"""
+    T = np.arange(t0, t1, 0.02); q = np.mod(vr.PATH.stroke_q(T) - 0.42, 1.0)
+    return T[1:][np.diff(q) < 0]
+
+
+def bloom_waves(P):
+    """bloom time of ground points P: each stroke's light pulse leaves the whale as a ring over the ground
+    (BLOOM_V), and a flower opens when the first ring reaches it (within BLOOM_R of where it left) - the
+    colony opens in waves, one per stroke, running out from under the whale"""
+    tp = stroke_pulses(); W = vr.PATH.pos(tp)
+    d = np.linalg.norm(P[:, None, :2] - W[None, :, :2], axis=2)
+    tc = np.where(d < BLOOM_R, tp[None, :] + d / BLOOM_V, np.inf)
+    return tc.min(1)
 
 
 def flower_state(tb, det, t):
