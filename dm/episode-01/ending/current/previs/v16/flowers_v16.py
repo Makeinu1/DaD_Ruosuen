@@ -5,9 +5,10 @@ drawn as a carpet:
   - fill: around each colony flower FILL more flowers of the same patch (same bloom wave, a little later or
     earlier), visual only - the petals still come from the colony flowers (petals_v16)
   - LOD: the FL-01 v0.9 Crowd V3 states (closed / opening / open / partial / spent) at LOD2, LOD1 near the camera
-  - the light opens them: when the whale's light reaches a flower (tb) its petals flare as they open and keep a
-    soft glow while they are open (instance attribute 'fl_glow' -> petal emission), so the opening runs over the
-    colony as the waves of light the whale sends with each stroke (v15_fx.bloom_waves) - beat 4 made visible
+  - the light opens them: when the whale's light reaches a flower (tb) its husk parts and the white-gold tissue
+    shows (states closed -> opening -> open), so the opening runs over the colony as the waves of light the whale
+    sends with each stroke (v15_fx.bloom_waves). Nothing on a standing flower glows (flower.md; render 16-r6 had
+    the petals emitting, which the canon rules out)
   - the ground under them is their carpet (world_v16 ground: pv_colony, petal_floor)
 
   ff = Field(look); ff.set_camera(cam_pos); ff.update(t)
@@ -26,8 +27,7 @@ import v15_fx as fx          # noqa: E402
 import colony_v16             # noqa: E402
 
 STATES = ('closed', 'opening', 'open', 'partial', 'spent')
-LOOK_F = dict(fill=5, flower_scale=0.1, flower_lod=2, flower_near_lod=1, flower_near_d=10.0,
-              glow_rgb=(1.0, 0.42, 0.55), glow_base=0.10, glow_open=0.55, glow_flash=2.2, glow_flash_t=1.6)
+LOOK_F = dict(fill=5, flower_scale=0.1, flower_lod=2, flower_near_lod=1, flower_near_d=10.0)
 
 
 def _smooth(u):
@@ -61,28 +61,24 @@ class Field:
         me.attributes.new('variant', 'INT', 'POINT')
         me.attributes.new('rot', 'FLOAT', 'POINT').data.foreach_set('value', rot)
         me.attributes.new('scl', 'FLOAT', 'POINT').data.foreach_set('value', scl)
-        me.attributes.new('fl_glow', 'FLOAT', 'POINT')
         self.ob = bpy.data.objects.new('FlowerField16', me); bpy.context.scene.collection.objects.link(self.ob)
         md = self.ob.modifiers.new('FlowerInst', 'NODES'); md.node_group = rc.FlowerField._tree(coll)
         self.off = np.zeros(n, np.int32)
         print(f'  flowers v16: {n0} colony + {n - n0} fill = {n}', flush=True)
 
     def _glow_materials(self, coll):
-        """petal emission = base + fl_glow (instance attribute) in sakura pink"""
-        lk = self.lk; done = set()
+        """flower.md: the petals do not glow (they look white-gold by the light they catch), and the fruit glows
+        only once it has let go (the petals layer) - so on the standing flowers nothing emits. The opening reads
+        by the husk parting to show the white-gold tissue in the whale's light."""
+        done = set()
         for o in coll.objects:
             for m in o.data.materials:
-                if m is None or m.name in done or not ('Petal' in m.name or 'Pearl' in m.name):
+                if m is None or m.name in done:
                     continue
                 done.add(m.name)
-                nt = m.node_tree; b = next((n_ for n_ in nt.nodes if n_.type == 'BSDF_PRINCIPLED'), None)
-                if b is None:
-                    continue
-                at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_type = 'INSTANCER'; at.attribute_name = 'fl_glow'
-                ad = nt.nodes.new('ShaderNodeMath'); ad.operation = 'ADD'; ad.inputs[1].default_value = lk['glow_base']
-                nt.links.new(at.outputs['Fac'], ad.inputs[0])
-                b.inputs['Emission Color'].default_value = (*lk['glow_rgb'], 1)
-                nt.links.new(ad.outputs[0], b.inputs['Emission Strength'])
+                b = next((n_ for n_ in m.node_tree.nodes if n_.type == 'BSDF_PRINCIPLED'), None) if m.node_tree else None
+                if b is not None:
+                    b.inputs['Emission Strength'].default_value = 0.0
 
     def set_camera(self, cp):
         d = np.linalg.norm(self.p - np.asarray(cp, float)[None], axis=1)
@@ -95,12 +91,8 @@ class Field:
         gone = (self.det <= t).sum(1)
         st = np.where(t < self.tb, 0, np.where(t < self.tb + 0.8, 1, 2))
         st = np.where(gone >= 5, 4, np.where(gone >= 1, 3, st)).astype(np.int32)
-        a = t - self.tb
-        glow = _smooth(a / 0.6) * (lk['glow_open'] + lk['glow_flash'] * np.exp(-np.maximum(a - 0.6, 0.0) / lk['glow_flash_t']))
-        glow *= 1.0 - 0.7 * (gone / 5.0)
         me = self.ob.data
         me.attributes['variant'].data.foreach_set('value', st + self.off)
-        me.attributes['fl_glow'].data.foreach_set('value', glow.astype(np.float32))
         me.update()
         # the petals that fell: the share of the colony's petals released so far
         gm = bpy.data.materials.get('GroundV16')

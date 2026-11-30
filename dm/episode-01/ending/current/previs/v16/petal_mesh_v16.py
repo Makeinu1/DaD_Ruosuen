@@ -1,6 +1,11 @@
-"""v16 petal mesh: one mesh of real petal shapes (a sakura-like obovate blade with the notch at its tip, cupped)
-from the petal simulation's positions / normals / tangents - no camera-facing cards, no minimum pixel size, so
-a far petal is as small as it is and a near one shows its shape; the snow reads by density and light.
+"""v16 petal mesh: one mesh of real dispersal units (flower.md: one true inner petal + its small fruit, joined at
+the base) from the petal simulation's positions / normals / tangents - no camera-facing cards; a far unit is as
+small as it is (see pixel_floor) and a near one shows its shape; the snow reads by density and light.
+
+The flower canon (dm/episode-01/flower.md, FL-01 v0.9): the petal is WHITE and does not glow - it looks
+white-gold by the light it reflects and lets through; ONLY THE FRUIT glows, a faint pale gold-white, once it
+has let go (it may linger a little after the whale has gone, and is out by the end). The whale's light on a
+petal (pv_lit) is borrowed light: warm white, a little of the whale's sakura, never a pink petal.
 
   ob = build_petals(name, P, N, T, size, lit, alpha=None)   # lit: how much of the whale's light it caught
   update_petals(ob, P, N, T, size, lit, alpha=None)         # same count -> foreach_set; other count -> rebuilt
@@ -14,10 +19,15 @@ import bpy
 # the blade outline in petal space: u along the petal (base -1 .. tip +1), v across
 _RIM = np.array([(-1.0, 0.0), (-0.55, 0.30), (0.05, 0.50), (0.55, 0.46), (0.92, 0.22), (0.80, 0.0),
                  (0.92, -0.22), (0.55, -0.46), (0.05, -0.50), (-0.55, -0.30)])
-_UV = np.vstack([[0.05, 0.0], _RIM])                       # centre + rim
+# the fruit: a small diamond at the petal's base
+_FRUIT = np.array([(-1.22, 0.0), (-1.02, 0.13), (-0.82, 0.0), (-1.02, -0.13)])
+_UV = np.vstack([[0.05, 0.0], _RIM, _FRUIT])               # centre + rim + fruit
+_NP = 1 + len(_RIM)                                        # petal vertices
 _K = len(_UV)
-_TRI = np.array([(0, 1 + i, 1 + (i + 1) % len(_RIM)) for i in range(len(_RIM))])
+_TRI = np.array([(0, 1 + i, 1 + (i + 1) % len(_RIM)) for i in range(len(_RIM))] + [(_NP, _NP + 1, _NP + 2), (_NP, _NP + 2, _NP + 3)])
 _CUP = 0.22 * _UV[:, 1] ** 2 * 4 - 0.10 * (_UV[:, 0] + 1) ** 2 / 4   # cupped across, curled back to the tip
+_CUP[_NP:] = 0.06                                          # the fruit sits a little proud of the blade
+_ISFRUIT = np.r_[np.zeros(_NP), np.ones(len(_FRUIT))].astype(np.float32)
 
 
 def _verts(P, N, T, size):
@@ -28,7 +38,10 @@ def _verts(P, N, T, size):
 
 
 def petal_material(name='PetalV16', look=None):
-    lk = dict(base=(1.0, 0.70, 0.76), emit=(1.0, 0.50, 0.62), emit_k=2.2, rough=0.55, transl=0.45)
+    lk = dict(base=(0.86, 0.82, 0.74),         # white, a touch of gold (linear)
+              lit=(1.0, 0.82, 0.74), lit_k=1.6,  # borrowed light from the whale's body (warm white, a little sakura)
+              fruit=(1.0, 0.86, 0.60), fruit_emit=9.0,   # pale gold-white; the fruit is tiny, so its light is small
+              rough=0.55, transl=0.45)
     lk.update(look or {})
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
@@ -39,11 +52,26 @@ def petal_material(name='PetalV16', look=None):
     for nm, v in (('Transmission Weight', lk['transl']), ('Subsurface Weight', 0.2)):
         if nm in bs.inputs:
             bs.inputs[nm].default_value = v
-    at = N.new('ShaderNodeAttribute'); at.attribute_name = 'pv_lit'
-    k = N.new('ShaderNodeMath'); k.operation = 'MULTIPLY'; k.inputs[1].default_value = lk['emit_k']
-    L.new(at.outputs['Fac'], k.inputs[0])
-    bs.inputs['Emission Color'].default_value = (*lk['emit'], 1)
-    L.new(k.outputs[0], bs.inputs['Emission Strength'])
+    def attr(nm):
+        a_ = N.new('ShaderNodeAttribute'); a_.attribute_name = nm; return a_.outputs['Fac']
+    def math_(op, a_, b_):
+        mm = N.new('ShaderNodeMath'); mm.operation = op
+        for i_, v in enumerate((a_, b_)):
+            if isinstance(v, (int, float)):
+                mm.inputs[i_].default_value = v
+            else:
+                L.new(v, mm.inputs[i_])
+        return mm.outputs[0]
+    def mixc(f, c0, c1):
+        mx_ = N.new('ShaderNodeMix'); mx_.data_type = 'RGBA'; L.new(f, mx_.inputs['Factor'])
+        mx_.inputs[6].default_value = (*c0, 1); mx_.inputs[7].default_value = (*c1, 1); return mx_.outputs[2]
+    fr = attr('pv_fruit')
+    # emission: the petal only its borrowed light, the fruit its own glow (pv_fglow: 0 before release .. 1, fading)
+    e_pet = math_('MULTIPLY', math_('MULTIPLY', attr('pv_lit'), lk['lit_k']), math_('SUBTRACT', 1.0, fr))
+    e_fru = math_('MULTIPLY', math_('MULTIPLY', attr('pv_fglow'), lk['fruit_emit']), fr)
+    L.new(math_('ADD', e_pet, e_fru), bs.inputs['Emission Strength'])
+    L.new(mixc(fr, lk['lit'], lk['fruit']), bs.inputs['Emission Color'])
+    L.new(mixc(fr, lk['base'], (0.9, 0.78, 0.5)), bs.inputs['Base Color'])
     al = N.new('ShaderNodeAttribute'); al.attribute_name = 'pv_alpha'
     tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
     L.new(al.outputs['Fac'], mx.inputs['Fac']); L.new(tr.outputs[0], mx.inputs[1]); L.new(bs.outputs[0], mx.inputs[2])
@@ -55,7 +83,7 @@ def petal_material(name='PetalV16', look=None):
     return m
 
 
-def build_petals(name, P, N, T, size, lit, mat=None, alpha=None):
+def build_petals(name, P, N, T, size, lit, mat=None, alpha=None, fglow=None):
     n = len(P)
     me = bpy.data.meshes.new(name)
     me.vertices.add(n * _K)
@@ -70,20 +98,24 @@ def build_petals(name, P, N, T, size, lit, mat=None, alpha=None):
     a.data.foreach_set('value', np.repeat(np.asarray(lit, np.float32), _K))
     b = me.attributes.new('pv_alpha', 'FLOAT', 'POINT')
     b.data.foreach_set('value', np.repeat(np.ones(n, np.float32) if alpha is None else np.asarray(alpha, np.float32), _K))
+    me.attributes.new('pv_fruit', 'FLOAT', 'POINT').data.foreach_set('value', np.tile(_ISFRUIT, n))
+    me.attributes.new('pv_fglow', 'FLOAT', 'POINT').data.foreach_set(
+        'value', np.repeat(np.ones(n, np.float32) if fglow is None else np.asarray(fglow, np.float32), _K))
     ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
     me.materials.append(mat or petal_material())
     return ob
 
 
-def update_petals(ob, P, N, T, size, lit, alpha=None):
+def update_petals(ob, P, N, T, size, lit, alpha=None, fglow=None):
     me = ob.data
     if len(me.vertices) != len(P) * _K:
         mat = me.materials[0] if me.materials else None
         name = ob.name; bpy.data.objects.remove(ob, do_unlink=True); bpy.data.meshes.remove(me)
-        return build_petals(name, P, N, T, size, lit, mat, alpha)
+        return build_petals(name, P, N, T, size, lit, mat, alpha, fglow)
     me.vertices.foreach_set('co', _verts(P, N, T, size).astype(np.float32).ravel())
     me.attributes['pv_lit'].data.foreach_set('value', np.repeat(np.asarray(lit, np.float32), _K))
     me.attributes['pv_alpha'].data.foreach_set('value', np.repeat(np.ones(len(P), np.float32) if alpha is None else np.asarray(alpha, np.float32), _K))
+    me.attributes['pv_fglow'].data.foreach_set('value', np.repeat(np.ones(len(P), np.float32) if fglow is None else np.asarray(fglow, np.float32), _K))
     me.update()
     return ob
 
@@ -99,3 +131,11 @@ def pixel_floor(size, depth, lens, res, floor_px=1.6, sensor=36.0):
     px = np.asarray(size, float) * lens / sensor * res / np.maximum(depth, 1e-3)
     k = np.maximum(floor_px / np.maximum(px, 1e-6), 1.0)
     return size * k, np.clip(1.0 / k ** 2, 0.01, 1.0)
+
+
+def fruit_glow(t_rel, t, hold=18.0, fade=14.0, end=(152.0, 6.0)):
+    """the fruit's glow: on at release, held a while, fading; all out after the whale has gone (flower.md)"""
+    a = t - np.asarray(t_rel, float)
+    g = np.clip(a / 0.4, 0.0, 1.0) * np.clip(1.0 - (a - hold) / fade, 0.0, 1.0)
+    u = np.clip((t - end[0]) / end[1], 0.0, 1.0)
+    return g * (1.0 - u * u * (3 - 2 * u))

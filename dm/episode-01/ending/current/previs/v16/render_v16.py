@@ -108,8 +108,9 @@ class Petals:
         i = i[keep]
         size, alpha = self.pm.pixel_floor(S.size[i] * self.lk['petal_size'], fz[keep], lens, self.res, self.lk['petal_floor_px'])
         args = (S.pos[i], S.nrm[i], S.tan[i], size, self.pm.whale_lit(S.pos[i], PATH.pos(t), g))
-        self.ob = (self.pm.build_petals('Petals', *args, alpha=alpha) if self.ob is None
-                   else self.pm.update_petals(self.ob, *args, alpha=alpha))
+        fg = self.pm.fruit_glow(S.t_rel[i], t)
+        self.ob = (self.pm.build_petals('Petals', *args, alpha=alpha, fglow=fg) if self.ob is None
+                   else self.pm.update_petals(self.ob, *args, alpha=alpha, fglow=fg))
         self.ob.hide_render = False
 
 
