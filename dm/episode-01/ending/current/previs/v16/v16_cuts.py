@@ -257,15 +257,16 @@ def hero_petal(t):
 
 @cut('S7', 46.5, 56.5, 84.0, 'beat 4: bud, bloom, one petal flies')
 def cam_s7(t):
-    # from the side away from the whale, low at the flower: it opens in the whale's light; one petal lets go and
-    # climbs towards the whale - the camera follows it up, then lets it go into the snow and the glowing whale
-    # (gate C1: from the whale's side, following the petal swung the camera round and lost it)
+    # low at the flower, the whale off to the right: it opens in the whale's light (lit from the side); one petal
+    # lets go and climbs towards the whale - the camera follows it up and right, and the glowing whale comes into
+    # the frame (gate C1: from the whale's side, following the petal swung the camera round and lost it; from
+    # the far side the flower was a silhouette)
     yaw = math.atan2(_hero_dir()[1], _hero_dir()[0])
-    c0 = HERO_HEAD + from_yp(yaw + math.pi, math.radians(10)) * 0.30
+    c0 = HERO_HEAD + from_yp(yaw - math.pi / 2, math.radians(10)) * 0.30
     a2 = max(0.0, t - HERO_REL0 - HERO_HANG); s = smooth(a2 / 4.0)
     pp = hero_petal(t)
     p = c0 + (pp - hero_petal(HERO_REL0)) * 0.85 - _hero_dir() * (0.5 * s) - np.array([0.0, 0.0, 0.25 * s])
-    k = smooth((t - (HERO_REL0 + HERO_HANG + 2.0)) / 2.0)      # from the petal to the whale
+    k = smooth((t - (HERO_REL0 + HERO_HANG + 1.2)) / 1.8)      # from the petal to the whale
     look = pp * (1 - k) + whale_pt(t) * k
     lens = 50.0 - 18.0 * k
     return p, unit(look - p), lens
