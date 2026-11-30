@@ -209,8 +209,12 @@ def shots():
     for k, x in (('in', 5), ('mid', -20), ('out', -40)):
         S.append(dict(cut='C1', key=k, t={'in': 0.5, 'mid': 2.5, 'out': 4.5}[k], cam=PC, f=f1, lens=24,
                       whale=dict(p=(x, -48, -0.6), fwd=(-1, 0, 0))))
-    # C2: same axis, near the water, 50 mm: the whale surfaces facing us
-    c2 = np.array([-44.0, -68.0, gz(-44, -68) + 1.0]); wp = np.array([-12.0, -40.0, 0.0])
+    # C2: 30 deg left of the players' line, low over the water, 50 mm: the whale surfaces facing this camera.
+    # It is a different angle from C1/C3 (not the same axis), so the cut to the players' eye in C3 reads as a
+    # new view; the whale keeps this heading into C3, where we see it three-quarter, heading screen-left.
+    wp = np.array([-12.0, -40.0, 0.0]); hp = unit([PC[0] - wp[0], PC[1] - wp[1], 0]); t30 = math.radians(-30)
+    h2 = np.array([hp[0] * math.cos(t30) - hp[1] * math.sin(t30), hp[0] * math.sin(t30) + hp[1] * math.cos(t30), 0])
+    c2 = wp + h2 * 42 + np.array([0, 0, max(gz(*(wp + h2 * 42)[:2]), 0.0) + 1.0])
     to_cam = unit([c2[0] - wp[0], c2[1] - wp[1], 0])
     for k, z, pit in (('in', -3.5, 25), ('mid', 1.5, 22), ('out', 4.0, 0)):
         S.append(dict(cut='C2', key=k, t={'in': 5.5, 'mid': 7.5, 'out': 9.5}[k], cam=c2, f=look_dir(c2, wp + [0, 0, 4]), lens=50,
@@ -224,8 +228,8 @@ def shots():
     def heading(v, pit):
         return unit(v) * math.cos(math.radians(pit)) + UP * math.sin(math.radians(pit))
     take = (  # key, t, camera azimuth (deg from f3) & pitch, whale pos, heading (yaw from d3, pitch), bank
-        ('in', 10.5, 0, 6, PC - h3 * 62 + rotz(h3, 90) * 14 + UP * 3.0, (-32, 6), -8),
-        ('mid', 13.0, 0, 16, PC - h3 * 24 + rotz(h3, 90) * 5 + UP * 5.5, (-20, 10), -5),
+        ('in', 10.5, 0, 6, np.array([wp[0], wp[1], 4.6]) + h2 * 3.0, (-30, 5), -6),  # where C2 left it, same heading
+        ('mid', 13.0, 0, 16, PC - h3 * 26 - rotz(h3, 90) * 4 + UP * 5.5, (6, 10), 4),  # curving back onto us
         ('over', 15.5, 0, 78, PC - h3 * 2 + UP * 8.0, (-5, 6), 0),
         ('out', 18.5, 172, 12, PC + h3 * 32 + rotz(h3, 90) * 7 + UP * 9.0, (32, 8), -35),
     )
