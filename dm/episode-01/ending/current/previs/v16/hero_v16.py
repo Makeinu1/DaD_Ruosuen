@@ -23,9 +23,7 @@ import v16_cuts as vc         # noqa: E402
 OPEN_F = (1, 45)        # asset frames: the opening
 OPEN_DUR = 3.2          # s the opening takes in the film
 TB = 84.6               # path time the whale's light opens it (its wave reaches (44, -47) at ~84.2-84.8)
-REL0 = 89.0             # the first petal lets go (v16_cuts.cam_s7 rises from here)
-HANG = 1.1              # s it hangs before the others go
-CLIMB = 2.2             # m the first petal climbs over the camera's 4 s rise
+REL0, HANG = vc.HERO_REL0, vc.HERO_HANG   # the first petal lets go, s it hangs before it climbs (and the others go)
 
 
 def _smooth(u):
@@ -101,11 +99,13 @@ class Hero:
             if a <= 0:
                 continue
             M0 = o.matrix_world.copy(); P0 = M0.translation
-            if i == 0:     # lifts, hangs turning, then climbs with the camera
+            if i == 0:     # lifts, hangs turning, then climbs - on v16_cuts.hero_petal, which the camera follows
                 a2 = max(0.0, a - HANG)
-                up = 0.015 * (1 - math.exp(-a / 0.35)) + CLIMB * _smooth(a2 / 4.0) + 0.004 * math.sin(2.2 * a)
-                sd = 0.006 * math.sin(1.3 * a) + 0.25 * _smooth(a2 / 4.0)
                 rot = 0.35 * math.sin(1.1 * a) + 1.6 * a2
+                fly = Vector(tuple(vc.hero_petal(t) - vc.hero_petal(REL0)))
+                R = Matrix.Rotation(rot, 4, (self.side + Vector((0, 0, 0.4))).normalized())
+                o.matrix_world = Matrix.Translation(P0 + fly) @ R @ Matrix.Translation(-P0) @ M0
+                continue
             else:
                 up = 0.05 * a * a + 0.04 * a
                 sd = (0.03 * a + 0.006 * a * a) * (1 if i % 2 else -1)

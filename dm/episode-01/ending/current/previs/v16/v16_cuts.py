@@ -230,13 +230,44 @@ def cam_s6(t):
 HERO = np.array([44.0, -47.0, 0.0]); HERO[2] = gz(*HERO[:2]); HERO_HEAD = HERO + np.array([0, 0, 0.075])
 
 
+HERO_REL0, HERO_HANG = 89.0, 1.1        # path time the first petal lets go, s it hangs before it climbs
+_HERO_DIR = None
+
+
+def _hero_dir():
+    """horizontal unit vector from the hero flower towards where the whale is while its petal climbs"""
+    global _HERO_DIR
+    if _HERO_DIR is None:
+        d = whale_pt(92.0) - HERO; d[2] = 0.0; _HERO_DIR = unit(d)
+    return _HERO_DIR
+
+
+def hero_petal(t):
+    """the hero's first petal (its base) - hero_v16 flies it, cam_s7 follows it: it lifts, hangs, then climbs on
+    the rising air towards the whale"""
+    t = float(t); base = HERO_HEAD + np.array([0.0, 0.0, 0.012])
+    a = t - HERO_REL0
+    if a <= 0:
+        return base
+    a2 = max(0.0, a - HERO_HANG); s = smooth(a2 / 4.5)
+    side = np.cross(UP, _hero_dir())
+    return (base + np.array([0.0, 0.0, 0.015 * (1 - math.exp(-a / 0.35)) + 3.2 * s + 0.25 * a2 * s])
+            + _hero_dir() * (1.4 * s) + side * (0.05 * math.sin(1.3 * a) + 0.3 * s))
+
+
 @cut('S7', 46.5, 56.5, 84.0, 'beat 4: bud, bloom, one petal flies')
 def cam_s7(t):
-    c0 = HERO_HEAD + from_yp(math.radians(20), math.radians(8)) * 0.30
-    rise = smooth((t - 89.0) / 4.0)                          # the petal flies from ~89: the camera rises with it
-    p = c0 + np.array([0.0, 0.0, 2.2 * rise]) + np.array([0.6, 0.9, 0.0]) * rise
-    look = HERO_HEAD * (1 - rise) + whale_pt(t) * rise
-    lens = 50.0 - 22.0 * rise
+    # from the side away from the whale, low at the flower: it opens in the whale's light; one petal lets go and
+    # climbs towards the whale - the camera follows it up, then lets it go into the snow and the glowing whale
+    # (gate C1: from the whale's side, following the petal swung the camera round and lost it)
+    yaw = math.atan2(_hero_dir()[1], _hero_dir()[0])
+    c0 = HERO_HEAD + from_yp(yaw + math.pi, math.radians(10)) * 0.30
+    a2 = max(0.0, t - HERO_REL0 - HERO_HANG); s = smooth(a2 / 4.0)
+    pp = hero_petal(t)
+    p = c0 + (pp - hero_petal(HERO_REL0)) * 0.85 - _hero_dir() * (0.5 * s) - np.array([0.0, 0.0, 0.25 * s])
+    k = smooth((t - (HERO_REL0 + HERO_HANG + 2.0)) / 2.0)      # from the petal to the whale
+    look = pp * (1 - k) + whale_pt(t) * k
+    lens = 50.0 - 18.0 * k
     return p, unit(look - p), lens
 
 
