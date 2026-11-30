@@ -52,6 +52,8 @@ LOOK_V16 = dict(
     mark=(1.0, 0.58, 0.62),        # pale sakura in the marks (linear)
     back_dim=0.75, back_z=(0.4, 2.6),   # the back's share of the core taken away, over this rest height (m)
     dot_k=0.55,                    # the lateral dots' share of the mark light (at 1 they read as stitching)
+    edge_k=0.3,                    # the fin edges' share of the mark light (gate C2, S8-S9: at 1, x mark_emit 3, the
+                                   # flukes were still drawn in neon against the snow)
     mark_emit=3.0,
     gold=(1.0, 0.52, 0.12),        # the wave (linear)
     gold_emit=10.0,
@@ -285,7 +287,7 @@ def build_material(mat, look=None, eyering=False):
     dwin = g.math('MULTIPLY', g.smooth(rx, dx0, dx0 + 1.0), g.math('SUBTRACT', 1.0, g.smooth(rx, dx1 - 1.0, dx1)))
     flank = g.math('SUBTRACT', 1.0, g.math('ADD', belly, thin, clamp=True))
     dots = g.math('MULTIPLY', g.math('MULTIPLY', g.math('MULTIPLY', dots, dwin), flank), lk['dot_k'])
-    marks = g.math('MAXIMUM', g.math('MAXIMUM', groove, dots), edge)
+    marks = g.math('MAXIMUM', g.math('MAXIMUM', groove, dots), g.math('MULTIPLY', edge, lk.get('edge_k', 1.0)))
     mark_c = g.scale_col(g.mix_rgb(hue, lk['mark'], lk['gold']),
                          g.math('MULTIPLY', marks, g.madd(hue, lk['gold_emit'] - lk['mark_emit'], lk['mark_emit'])))
     em = g.add_col(g.add_col(core, thin_c), mark_c)
