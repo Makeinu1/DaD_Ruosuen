@@ -54,7 +54,7 @@ def build_world():
     ii, jj = np.meshgrid(np.arange(len(xs) - 1), np.arange(ny - 1), indexing='ij'); a = (ii * ny + jj).ravel()
     rc.mesh_obj('Ground', V, np.column_stack([a, a + ny, a + ny + 1, a + 1]), clay('ClayGround', 0.22))
     rc.mesh_obj('Water', [(-340, -340, 0.0), (340, -340, 0.0), (340, 340, 0.0), (-340, 340, 0.0)], [(0, 1, 2, 3)],
-                clay('ClayWater', 0.05, rough=0.08, alpha=0.55))
+                clay('ClayWater', 0.035, rough=0.25, alpha=0.8))
     n = 96; r = 330.0; ang = np.linspace(0, 2 * np.pi, n, endpoint=False)
     rc.mesh_obj('CaveWall', [(r * math.cos(t), r * math.sin(t), z) for z in (-8.0, w.TOP_Z) for t in ang],
                 [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], clay('ClayWall', 0.25))
@@ -176,7 +176,7 @@ def shots():
     f1 = look_dir(PC, (-5, -30, 14))
     for k, x in (('in', 25), ('mid', -4), ('out', -34)):
         S.append(dict(cut='C1', key=k, t={'in': 0.5, 'mid': 2.5, 'out': 4.5}[k], cam=PC, f=f1, lens=24,
-                      whale=dict(p=(x, -30, -2.2), fwd=(-1, 0, 0))))
+                      whale=dict(p=(x, -30, -1.2), fwd=(-1, 0, 0))))
     # C2: same axis, near the water, 50 mm: the whale surfaces facing us
     c2 = np.array([-44.0, -68.0, gz(-44, -68) + 1.0]); wp = np.array([-12.0, -40.0, 0.0])
     to_cam = unit([c2[0] - wp[0], c2[1] - wp[1], 0])
@@ -221,7 +221,7 @@ def shots():
             S.append(dict(cut='C8', key=k + ('' if lens == 50 else '_85mm'), t={'in': 40, 'mid': 46.5, 'out': 50.5}[k],
                           cam=c8, f=f8, lens=lens, fstop=4.0, focus=70,
                           whale=dict(p=p, fwd=unit(-r8 * 0.94 + UP * 0.34), bank=b, glow=1.0),
-                          petals=dict(c=ctr, r=34, n=5000, near=700, ring=(p - unit(-r8) * 12, 22) if k == 'mid' else None)))
+                          petals=dict(c=ctr, r=34, n=5000, near=700, ring=(p + r8 * 11 - u8 * 3, 13) if k == 'mid' else None)))
     # C9: inside the petal snow, 60 deg up toward the moon: it passes up and out, a tunnel stays in the petals
     c9 = np.array([-5.0, -40.0, 22.0]); f9 = pitch_dir((0, 1, 0), 60); md = w.MOON_DIR; u9 = np.cross(unit(np.cross(f9, UP)), f9)
     for k, d, s in (('in', 34, -12), ('mid', 30, 2), ('out', None, 0)):
@@ -256,7 +256,7 @@ def main(argv):
     except TypeError:
         sc.render.engine = 'BLENDER_EEVEE_NEXT'
     rc.try_set(sc.eevee, taa_render_samples=a.samples, volumetric_end=700.0, volumetric_tile_size='4',
-               use_volumetric_shadows=True, use_raytracing=True)
+               use_volumetric_shadows=True, use_raytracing=True, shadow_pool_size='1024')
     sc.render.resolution_x = a.res; sc.render.resolution_y = a.res * 9 // 16
     rc.try_set(sc.view_settings, view_transform='AgX', exposure=0.8)
     cd = bpy.data.cameras.new('Cam'); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36.0; cd.clip_start = 0.02; cd.clip_end = 3000
