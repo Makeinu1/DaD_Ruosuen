@@ -2119,7 +2119,7 @@ def main(argv):
         c0 = meta['frames'][0]['cam']; fh = Vector(c0['f']); fh.z = 0; fh.normalize()
         dl = (-fh * 0.55 + Vector((0, 0, -0.85))).normalized()           # travels from beyond the whale toward us
         ld = bpy.data.lights.new('WhaleSkyRim', 'SUN'); ld.energy = look['whale_skyrim']; ld.color = (0.62, 0.72, 1.0)
-        try_set(ld, angle=math.radians(12.0), diffuse_factor=0.6, specular_factor=1.6, volume_factor=0.0)
+        try_set(ld, angle=math.radians(12.0), diffuse_factor=0.6, specular_factor=1.6, volume_factor=0.0, use_shadow=False)   # under the canopy: no shadow from it
         ob = bpy.data.objects.new('WhaleSkyRim', ld); bpy.context.scene.collection.objects.link(ob)
         ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = (-dl).to_track_quat('Z', 'Y')
         try:
