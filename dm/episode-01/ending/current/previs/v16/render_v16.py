@@ -8,6 +8,7 @@ What is in the scene and where it comes from (one source each - no per-cut patch
   petals    petals_v16.PetalSim (one air, the whale's wake), real petal shapes at their real size
   flowers   flowers_v16.Field: the FL-01 Crowd V3 colony as a carpet (closed / opening / open / partial / spent
             from the same bloom and release times the petals use; the light opens them with a flare)
+  hero      hero_v16.Hero in S7: the Hero V5 S1 flower opening, its petals letting go (the first climbs to the whale)
   camera    v16_cuts (position, aim, lens); focus on the whale
 
   blender -b --factory-startup --python render_v16.py -- --out <dir> --cuts S5,S8 [--res 1280] [--samples 32]
@@ -40,7 +41,7 @@ LOOK = dict(
 )
 CUT_LOOK = {          # per cut: depth of field (the lens and the subject distance decide it); focus: a fixed focus
                       # distance in m where the subject is not the whale (S6: the flowers the light reaches)
-    'S6': dict(fstop=4.0, focus=1.4), 'S7': dict(fstop=2.0), 'S8': dict(fstop=2.8), 'S10': dict(fstop=4.0),
+    'S6': dict(fstop=4.0, focus=1.4), 'S7': dict(fstop=2.8, focus='hero'), 'S8': dict(fstop=2.8), 'S10': dict(fstop=4.0),
 }
 
 
@@ -140,7 +141,7 @@ def main(argv):
         petals.res = a.res
     cd = bpy.data.cameras.new('Cam'); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36.0; cd.clip_start = 0.02; cd.clip_end = 5000
     cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
-    flowers = None
+    flowers = None; hero = None
     print(f'built in {time.time() - t_build:.0f}s', flush=True)
     cuts = [c for c in vc.CUTS if c in a.cuts.split(',')]
     cuts.sort(key=lambda c: vc.CUTS[c][0])
@@ -167,9 +168,23 @@ def main(argv):
                 flowers.update(t)
             if petals is not None:
                 petals.update(t, c, f, lens, g)
+            if name == 'S7':
+                if hero is None:
+                    import hero_v16
+                    hero = hero_v16.Hero(c)
+                hero.coll.hide_render = False
+                hero.update(t)
+            elif hero is not None:
+                hero.coll.hide_render = True
             if clk.get('fstop', 0) > 0 and t is not None and t < 158.0:
                 cd.dof.use_dof = True; cd.dof.aperture_fstop = clk['fstop']
-                cd.dof.focus_distance = float(clk.get('focus') or np.linalg.norm(PATH.pos(t) - c))
+                fd_w = float(np.linalg.norm(PATH.pos(t) - c))
+                if clk.get('focus') == 'hero':      # S7: on the flower, then (as the camera rises with the petal) the whale
+                    rise = float(vc.smooth((t - 89.0) / 4.0))
+                    fd = (1 - rise) * float(np.linalg.norm(vc.HERO_HEAD - c)) + rise * fd_w
+                else:
+                    fd = float(clk.get('focus') or fd_w)
+                cd.dof.focus_distance = fd
             else:
                 cd.dof.use_dof = False
             sc.render.filepath = str(od / f'{k:04d}.png')
