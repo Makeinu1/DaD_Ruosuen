@@ -500,7 +500,23 @@ def build_air(lk):
         o2 = N2.new('ShaderNodeOutputMaterial'); vs = N2.new('ShaderNodeVolumeScatter')
         vs.inputs['Density'].default_value = lk['beam_haze']; vs.inputs['Anisotropy'].default_value = 0.0
         vs.inputs['Color'].default_value = (*lk['air_color'], 1); L2.new(vs.outputs[0], o2.inputs['Volume'])
-        x0, x1, y0, y1, za, zb = lk.get('beam_haze_box', (-80.0, 50.0, -210.0, 120.0, 0.0, 188.0))
+        # density falls off smoothly with the distance from the beam's axis (render 16-r6: a box of haze showed
+        # its straight edge as a dark band where it ended); the box itself is the whole cave
+        tc2 = N2.new('ShaderNodeTexCoord')
+        A = np.array(lk.get('beam_axis_p', (-7.9, -86.1, 0.0))); d = np.asarray(w.MOON_DIR, float)
+        sub = N2.new('ShaderNodeVectorMath'); sub.operation = 'SUBTRACT'; L2.new(tc2.outputs['Object'], sub.inputs[0])
+        sub.inputs[1].default_value = tuple(A)
+        crs = N2.new('ShaderNodeVectorMath'); crs.operation = 'CROSS_PRODUCT'; L2.new(sub.outputs[0], crs.inputs[0])
+        crs.inputs[1].default_value = tuple(d)
+        ln = N2.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; L2.new(crs.outputs[0], ln.inputs[0])
+        r0, r1 = lk.get('beam_haze_r', (45.0, 95.0))
+        fo = N2.new('ShaderNodeMapRange'); fo.interpolation_type = 'SMOOTHSTEP'
+        fo.inputs['From Min'].default_value = r1; fo.inputs['From Max'].default_value = r0
+        L2.new(ln.outputs['Value'], fo.inputs['Value'])
+        dm = N2.new('ShaderNodeMath'); dm.operation = 'MULTIPLY'; dm.inputs[1].default_value = lk['beam_haze']
+        L2.new(fo.outputs['Result'], dm.inputs[0]); L2.new(dm.outputs[0], vs.inputs['Density'])
+        e2 = WALL_R + 5
+        x0, x1, y0, y1, za, zb = lk.get('beam_haze_box', (-e2, e2, -e2, e2, 0.0, 188.0))
         V = [(x0, y0, za), (x1, y0, za), (x1, y1, za), (x0, y1, za), (x0, y0, zb), (x1, y0, zb), (x1, y1, zb), (x0, y1, zb)]
         _mesh('BeamHaze', V, F, hz, smooth=False)
     ld = bpy.data.lights.new('Moon', 'SUN'); ld.energy = lk['moon_strength']; ld.color = lk['moon_color']
