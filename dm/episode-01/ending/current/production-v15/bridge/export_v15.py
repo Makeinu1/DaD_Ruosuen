@@ -227,6 +227,17 @@ def c8_amp(t):
     return 1.9 + 1.6 * math.exp(-((u + 0.5) / 0.9) ** 2)
 
 
+def c1_lake():
+    """C1: the moon's path on the lake - a tall far area light on the line of sight through the whale's crossing
+    (screen x ~0.67), so its specular falls on the water from ~40 m to the far shore, behind the whale"""
+    cam = cam_dict(PC, F1, 24.0)
+    f = np.array(cam['f']); r = np.array(cam['r'])
+    ray = f + r * 0.25; ray[2] = 0.0; ray = unit(ray)
+    light = PC + ray * 250.0; light[2] = 12.0
+    aim = PC + ray * 75.0; aim[2] = 0.0
+    return {'light': light.tolist(), 'aim': aim.tolist(), 'size': [16.0, 24.0], 'patch': [-14.0, 34.0, -56.0, -28.0]}
+
+
 def whale_light(t, p, up):
     return (p - up * 3.0).tolist(), float(smooth((t - CONTACT - 1.0) / 3.0))
 
@@ -264,6 +275,8 @@ def main():
     if a.cut == 'C7':
         meta['hero_flower'] = {'p': HERO.tolist(), 'head': HERO_HEAD.tolist(), 'f0': HERO_F[0], 'f1': HERO_F[1]}
         meta['focus_p'] = HERO_HEAD.tolist()
+    if a.cut == 'C1':
+        meta['lake'] = c1_lake()
     a.out.mkdir(parents=True, exist_ok=True)
     if a.cut in FX and FX[a.cut].get('flowers'):
         write_flowers(a.out, a.cut, frames, FX[a.cut]['flowers'])

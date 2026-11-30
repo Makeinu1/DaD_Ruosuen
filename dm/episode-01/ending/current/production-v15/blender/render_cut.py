@@ -1592,6 +1592,73 @@ class Party:
         return m
 
 
+class Lake:
+    """v15 C1 (2026-11-30): the lake reads - the moon's path on the water (the specular of one tall, far area light
+    in line with the whale's crossing: diffuse 0, so it lights nothing, it only glitters on the rippled water and
+    on the wet back), the whale's back parting it, and the V of its wake (a local water patch, displaced per frame:
+    the Kelvin arms at 19.5 deg with their feathered crests, the transverse waves inside, the swell over the back).
+    meta['lake'] = {'light': [x, y, z], 'aim': [x, y, z], 'size': [w, h], 'patch': [x0, x1, y0, y1]}."""
+    def __init__(self, look, meta):
+        self.look = look; L = meta['lake']
+        m = bpy.data.materials.get('Water')
+        self.mat = m
+        if m is not None:                       # ripples: a moving noise bump (the glitter of the moon's path)
+            nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+            b.inputs['Roughness'].default_value = look.get('lake_rough', 0.10)
+            tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping')
+            mp.inputs['Scale'].default_value = (1.0, 2.2, 1.0)
+            nz = nt.nodes.new('ShaderNodeTexNoise'); nz.noise_dimensions = '4D'
+            nz.inputs['Scale'].default_value = look.get('lake_ripple_scale', 0.9); nz.inputs['Detail'].default_value = 4.0
+            bm = nt.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = look.get('lake_ripple', 0.35)
+            nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], nz.inputs['Vector'])
+            nt.links.new(nz.outputs['Fac'], bm.inputs['Height']); nt.links.new(bm.outputs['Normal'], b.inputs['Normal'])
+            self.noise = nz
+        ld = bpy.data.lights.new('MoonPath', 'AREA'); ld.shape = 'RECTANGLE'
+        ld.size, ld.size_y = L['size']; ld.energy = look.get('lake_path_w', 3.0e6)
+        ld.color = pal(look).get('light', (0.8, 0.88, 1.0))
+        try_set(ld, diffuse_factor=0.0, specular_factor=1.0, volume_factor=0.0, use_shadow=False)
+        ob = bpy.data.objects.new('MoonPath', ld); bpy.context.scene.collection.objects.link(ob)
+        ob.location = L['light']
+        ob.rotation_euler = (Vector(L['light']) - Vector(L['aim'])).to_track_quat('Z', 'Y').to_euler()
+        # the wake patch (same water material, a little above the lake plane)
+        x0, x1, y0, y1 = L['patch']; st = look.get('lake_res', 0.3)
+        xs = np.arange(x0, x1 + 1e-6, st); ys = np.arange(y0, y1 + 1e-6, st)
+        X, Y = np.meshgrid(xs, ys, indexing='ij'); self.X, self.Y = X.ravel(), Y.ravel()
+        nx, ny = len(xs), len(ys)
+        ii, jj = np.meshgrid(np.arange(nx - 1), np.arange(ny - 1), indexing='ij')
+        a = (ii * ny + jj).ravel()
+        F = np.column_stack([a, a + ny, a + ny + 1, a + 1])
+        self.z0 = 0.06
+        self.ob = mesh_obj('Wake', np.column_stack([self.X, self.Y, np.full(len(self.X), self.z0)]), F, m)
+        for pl in self.ob.data.polygons:
+            pl.use_smooth = True
+        self.ob.data.update()
+        print(f'  lake: moon path light, wake patch {len(self.X)} verts')
+
+    def update(self, fr):
+        wh = fr['whale']; p = np.array(wh['p']); f = np.array(wh['fwd'], float)
+        fh = np.array([f[0], f[1], 0.0]); fh /= np.linalg.norm(fh); lh = np.array([-fh[1], fh[0], 0.0])
+        if getattr(self, 'noise', None) is not None:
+            self.noise.inputs['W'].default_value = fr['tau'] * 0.35
+        dx = self.X - p[0]; dy = self.Y - p[1]
+        s = dx * fh[0] + dy * fh[1]; lat = np.abs(dx * lh[0] + dy * lh[1])
+        nose = 11.0; tail = -12.0
+        depth = max(0.0, -p[2] - 1.2)                         # deeper: a weaker wake
+        A = self.look.get('lake_wake', 0.16) / (1.0 + depth)
+        xb = np.maximum(nose - s, 0.0)                          # distance behind the nose
+        arm = 0.354 * xb + 2.0                                  # the Kelvin arms (start at the back's width)
+        wid = 0.6 + 0.04 * xb
+        feather = 0.55 + 0.45 * np.cos(2 * np.pi * xb / 3.2 - 0.3 * lat)
+        z = A * np.exp(-((lat - arm) / wid) ** 2) * feather * np.exp(-xb / 38.0) * (xb > 0)
+        z += 0.5 * A * np.cos(2 * np.pi * (xb - 4.0) / 5.5) * np.exp(-(lat / (0.25 * xb + 1.5)) ** 2) * np.exp(-xb / 22.0) * (s < tail + 6)
+        # the swell over the back and the bow wave
+        z += 1.4 * A * np.exp(-(lat / 2.6) ** 2) * np.exp(-((s - 1.0) / 9.0) ** 2)
+        z += 0.9 * A * np.exp(-((lat) / 3.0) ** 2) * np.exp(-((s - nose) / 1.6) ** 2)
+        V = np.column_stack([self.X, self.Y, self.z0 + z])
+        self.ob.data.vertices.foreach_set('co', V.ravel().astype(np.float32))
+        self.ob.data.update()
+
+
 class WhaleLight:
     def __init__(self, look):
         self.look = look
@@ -1827,6 +1894,7 @@ def main(argv):
     if look.get('ruins', 0.0) > 0.5:
         Ruins(look)
     hero = HeroFlower(look, meta, a.cache) if meta.get('hero_flower') else None
+    lake = Lake(look, meta) if meta.get('lake') else None
     if look.get('petal_near_r', 0.0) > 0:
         pet.add_near(look)
     if look['fstop'] > 0:                          # focus on the whale: the near petals go soft
@@ -1865,6 +1933,8 @@ def main(argv):
         if hero is not None:
             hero.frame(k)
         whale.update(fr); wl.update(fr)
+        if lake is not None:
+            lake.update(fr)
         if flowers is not None:
             flowers.update(fr)
         # finish.py tints the near petals by this; R15's slow moment adds its gold glint (previs local_snow fk)
