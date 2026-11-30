@@ -432,6 +432,11 @@ def build_sky(look, meta):
     bright ring. All emitters outside the cave: they light nothing inside (the moonbeam is the Sun light)."""
     sc = bpy.context.scene
     cam0 = meta['frames'][0]['cam']; cp = np.array(cam0['pos']); W = 1280.0
+    if look.get('sky_match', 0.0) > 0.5:
+        # 2026-11-30 (author): the real sky in the opening continues the moss's starry ceiling - a deep navy
+        # (darker than the previs' blue so the stars and the moon carry it), many small blue-green / white stars
+        # like the moss, and a moon glow that spills over the rock rim
+        look = dict(look, sky_low=(26.0, 36.0, 64.0), sky_high=(14.0, 20.0, 42.0))
     # sky dome above the opening (emission by height: horizon (30,46,80) -> zenith (20,32,62))
     Rd = 2500.0; cz = w.TOP_Z
     nu, nv = 48, 12
@@ -471,6 +476,15 @@ def build_sky(look, meta):
         v = g7.normal(size=(nm * 6, 3)); v /= np.linalg.norm(v, axis=1, keepdims=True)
         v = v[(v[:, 2] > math.sin(math.radians(25))) & (g7.random(len(v)) < np.exp(-((v @ nrm) / look.get('milky_w', 0.10)) ** 2))][:nm]
         sd = np.vstack([sd, v]); sb = np.concatenate([sb, g7.uniform(0.12, 0.45, len(v)) * look.get('milky_b', 1.0)])
+    scol = np.repeat(np.array([[210.0, 220.0, 240.0]]), len(sd), 0)
+    if look.get('sky_match', 0.0) > 0.5:
+        g8 = np.random.default_rng(78); nm = int(look.get('sky_star_n', 3000))
+        el2 = np.arcsin(g8.uniform(math.sin(math.radians(25)), 1.0, nm)); az2 = g8.uniform(-np.pi, np.pi, nm)
+        v = np.column_stack([np.cos(el2) * np.sin(az2), np.cos(el2) * np.cos(az2), np.sin(el2)])
+        moss = g8.random(nm) < 0.75                                 # the moss's own mix and colours
+        c2 = np.where(moss[:, None], [[150.0, 225.0, 210.0]], [[225.0, 232.0, 245.0]])
+        sd = np.vstack([sd, v]); sb = np.concatenate([sb, g8.uniform(0.25, 1.0, nm) * look.get('sky_star_b', 0.8)])
+        scol = np.vstack([scol, c2])
     Rs = 2300.0; P = cp + sd * Rs
     s = 1.6 * (36.0 / cam0['lens_mm'] / W) * Rs
     up = np.array([0, 0, 1.0])
@@ -490,7 +504,7 @@ def build_sky(look, meta):
     L.new(em.outputs[0], next(nd for nd in N if nd.type == 'OUTPUT_MATERIAL').inputs['Surface'])
     ob.data.materials.append(sm)
     ac = ob.data.attributes.new('pv_col', 'FLOAT_COLOR', 'POINT')
-    col = np.repeat((np.array(_lin((210, 220, 240)))[None] * (sb * 0.55)[:, None]), 4, 0)
+    col = np.repeat((np.array([_lin(tuple(c)) for c in scol]) * (sb * 0.55)[:, None]), 4, 0)
     C = np.ones((len(col), 4), np.float32); C[:, :3] = col; ac.data.foreach_set('color', C.ravel())
     # the moon, composed in the opening (previs moon_layout + draw_moon)
     mo = meta.get('moon')
@@ -524,10 +538,11 @@ def build_sky(look, meta):
     ob = mesh_obj('MoonDisc', Vm, [(0, 1, 2, 3)], _emit_mat('MoonDisc', (1, 1, 1), look.get('moon_disc', 6.0), img))
     uvl = ob.data.uv_layers.new(name='UVMap'); uvl.data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1])
     # its halo (previs: a wide soft glow over the opening, (120,134,160)), added behind the disc; the rock hides it
-    n2 = 256; e2 = 4.0
+    hk = look.get('halo_k', 2.2) if look.get('sky_match', 0.0) > 0.5 else 1.0
+    n2 = 256; e2 = 4.0 * hk
     yy, xx = (np.mgrid[0:n2, 0:n2] + 0.5) / n2 * 2 * e2 - e2
     dd = np.sqrt(xx ** 2 + yy ** 2)
-    gl = np.exp(-((dd - 1.0).clip(0) / 0.7) ** 2) * 0.26 + np.exp(-(dd / 3.0) ** 2) * 0.10
+    gl = np.exp(-((dd - 1.0).clip(0) / (0.7 * hk)) ** 2) * 0.26 + np.exp(-(dd / (3.0 * hk)) ** 2) * 0.10
     gl = gl * np.clip((e2 - dd) / 0.8, 0, 1)                # fade out before the quad's edge
     im2 = bpy.data.images.new('MoonHalo', n2, n2, alpha=True)
     px = np.zeros((n2, n2, 4), np.float32); px[..., :3] = gl[..., None]; px[..., 3] = 1.0
@@ -549,6 +564,17 @@ def build_sky(look, meta):
     Vh = [tuple(Qh - hq * ex - hq * ey), tuple(Qh + hq * ex - hq * ey), tuple(Qh + hq * ex + hq * ey), tuple(Qh - hq * ex + hq * ey)]
     ob = mesh_obj('MoonHalo', Vh, [(0, 1, 2, 3)], hm)
     uvl = ob.data.uv_layers.new(name='UVMap'); uvl.data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1])
+    hf = look.get('halo_front', 0.35) if look.get('sky_match', 0.0) > 0.5 else 0.0
+    if hf > 0:
+        # the same glow again just in front of the lens (the moonlight scattered in the air of the opening):
+        # it lies over the rim, so the rock's edge is softened by the moon instead of cutting the halo off
+        hm2 = hm.copy(); hm2.name = 'MoonHaloFront'
+        next(nd for nd in hm2.node_tree.nodes if nd.type == 'EMISSION').inputs['Strength'].default_value = look.get('moon_halo', 1.0) * hf
+        df = look.get('halo_front_d', 40.0); Qf = cp + d * df; hqf = hq * df / np.linalg.norm(Qh - cp)
+        Vf = [tuple(Qf - hqf * ex - hqf * ey), tuple(Qf + hqf * ex - hqf * ey), tuple(Qf + hqf * ex + hqf * ey), tuple(Qf - hqf * ex + hqf * ey)]
+        ob = mesh_obj('MoonHaloFront', Vf, [(0, 1, 2, 3)], hm2)
+        ob.visible_shadow = False
+        uvl = ob.data.uv_layers.new(name='UVMap'); uvl.data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1])
     print(f'  sky: moon at {dist:.0f} m, radius {rm:.1f} m ({math.degrees(mo["ang_r"]):.2f} deg), stars {len(sd)}')
 
 
@@ -832,6 +858,13 @@ class Petals:
         nt.links.new(vm.outputs['Value'], ramp.inputs['Value'])
         em = N.new('ShaderNodeEmission'); nt.links.new(col.outputs['Color'], em.inputs['Color'])
         nt.links.new(ramp.outputs['Result'], em.inputs['Strength'])
+        if look.get('petal_shape', 0.0) > 0.5:
+            # 2026-11-30 (author: the far stream read as powder): the soft disc becomes the petal itself - the
+            # near blizzard's petal texture, its alpha as the light, so even a far petal has an outline that turns
+            tex = N.new('ShaderNodeTexImage')
+            tex.image = bpy.data.images.load(str(ASSETS.parent / 'textures' / 'petal_rgba.png'))
+            nt.links.new(uv.outputs['UV'], tex.inputs['Vector'])
+            nt.links.new(tex.outputs['Alpha'], em.inputs['Strength'])
         tr = N.new('ShaderNodeBsdfTransparent')
         add = N.new('ShaderNodeAddShader')
         nt.links.new(tr.outputs[0], add.inputs[0]); nt.links.new(em.outputs[0], add.inputs[1])
@@ -913,6 +946,10 @@ class Petals:
 
     def update(self, fr, npz):
         d = self._densify(np.load(npz))
+        kp = self.look.get('petal_keep', 1.0)
+        if kp < 1.0:                                   # fewer, by id: the same petals every frame
+            keep = self._h(d['idx'], 21, 0) < kp
+            d = {k: v[keep] for k, v in d.items()}
         if getattr(self, 'obn', None) is not None:
             cp0 = np.array(fr['cam']['pos'])
             nr = np.linalg.norm(d['p'].astype(np.float64) - cp0, axis=1) < self.look.get('petal_near_r', 5.0)
@@ -928,7 +965,7 @@ class Petals:
         px = (36.0 / c['lens_mm']) / self.res_w            # metres per pixel at 1 m
         real = np.where(d['kind'] == 1, 0.028, 0.032)       # petal ~3 cm
         s = np.maximum(real, dist * px * self.look['petal_min_px'])
-        vis = np.clip(real / s, 0.0, 1.0) ** 0.5            # tiny far flakes: dimmer, not invisible
+        vis = np.clip(real / s, 0.0, 1.0) ** self.look.get('petal_vis_pow', 0.5)   # tiny far flakes: dimmer, not invisible
         spin = d['spin'].astype(np.float64)
         flick = 0.35 + 0.65 * np.abs(np.cos(spin))
         wdt = s * (0.45 + 0.55 * np.abs(np.cos(spin)))      # edge-on flutter for the near ones
