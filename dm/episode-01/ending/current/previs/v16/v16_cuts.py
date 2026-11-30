@@ -185,8 +185,10 @@ def cam_s3(t):
 @cut('S4', 25.5, 30.5, 51.0, 'beat 3: it heads for the light')
 def cam_s4(t):
     p = hermite([(51.0, (-62.0, -80.0, 5.6)), (56.0, (-62.5, -81.0, 5.6))], t)
-    a = hermite([(51.0, (-20.0, -128.0, 16.0)), (56.0, (-10.0, -130.0, 15.0))], t)
-    return p, unit(a - p), 20.0
+    # the dark whale on the right heads left into the moon's column (the lit pool and the shaft on the left)
+    yaw = hermite([(51.0, -37.0), (56.0, -32.0)], t)     # math yaw (from +x); compass az 127 -> 122
+    pitch = hermite([(51.0, 14.0), (56.0, 12.0)], t)
+    return p, from_yp_deg(float(yaw), float(pitch)), 20.0
 
 
 # S5 29-39 the touch: low by the beam's foot, the head enters the light, a beat, the light kindles and spreads

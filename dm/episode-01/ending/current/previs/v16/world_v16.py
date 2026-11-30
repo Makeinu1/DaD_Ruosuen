@@ -43,8 +43,8 @@ LOOK_W = dict(
     exposure=0.35, bg=(0.003, 0.005, 0.012),
     moon_strength=6.0, moon_color=(0.70, 0.80, 1.0),
     vol_density=0.0005, vol_aniso=0.55, air_color=(0.6, 0.74, 1.0),
-    rock=(0.030, 0.032, 0.036), rock2=(0.055, 0.056, 0.058), soil=(0.020, 0.019, 0.017), moss=(0.018, 0.026, 0.020),
-    stone=(0.060, 0.060, 0.058),
+    rock=(0.030, 0.032, 0.036), rock2=(0.055, 0.056, 0.058), soil=(0.016, 0.015, 0.014), moss=(0.008, 0.013, 0.010),
+    stone=(0.042, 0.043, 0.045), crack=(0.004, 0.004, 0.005), beam_haze=0.0010,
     sky_low=(0.010, 0.016, 0.040), sky_high=(0.004, 0.007, 0.020), moon_emit=14.0, moon_r=10.2, halo=1.2,
 )
 
@@ -183,9 +183,23 @@ def ground_material(lk, name='GroundV16'):
     L.new(n2.outputs['Distance'], stn.inputs['Value'])
     c2 = N.new('ShaderNodeMix'); c2.data_type = 'RGBA'; L.new(stn.outputs['Result'], c2.inputs['Factor'])
     L.new(c1.outputs[2], c2.inputs[6]); c2.inputs[7].default_value = (*lk['stone'], 1)
-    L.new(c2.outputs[2], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.95
+    # dark cracks between plates (a second voronoi's edges) and fine grit, so the moonlit pool reads as ground
+    vr2 = N.new('ShaderNodeTexVoronoi'); vr2.feature = 'DISTANCE_TO_EDGE'; vr2.inputs['Scale'].default_value = 0.55
+    L.new(tc.outputs['Object'], vr2.inputs['Vector'])
+    ck = N.new('ShaderNodeMapRange'); ck.inputs['From Min'].default_value = 0.05; ck.inputs['From Max'].default_value = 0.0
+    L.new(vr2.outputs['Distance'], ck.inputs['Value'])
+    c3 = N.new('ShaderNodeMix'); c3.data_type = 'RGBA'; L.new(ck.outputs['Result'], c3.inputs['Factor'])
+    L.new(c2.outputs[2], c3.inputs[6]); c3.inputs[7].default_value = (*lk['crack'], 1)
+    gr = N.new('ShaderNodeTexNoise'); gr.inputs['Scale'].default_value = 40.0; L.new(tc.outputs['Object'], gr.inputs['Vector'])
+    grm = N.new('ShaderNodeMapRange'); grm.inputs['To Min'].default_value = 0.6; grm.inputs['To Max'].default_value = 1.25
+    L.new(gr.outputs['Fac'], grm.inputs['Value'])
+    c4 = N.new('ShaderNodeMix'); c4.data_type = 'RGBA'; c4.blend_type = 'MULTIPLY'; c4.inputs['Factor'].default_value = 1.0
+    L.new(c3.outputs[2], c4.inputs[6]); L.new(grm.outputs['Result'], c4.inputs[7])
+    L.new(c4.outputs[2], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.95
     hh = N.new('ShaderNodeMath'); hh.operation = 'ADD'; L.new(n3.outputs['Fac'], hh.inputs[0]); L.new(stn.outputs['Result'], hh.inputs[1])
-    bm = N.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.6; bm.inputs['Distance'].default_value = 0.12
+    hh2 = N.new('ShaderNodeMath'); hh2.operation = 'SUBTRACT'; L.new(hh.outputs[0], hh2.inputs[0]); L.new(ck.outputs['Result'], hh2.inputs[1])
+    hh = hh2
+    bm = N.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.7; bm.inputs['Distance'].default_value = 0.12
     L.new(hh.outputs[0], bm.inputs['Height']); L.new(bm.outputs['Normal'], b.inputs['Normal'])
     return m
 
@@ -406,6 +420,16 @@ def build_air(lk):
     V = [(-e, -e, z0), (e, -e, z0), (e, e, z0), (-e, e, z0), (-e, -e, z1), (e, -e, z1), (e, e, z1), (-e, e, z1)]
     F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
     _mesh('CaveAir', V, F, air, smooth=False)
+    # dust in the moon's column: an isotropic haze round the beam, so the column reads from any side (the
+    # air's forward scattering alone shows it only looking toward the moon)
+    if lk.get('beam_haze', 0.0) > 0:
+        hz = bpy.data.materials.new('BeamHazeV16'); nt2, N2, L2 = _nodes(hz)
+        o2 = N2.new('ShaderNodeOutputMaterial'); vs = N2.new('ShaderNodeVolumeScatter')
+        vs.inputs['Density'].default_value = lk['beam_haze']; vs.inputs['Anisotropy'].default_value = 0.0
+        vs.inputs['Color'].default_value = (*lk['air_color'], 1); L2.new(vs.outputs[0], o2.inputs['Volume'])
+        x0, x1, y0, y1, za, zb = lk.get('beam_haze_box', (-80.0, 50.0, -210.0, 120.0, 0.0, 188.0))
+        V = [(x0, y0, za), (x1, y0, za), (x1, y1, za), (x0, y1, za), (x0, y0, zb), (x1, y0, zb), (x1, y1, zb), (x0, y1, zb)]
+        _mesh('BeamHaze', V, F, hz, smooth=False)
     ld = bpy.data.lights.new('Moon', 'SUN'); ld.energy = lk['moon_strength']; ld.color = lk['moon_color']
     ld.angle = math.radians(0.6)
     mo = bpy.data.objects.new('Moon', ld); sc.collection.objects.link(mo)
