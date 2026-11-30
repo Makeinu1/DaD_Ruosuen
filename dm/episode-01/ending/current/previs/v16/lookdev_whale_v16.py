@@ -1,0 +1,103 @@
+"""v16 whale lookdev (stage 2/3): the hero whale (v21 glb) with the v16 look, posed by the spine rig on the one
+route, seen from the real C8 camera of v16_cuts - plus a close 3/4 from below. Moonlight + dark air only (no
+world build), so the whale's own look is what is judged.
+
+  blender -b --factory-startup --python lookdev_whale_v16.py -- --out <dir> [--t 104] [--res 960] [--set k=v ...]
+  -> <out>/ld_<view>_<state>.png
+"""
+import bpy, sys, math, argparse, json
+from pathlib import Path
+import numpy as np
+from mathutils import Matrix, Vector
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent / 'v15-script')); sys.path.insert(0, str(HERE.parent / 'v14-director-rebuild'))
+import v16_cuts as vc                 # noqa: E402
+import whale_look_v16 as wl           # noqa: E402
+from whale_rig_v16 import SpineRig    # noqa: E402
+from v15_route import PATH            # noqa: E402
+
+GLB = HERE.parent.parent.parent / 'video-pipeline' / 'v7_blender_cycles' / 'assets' / 'wh01_v21_hero.glb'
+UP = np.array([0, 0, 1.0])
+
+
+def unit(v):
+    v = np.asarray(v, float); return v / (np.linalg.norm(v) + 1e-12)
+
+
+def look_at(cam, c, f):
+    f = unit(f); r = unit(np.cross(f, UP)); u = np.cross(r, f)
+    cam.matrix_world = Matrix(((r[0], u[0], -f[0], c[0]), (r[1], u[1], -f[1], c[1]), (r[2], u[2], -f[2], c[2]), (0, 0, 0, 1)))
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(); ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--t', type=float, default=104.0); ap.add_argument('--res', type=int, default=960)
+    ap.add_argument('--samples', type=int, default=32); ap.add_argument('--set', nargs='*', default=[])
+    ap.add_argument('--views', default='c8,close')
+    a = ap.parse_args(argv); a.out.mkdir(parents=True, exist_ok=True)
+    look = {}
+    for kv in a.set:
+        k, v = kv.split('='); look[k] = json.loads(v)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    try:
+        sc.render.engine = 'BLENDER_EEVEE'
+    except TypeError:
+        sc.render.engine = 'BLENDER_EEVEE_NEXT'
+    ee = sc.eevee
+    for k, v in dict(taa_render_samples=a.samples, use_shadows=True, use_raytracing=True).items():
+        try:
+            setattr(ee, k, v)
+        except Exception:
+            pass
+    sc.render.resolution_x = a.res; sc.render.resolution_y = a.res * 9 // 16
+    sc.view_settings.view_transform = 'AgX'; sc.view_settings.exposure = look.pop('exposure', 0.0)
+    wd = bpy.data.worlds.new('W'); sc.world = wd; wd.use_nodes = True
+    bg = next(n for n in wd.node_tree.nodes if n.type == 'BACKGROUND')
+    bg.inputs['Color'].default_value = (0.006, 0.009, 0.018, 1); bg.inputs['Strength'].default_value = 1.0
+    # the moon: a cool sun from the opening
+    md = bpy.data.lights.new('Moon', 'SUN'); md.color = (0.74, 0.84, 1.0); md.energy = look.pop('moon', 2.2)
+    md.angle = math.radians(1.0)
+    mo = bpy.data.objects.new('Moon', md); sc.collection.objects.link(mo)
+    mo.rotation_euler = Vector(tuple(vc.MOON_DIR)).to_track_quat('Z', 'Y').to_euler()
+    # the whale
+    bpy.ops.import_scene.gltf(filepath=str(GLB))
+    ob = [o for o in bpy.context.selected_objects if o.type == 'MESH'][0]; ob.matrix_world = Matrix.Identity(4)
+    me = ob.data
+    rest = wl.bake_rest_attrs(me)
+    for m in me.materials:
+        b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+        if 'Eye' in m.name:
+            b.inputs['Emission Strength'].default_value = 0.0
+            continue
+        wl.build_material(m, look)
+    rig = SpineRig(PATH, rest['V'])
+    W = rig.pose(a.t, amp=1.0)
+    me.vertices.foreach_set('co', W.ravel()); me.update()
+    p, fw, lf, upv = PATH.frame(a.t)
+    # a warm light inside the whale lights its surroundings (here: nothing but itself and the air)
+    wd_ = bpy.data.lights.new('WhaleCore', 'POINT'); wd_.color = (1.0, 0.9, 0.78); wd_.shadow_soft_size = 3.0
+    wo = bpy.data.objects.new('WhaleCore', wd_); sc.collection.objects.link(wo); wo.location = Vector(tuple(p - 4.5 * upv))
+    cd = bpy.data.cameras.new('Cam'); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36.0; cd.clip_start = 0.1; cd.clip_end = 3000
+    cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
+    views = {}
+    _, (s0, s1, t0, beat, camf) = 'S8', vc.CUTS['S8']
+    c, f, lens = camf(a.t); views['c8'] = (np.asarray(c, float), f, lens)
+    cc = p + 26.0 * unit(-0.55 * fw + 0.75 * lf - 0.35 * upv) ; views['close'] = (cc, p - cc, 35.0)
+    states = {'moon': (0.0, None), 'glow': (1.0, None), 'gold': (1.0, 'wave')}
+    for vn in a.views.split(','):
+        c, f, lens = views[vn]; look_at(cam, c, f); cd.lens = lens
+        for sn, (gl, hue) in states.items():
+            h = None
+            if hue:
+                x = rest['V'][:, 0]; h = np.exp(-((x - 2.0) / 1.6) ** 2)
+            wl.set_glow(me, gl, h); me.update()
+            wd_.energy = 4.0e4 * gl
+            sc.render.filepath = str(a.out / f'ld_{vn}_{sn}.png')
+            bpy.ops.render.render(write_still=True)
+            print('rendered', vn, sn, flush=True)
+
+
+if __name__ == '__main__':
+    main(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
