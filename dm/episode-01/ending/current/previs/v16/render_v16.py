@@ -122,7 +122,7 @@ class Petals:
         import rings_v16
         xy, tl = ring_events(S)
         if len(tl) or self.rings is not None:
-            self.rings = rings_v16.update_rings(self.rings, xy, tl, t, cam_p, cam_f, lens)
+            self.rings = rings_v16.update_rings(self.rings, xy, tl, t, cam_p, cam_f, lens, res=self.res)
 
 
 def main(argv):
@@ -207,11 +207,12 @@ def main(argv):
                     import spray_v16
                     wake = rings_v16.whale_ring_events(PATH.pos); spray = spray_v16.Spray(whale.rig)
                 spray.update(t)
-                sxy, stt = spray.ring_events()
-                wxy = np.vstack([wake[0], sxy]); wtt = np.concatenate([wake[1], stt])
-                wake_ob = rings_v16.update_rings(wake_ob, wxy, wtt, t, c, f, lens, rings_v16.WAKE, 'WakeRings')
+                wake_ob = rings_v16.update_rings(wake_ob, wake[0], wake[1], t, c, f, lens, rings_v16.WAKE, 'WakeRings', res=a.res)
+                # the drips' rings: only a few (render 16-s23spray: every drop's ring, seen edge-on at eye level, ran
+                # together into one bright line on the water)
+                sxy, stt = spray.ring_events(keep=0.04)
                 if len(stt):
-                    drip_ob = rings_v16.update_rings(drip_ob, sxy, stt, t, c, f, lens, None, 'DripRings')
+                    drip_ob = rings_v16.update_rings(drip_ob, sxy, stt, t, c, f, lens, None, 'DripRings', res=a.res)
             else:
                 for o in (wake_ob, drip_ob, getattr(spray, 'ob', None)):
                     if o is not None:

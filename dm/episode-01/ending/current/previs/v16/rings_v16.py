@@ -21,7 +21,7 @@ SEG = 20
 EMIT = 0.35         # cool light the ring catches, at its brightest
 Z = 0.024           # just over the water (world_v16.build_water at 0.02)
 PETAL = dict(life=LIFE, speed=SPEED, r0=R0, near=NEAR, w0=0.006, w1=0.012, emit=EMIT)
-WAKE = dict(life=5.0, speed=1.1, r0=0.8, near=140.0, w0=0.10, w1=0.35, emit=0.22)
+WAKE = dict(life=5.0, speed=1.1, r0=0.8, near=140.0, w0=0.10, w1=0.35, emit=0.45)   # render 16-s12wake: at 0.22 a few ticks at 80 m
 
 
 def whale_ring_events(path_pos, t0=-3.0, t1=14.0, step=0.32, depth=(-3.2, 0.5), seed=5):
@@ -55,11 +55,13 @@ def _material(emit=EMIT, name='LakeRing'):
     return m
 
 
-def _geometry(xy, age, st):
+def _geometry(xy, age, st, wmin=None):
     n = len(xy)
     r = st['r0'] + st['speed'] * age
     w = st['w0'] + st['w1'] * age / st['life']
     a = np.clip(1.0 - age / st['life'], 0.0, 1.0) ** 1.6 * np.clip(age / 0.08, 0.0, 1.0)
+    if wmin is not None:              # a pixel floor on the band's width: thinner than that, drawn at it, fainter
+        k = np.maximum(wmin / np.maximum(w, 1e-6), 1.0); w = w * k; a = a / k
     th = np.linspace(0, 2 * math.pi, SEG, endpoint=False)
     c, s = np.cos(th), np.sin(th)
     ri = (r - w / 2)[:, None]; ro = (r + w / 2)[:, None]
@@ -74,7 +76,7 @@ def _geometry(xy, age, st):
     return V.reshape(-1, 3), F, A
 
 
-def update_rings(ob, xy, t_land, t, cam_p, cam_f, lens, style=None, name='LakeRings'):
+def update_rings(ob, xy, t_land, t, cam_p, cam_f, lens, style=None, name='LakeRings', res=1280, floor_px=1.5):
     st = style or PETAL
     age = t - t_land
     keep = (age > 0) & (age < st['life'])
@@ -94,7 +96,8 @@ def update_rings(ob, xy, t_land, t, cam_p, cam_f, lens, style=None, name='LakeRi
     if len(idx) == 0:
         ob.hide_render = True
         return ob
-    V, F, A = _geometry(xy[idx], age[idx], st)
+    dist = np.linalg.norm(np.column_stack([xy[idx], np.full(len(idx), Z)]) - np.asarray(cam_p)[None], axis=1)
+    V, F, A = _geometry(xy[idx], age[idx], st, wmin=floor_px * dist * 36.0 / (lens * res))
     me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel())
     me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.ravel())
     me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, 4, dtype=np.int32))

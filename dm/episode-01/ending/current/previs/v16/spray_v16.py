@@ -73,13 +73,12 @@ class Spray:
         while self.t < min(t, T_ON[1]) - 1e-9:
             self.t += DT; self._step(self.t)
 
-    def ring_events(self):
+    def ring_events(self, keep=1.0):
         if not self.rings[0]:
             return np.zeros((0, 2)), np.zeros(0)
         xy, tt = np.vstack(self.rings[0]), np.concatenate(self.rings[1])
-        if len(tt) > 4000:                        # only a share: the rest are too small to see
-            idx = np.random.default_rng(3).choice(len(tt), 4000, replace=False); xy, tt = xy[idx], tt[idx]
-        return xy, tt
+        sel = np.random.default_rng(3).random(len(tt)) < keep        # the same share every frame (seeded per event order)
+        return xy[sel], tt[sel]
 
     def _build(self):
         me = bpy.data.meshes.new('Spray'); ob = bpy.data.objects.new('Spray', me)
