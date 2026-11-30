@@ -178,7 +178,7 @@ def build_flower(fl, k):
         t = 2 * math.pi * (i + 0.5) / 5
         p = fl + 0.022 * np.array([math.cos(t), math.sin(t), 0.004])
         if k == 'mid' and i == 0:
-            p = fl + np.array([0.0, 0.0, 0.06]) + 0.02 * np.array([math.cos(t), math.sin(t), 0])
+            p = fl + np.array([0.0, 0.0, 0.032]) + 0.02 * np.array([math.cos(t), math.sin(t), 0])
         if k == 'out':
             continue
         blob('pet%d' % i, p, 0.024, 0.012, 0.003, t, 0.45, pet)
@@ -236,7 +236,7 @@ def shots():
     for k, s in (('in', 18), ('mid', 0), ('out', -18)):
         p = c6 + unit([f6[0], f6[1], 0]) * 22 + r6 * s + UP * 16
         S.append(dict(cut='C6', key=k, t={'in': 28.7, 'mid': 31, 'out': 33.5}[k], cam=c6, f=f6, lens=24,
-                      whale=dict(p=p, fwd=-r6, glow=1.0), field=s))
+                      whale=dict(p=p, fwd=-r6, glow=0.3), field=s))
     # C7: one flower, 0.3 m, 50 mm: a petal lets go, hangs, then the wind lifts them all
     fl = np.array([44.0, -47.0, gz(44, -47) + 0.40]); c7 = fl + np.array([-0.22, -0.2, 0.02]); f7 = look_dir(c7, fl)
     for k in ('in', 'mid', 'out'):
@@ -324,7 +324,7 @@ def main(argv):
             petals.set([], 0.1, r, u); nearp.set([], 0.1, r, u); ring.set([], 0.1, r, u)
         # flowers (C6 field, C7 one flower)
         if 'field' in s:
-            q = fp[np.linalg.norm(fp - c, axis=1) > 4.0]
+            q = fp[np.linalg.norm(fp - c, axis=1) > 2.5]
             op = (q - c) @ r > s['field']
             heads.set(q[op] + [0, 0, 0.42], 0.18, r, u); buds.set(q[~op] + [0, 0, 0.22], 0.07, r, u)
         elif 'flower' in s:
