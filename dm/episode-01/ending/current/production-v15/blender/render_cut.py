@@ -1318,6 +1318,12 @@ class Ruins:
             em = next((n for n in st.node_tree.nodes if n.type == 'EMISSION'), None)
             if em is not None:
                 em.inputs[1].default_value = look.get('ruins_lamp', 12.0)
+        stone = bpy.data.materials.get('RU01_Stone')      # how much light the stone gives back (it must not outshine the whale)
+        if stone is not None and look.get('ruins_albedo', 0.5) != 1.0:
+            for n in stone.node_tree.nodes:
+                if n.type == 'VALTORGB':
+                    for e in n.color_ramp.elements:
+                        e.color = (*[c * look.get('ruins_albedo', 0.5) for c in e.color[:3]], 1.0)
         pts = coll.objects.get('RU01_flower_pts')
         if pts is not None and look.get('ruins_flower_n', 20.0) > 0:
             self._flowers(look, pts, self.ob.matrix_world.copy())
