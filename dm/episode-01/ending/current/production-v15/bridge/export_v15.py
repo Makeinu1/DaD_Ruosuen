@@ -41,7 +41,7 @@ def pdir(az, pit):
 
 
 def gcam(x, y, h):
-    return np.array([x, y, max(float(w.ground_z(x, y)), 0.0) + h])
+    return np.array([x, y, max(float(fx.mesh_z(x, y)), 0.0) + h])          # on the rendered ground
 
 
 def smooth(u):

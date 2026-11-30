@@ -103,6 +103,13 @@ def ground_z(x, y):
     d = shore_y(x) - np.asarray(y, float)
     return np.where(d > 0, 2.5 * smooth(d / 35.0), 0.0)
 
+def ground_z_v15(x, y):
+    """v15 production ground (2026-11-30): one continuous surface through the shore - a low bank (0.25 m over the
+    first 3 m) on the land rise, and a lake bed sloping down 1.5 m over 6 m - so the waterline is a smooth contour
+    (ground_z with a 1.5 m step at the shore drew it as stairs on a 4 m mesh)"""
+    d = shore_y(x) - np.asarray(y, float)
+    return np.where(d > 0, 0.25 * smooth(d / 3.0) + 2.5 * smooth(d / 35.0), -1.5 * smooth(-d / 6.0))
+
 def is_land(x, y):
     return shore_y(x) - np.asarray(y, float) > 0
 

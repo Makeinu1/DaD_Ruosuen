@@ -46,14 +46,15 @@ def hsh(i, c):
 
 
 # ------------------------------------------------------------------ ground as render_cut builds it
-_GX = np.arange(-300, 301, 4.0); _GY = np.arange(-300, 241, 4.0)
+GSTEP = 2.0                # render_cut ground_v15: w.ground_z_v15 on a 2 m grid
+_GX = np.arange(-300, 301, GSTEP); _GY = np.arange(-300, 241, GSTEP)
 _GXX, _GYY = np.meshgrid(_GX, _GY, indexing='ij')
-_GZ = w.ground_z(_GXX, _GYY) - np.where(w.is_land(_GXX, _GYY), 0.0, 1.5)
+_GZ = w.ground_z_v15(_GXX, _GYY)
 
 
 def mesh_z(x, y):
-    """bilinear on render_cut's 4 m ground grid (the flowers stand on the mesh, not on the smooth field)"""
-    fx = (np.asarray(x) - _GX[0]) / 4.0; fy = (np.asarray(y) - _GY[0]) / 4.0
+    """bilinear on render_cut's ground grid (the flowers and low cameras stand on the mesh, not on the smooth field)"""
+    fx = (np.asarray(x) - _GX[0]) / GSTEP; fy = (np.asarray(y) - _GY[0]) / GSTEP
     i = np.clip(fx.astype(int), 0, len(_GX) - 2); j = np.clip(fy.astype(int), 0, len(_GY) - 2)
     u = fx - i; v = fy - j
     return (_GZ[i, j] * (1 - u) * (1 - v) + _GZ[i + 1, j] * u * (1 - v) + _GZ[i, j + 1] * (1 - u) * v

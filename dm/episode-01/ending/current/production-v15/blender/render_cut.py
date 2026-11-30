@@ -313,9 +313,14 @@ def _rock_glow(rock, look, strength):
 
 def _build_ground_water_air(sc, look, rock_soft):
     # ground height field (land) and water
-    xs = np.arange(-300, 301, 4.0); ys = np.arange(-300, 241, 4.0)
-    X, Y = np.meshgrid(xs, ys, indexing='ij')
-    Z = w.ground_z(X, Y) - np.where(w.is_land(X, Y), 0.0, 1.5)
+    if look.get('ground_v15', 0.0) > 0.5:          # v15: a continuous shore on a 2 m grid (no stairs at the waterline)
+        xs = np.arange(-300, 301, 2.0); ys = np.arange(-300, 241, 2.0)
+        X, Y = np.meshgrid(xs, ys, indexing='ij')
+        Z = w.ground_z_v15(X, Y)
+    else:
+        xs = np.arange(-300, 301, 4.0); ys = np.arange(-300, 241, 4.0)
+        X, Y = np.meshgrid(xs, ys, indexing='ij')
+        Z = w.ground_z(X, Y) - np.where(w.is_land(X, Y), 0.0, 1.5)
     V = np.column_stack([X.ravel(), Y.ravel(), Z.ravel()])
     nx, ny = len(xs), len(ys)
     ii, jj = np.meshgrid(np.arange(nx - 1), np.arange(ny - 1), indexing='ij')
