@@ -274,12 +274,13 @@ def shots():
         for lens in ((50, 85) if k == 'mid' else (50,)):
             add('C8', k + ('' if lens == 50 else '_85mm'), t, c8, f8 if lens == 50 else look_dir(c8, p - fw * 3), lens, fstop=4.0, focus=float(np.linalg.norm(p - c8)),
                 petals=dict(c=c8 + f8 * 55, r=42, n=5500, near=700, ring=(p - fw * 12.0, fw, 12.0) if k == 'mid' else None))
-    # C9: inside the petal snow, above and behind its exit line, 45 deg up: it passes under us and rises from the
-    # bottom of frame up toward the fissure, head up (the same upward move C10 continues); the tunnel stays open.
-    az_e = math.degrees(math.atan2(EXIT[1], EXIT[0])); dn = unit(-UP + EXIT * EXIT[2])
-    c9 = PATH.pos(143.0) - dn * 8.0; f9 = pdir(az_e, 45)
+    # C9: inside the petal snow, under its exit line, looking up 72 deg (back the way it came): it climbs in at
+    # the bottom of frame, belly to us, head up, and goes out at the top - the same upward move C10 continues.
+    # The tunnel it bores stays open in the petals.
+    az_e = math.degrees(math.atan2(EXIT[1], EXIT[0]))
+    c9 = PATH.pos(147.0) + np.array([0, 0, -25.0]) + az(az_e) * 5.0; f9 = pdir(az_e + 180, 72)
     hole = (PATH.pos(141.0), PATH.pos(160.0), 6.0)
-    for k, t in (('in', 145.3), ('mid', 147.0), ('out', 150.5)):
+    for k, t in (('in', 145.5), ('mid', 147.0), ('out', 150.0)):
         add('C9', k, t, c9, f9, 24, petals=dict(c=c9 + f9 * 30, r=34, n=4500, near=400, hole=hole if k != 'in' else None))
     # C10: R18's camera (players' shore, 100 mm) on the fissure and the moon: it rises up the tunnel into the moon
     c10 = np.array([-55.5, -85.0, 4.1]); f10 = unit([0.0988, 0.7470, 0.6574])
