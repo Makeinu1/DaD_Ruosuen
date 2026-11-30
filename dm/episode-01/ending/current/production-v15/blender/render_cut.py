@@ -1209,12 +1209,19 @@ class FlowerField:
         g = np.random.default_rng(1313)
         rot = g.uniform(0, 2 * np.pi, n).astype(np.float32)
         scl = (look.get('flower_scale', 0.1) * g.uniform(0.85, 1.15, n)).astype(np.float32)
+        if look.get('flower_hero_d', 0.0) > 0:
+            look = dict(look, _hero_path=str(cache.parent / 'flower' / look.get('flower_hero', 'FL01_Hero_V5_S1_f045.blend')))
         coll = self._variants(look)
         # 2026-11-30: with Crowd V3, the flowers near the camera use the finer LOD (variants 4-7)
         self.off = np.zeros(n, np.int32)
         if look.get('flower_model', 'fl01') == 'crowd_v3' and look.get('flower_near_d', 0.0) > 0 and len(coll.objects) > 4:
             cp = np.array(json.loads((cache / 'cut.json').read_text(encoding='utf-8'))['frames'][0]['cam']['pos'])
-            self.off[np.linalg.norm(self.p - cp, axis=1) < look['flower_near_d']] = 4
+            dist = np.linalg.norm(self.p - cp, axis=1)
+            self.off[dist < look['flower_near_d']] = 4
+            if '_hero_path' in look and len(coll.objects) > 8:
+                # the nearest ones: the Hero V5 model (FL-01 v0.9 close-up asset, static, open) - variant 8
+                self.off[dist < look['flower_hero_d']] = 8
+                print(f'  flowers: {int((dist < look["flower_hero_d"]).sum())} within {look["flower_hero_d"]:.1f} m use Hero V5')
             print(f'  flowers: {int((self.off > 0).sum())} within {look["flower_near_d"]:.0f} m use LOD{int(look.get("flower_near_lod", 1))}')
         me = bpy.data.meshes.new('FlowerPoints'); me.from_pydata(self.p.tolist(), [], [])
         me.attributes.new('variant', 'INT', 'POINT')
@@ -1309,6 +1316,19 @@ class FlowerField:
         for r, nm in enumerate(names):
             me = obs[nm].data.copy(); me.transform(Matrix.Scale(k, 4))
             coll.objects.link(bpy.data.objects.new(f'FlowerV{r}', me))
+        if look.get('_hero_path') and len(names) == 8 and Path(look['_hero_path']).exists():
+            with bpy.data.libraries.load(look['_hero_path'], link=False) as (src_d, dst_d):
+                dst_d.objects = list(src_d.objects)
+            ho = dst_d.objects[0]
+            me = ho.data.copy(); me.transform(Matrix.Scale(0.75 / ho.dimensions.z, 4))
+            for m_ in me.materials:                 # the same light rule as the crowd: faint petals, faint gold fruit
+                b = next((n for n in m_.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if m_ and m_.node_tree else None
+                if b is not None and ('Petal' in m_.name or 'Pearl' in m_.name):
+                    b.inputs['Emission Color'].default_value = (*_lin((236, 231, 214)), 1)
+                    b.inputs['Emission Strength'].default_value = look.get('flower_emit', 0.12)
+            coll.objects.link(bpy.data.objects.new('FlowerV8', me))
+            bpy.data.objects.remove(ho, do_unlink=True)
+            print(f'  flowers: Hero V5 (static) as variant 8, {len(me.polygons)} faces')
         for o in obs.values():
             bpy.data.objects.remove(o, do_unlink=True)
         print(f'  flowers: v0.9 Crowd V3 S1 LOD{lod}, scale {k:.2f} to the old variant height')
@@ -1341,7 +1361,9 @@ class FlowerField:
 
     def update(self, fr):
         gone = np.round((self.det <= fr['tau']).sum(1) * 0.8).astype(np.int32).clip(0, 3)
-        self.ob.data.attributes['variant'].data.foreach_set('value', gone + self.off)
+        v = gone + self.off
+        v[self.off == 8] = 8                       # the hero model has no petal-loss states
+        self.ob.data.attributes['variant'].data.foreach_set('value', v)
         self.ob.data.update()
 
 
