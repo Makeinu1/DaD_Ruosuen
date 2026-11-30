@@ -33,6 +33,7 @@ import colony_v16           # noqa: E402
 PATH = vr.PATH
 UP = np.array([0.0, 0.0, 1.0])
 SNOW_T0 = 95.0
+CLIMB_T = (134.0, 157.0)    # path times of the climb through the slot
 T_START = 80.0
 
 AIR = dict(
@@ -100,7 +101,7 @@ class _GroundGrid:
 
 
 class PetalSim:
-    def __init__(self, seed=16, field_keep=1.0, n_snow=120000, dt=1.0 / 24.0, air=None, t_start=T_START):
+    def __init__(self, seed=16, field_keep=1.0, n_snow=120000, n_climb=90000, dt=1.0 / 24.0, air=None, t_start=T_START):
         self.air = dict(AIR); self.air.update(air or {})
         g = np.random.default_rng(seed); self.g = g
         self.dt = dt; self.t = t_start
@@ -123,6 +124,17 @@ class PetalSim:
         site = g.integers(0, n_sites, n_snow)
         B0 = S[site] + g.normal(0, 1.2, (n_snow, 3))
         Bt = ts[site] - (rs[site] / 6.0) - g.uniform(0.0, 2.5, n_snow)
+        # the climb: the slot's ledges, close round the way up, let go as the whale comes - the whale rises
+        # through this snow and its body leaves a way open, the tunnel to the moon (S10 / S11)
+        if n_climb > 0:
+            nc_s = n_climb // 120
+            tc = g.uniform(CLIMB_T[0], CLIMB_T[1], nc_s)
+            rc = 6.0 + 16.0 * g.random(nc_s) ** 1.2
+            thc = g.uniform(0, 2 * math.pi, nc_s)
+            Sc = PATH.pos(tc) + np.column_stack([rc * np.cos(thc), rc * np.sin(thc), g.normal(0.0, 5.0, nc_s)])
+            sc_ = g.integers(0, nc_s, n_climb)
+            B0 = np.vstack([B0, Sc[sc_] + g.normal(0, 1.5, (n_climb, 3))])
+            Bt = np.concatenate([Bt, tc[sc_] - 1.5 - g.uniform(0.0, 2.0, n_climb)])
         self.p0 = np.vstack([A0, B0]); self.t_rel = np.concatenate([At, Bt])
         self.src = np.concatenate([np.zeros(len(A0), np.int8), np.ones(len(B0), np.int8)])
         n = len(self.p0); self.n = n
