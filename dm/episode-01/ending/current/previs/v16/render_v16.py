@@ -42,12 +42,11 @@ LOOK = dict(
 )
 CUT_LOOK = {          # per cut: depth of field (the lens and the subject distance decide it); focus: a fixed focus
                       # distance in m where the subject is not the whale (S6: the flowers the light reaches)
-    'S2': dict(exposure=1.25, glint=0.10, water_rough=0.14), 'S3': dict(exposure=1.25, glint=0.30, water_rough=0.14),   # gate C2 16-s3b: the approach was black;
+    'S2': dict(exposure=1.25, glint=0.35), 'S3': dict(exposure=1.25, glint=1.0),   # gate C2 16-s3b: the approach was black;
                       # glint: the lake's band of far light (world_v16 LakeGlint) the dark whale reads against - 16-glint: at
                       # full strength it blew S2 white, so it is a share per cut and off where the lake is not the stage;
                       # 16-glint2: a mirror shows a light at its full radiance - a hard white slab - so it is faint, and
-                      # the lake is stirred (water_rough; 16-glint3: the bump alone did nothing) so the slab spreads into
-                      # a soft column of light on the water
+                      # neither faint nor rough helped (16-glint3, glint4): the lake no longer sees it (world_v16)
     'S6': dict(fstop=4.0, focus=1.4), 'S7': dict(fstop=2.8, focus='hero'), 'S8': dict(fstop=2.8), 'S9': dict(fstop=2.8), 'S10': dict(fstop=4.0),
     'S12': dict(fstop=2.8, focus=7.0),       # the near snow soft, so it reads as snow and not as stars
 }

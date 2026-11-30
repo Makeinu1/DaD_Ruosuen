@@ -648,16 +648,27 @@ def build_air(lk):
     # for that bright far side: the whale's back and its wake read against the band
     if lk.get('lake_glint', 0.0) > 0:
         gd = bpy.data.lights.new('LakeGlint', 'AREA'); gd.shape = 'RECTANGLE'
-        gd.size, gd.size_y = lk.get('glint_size', (260.0, 40.0)); gd.energy = lk['lake_glint']; gd.color = lk['moon_color']
+        gd.size, gd.size_y = lk.get('glint_size', (120.0, 24.0)); gd.energy = lk['lake_glint']; gd.color = lk['moon_color']
         for nm, v in (('diffuse_factor', 0.0), ('volume_factor', 0.0), ('specular_factor', 1.0)):
             try:
                 setattr(gd, nm, v)
             except Exception:
                 pass
         go_ = bpy.data.objects.new('LakeGlint', gd); sc.collection.objects.link(go_)
-        gp = np.array(lk.get('glint_pos', (40.0, 110.0, 30.0)), float); go_.location = tuple(gp)
+        gp = np.array(lk.get('glint_pos', (20.0, 60.0, 14.0)), float); go_.location = tuple(gp)
         to = np.array([PC_XY[0], PC_XY[1], 0.0]) - gp
         go_.rotation_mode = 'QUATERNION'; go_.rotation_quaternion = Vector(tuple(to)).to_track_quat('-Z', 'Z')
+        # renders 16-glint..glint4: in the mirror lake any light shows as a hard white slab, however faint or rough;
+        # so the lake does not see it (light linking: the water excluded, all else lit) - it gives the whale's wet
+        # back and the shore their cold sheen, and the lake stays the black mirror that shows them
+        wat = bpy.data.objects.get('Water')
+        if wat is not None:
+            try:
+                rc = bpy.data.collections.new('LakeGlintRecv'); rc.objects.link(wat)
+                go_.light_linking.receiver_collection = rc
+                rc.collection_objects[0].light_linking.link_state = 'EXCLUDE'
+            except Exception as e:
+                print('  lake glint: no light linking -', e)
     ld = bpy.data.lights.new('Moon', 'SUN'); ld.energy = lk['moon_strength']; ld.color = lk['moon_color']
     ld.angle = math.radians(0.6)
     mo = bpy.data.objects.new('Moon', ld); sc.collection.objects.link(mo)
