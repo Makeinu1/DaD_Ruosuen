@@ -85,6 +85,20 @@ class Turbulence:
         return (np.cos(arg) * self.A[None]) @ self.KxE                    # (n, 3)
 
 
+class _GroundGrid:
+    """world_v16.terrain_z sampled once on a 1 m grid, bilinear (the noise sums are too slow per petal per step)"""
+    def __init__(self, fz, step=1.0, box=(-345.0, 345.0, -345.0, 250.0)):
+        self.s = step; self.x0, self.y0 = box[0], box[2]
+        xs = np.arange(box[0], box[1] + step, step); ys = np.arange(box[2], box[3] + step, step)
+        X, Y = np.meshgrid(xs, ys, indexing='ij'); self.Z = fz(X, Y); self.nx, self.ny = self.Z.shape
+
+    def __call__(self, x, y):
+        fx = (np.asarray(x) - self.x0) / self.s; fy = (np.asarray(y) - self.y0) / self.s
+        i = np.clip(fx.astype(int), 0, self.nx - 2); j = np.clip(fy.astype(int), 0, self.ny - 2)
+        u = np.clip(fx - i, 0, 1); v = np.clip(fy - j, 0, 1); Z = self.Z
+        return Z[i, j] * (1 - u) * (1 - v) + Z[i + 1, j] * u * (1 - v) + Z[i, j + 1] * (1 - u) * v + Z[i + 1, j + 1] * u * v
+
+
 class PetalSim:
     def __init__(self, seed=16, field_keep=1.0, n_snow=120000, dt=1.0 / 24.0, air=None, t_start=T_START):
         self.air = dict(AIR); self.air.update(air or {})
@@ -120,7 +134,7 @@ class PetalSim:
         self.size = g.uniform(0.75, 1.25, n)
         self.alive = self.t_rel <= self.t
         import world_v16 as wv
-        self.ground = wv.terrain_z                                     # the v16 ground the flowers stand on
+        self.ground = _GroundGrid(wv.terrain_z)                        # the v16 ground the flowers stand on
         # the colony on a 2 m grid: how dense, when it bloomed (median), the ground height - for the bloom lift
         Pc, tbc = P[ok], tb[ok]
         self.cg = 2.0; self.cx0 = Pc[:, 0].min() - 4; self.cy0 = Pc[:, 1].min() - 4
@@ -144,6 +158,10 @@ class PetalSim:
         # wake: drag along the whale's velocity + swirl round its path, from the path it left behind
         taus = t - self.lags
         Pw = PATH.pos(taus); Vw = PATH.vel(taus)                                   # (m,3)
+        # only petals near the recent path feel the wake (beyond ~3 radii its weights are nil) - the rest skip it
+        cen = Pw.mean(0); rad = float(np.max(np.linalg.norm(Pw[:, :2] - cen[:2], axis=1))) + 3.0 * max(a['wake_R'] * 2.2, a['uplift_R'])
+        near = np.nonzero(np.hypot(X[:, 0] - cen[0], X[:, 1] - cen[1]) < rad)[0]
+        Xf = X; X = X[near]
         D = X[:, None, :] - Pw[None]                                                # (n,m,3)
         d2 = np.einsum('nmk,nmk->nm', D, D)
         age_w = np.exp(-self.lags / a['wake_T'])[None]
@@ -153,12 +171,13 @@ class PetalSim:
         Vh = _unit(Vw)
         sw = np.cross(Vh[None], D) / (d2 + a['swirl_rc'] ** 2)[..., None]          # (n,m,3)
         swirl = (a['swirl'] / (2 * math.pi)) * np.einsum('nm,nmk->nk', age_w * np.exp(-d2 / (2.2 * a['wake_R']) ** 2), sw) / norm_ * 2.0
-        u += drag + swirl
+        u[near] += drag + swirl
         # the column under its way rises after it
         dxy2 = D[..., 0] ** 2 + D[..., 1] ** 2
         below = np.clip(-D[..., 2] / 3.0, 0.0, 1.0)
         up = (np.exp(-dxy2 / a['uplift_R'] ** 2) * below * np.exp(-self.lags / a['uplift_T'])[None]).max(1)
-        u[:, 2] += a['uplift'] * up
+        u[near, 2] += a['uplift'] * up
+        X = Xf
         # the colony's rise: over ground the light has opened, the air goes up (fading with height)
         ix = ((X[:, 0] - self.cx0) / self.cg).astype(int); iy = ((X[:, 1] - self.cy0) / self.cg).astype(int)
         inn = (ix >= 0) & (iy >= 0) & (ix < self.c_tb.shape[0]) & (iy < self.c_tb.shape[1])
