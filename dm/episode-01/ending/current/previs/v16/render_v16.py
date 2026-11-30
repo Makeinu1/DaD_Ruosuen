@@ -152,7 +152,7 @@ def main(argv):
         petals.res = a.res
     cd = bpy.data.cameras.new('Cam'); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36.0; cd.clip_start = 0.02; cd.clip_end = 5000
     cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
-    flowers = None; hero = None; wake = None; wake_ob = None
+    flowers = None; hero = None; wake = None; wake_ob = None; drip_ob = None; spray = None
     print(f'built in {time.time() - t_build:.0f}s', flush=True)
     cuts = [c for c in vc.CUTS if c in a.cuts.split(',')]
     cuts.sort(key=lambda c: vc.CUTS[c][0])
@@ -198,14 +198,22 @@ def main(argv):
             else:
                 cd.dof.use_dof = False
             drop.update(t, name, sc.render.resolution_x, sc.render.resolution_y)
-            # S1-S2: the rings the whale's back leaves under the surface
-            if t is not None and t < 16.0:
+            # S1-S3: the rings the whale's back leaves under the surface; the water off its body (spray_v16)
+            if t is not None and t < 56.0:
                 import rings_v16
                 if wake is None:
-                    wake = rings_v16.whale_ring_events(PATH.pos)
-                wake_ob = rings_v16.update_rings(wake_ob, wake[0], wake[1], t, c, f, lens, rings_v16.WAKE, 'WakeRings')
-            elif wake_ob is not None:
-                wake_ob.hide_render = True
+                    import spray_v16
+                    wake = rings_v16.whale_ring_events(PATH.pos); spray = spray_v16.Spray(whale.rig)
+                spray.update(t)
+                sxy, stt = spray.ring_events()
+                wxy = np.vstack([wake[0], sxy]); wtt = np.concatenate([wake[1], stt])
+                wake_ob = rings_v16.update_rings(wake_ob, wxy, wtt, t, c, f, lens, rings_v16.WAKE, 'WakeRings')
+                if len(stt):
+                    drip_ob = rings_v16.update_rings(drip_ob, sxy, stt, t, c, f, lens, None, 'DripRings')
+            else:
+                for o in (wake_ob, drip_ob, getattr(spray, 'ob', None)):
+                    if o is not None:
+                        o.hide_render = True
             sc.render.filepath = str(od / f'{k:04d}.png')
             t1 = time.time()
             bpy.ops.render.render(write_still=True)
