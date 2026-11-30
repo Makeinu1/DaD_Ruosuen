@@ -819,7 +819,8 @@ class Whale:
         self.ob.hide_render = bool(wh.get('hide', 0))      # v15 C11: no whale
         if wh.get('hide', 0):
             return
-        V = w.deform(self.V0, tau, self.path, amp=wh['amp'])
+        V = w.deform(self.V0, tau, self.path, amp=wh['amp'], fin_follow=self.look.get('fin_follow', 0.0),
+                     body_flex=self.look.get('body_flex', 0.0))
         frame = (np.array(wh['p']), np.array(wh['fwd']), np.array(wh['left']), np.array(wh['up']))
         Wv = w.world_vertices(V, frame)
         me = self.ob.data
