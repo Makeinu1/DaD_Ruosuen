@@ -235,7 +235,7 @@ def c1_lake():
     ray = f + r * 0.25; ray[2] = 0.0; ray = unit(ray)
     light = PC + ray * 250.0; light[2] = 12.0
     aim = PC + ray * 75.0; aim[2] = 0.0
-    return {'light': light.tolist(), 'aim': aim.tolist(), 'size': [16.0, 24.0], 'patch': [-14.0, 34.0, -56.0, -28.0]}
+    return {'light': light.tolist(), 'aim': aim.tolist(), 'size': [6.0, 24.0], 'patch': [-14.0, 34.0, -56.0, -28.0]}
 
 
 def whale_light(t, p, up):

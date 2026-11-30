@@ -1604,7 +1604,7 @@ class Lake:
         self.mat = m
         if m is not None:                       # ripples: a moving noise bump (the glitter of the moon's path)
             nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
-            b.inputs['Roughness'].default_value = look.get('lake_rough', 0.16)
+            b.inputs['Roughness'].default_value = look.get('lake_rough', 0.09)
             tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping')
             mp.inputs['Scale'].default_value = (1.0, 2.2, 1.0)
             nz = nt.nodes.new('ShaderNodeTexNoise'); nz.noise_dimensions = '4D'
@@ -1615,7 +1615,7 @@ class Lake:
             nt.links.new(nz.outputs['Fac'], bm.inputs['Height']); nt.links.new(bm.outputs['Normal'], b.inputs['Normal'])
             self.noise = nz
         ld = bpy.data.lights.new('MoonPath', 'AREA'); ld.shape = 'RECTANGLE'
-        ld.size, ld.size_y = L['size']; ld.energy = look.get('lake_path_w', 1.5e6)
+        ld.size, ld.size_y = L['size']; ld.energy = look.get('lake_path_w', 1.2e6)
         ld.color = pal(look).get('light', (0.8, 0.88, 1.0))
         try_set(ld, diffuse_factor=0.0, specular_factor=1.0, volume_factor=0.0, use_shadow=False)
         ob = bpy.data.objects.new('MoonPath', ld); bpy.context.scene.collection.objects.link(ob)
