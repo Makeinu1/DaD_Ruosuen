@@ -60,7 +60,7 @@ def main(argv):
     md = bpy.data.lights.new('Moon', 'SUN'); md.color = (0.74, 0.84, 1.0); md.energy = look.pop('moon', 2.2)
     md.angle = math.radians(1.0)
     mo = bpy.data.objects.new('Moon', md); sc.collection.objects.link(mo)
-    mo.rotation_euler = Vector(tuple(vc.MOON_DIR)).to_track_quat('Z', 'Y').to_euler()
+    mo.rotation_euler = Vector(tuple(vc.w.MOON_DIR)).to_track_quat('Z', 'Y').to_euler()
     # the whale
     bpy.ops.import_scene.gltf(filepath=str(GLB))
     ob = [o for o in bpy.context.selected_objects if o.type == 'MESH'][0]; ob.matrix_world = Matrix.Identity(4)
