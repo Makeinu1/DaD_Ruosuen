@@ -44,7 +44,7 @@ LOOK_W = dict(
     moon_strength=6.0, moon_color=(0.70, 0.80, 1.0),
     vol_density=0.0005, vol_aniso=0.55, air_color=(0.6, 0.74, 1.0),
     rock=(0.030, 0.032, 0.036), rock2=(0.055, 0.056, 0.058), soil=(0.009, 0.0085, 0.008), moss=(0.006, 0.010, 0.008),
-    stone=(0.026, 0.027, 0.029), bounce=2500.0, crack=(0.004, 0.004, 0.005), beam_haze=0.0010, stones=70000, air_streak=0.75, air_streak_scale=0.11,
+    stone=(0.026, 0.027, 0.029), bounce=2500.0, crack=(0.004, 0.004, 0.005), beam_haze=0.0010, stones=50000, air_streak=0.75, air_streak_scale=0.11,
     carpet=(0.006, 0.016, 0.009), carpet_bud=(0.30, 0.27, 0.24), carpet_petal=(0.70, 0.66, 0.58),
     sky_low=(0.010, 0.016, 0.040), sky_high=(0.004, 0.007, 0.020), moon_emit=14.0, moon_r=10.2, halo=1.2,
 )
@@ -341,13 +341,13 @@ def build_stones(lk, n=70000, seed=33, box=(-115.0, 45.0, -140.0, -45.0)):
         ok &= np.hypot(x - c[0], y - c[1]) > 0.8
     k = np.nonzero(ok)[0][:n]
     x, y, z = x[k], y[k], z[k]
-    sc_ = np.exp(g.normal(-1.7, 0.65, len(k))).clip(0.04, 0.9)
+    sc_ = np.exp(g.normal(-2.0, 0.6, len(k))).clip(0.03, 0.6)      # render 16-stones: (-1.7, .65) up to .9 m read as rubble
     # the shapes
     coll = bpy.data.collections.new('StoneShapes')
-    V0, F0 = _ico(2)
+    V0, F0 = _ico(3)
     rm = bpy.data.materials.get('RockV16') or rock_material(lk)
     for v in range(6):
-        Vb = V0 * np.array([1.0, g.uniform(0.6, 1.0), g.uniform(0.35, 0.7)])[None]
+        Vb = V0 * np.array([1.0, g.uniform(0.6, 1.0), g.uniform(0.3, 0.55)])[None]
         Vb = Vb * (1.0 + 0.3 * Fbm(300 + v, dims=3, waves=10, octaves=3)(*(V0.T * 1.6)))[:, None]
         ob = _mesh(f'Stone{v}', Vb, F0, rm)
         for c_ in list(ob.users_collection):
