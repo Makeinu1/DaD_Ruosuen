@@ -14,6 +14,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / 'v14-director-rebuild'))
 sys.path.insert(0, str(HERE.parent.parent / 'production-v15' / 'blender'))
 import v14_world as w
