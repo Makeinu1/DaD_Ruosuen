@@ -1604,21 +1604,23 @@ class Lake:
         self.mat = m
         if m is not None:                       # ripples: a moving noise bump (the glitter of the moon's path)
             nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
-            b.inputs['Roughness'].default_value = look.get('lake_rough', 0.10)
+            b.inputs['Roughness'].default_value = look.get('lake_rough', 0.16)
             tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping')
             mp.inputs['Scale'].default_value = (1.0, 2.2, 1.0)
             nz = nt.nodes.new('ShaderNodeTexNoise'); nz.noise_dimensions = '4D'
-            nz.inputs['Scale'].default_value = look.get('lake_ripple_scale', 0.9); nz.inputs['Detail'].default_value = 4.0
-            bm = nt.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = look.get('lake_ripple', 0.35)
+            nz.inputs['Scale'].default_value = look.get('lake_ripple_scale', 2.5); nz.inputs['Detail'].default_value = 6.0
+            bm = nt.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = look.get('lake_ripple', 1.0)
+            bm.inputs['Distance'].default_value = look.get('lake_ripple_d', 0.3)
             nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], nz.inputs['Vector'])
             nt.links.new(nz.outputs['Fac'], bm.inputs['Height']); nt.links.new(bm.outputs['Normal'], b.inputs['Normal'])
             self.noise = nz
         ld = bpy.data.lights.new('MoonPath', 'AREA'); ld.shape = 'RECTANGLE'
-        ld.size, ld.size_y = L['size']; ld.energy = look.get('lake_path_w', 3.0e6)
+        ld.size, ld.size_y = L['size']; ld.energy = look.get('lake_path_w', 1.5e6)
         ld.color = pal(look).get('light', (0.8, 0.88, 1.0))
         try_set(ld, diffuse_factor=0.0, specular_factor=1.0, volume_factor=0.0, use_shadow=False)
         ob = bpy.data.objects.new('MoonPath', ld); bpy.context.scene.collection.objects.link(ob)
         ob.location = L['light']
+        self.light = ob
         ob.rotation_euler = (Vector(L['light']) - Vector(L['aim'])).to_track_quat('Z', 'Y').to_euler()
         # the wake patch (same water material, a little above the lake plane)
         x0, x1, y0, y1 = L['patch']; st = look.get('lake_res', 0.3)
@@ -1633,6 +1635,17 @@ class Lake:
         for pl in self.ob.data.polygons:
             pl.use_smooth = True
         self.ob.data.update()
+        # only the water (and the whale's wet back) see it: no grey sheen on the moss
+        try:
+            coll = bpy.data.collections.new('MoonPathReceivers')
+            for nm in ('Water', 'Wake'):
+                coll.objects.link(bpy.data.objects[nm])
+            for o in bpy.data.objects:
+                if o.name.startswith('WH01'):
+                    coll.objects.link(o)
+            ob.light_linking.receiver_collection = coll
+        except Exception as e:
+            print('  [skip] moon path light linking:', e)
         print(f'  lake: moon path light, wake patch {len(self.X)} verts')
 
     def update(self, fr):
@@ -1644,7 +1657,7 @@ class Lake:
         s = dx * fh[0] + dy * fh[1]; lat = np.abs(dx * lh[0] + dy * lh[1])
         nose = 11.0; tail = -12.0
         depth = max(0.0, -p[2] - 1.2)                         # deeper: a weaker wake
-        A = self.look.get('lake_wake', 0.16) / (1.0 + depth)
+        A = self.look.get('lake_wake', 0.30) / (1.0 + depth)
         xb = np.maximum(nose - s, 0.0)                          # distance behind the nose
         arm = 0.354 * xb + 2.0                                  # the Kelvin arms (start at the back's width)
         wid = 0.6 + 0.04 * xb
