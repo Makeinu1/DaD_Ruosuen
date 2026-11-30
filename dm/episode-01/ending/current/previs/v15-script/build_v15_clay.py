@@ -218,9 +218,9 @@ def shots():
     h2 = np.array([hp[0] * math.cos(t30) - hp[1] * math.sin(t30), hp[0] * math.sin(t30) + hp[1] * math.cos(t30), 0])
     c2 = wp + h2 * 42 + np.array([0, 0, max(gz(*(wp + h2 * 42)[:2]), 0.0) + 1.0])
     to_cam = unit([c2[0] - wp[0], c2[1] - wp[1], 0])
-    # aim 12 deg up: the moonbeam column stands behind the whale and rims it, the landmark shared with C1/C3
-    t11 = 0.0; tw = -to_cam
-    f2 = pitch_dir(np.array([tw[0] * math.cos(t11) - tw[1] * math.sin(t11), tw[0] * math.sin(t11) + tw[1] * math.cos(t11), 0]), 12)
+    # aim 8 deg left, 5 deg up: the whale right of centre, the moonbeam column behind-left of it (not on it)
+    t11 = math.radians(8); tw = -to_cam
+    f2 = pitch_dir(np.array([tw[0] * math.cos(t11) - tw[1] * math.sin(t11), tw[0] * math.sin(t11) + tw[1] * math.cos(t11), 0]), 5)
     for k, z, pit in (('in', -3.5, 25), ('mid', 1.5, 22), ('out', 4.0, 0)):
         S.append(dict(cut='C2', key=k, t={'in': 5.5, 'mid': 7.5, 'out': 9.5}[k], cam=c2, f=f2, lens=35,
                       whale=dict(p=wp + [0, 0, z], fwd=to_cam * math.cos(math.radians(pit)) + UP * math.sin(math.radians(pit)))))
@@ -243,7 +243,7 @@ def shots():
         ('turn', 17.3, -80 - f3az, 10, PC + az(-80) * 26 + UP * 8.0, (az(-25), 4), -35),
         # and follows it back left to face east: it heads for the moonbeam (frame left) and leaves frame left.
         # C5 faces north, 90 deg on, and it enters from the right still going left: one left-hand loop.
-        ('out', 19.0, 0 - f3az, 8, PC + az(-15) * 28 + UP * 9.0, (az(55), 3), -20),
+        ('out', 19.0, 0 - f3az, 8, PC + az(-35) * 28 + UP * 9.0, (az(55), 3), -20),  # head stops just short of the beam (ray-tested)
     )
     for k, t, caz, cp, wp, (wy, wpit), bk in take:  # wy: yaw from d3 in deg, or an absolute heading vector
         hd = wy if isinstance(wy, np.ndarray) else rotz(h3, wy)
