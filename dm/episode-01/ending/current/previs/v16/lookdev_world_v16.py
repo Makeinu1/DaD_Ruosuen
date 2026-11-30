@@ -65,7 +65,7 @@ def main(argv):
         s0, s1, t0, beat, camf = vc.CUTS[cut]
         c, f, lens = camf(t); c = np.asarray(c, float); look_at(cam, c, f); cd.lens = lens
         g = glow_at(t)
-        if t < 157.0:
+        if t0 is not None and t < 157.0:
             ob.hide_render = False
             W = rig.pose(t, amp=1.0); me.vertices.foreach_set('co', W.ravel()); me.update()
             wl.set_glow(me, g)
@@ -73,7 +73,7 @@ def main(argv):
             lo.location = Vector(tuple(p - 3.0 * upv)); ld.energy = look.get('core_light', 2.0e4) * g
         else:
             ob.hide_render = True; ld.energy = 0.0
-        if a.petals and t > 80.0:
+        if a.petals and t0 is not None and t > 80.0:
             import petal_mesh_v16 as pm
             from petals_v16 import PetalSim
             if sim is None:
@@ -85,7 +85,7 @@ def main(argv):
             i = i[keep]
             args = (sim.pos[i], sim.nrm[i], sim.tan[i], sim.size[i] * look.get('petal_size', 0.18), pm.whale_lit(sim.pos[i], PATH.pos(t), g))
             pet_ob = pm.build_petals('Petals', *args) if pet_ob is None else pm.update_petals(pet_ob, *args)
-        if look.get('fstop', 0) and t < 157.0:
+        if look.get('fstop', 0) and t0 is not None and t < 157.0:
             cd.dof.use_dof = True; cd.dof.aperture_fstop = look['fstop']
             cd.dof.focus_distance = float(np.linalg.norm(PATH.pos(t) - c))
         sc.render.filepath = str(a.out / f'{cut}_{t:05.1f}.png')
