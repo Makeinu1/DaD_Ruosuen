@@ -310,7 +310,7 @@ def main():
         L = c1_lake(); g = np.random.default_rng(1130)
         x0, x1, y0, y1 = L['patch']
         L['rings'] = [[float(g.uniform(x0 + 4, x1 - 4)), float(g.uniform(y0 + 4, y1 - 4)), 200.0 + float(g.uniform(-1.0, 7.0)),
-                       float(g.uniform(0.012, 0.03))] for _ in range(60)]
+                       float(g.uniform(0.03, 0.06))] for _ in range(60)]
         meta['lake'] = L
     a.out.mkdir(parents=True, exist_ok=True)
     if a.cut == 'C3':
