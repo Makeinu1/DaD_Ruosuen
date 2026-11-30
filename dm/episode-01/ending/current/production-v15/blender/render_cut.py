@@ -6,7 +6,8 @@ Run inside Blender 5.x (tested 5.3):
 From the VideoStudio MCP (blender_run) see ../README.md ("PCでの実行").
 
 Inputs : <cache>/cut.json + <cache>/petals/f_####.npz written by ../bridge/export_cut.py
-Assets : ../../../video-pipeline/v7_blender_cycles/assets/wh01_v20_hero.glb (WH-01 hero mesh)
+Assets : ../../../video-pipeline/v7_blender_cycles/assets/wh01_v20_hero.glb (WH-01 hero mesh; --set whale_v=21 for
+         wh01_v21_hero.glb, the 2026-11-30 brush-up with the amber eye, see WHALE_GLB)
 Output : <out>/beauty/####.png (frame index inside the cut), <out>/scene.blend with --save-blend
 
 What comes from the previs unchanged (do not re-animate by hand): camera per frame, whale body
@@ -25,6 +26,17 @@ ASSETS = HERE.parent.parent.parent / 'video-pipeline' / 'v7_blender_cycles' / 'a
 sys.path.insert(0, str(PREVIS))
 import v14_world as w           # noqa: E402  numpy only
 
+# ------------------------------------------------------------------ whale hero meshes
+# v20: gouache albedo (bright, strokes), eyes sunk ~0.1 m -> pushed out, painted dark by _add_emission.
+# v21 (2026-11-30, the Tripo wh01_h25 base rebuilt in Blender): the eye sits in thick folded lids with an
+# amber iris baked into its texture (author-approved) -> no push-out, keep the eye texture; the baked skin
+# albedo is a dark navy-to-pearl gradient, so the glow modulation reads it over a lower range (set so that
+# its median gives the same glow factor as v20's albedo, ~0.58).
+WHALE_GLB = {
+    20: dict(glb='wh01_v20_hero.glb', eye_out=None, eye_tex=False, tex_range=(0.4, 1.0)),
+    21: dict(glb='wh01_v21_hero.glb', eye_out=1.0, eye_tex=True, eye_rough=0.12, tex_range=(0.03, 0.18)),
+}
+
 # ------------------------------------------------------------------ look parameters (tune here)
 LOOK = {
     # neutral base for restyling (Flow / Wan) and for the painterly pass; tuned on R14 (v15a)
@@ -35,7 +47,7 @@ LOOK = {
     'guide': dict(exposure=0.35, vol_density=0.0005, vol_aniso=0.55, moon_strength=6.0,
                   moon_color=(0.70, 0.80, 1.0), whale_light_w=1.5e5, whale_light_vol=0.35, whale_emit=0.95,
                   petal_emit=2.2, fruit_emit=0.4, petal_min_px=0.8, rock=0.018, bg=(0.003, 0.005, 0.012),
-                  whale_form=0.6, whale_opal=1.0, whale_self_light=0.0, eye_out=1.08,
+                  whale_form=0.6, whale_opal=1.0, whale_self_light=0.0, eye_out=1.08, whale_v=20.0,
                   air_color=(0.6, 0.74, 1.0), filter_px=0.8,
                   whale_tex=0.7, whale_belly=0.35, whale_top=(0.8, 1.1),
                   petal_dense=3.0, dense_r=2.5,
@@ -508,7 +520,8 @@ def build_camera(meta):
 
 class Whale:
     def __init__(self, look, meta):
-        bpy.ops.import_scene.gltf(filepath=str(ASSETS / 'wh01_v20_hero.glb'))
+        self.spec = WHALE_GLB[int(look.get('whale_v', 20))]
+        bpy.ops.import_scene.gltf(filepath=str(ASSETS / self.spec['glb']))
         obs = [o for o in bpy.context.selected_objects if o.type == 'MESH']
         self.ob = obs[0]
         self.ob.matrix_world = Matrix.Identity(4)
@@ -521,7 +534,8 @@ class Whale:
         if eye_mi:
             mi = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', mi)
             ev = sorted({v for p_, k in zip(me.polygons, mi) if k in eye_mi for v in p_.vertices})
-            self.V0[ev, 1] *= look.get('eye_out', 1.08)
+            eye_out = self.spec['eye_out'] if self.spec['eye_out'] is not None else look.get('eye_out', 1.08)
+            self.V0[ev, 1] *= eye_out
         # hero glb -> previs local frame: x forward (head +x), z up, y side (the body is mirror
         # symmetric, so the side sign does not change the shape; checked against BODY_V bounds)
         print('hero bounds', self.V0.min(0).round(2), self.V0.max(0).round(2), 'previs', w.BODY_V.min(0).round(2), w.BODY_V.max(0).round(2))
@@ -610,6 +624,9 @@ class Whale:
             return
         if 'Eye' in m.name:
             b.inputs['Emission Strength'].default_value = 0.0
+            if self.spec['eye_tex'] and b.inputs['Base Color'].is_linked:     # v21: the baked amber iris
+                try_set(b.inputs['Roughness'], default_value=self.spec['eye_rough'])
+                return
             b.inputs['Base Color'].default_value = (0.006, 0.008, 0.012, 1)
             try_set(b.inputs['Roughness'], default_value=0.15)
             return
@@ -649,10 +666,13 @@ class Whale:
         # v15d: paint inside the glow - the gouache albedo (strokes, ventral grooves) modulates the light,
         # the back facing the sky is brighter, the underside cooler and darker (as in the key paintings)
         tex = next((n for n in N if n.type == 'TEX_IMAGE'), None)
+        if self.spec['eye_tex']:                   # v21 also has a normal map: use the albedo (into Base Color)
+            tex = next((n for n in N if n.type == 'TEX_IMAGE' and any(l.to_socket.name == 'Base Color'
+                                                                       for l in n.outputs['Color'].links)), tex)
         if tex is not None and self.look['whale_tex'] > 0:
             bw = N.new('ShaderNodeRGBToBW'); L.new(tex.outputs['Color'], bw.inputs[0])
             mr = N.new('ShaderNodeMapRange'); mr.clamp = True
-            mr.inputs['From Min'].default_value = 0.4; mr.inputs['From Max'].default_value = 1.0
+            mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = self.spec['tex_range']
             mr.inputs['To Min'].default_value = 1.0 - self.look['whale_tex']; mr.inputs['To Max'].default_value = 1.0
             L.new(bw.outputs[0], mr.inputs['Value'])
             mt = N.new('ShaderNodeMix'); mt.data_type = 'RGBA'; mt.blend_type = 'MULTIPLY'

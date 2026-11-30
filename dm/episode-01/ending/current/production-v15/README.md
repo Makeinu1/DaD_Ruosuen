@@ -139,6 +139,7 @@ python post/paint.py --src out/R14/beauty --dst out/R14/paint
 - **空気をワールドの霧にしないこと**。無限遠の霧が月光（太陽ライト）を全部吸収し、光柱が出なくなる。空気は `CaveAir` の箱（体積オブジェクト）で持つ。
 - 鯨の光は体の中心にあるので影を切っている（`use_shadow=False`）。
 - 本番モデル `wh01_v20_hero.glb` はプリヴィズの鯨と同じ寸法・向き（頭が+x、上が+z）。左右対称なので横向きの符号は形に影響しない。変形は `v14_world.deform` を本番モデルの頂点にそのままかけている。
+- 鯨 v21（`wh01_v21_hero.glb`、2026-11-30）は `--set whale_v=21` で使う（標準は v20 のまま）。中身と R14 での比較は `review/whale_v21/README.md`。
 - 花弁は毎フレーム作り直す板ポリ（カメラ向き）。加算合成なので重なり順の問題がない。
 
 ## 5. 引き継ぎのきまり（Notion Agent Operating Guide v0.0.9 に従う）
