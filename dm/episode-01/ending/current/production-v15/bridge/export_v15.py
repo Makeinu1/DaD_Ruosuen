@@ -120,9 +120,9 @@ FX = {
     'C6': dict(flowers=70.0, A=True, base=0.25),
     'C7': dict(flowers=14.0, A=True, base=0.25),
     'C8': dict(A=True, rho=0.10, dmax=170.0, ring=True, base=0.025, near_min=30.0),     # the near layer: NearSnow
-    'C9': dict(rho=0.10, dmax=90.0, near=(0.12, 25.0), tunnel=True, base=0.025, near_b=0.2),
-    'C10': dict(rho=0.03, dmax=380.0, tunnel=True, base=0.05),
-    'C11': dict(rho=0.08, dmax=70.0, near=(0.15, 20.0), falling=True, base=0.15),
+    'C9': dict(rho=0.10, dmax=90.0, near=(0.12, 25.0), tunnel=True, tunnel_k=2.2, base=0.025, near_b=0.2),
+    'C10': dict(rho=0.03, dmax=380.0, tunnel=True, tunnel_k=1.8, base=0.05),
+    'C11': dict(rho=0.08, dmax=45.0, falling=True, base=0.035),        # near layer: NearSnow; lit only in the beam
 }
 
 
@@ -183,7 +183,7 @@ def write_petals(out, cut, frames, step):
             sp_ = ids >= 2e9                            # the wall's own petals: only their glint
             glint[sp_] = 0.0
             if spark is not None and len(spark[0]):
-                glint[sp_] = np.interp(ids[sp_] - 2e9, spark[2], spark[1])
+                glint[sp_] = np.interp(ids[sp_] - 2e9, spark[2], spark[1]) * cfg.get('tunnel_k', 1.0)
         if cfg.get('ring'):
             p, g = fx.ring(p, t); glint += g
             sp_ = ids >= 2e9                            # the wave's own sparks: only their glint
@@ -306,6 +306,12 @@ def main():
         meta['lake'] = c1_lake()
     if a.cut == 'C3':
         meta['lake'] = c3_lake()
+    if a.cut == 'C11':                     # the same lake as C1 (the bookend): petals landing on the moon's path
+        L = c1_lake(); g = np.random.default_rng(1130)
+        x0, x1, y0, y1 = L['patch']
+        L['rings'] = [[float(g.uniform(x0 + 4, x1 - 4)), float(g.uniform(y0 + 4, y1 - 4)), 200.0 + float(g.uniform(-1.0, 7.0)),
+                       float(g.uniform(0.012, 0.03))] for _ in range(60)]
+        meta['lake'] = L
     a.out.mkdir(parents=True, exist_ok=True)
     if a.cut == 'C3':
         write_spray(a.out, frames)

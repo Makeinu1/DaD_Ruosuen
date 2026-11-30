@@ -306,6 +306,24 @@ def build_world(look):
                 bm.inputs['Distance'].default_value = 2.0
                 nt.links.new(tc.outputs['Object'], nz.inputs['Vector']); nt.links.new(nz.outputs['Fac'], bm.inputs['Height'])
                 nt.links.new(bm.outputs['Normal'], b.inputs['Normal'])
+                if m is rock_slot and m is not rock and look.get('rock_rim', 0.0) > 0 and b.inputs['Emission Strength'].is_linked:
+                    # the moon catches only the lips of the opening: a rough lit edge along the top rim
+                    # (z ramp up to TOP_Z, broken up by the same noise so it reads as rock, not a line)
+                    lk = b.inputs['Emission Strength'].links[0]; src = lk.from_socket; nt.links.remove(lk)
+                    geo = nt.nodes.new('ShaderNodeNewGeometry'); sz = nt.nodes.new('ShaderNodeSeparateXYZ')
+                    nt.links.new(geo.outputs['Position'], sz.inputs[0])
+                    rh = look.get('rock_rim_h', 14.0)
+                    mr = nt.nodes.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHERSTEP'
+                    mr.inputs['From Min'].default_value = w.TOP_Z - rh; mr.inputs['From Max'].default_value = w.TOP_Z
+                    nt.links.new(sz.outputs['Z'], mr.inputs['Value'])
+                    nm = nt.nodes.new('ShaderNodeMapRange'); nm.inputs['From Min'].default_value = 0.35; nm.inputs['From Max'].default_value = 0.65
+                    nt.links.new(nz.outputs['Fac'], nm.inputs['Value'])
+                    m1 = nt.nodes.new('ShaderNodeMath'); m1.operation = 'MULTIPLY'
+                    nt.links.new(mr.outputs['Result'], m1.inputs[0]); nt.links.new(nm.outputs['Result'], m1.inputs[1])
+                    m2 = nt.nodes.new('ShaderNodeMath'); m2.operation = 'MULTIPLY_ADD'
+                    m2.inputs[1].default_value = look['rock_rim']
+                    nt.links.new(m1.outputs[0], m2.inputs[0]); nt.links.new(src, m2.inputs[2])
+                    nt.links.new(m2.outputs[0], b.inputs['Emission Strength'])
     else:
         slab_with_hole('Canopy_Rim190', w.RIM_Z, 1.0, rock)
         slab_with_hole('Canopy_Top230', w.TOP_Z, w.TOP_NARROW, rock)
