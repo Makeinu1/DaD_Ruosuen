@@ -109,7 +109,9 @@ class Petals:
         keep = (fz > 0.05) & (fz < 400.0) & (np.abs(D @ r_) < fz * 18.0 / lens * 1.1 + 0.2) & (np.abs(D @ u_) < fz * 10.2 / lens * 1.1 + 0.2)
         i = i[keep]
         size, alpha = self.pm.pixel_floor(S.size[i] * self.lk['petal_size'], fz[keep], lens, self.res, self.lk['petal_floor_px'])
-        args = (S.pos[i], S.nrm[i], S.tan[i], size, self.pm.whale_lit(S.pos[i], PATH.pos(t), g))
+        from petals_v16 import ring_shell, RING
+        lit = self.pm.whale_lit(S.pos[i], PATH.pos(t), g) + ring_shell(S.pos[i], t)[0] * RING['glint'] * g
+        args = (S.pos[i], S.nrm[i], S.tan[i], size, lit)
         fg = self.pm.fruit_glow(S.t_rel[i], t)
         self.ob = (self.pm.build_petals('Petals', *args, alpha=alpha, fglow=fg) if self.ob is None
                    else self.pm.update_petals(self.ob, *args, alpha=alpha, fglow=fg))
@@ -142,6 +144,8 @@ def main(argv):
     wv.setup_eevee(a.samples, a.res)
     wv.build(lk)
     add_glare(sc, lk['glare'])
+    import lens_drop_v16
+    drop = lens_drop_v16.LensDrop(sc)
     whale = Whale(lk)
     petals = None if a.no_petals else Petals(lk)
     if petals is not None:
@@ -193,6 +197,7 @@ def main(argv):
                 cd.dof.focus_distance = fd
             else:
                 cd.dof.use_dof = False
+            drop.update(t, name, sc.render.resolution_x, sc.render.resolution_y)
             sc.render.filepath = str(od / f'{k:04d}.png')
             t1 = time.time()
             bpy.ops.render.render(write_still=True)

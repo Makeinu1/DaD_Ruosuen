@@ -37,6 +37,9 @@ PATH = vr.PATH
 UP = np.array([0.0, 0.0, 1.0])
 SNOW_T0 = 95.0
 CLIMB_T = (134.0, 157.0)    # path times of the climb through the slot
+RING = dict(t=103.16, speed=11.0, width=1.8, life=4.5, push=2.2, glint=2.4, dz=5.0)
+# S8 (author's addition): one tail stroke (the pulse at 103.16) sends a ring wave out through the snow - the
+# petals it passes are pushed out a little and catch the light (ring_shell; petal_mesh glint)
 WATER_Z = 0.02              # world_v16.build_water: the lake's surface
 FALL_T = 140.0              # C: the snow that stays is up in the cave's air from here (none of S1-S10 sees there)
 FALL_BOX = (-75.0, 15.0, -115.0, -30.0, 3.0, 70.0)     # over the shore and the lake (S11, S12)
@@ -79,6 +82,18 @@ def _smooth(u):
 def wv_terrain(x, y):
     import world_v16 as wv
     return wv.terrain_z(x, y)
+
+
+def ring_shell(X, t):
+    """(weight 0..1 on the ring wave's shell, horizontal unit vector out from its centre) for points X"""
+    a = t - RING['t']
+    if a <= 0 or a > RING['life']:
+        return np.zeros(len(X)), np.zeros((len(X), 3))
+    P, F, _, _ = PATH.frame(RING['t']); c = P - F * 12.0                 # from the flukes
+    D = X - c[None]; dh = np.hypot(D[:, 0], D[:, 1])
+    w = np.exp(-((dh - RING['speed'] * a) / RING['width']) ** 2) * np.exp(-(D[:, 2] / RING['dz']) ** 2) * (1.0 - a / RING['life']) ** 2
+    out = np.column_stack([D[:, 0], D[:, 1], np.zeros(len(X))]) / np.maximum(dh, 1e-3)[:, None]
+    return w, out
 
 
 def ring_events(sim):
@@ -237,6 +252,10 @@ class PetalSim:
             on = np.clip((t - self.c_tb[ii, jj] - d0) / d1, 0.0, 1.0)
             h = np.maximum(X[inn, 2] - self.c_gz[ii, jj], 0.0)
             u[inn, 2] += a['bloom_lift'] * live * self.c_den[ii, jj] * on * np.exp(-h / a['bloom_lift_h'])
+        # the ring wave (S8): its shell pushes the petals out as it passes
+        rw, ro = ring_shell(X, t)
+        if rw.any():
+            u += ro * (rw * a['ring_push'] if 'ring_push' in a else rw * RING['push'])[:, None]
         # the body: push out of a sphere round the head-centre
         Pb = PATH.pos(t); Db = X - Pb[None]; db = np.linalg.norm(Db, axis=1)
         push = np.clip(1.0 - db / a['body_R'], 0.0, 1.0) ** 2 * 6.0
