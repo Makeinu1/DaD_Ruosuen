@@ -25,7 +25,7 @@ UP = np.array([0.0, 0.0, 1.0])
 FIELD = (22.0, 70.0, -62.0, -18.0)
 FLOWER_H = 0.09            # head height above the ground (Hero V5 S1: plant 0.11 m, flower centre ~0.07-0.09)
 RING_T = 104.5             # C8: the stroke that sends the ring wave (the call)
-RING_V = 7.0               # m/s: the wave front (~2.5 s to cross the 85 mm frame)
+RING_V = 4.5               # m/s: the wave front (stays in the 85 mm frame for ~3 s)
 TUNNEL_T0 = 138.0          # the exit climb: the snow keeps the whale's way open from here
 SNOW_T0 = 95.0             # the colony's snow fills the air
 
@@ -220,21 +220,47 @@ def tunnel(p, t, R0=6.5):
 
 
 def ring(p, t):
-    """C8: the wave from the one stroke at RING_T - a shell that grows from the tail at RING_V, pushing the petals
-    out and catching the whale's light on its front. A shell, not a flat disc: the camera sees the whale side-on,
-    so a disc in the tail's plane would show edge-on as a line; a shell reads as a widening circle from anywhere."""
+    """C8: the wave from the one stroke at RING_T - a shell that grows from the tail at RING_V and sweeps the petals
+    inside it out to its front (a snowplough: the front gets dense and catches the whale's light, the air behind
+    it clears), then the petals drift back as the wave dies. A shell, not a flat disc: the camera sees the whale
+    side-on, so a disc in the tail's plane would show edge-on as a line; a shell reads as a widening circle."""
     age = t - RING_T
     glint = np.zeros(len(p))
-    if age < 0 or age > 7 or len(p) == 0:
+    if age < 0 or age > 8 or len(p) == 0:
         return p, glint
     c, fw, l, u = vr.frame(RING_T)
     o = c - fw * 12.0
     d = p - o; rr = np.linalg.norm(d, axis=1) + 1e-6
     front = RING_V * age
-    push = 1.2 * smooth((front - rr) / 3.0) * np.exp(-rr / 40.0)
-    p = p + d / rr[:, None] * push[:, None]
-    glint = 3.0 * np.exp(-((rr - front) / 1.5) ** 2) * np.exp(-age / 3.0)
+    life = np.exp(-age / 3.0)
+    inside = rr < front
+    r2 = rr.copy()
+    r2[inside] = front * (rr[inside] / front) ** 0.12          # swept into the front (most within ~1.5 m of it)
+    r2 = rr + (r2 - rr) * life                                  # and drifting back as the wave dies
+    p = o + d / rr[:, None] * r2[:, None]
+    glint = 3.0 * np.exp(-((r2 - front) / 1.2) ** 2) * life
     return p, glint
+
+
+def ring_sparks(t, view=None, n=2200):
+    """C8: the petals the wave carries on its front - a ring around the tail in the plane facing the camera (view:
+    the camera's forward axis; a ring seen face-on reads at once, a shell would fill in as a disc). Seeded with
+    fixed directions, so each spark rides the front outward and fades with the wave."""
+    age = t - RING_T
+    if age < 0.1 or age > 6 or view is None:
+        return np.zeros((0, 3)), np.zeros(0), np.zeros(0)
+    c, fw, l, u = vr.frame(RING_T)
+    o = c - fw * 12.0
+    vf = np.asarray(view, float); vf = vf / np.linalg.norm(vf)
+    e1 = np.cross(vf, (0.0, 0.0, 1.0)); e1 /= np.linalg.norm(e1); e2 = np.cross(e1, vf)
+    ids = np.arange(n)
+    ph = 2 * np.pi * hsh(ids, 32)
+    dirs = np.cos(ph)[:, None] * e1[None] + np.sin(ph)[:, None] * e2[None]
+    r = RING_V * age * (0.94 + 0.08 * hsh(ids, 33)) - 0.8 * hsh(ids, 34) ** 2
+    p = o + dirs * r[:, None] + vf[None] * (6.0 * (hsh(ids, 35) - 0.5))[:, None]
+    life = smooth(age / 0.35) * np.exp(-age / 2.0)
+    glint = 3.0 * life * (0.6 + 0.8 * hsh(ids, 36))
+    return p, glint, ids.astype(np.float64)
 
 
 def whale_lit(p, t, glow_I):
