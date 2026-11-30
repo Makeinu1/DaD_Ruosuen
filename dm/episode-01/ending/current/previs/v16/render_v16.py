@@ -1,0 +1,188 @@
+"""v16 shot renderer (200-point plan, stages 5-7): one scene for the whole film, every cut from v16_cuts.
+
+What is in the scene and where it comes from (one source each - no per-cut patches):
+  world     world_v16.build            terrain, boulders, wall, canopy + slot, lake, sky + moon, air + beam dust
+  whale     the hero glb (v21), posed by whale_rig_v16.SpineRig on the one route, whale_look_v16 material;
+            its glow follows the film (dark until the moon touches it, path t 60.5), the gold wave runs head ->
+            tail after each stroke while it glows, its core light lights the world
+  petals    petals_v16.PetalSim (one air, the whale's wake), real petal shapes at their real size
+  flowers   the FL-01 Crowd V3 colony (render_cut.FlowerField: closed / opening / open / partial / spent from
+            the same bloom and release times the petals use)
+  camera    v16_cuts (position, aim, lens); focus on the whale
+
+  blender -b --factory-startup --python render_v16.py -- --out <dir> --cuts S5,S8 [--res 1280] [--samples 32]
+          [--fps 24] [--every 1] [--frames 0:48] [--no-petals] [--no-flowers] [--set k=v ...]
+  -> <out>/<cut>/####.png  (frame index at --fps inside the cut)
+"""
+import bpy, sys, math, argparse, json, time
+from pathlib import Path
+import numpy as np
+from mathutils import Matrix, Vector
+
+HERE = Path(__file__).resolve().parent
+PROD = HERE.parent.parent / 'production-v15'
+for p_ in (HERE, PROD / 'blender', PROD / 'bridge'):
+    sys.path.insert(0, str(p_))
+import v16_cuts as vc                 # noqa: E402
+import world_v16 as wv                # noqa: E402
+import whale_look_v16 as wl           # noqa: E402
+from whale_rig_v16 import SpineRig    # noqa: E402
+from lookdev_whale_v16 import add_glare, GLB, unit, UP   # noqa: E402
+import v15_fx as fx                   # noqa: E402
+
+PATH = vc.vr.PATH
+CONTACT = 60.5
+PULSES = fx.stroke_pulses(55.0, 162.0)
+
+LOOK = dict(
+    core_light=2.0e4, petal_size=0.035, fstop=0.0, glare=0.6,
+    flower_model='crowd_v3', flower_lod=2, flower_near_d=12.0, flower_near_lod=1, flower_scale=0.1, flower_emit=0.12,
+    gold_w=2.6, gold_dur=1.8,
+)
+CUT_LOOK = {          # per cut: depth of field (the lens and the subject distance decide it)
+    'S6': dict(fstop=2.8), 'S7': dict(fstop=2.0), 'S8': dict(fstop=2.8), 'S10': dict(fstop=4.0),
+}
+
+
+def glow_at(t):
+    g = float(vc.smooth((t - CONTACT) / 4.0))
+    if t > 150.0:
+        g *= 1.0 - float(vc.smooth((t - 154.0) / 4.0))
+    return g
+
+
+def gold_at(x, t, lk):
+    """the gold wave: after each stroke's pulse a band runs from the head (x 11) to the flukes (x -12)"""
+    h = np.zeros_like(x)
+    for tp in PULSES[(PULSES <= t) & (PULSES > t - lk['gold_dur'])]:
+        u = (t - tp) / lk['gold_dur']
+        xw = 11.0 - 23.0 * u
+        h = np.maximum(h, np.exp(-((x - xw) / lk['gold_w']) ** 2) * math.sin(math.pi * u) ** 0.5)
+    return h
+
+
+class Whale:
+    def __init__(self, lk):
+        bpy.ops.import_scene.gltf(filepath=str(GLB))
+        self.ob = [o for o in bpy.context.selected_objects if o.type == 'MESH'][0]; self.ob.matrix_world = Matrix.Identity(4)
+        self.me = self.ob.data; self.rest = wl.bake_rest_attrs(self.me)
+        for m in self.me.materials:
+            b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+            if 'Eye' in m.name:
+                b.inputs['Emission Strength'].default_value = 0.0
+            else:
+                wl.build_material(m, lk)
+        self.rig = SpineRig(PATH, self.rest['V'])
+        ld = bpy.data.lights.new('WhaleCore', 'POINT'); ld.color = (1.0, 0.88, 0.74); ld.shadow_soft_size = 4.0
+        self.light = bpy.data.objects.new('WhaleCore', ld); bpy.context.scene.collection.objects.link(self.light)
+        self.lk = lk
+
+    def update(self, t):
+        if t is None or t > 158.0:
+            self.ob.hide_render = True; self.light.data.energy = 0.0; return 0.0
+        self.ob.hide_render = False
+        W = self.rig.pose(t, amp=1.0); self.me.vertices.foreach_set('co', W.ravel())
+        g = glow_at(t)
+        wl.set_glow(self.me, g, gold_at(self.rest['V'][:, 0], t, self.lk) * g)
+        self.me.update()
+        p, fw, lf, upv = PATH.frame(t)
+        self.light.location = Vector(tuple(p - 3.0 * upv)); self.light.data.energy = self.lk['core_light'] * g
+        return g
+
+
+class Petals:
+    def __init__(self, lk):
+        from petals_v16 import PetalSim
+        import petal_mesh_v16 as pm
+        self.pm = pm; self.sim = PetalSim(); self.ob = None; self.lk = lk
+
+    def update(self, t, cam_p, cam_f, lens, g):
+        if t is None or t < 80.0:
+            if self.ob is not None:
+                self.ob.hide_render = True
+            return
+        self.sim.advance_to(t, log=True)
+        S = self.sim; i = np.nonzero(S.alive)[0]
+        D = S.pos[i] - cam_p; fz = D @ cam_f; r_ = unit(np.cross(cam_f, UP)); u_ = np.cross(r_, cam_f)
+        keep = (fz > 0.05) & (fz < 400.0) & (np.abs(D @ r_) < fz * 18.0 / lens * 1.1 + 0.2) & (np.abs(D @ u_) < fz * 10.2 / lens * 1.1 + 0.2)
+        i = i[keep]
+        args = (S.pos[i], S.nrm[i], S.tan[i], S.size[i] * self.lk['petal_size'], self.pm.whale_lit(S.pos[i], PATH.pos(t), g))
+        self.ob = self.pm.build_petals('Petals', *args) if self.ob is None else self.pm.update_petals(self.ob, *args)
+        self.ob.hide_render = False
+
+
+class Flowers:
+    """the colony through render_cut.FlowerField (Crowd V3 variants by state), from a small cache made here"""
+    def __init__(self, lk, out, cam_p):
+        import render_cut as rc
+        P, tb, det, _ = fx.field()
+        cache = out / '_flower_cache'; cache.mkdir(parents=True, exist_ok=True)
+        np.savez(cache / 'flowers.npz', p=P, tb=tb, det=det)
+        (cache / 'cut.json').write_text(json.dumps({'frames': [{'cam': {'pos': list(map(float, cam_p))}}]}), encoding='utf-8')
+        self.ff = rc.FlowerField(dict(lk), cache)
+
+    def update(self, t):
+        self.ff.update({'tau': -1e9 if t is None else t})
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(); ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--cuts', required=True); ap.add_argument('--res', type=int, default=1280)
+    ap.add_argument('--samples', type=int, default=32); ap.add_argument('--fps', type=int, default=24)
+    ap.add_argument('--every', type=int, default=1); ap.add_argument('--frames', default='')
+    ap.add_argument('--no-petals', action='store_true'); ap.add_argument('--no-flowers', action='store_true')
+    ap.add_argument('--set', nargs='*', default=[])
+    a = ap.parse_args(argv)
+    lk = dict(LOOK)
+    for kv in a.set:
+        k, v = kv.split('=')
+        try:
+            lk[k] = json.loads(v)
+        except ValueError:
+            lk[k] = v
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene; t_build = time.time()
+    wv.setup_eevee(a.samples, a.res)
+    wv.build(lk)
+    add_glare(sc, lk['glare'])
+    whale = Whale(lk)
+    petals = None if a.no_petals else Petals(lk)
+    cd = bpy.data.cameras.new('Cam'); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36.0; cd.clip_start = 0.02; cd.clip_end = 5000
+    cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
+    flowers = None
+    print(f'built in {time.time() - t_build:.0f}s', flush=True)
+    cuts = [c for c in vc.CUTS if c in a.cuts.split(',')]
+    cuts.sort(key=lambda c: vc.CUTS[c][0])
+    for name in cuts:
+        s0, s1, t0, beat, camf = vc.CUTS[name]
+        clk = dict(lk); clk.update(CUT_LOOK.get(name, {}))
+        od = a.out / name; od.mkdir(parents=True, exist_ok=True)
+        n = int(round((s1 - s0) * a.fps)); ks = list(range(0, n, a.every))
+        if a.frames:
+            f0, f1 = (int(x) for x in a.frames.split(':')); ks = [k for k in ks if f0 <= k < f1]
+        for k in ks:
+            ft = k / a.fps; t = (t0 + ft) if t0 is not None else None
+            c, f, lens = camf(t if t is not None else ft); c = np.asarray(c, float); f = unit(f)
+            r = unit(np.cross(f, UP)); u = np.cross(r, f)
+            cam.matrix_world = Matrix(((r[0], u[0], -f[0], c[0]), (r[1], u[1], -f[1], c[1]), (r[2], u[2], -f[2], c[2]), (0, 0, 0, 1)))
+            cd.lens = lens
+            g = whale.update(t)
+            if flowers is None and not a.no_flowers:
+                flowers = Flowers(lk, a.out, c)
+            if flowers is not None:
+                flowers.update(t)
+            if petals is not None:
+                petals.update(t, c, f, lens, g)
+            if clk.get('fstop', 0) > 0 and t is not None and t < 158.0:
+                cd.dof.use_dof = True; cd.dof.aperture_fstop = clk['fstop']
+                cd.dof.focus_distance = float(np.linalg.norm(PATH.pos(t) - c))
+            else:
+                cd.dof.use_dof = False
+            sc.render.filepath = str(od / f'{k:04d}.png')
+            t1 = time.time()
+            bpy.ops.render.render(write_still=True)
+            print(f'{name} {k} t={t} {time.time() - t1:.1f}s', flush=True)
+
+
+if __name__ == '__main__':
+    main(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
