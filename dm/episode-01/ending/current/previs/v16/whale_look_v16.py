@@ -208,7 +208,7 @@ class _G:
 
 def build_material(mat, look=None, eyering=False):
     """Rewire a whale skin material (the glb's: Principled + basecolor tex + normal map) to the v16 look."""
-    lk = dict(LOOK_V16); lk.update(look or {})
+    lk = dict(LOOK_V16); lk.update({k: tuple(v) if isinstance(v, list) else v for k, v in (look or {}).items()})
     g = _G(mat.node_tree); L = g.L
     b = next(n for n in g.N if n.type == 'BSDF_PRINCIPLED')
     tex = next((n for n in g.N if n.type == 'TEX_IMAGE' and n.image and 'basecolor' in n.image.name.lower()), None)

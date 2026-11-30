@@ -44,7 +44,7 @@ LOOK_W = dict(
     moon_strength=6.0, moon_color=(0.70, 0.80, 1.0),
     vol_density=0.0005, vol_aniso=0.55, air_color=(0.6, 0.74, 1.0),
     rock=(0.030, 0.032, 0.036), rock2=(0.055, 0.056, 0.058), soil=(0.009, 0.0085, 0.008), moss=(0.006, 0.010, 0.008),
-    stone=(0.026, 0.027, 0.029), bounce=2500.0, crack=(0.004, 0.004, 0.005), beam_haze=0.0010,
+    stone=(0.026, 0.027, 0.029), bounce=2500.0, crack=(0.004, 0.004, 0.005), beam_haze=0.0010, air_streak=0.75, air_streak_scale=0.11,
     carpet=(0.006, 0.016, 0.009), carpet_bud=(0.30, 0.27, 0.24), carpet_petal=(0.70, 0.66, 0.58),
     sky_low=(0.010, 0.016, 0.040), sky_high=(0.004, 0.007, 0.020), moon_emit=14.0, moon_r=10.2, halo=1.2,
 )
@@ -475,6 +475,31 @@ def build_sky(lk):
     C = MOON_P + d * 8.0; me.vertices.foreach_set('co', (Vh - C).ravel().astype(np.float32)); ob.location = Vector(tuple(C))
 
 
+def _beam_streaks(N, L, lk):
+    """density factor (mean ~1) for the cave's air: dust in streaks that run along the moon's direction, so the
+    beam breaks into shafts (gate C1: the column was a flat, even wedge of blue with ruled edges). A noise of the
+    position projected on the plane across the beam: constant along it, varying across it."""
+    amp = lk.get('air_streak', 0.0)
+    if amp <= 0:
+        return None
+    d = np.asarray(w.MOON_DIR, float)
+    tc = N.new('ShaderNodeTexCoord')
+    dot = N.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'
+    L.new(tc.outputs['Object'], dot.inputs[0]); dot.inputs[1].default_value = tuple(d)
+    sc_ = N.new('ShaderNodeVectorMath'); sc_.operation = 'SCALE'; sc_.inputs[0].default_value = tuple(d)
+    L.new(dot.outputs['Value'], sc_.inputs['Scale'])
+    pp = N.new('ShaderNodeVectorMath'); pp.operation = 'SUBTRACT'
+    L.new(tc.outputs['Object'], pp.inputs[0]); L.new(sc_.outputs[0], pp.inputs[1])
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = lk.get('air_streak_scale', 0.11)
+    nz.inputs['Detail'].default_value = 4.0; nz.inputs['Roughness'].default_value = 0.6
+    L.new(pp.outputs[0], nz.inputs['Vector'])
+    mr = N.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHSTEP'
+    mr.inputs['From Min'].default_value = 0.30; mr.inputs['From Max'].default_value = 0.70
+    mr.inputs['To Min'].default_value = 1.0 - amp; mr.inputs['To Max'].default_value = 1.0 + amp
+    L.new(nz.outputs['Fac'], mr.inputs['Value'])
+    return mr.outputs['Result']
+
+
 def build_air(lk):
     sc = bpy.context.scene
     wo = bpy.data.worlds.new('CaveNightV16'); sc.world = wo
@@ -489,6 +514,10 @@ def build_air(lk):
     vol.inputs['Density'].default_value = lk['vol_density']; vol.inputs['Anisotropy'].default_value = lk['vol_aniso']
     vol.inputs['Color'].default_value = (*lk['air_color'], 1)
     L.new(vol.outputs['Volume'], out.inputs['Volume'])
+    st = _beam_streaks(N, L, lk)
+    if st is not None:
+        dmu = N.new('ShaderNodeMath'); dmu.operation = 'MULTIPLY'; dmu.inputs[1].default_value = lk['vol_density']
+        L.new(st, dmu.inputs[0]); L.new(dmu.outputs[0], vol.inputs['Density'])
     e = WALL_R + 5; z0, z1 = -1.0, w.TOP_Z - 1.0
     V = [(-e, -e, z0), (e, -e, z0), (e, e, z0), (-e, e, z0), (-e, -e, z1), (e, -e, z1), (e, e, z1), (-e, e, z1)]
     F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
@@ -514,7 +543,12 @@ def build_air(lk):
         fo.inputs['From Min'].default_value = r1; fo.inputs['From Max'].default_value = r0
         L2.new(ln.outputs['Value'], fo.inputs['Value'])
         dm = N2.new('ShaderNodeMath'); dm.operation = 'MULTIPLY'; dm.inputs[1].default_value = lk['beam_haze']
-        L2.new(fo.outputs['Result'], dm.inputs[0]); L2.new(dm.outputs[0], vs.inputs['Density'])
+        L2.new(fo.outputs['Result'], dm.inputs[0])
+        st2 = _beam_streaks(N2, L2, lk)
+        if st2 is not None:
+            dm2 = N2.new('ShaderNodeMath'); dm2.operation = 'MULTIPLY'; L2.new(dm.outputs[0], dm2.inputs[0])
+            L2.new(st2, dm2.inputs[1]); dm = dm2
+        L2.new(dm.outputs[0], vs.inputs['Density'])
         e2 = WALL_R + 5
         x0, x1, y0, y1, za, zb = lk.get('beam_haze_box', (-e2, e2, -e2, e2, 0.0, 188.0))
         V = [(x0, y0, za), (x1, y0, za), (x1, y1, za), (x0, y1, za), (x0, y0, zb), (x1, y0, zb), (x1, y1, zb), (x0, y1, zb)]

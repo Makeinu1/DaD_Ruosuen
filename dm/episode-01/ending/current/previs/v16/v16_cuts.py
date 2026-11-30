@@ -273,10 +273,10 @@ def cam_s7(t):
     a2 = max(0.0, tf - HERO_REL0 - HERO_HANG); s = smooth(a2 / 2.2)
     wd = unit(whale_pt(tf) - pp)
     back = from_yp(math.atan2(wd[1], wd[0]) + math.radians(9), math.asin(float(wd[2])) - math.radians(5))
-    off = unit(unit(side) * (1 - s) - back * s) * (float(np.linalg.norm(side)) * (1 - s) + 0.85 * s)
+    off = unit(unit(side) * (1 - s) - back * s) * (float(np.linalg.norm(side)) * (1 - s) + 0.42 * s)   # render 16-s7d: at 0.85 m the petal was a speck
     p = pp + off
     look = unit(unit(pp - p) * (1 - 0.3 * s) + unit(whale_pt(tf) - p) * 0.3 * s)
-    return p, look, 50.0 - 10.0 * s
+    return p, look, 50.0 - 6.0 * s
 
 
 S7_HOLD = 92.6          # the camera stops following the petal; it climbs on out of the frame
