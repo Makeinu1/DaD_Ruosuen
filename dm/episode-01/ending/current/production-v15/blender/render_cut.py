@@ -622,8 +622,15 @@ class Whale:
         # hero glb -> previs local frame: x forward (head +x), z up, y side (the body is mirror
         # symmetric, so the side sign does not change the shape; checked against BODY_V bounds)
         print('hero bounds', self.V0.min(0).round(2), self.V0.max(0).round(2), 'previs', w.BODY_V.min(0).round(2), w.BODY_V.max(0).round(2))
-        self.path = w.WhalePath()
-        if 'stroke_phase0' in meta:          # same retime as the previs (else the tail stroke is out of phase)
+        if meta.get('route') == 'v15':        # v15 script: the one continuous route (previs/v15-script/v15_route.py)
+            sys.path.insert(0, str(HERE.parent.parent / 'previs' / 'v15-script'))
+            import v15_route
+            self.path = v15_route.PATH
+        else:
+            self.path = w.WhalePath()
+        if meta.get('route') == 'v15':
+            pass
+        elif 'stroke_phase0' in meta:          # same retime as the previs (else the tail stroke is out of phase)
             self.path.retime(phase0=meta['stroke_phase0'], fast_tau=meta.get('fast_stroke_tau'))
         else:
             print('  [warn] cut.json has no stroke_phase0: re-export the cut (tail stroke will not match the previs)')
@@ -795,6 +802,9 @@ class Whale:
 
     def update(self, fr):
         wh = fr['whale']; tau = fr['tau']
+        self.ob.hide_render = bool(wh.get('hide', 0))      # v15 C11: no whale
+        if wh.get('hide', 0):
+            return
         V = w.deform(self.V0, tau, self.path, amp=wh['amp'])
         frame = (np.array(wh['p']), np.array(wh['fwd']), np.array(wh['left']), np.array(wh['up']))
         Wv = w.world_vertices(V, frame)
