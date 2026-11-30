@@ -256,10 +256,14 @@ def ring_sparks(t, view=None, n=2200):
     ids = np.arange(n)
     ph = 2 * np.pi * hsh(ids, 32)
     dirs = np.cos(ph)[:, None] * e1[None] + np.sin(ph)[:, None] * e2[None]
-    r = RING_V * age * (0.94 + 0.08 * hsh(ids, 33)) - 0.8 * hsh(ids, 34) ** 2
+    # not a drawn circle: the front wobbles (water, not a compass), is thicker where the fluke pushed (toward
+    # the whale's back), and trails a thin wake of slower petals behind it
+    wob = 1.0 + 0.05 * np.sin(2 * ph + 1.3 + 0.6 * age) + 0.025 * np.sin(3 * ph + 4.1 - 0.5 * age)
+    push = 0.5 + 0.5 * np.cos(ph - np.arctan2(np.dot(u, e2), np.dot(u, e1)))
+    r = RING_V * age * wob * (0.95 + 0.06 * hsh(ids, 33)) - (0.6 + 2.2 * push) * hsh(ids, 34) ** 2
     p = o + dirs * r[:, None] + vf[None] * (6.0 * (hsh(ids, 35) - 0.5))[:, None]
     life = smooth(age / 0.35) * np.exp(-age / 2.0)
-    glint = 3.0 * life * (0.6 + 0.8 * hsh(ids, 36))
+    glint = 3.0 * life * (0.3 + 1.1 * hsh(ids, 36) ** 2) * (0.6 + 0.4 * push)
     return p, glint, ids.astype(np.float64)
 
 
