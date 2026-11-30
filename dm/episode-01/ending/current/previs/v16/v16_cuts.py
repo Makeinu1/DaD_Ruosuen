@@ -38,7 +38,9 @@ def smooth(u):
 
 
 def gz(x, y):
-    return max(float(w.ground_z_v15(x, y)), 0.0)
+    """the v16 ground (world_v16.terrain_z: the film's one terrain), never below the water"""
+    import world_v16 as wv
+    return max(float(wv.terrain_z(x, y)), 0.0)
 
 
 def ground(x, y, h):
