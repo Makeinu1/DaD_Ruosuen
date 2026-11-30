@@ -35,9 +35,10 @@ except ImportError:          # the bake is plain numpy and can be checked outsid
 
 LOOK_V16 = dict(
     core=(1.0, 0.80, 0.58),        # warm white (linear; reads as a warm cream after the view transform)
-    core_emit=1.6,                 # emission strength of the core at full glow, facing
+    core_emit=1.4,                 # emission strength of the core at full glow, facing
     core_grazing=0.06,             # share of the core left at grazing angles
-    core_pow=2.4,
+    core_pow=3.2,
+    core_mottle=0.3, mottle_scale=0.35,   # share of the core that varies over the skin, noise scale (per m)
     core_x=0.5, core_span=(2.0, 10.0), core_ends=0.30,   # body x of the light's centre, fall-off, share left at the ends
     core_tex=0.5,                  # how much the albedo strokes shade the light (0 none .. 1 all; render 16-r5: at 0.9
                                    # the painted throat grooves lit as stripes from below)
@@ -49,7 +50,7 @@ LOOK_V16 = dict(
     thin_emit=1.0,
     edge_emit=0.45,                # render 16-r3: 2.4 drew the fins as neon outlines
     mark=(1.0, 0.58, 0.62),        # pale sakura in the marks (linear)
-    back_dim=0.55, back_z=(0.4, 2.6),   # the back's share of the core taken away, over this rest height (m)
+    back_dim=0.75, back_z=(0.4, 2.6),   # the back's share of the core taken away, over this rest height (m)
     dot_k=0.55,                    # the lateral dots' share of the mark light (at 1 they read as stitching)
     mark_emit=3.0,
     gold=(1.0, 0.52, 0.12),        # the wave (linear)
@@ -250,6 +251,12 @@ def build_material(mat, look=None, eyering=False):
     # bottom inside its glow (render 16-s8c: an even cream all over read as a white plastic toy)
     back = g.math('SUBTRACT', 1.0, g.math('MULTIPLY', g.smooth(rz, lk['back_z'][0], lk['back_z'][1]), lk['back_dim']))
     core_f = g.math('MULTIPLY', core_f, back)
+    # the light is uneven inside a living body: soft mottling, fixed to the skin (rest position)
+    if lk['core_mottle'] > 0:
+        nz = g.node('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = lk['mottle_scale']
+        nz.inputs['Detail'].default_value = 3.0; L.new(rest, nz.inputs['Vector'])
+        mt = g.madd(g.smooth(nz.outputs['Fac'], 0.3, 0.7), 2.0 * lk['core_mottle'], 1.0 - lk['core_mottle'])
+        core_f = g.math('MULTIPLY', core_f, mt)
     core_col = g.mix_rgb(g.math('MULTIPLY', hue, lk['gold_core']), lk['core'], lk['gold'])
     core = g.scale_col(core_col, g.math('MULTIPLY', core_f, lk['core_emit']))
     # the silhouette: light scattered through the thin outer skin -> a sakura rim round the thick body
