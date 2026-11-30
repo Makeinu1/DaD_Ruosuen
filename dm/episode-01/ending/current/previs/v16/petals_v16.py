@@ -55,6 +55,10 @@ AIR = dict(
     fall=0.42,                  # m/s, a petal's still-air fall speed
     relax=0.35,                 # s, how fast a petal takes the air's speed
     flutter=0.45,               # m/s
+    bloom_lift=1.1,             # m/s: the air over the colony rises once the light has opened it (render 16-r6: with the
+                                # cave's lift alone the released petals stayed within 2 m of the ground)
+    bloom_lift_h=12.0,          # m above the ground over which that rise fades
+    bloom_lift_delay=(4.0, 3.0),  # s after the bloom before it starts, s to come in
 )
 
 
@@ -117,6 +121,17 @@ class PetalSim:
         self.alive = self.t_rel <= self.t
         import world_v16 as wv
         self.ground = wv.terrain_z                                     # the v16 ground the flowers stand on
+        # the colony on a 2 m grid: how dense, when it bloomed (median), the ground height - for the bloom lift
+        Pc, tbc = P[ok], tb[ok]
+        self.cg = 2.0; self.cx0 = Pc[:, 0].min() - 4; self.cy0 = Pc[:, 1].min() - 4
+        nx = int((Pc[:, 0].max() + 4 - self.cx0) / self.cg) + 1; ny = int((Pc[:, 1].max() + 4 - self.cy0) / self.cg) + 1
+        ix = ((Pc[:, 0] - self.cx0) / self.cg).astype(int); iy = ((Pc[:, 1] - self.cy0) / self.cg).astype(int)
+        cnt = np.zeros((nx, ny)); np.add.at(cnt, (ix, iy), 1.0)
+        tsum = np.zeros((nx, ny)); np.add.at(tsum, (ix, iy), tbc)
+        self.c_tb = np.where(cnt > 0, tsum / np.maximum(cnt, 1), np.inf)
+        self.c_den = np.clip(cnt / (self.cg ** 2 / 0.24 ** 2 * 0.5), 0.0, 1.0)
+        gx = self.cx0 + (np.arange(nx) + 0.5) * self.cg; gy = self.cy0 + (np.arange(ny) + 0.5) * self.cg
+        GX, GY = np.meshgrid(gx, gy, indexing='ij'); self.c_gz = wv.terrain_z(GX, GY)
         # the wake: path samples behind the whale (positions, velocities) at fixed lags
         self.lags = np.arange(0.0, self.air['wake_span'], 0.5)
 
@@ -144,6 +159,15 @@ class PetalSim:
         below = np.clip(-D[..., 2] / 3.0, 0.0, 1.0)
         up = (np.exp(-dxy2 / a['uplift_R'] ** 2) * below * np.exp(-self.lags / a['uplift_T'])[None]).max(1)
         u[:, 2] += a['uplift'] * up
+        # the colony's rise: over ground the light has opened, the air goes up (fading with height)
+        ix = ((X[:, 0] - self.cx0) / self.cg).astype(int); iy = ((X[:, 1] - self.cy0) / self.cg).astype(int)
+        inn = (ix >= 0) & (iy >= 0) & (ix < self.c_tb.shape[0]) & (iy < self.c_tb.shape[1])
+        if inn.any():
+            ii, jj = ix[inn], iy[inn]
+            d0, d1 = a['bloom_lift_delay']
+            on = np.clip((t - self.c_tb[ii, jj] - d0) / d1, 0.0, 1.0)
+            h = np.maximum(X[inn, 2] - self.c_gz[ii, jj], 0.0)
+            u[inn, 2] += a['bloom_lift'] * self.c_den[ii, jj] * on * np.exp(-h / a['bloom_lift_h'])
         # the body: push out of a sphere round the head-centre
         Pb = PATH.pos(t); Db = X - Pb[None]; db = np.linalg.norm(Db, axis=1)
         push = np.clip(1.0 - db / a['body_R'], 0.0, 1.0) ** 2 * 6.0

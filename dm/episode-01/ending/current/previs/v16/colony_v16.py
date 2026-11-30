@@ -22,10 +22,11 @@ import v14_world as w        # noqa: E402
 
 SHORE = (46.0, 100.0, -40.0, 45.0)     # x0, x1, y0, y1: the strip is the land in this box near the shore
 SHORE_W = 16.0                         # m: the colony keeps within this distance of the waterline
+# spacing 0.17 (denser than the field's 0.24): the shore's petals make the key shot's blizzard
 _C = None
 
 
-def _shore_strip(spacing=0.24):
+def _shore_strip(spacing=0.17):
     g = np.random.default_rng(1607)
     x0, x1, y0, y1 = SHORE
     xs = np.arange(x0, x1, spacing); ys = np.arange(y0, y1, spacing)
