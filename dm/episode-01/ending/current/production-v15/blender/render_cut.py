@@ -1851,7 +1851,10 @@ def main(argv):
         to_whale_matte()
     out = a.out / (f'control_{a.control}' if a.control else 'beauty'); out.mkdir(parents=True, exist_ok=True)
     ks = sorted(frames)
-    if a.frames:
+    if a.frames and ',' in a.frames:                  # a list of frames (spot checks)
+        want = {int(x) for x in a.frames.split(',')}
+        ks = [k for k in ks if k in want]
+    elif a.frames:
         f0, f1 = (int(x) for x in a.frames.split(':'))
         ks = [k for k in ks if f0 <= k < f1]
     ks = ks[::a.step]
