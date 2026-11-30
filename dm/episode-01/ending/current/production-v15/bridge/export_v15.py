@@ -119,8 +119,8 @@ FX = {
 # base: how bright a petal is on its own (the petals borrow the whale's light: near it bright, far from it dim)
     'C6': dict(flowers=70.0, A=True, base=0.25),
     'C7': dict(flowers=14.0, A=True, base=0.25),
-    'C8': dict(A=True, rho=0.10, dmax=170.0, near=(0.15, 30.0), ring=True, base=0.025),
-    'C9': dict(rho=0.10, dmax=90.0, near=(0.12, 25.0), tunnel=True, base=0.025),
+    'C8': dict(A=True, rho=0.10, dmax=170.0, near=(0.15, 30.0), ring=True, base=0.025, near_b=0.3),
+    'C9': dict(rho=0.10, dmax=90.0, near=(0.12, 25.0), tunnel=True, base=0.025, near_b=0.2),
     'C10': dict(rho=0.03, dmax=380.0, tunnel=True, base=0.05),
     'C11': dict(rho=0.08, dmax=70.0, near=(0.15, 20.0), falling=True, base=0.15),
 }
@@ -176,6 +176,8 @@ def write_petals(out, cut, frames, step):
         if cfg.get('ring'):
             p, g = fx.ring(p, t); glint += g
         bright = cfg['base'] * (0.7 + 0.6 * fx.hsh(ids, 12)) + fx.whale_lit(p, t, I) + 1.6 * glint + fx.beam_lit(p)
+        if cfg.get('near_b'):                          # the near petals catch the air's glow (they read as petals, not dust)
+            bright += cfg['near_b'] * np.exp(-np.linalg.norm(p - np.array(cam['pos']), axis=1) / 15.0)
         nmax = max(nmax, len(p))
         np.savez_compressed(pd / f"f_{fr['k']:04d}.npz", p=p.astype(np.float32), spin=spin.astype(np.float32),
                             bright=bright.astype(np.float32), fruit=(fruit * (fx.hsh(ids, 13) < 0.25)).astype(np.float32),
