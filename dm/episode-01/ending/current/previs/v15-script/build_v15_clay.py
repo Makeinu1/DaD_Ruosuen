@@ -118,13 +118,13 @@ class Layer:
         s = np.broadcast_to(np.asarray(s, float), (n,))[:, None]
         rng = np.random.default_rng(n); a = rng.uniform(0, np.pi, n)[:, None]
         ex = np.cos(a) * cam_r + np.sin(a) * cam_u; ey = -np.sin(a) * cam_r + np.cos(a) * cam_u
-        hx = 0.5 * s * ex; hy = 0.32 * s * ey               # petal-ish oval proportions
-        V = np.stack([P - hx - hy, P + hx - hy, P + hx + hy, P - hx + hy], 1).reshape(-1, 3)
-        self.me.vertices.add(n * 4); self.me.vertices.foreach_set('co', V.ravel())
-        self.me.loops.add(n * 4); self.me.loops.foreach_set('vertex_index', np.arange(n * 4, dtype=np.int32))
-        self.me.polygons.add(n); self.me.polygons.foreach_set('loop_start', np.arange(0, n * 4, 4, dtype=np.int32))
+        K = 8; th = np.linspace(0, 2 * np.pi, K, endpoint=False)    # petal-ish oval (8-gon)
+        V = np.stack([P + 0.5 * s * (math.cos(t) * ex) + 0.32 * s * (math.sin(t) * ey) for t in th], 1).reshape(-1, 3)
+        self.me.vertices.add(n * K); self.me.vertices.foreach_set('co', V.ravel())
+        self.me.loops.add(n * K); self.me.loops.foreach_set('vertex_index', np.arange(n * K, dtype=np.int32))
+        self.me.polygons.add(n); self.me.polygons.foreach_set('loop_start', np.arange(0, n * K, K, dtype=np.int32))
         try:
-            self.me.polygons.foreach_set('loop_total', np.full(n, 4, np.int32))
+            self.me.polygons.foreach_set('loop_total', np.full(n, K, np.int32))
         except Exception:
             pass
         self.me.update(calc_edges=True)
@@ -154,6 +154,37 @@ def field_points(seed=3, n=1600):
     ok = w.is_land(x, y) & (w.shore_y(x) - y > 2.0)
     x, y = x[ok][:n], y[ok][:n]
     return np.column_stack([x, y, w.ground_z(x, y)])
+
+
+_FLOWER = []
+
+
+def build_flower(fl, k):
+    """one clay flower (5 outer sepals, 5 inner white petals, a centre); 'mid' = one inner petal let go"""
+    for o in _FLOWER:
+        bpy.data.objects.remove(o, do_unlink=True)
+    _FLOWER.clear()
+    if fl is None:
+        return
+    def blob(name, p, sx, sy, sz, yaw, tilt, mat):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=1.0, location=tuple(p))
+        o = bpy.context.active_object; o.name = name; o.scale = (sx, sy, sz)
+        o.rotation_euler = (0.0, -tilt, yaw); o.data.materials.append(mat); _FLOWER.append(o)
+    sep = clay('Sepal', 0.45); pet = clay('Petal', 0.92, emit=0.15); cen = clay('Centre', 0.6)
+    for i in range(5):
+        t = 2 * math.pi * i / 5
+        blob('sep%d' % i, fl + 0.032 * np.array([math.cos(t), math.sin(t), -0.004]), 0.034, 0.013, 0.004, t, 0.25, sep)
+    for i in range(5):
+        t = 2 * math.pi * (i + 0.5) / 5
+        p = fl + 0.022 * np.array([math.cos(t), math.sin(t), 0.004])
+        if k == 'mid' and i == 0:
+            p = fl + np.array([0.0, 0.0, 0.06]) + 0.02 * np.array([math.cos(t), math.sin(t), 0])
+        if k == 'out':
+            continue
+        blob('pet%d' % i, p, 0.024, 0.012, 0.003, t, 0.45, pet)
+    blob('centre', fl + np.array([0, 0, 0.004]), 0.008, 0.008, 0.006, 0, 0, cen)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.003, depth=0.4, location=tuple(fl - np.array([0, 0, 0.2])))
+    o = bpy.context.active_object; o.data.materials.append(sep); _FLOWER.append(o)
 
 
 # ------------------------------------------------------------------ the script
@@ -197,7 +228,7 @@ def shots():
                       drop=(k == 'out')))
     # C5: low at the water's edge, 24 mm, 22 deg up, north: it stops stroking, glides into the beam and lights up
     c5 = np.array([-12.0, -70.0, gz(-12, -70) + 0.5]); f5 = pitch_dir((0, 1, 0), 22)
-    for k, x, gl in (('in', 34, 0.0), ('mid', 4, 0.45), ('out', -8, 1.0)):
+    for k, x, gl in (('in', 20, 0.0), ('mid', 4, 0.45), ('out', -8, 1.0)):
         S.append(dict(cut='C5', key=k, t={'in': 20.5, 'mid': 24, 'out': 27.5}[k], cam=c5, f=f5, lens=24, moon=True,
                       whale=dict(p=(x, -24, 12), fwd=(-1, 0, 0.05), glow=gl)))
     # C6: in the flower field (east bank), 0.3 m up, 24 mm: its light sweeps the ground right->left, the flowers open
@@ -293,22 +324,17 @@ def main(argv):
             petals.set([], 0.1, r, u); nearp.set([], 0.1, r, u); ring.set([], 0.1, r, u)
         # flowers (C6 field, C7 one flower)
         if 'field' in s:
-            side = (fp - c) @ r
-            op = side > s['field']
-            heads.set(fp[op] + [0, 0, 0.45], 0.5, r, u); buds.set(fp[~op] + [0, 0, 0.25], 0.25, r, u)
+            q = fp[np.linalg.norm(fp - c, axis=1) > 4.0]
+            op = (q - c) @ r > s['field']
+            heads.set(q[op] + [0, 0, 0.42], 0.18, r, u); buds.set(q[~op] + [0, 0, 0.22], 0.07, r, u)
         elif 'flower' in s:
-            fl, k = s['flower']; g = np.random.default_rng(9)
-            ang = np.linspace(0, 2 * np.pi, 5, endpoint=False)
-            P = [fl + 0.045 * np.array([math.cos(t), math.sin(t), 0.0]) for t in ang]
-            P += [fl + 0.07 * np.array([math.cos(t + 0.6), math.sin(t + 0.6), -0.01]) for t in ang]
-            if k == 'mid':
-                P = P[1:] + [fl + np.array([0.0, 0.0, 0.07])]
-            if k == 'out':
-                P = P[5:] + list(near(c, f, 260, 21, 0.12, 2.5, 0.5) + np.array([0, 0, 0.0]))
-            heads.set(np.array(P), 0.06 if k != 'out' else np.r_[[0.06] * 5, [0.05] * 260], r, u)
-            buds.set([fl - [0, 0, 0.03]], 0.03, r, u)
+            fl, k = s['flower']
+            build_flower(fl, k)
+            heads.set(near(c, f, 220, 21, 0.45, 3.0, 0.5) if k == 'out' else [], 0.035, r, u); buds.set([], 0.1, r, u)
         else:
             heads.set([], 0.1, r, u); buds.set([], 0.1, r, u)
+        if 'flower' not in s:
+            build_flower(None, None)
         # moon disc
         if moon is not None:
             bpy.data.objects.remove(moon, do_unlink=True); moon = None
