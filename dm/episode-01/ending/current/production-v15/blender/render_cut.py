@@ -1618,6 +1618,7 @@ class Lake:
     meta['lake'] = {'light': [x, y, z], 'aim': [x, y, z], 'size': [w, h], 'patch': [x0, x1, y0, y1]}."""
     def __init__(self, look, meta):
         self.look = look; L = meta['lake']
+        self.rings = L.get('rings', [])
         m = bpy.data.materials.get('Water')
         self.mat = m
         if m is not None:                       # ripples: a moving noise bump (the glitter of the moon's path)
@@ -1675,7 +1676,8 @@ class Lake:
         s = dx * fh[0] + dy * fh[1]; lat = np.abs(dx * lh[0] + dy * lh[1])
         nose = 11.0; tail = -12.0
         depth = max(0.0, -p[2] - 1.2)                         # deeper: a weaker wake
-        A = self.look.get('lake_wake', 0.30) / (1.0 + depth)
+        contact = float(w.smooth((3.4 - p[2]) / 1.5))          # the body leaves the water (C3): its wake stays behind
+        A = self.look.get('lake_wake', 0.30) / (1.0 + depth) * contact
         xb = np.maximum(nose - s, 0.0)                          # distance behind the nose
         arm = 0.354 * xb + 2.0                                  # the Kelvin arms (start at the back's width)
         wid = 0.6 + 0.04 * xb
@@ -1685,9 +1687,79 @@ class Lake:
         # the swell over the back and the bow wave
         z += 1.4 * A * np.exp(-(lat / 2.6) ** 2) * np.exp(-((s - 1.0) / 9.0) ** 2)
         z += 0.9 * A * np.exp(-((lat) / 3.0) ** 2) * np.exp(-((s - nose) / 1.6) ** 2)
+        # rings from where the body broke the surface (meta lake.rings: x, y, t0, amp)
+        for rx, ry, t0, ra in self.rings:
+            age = fr['tau'] - t0
+            if age <= 0:
+                continue
+            r = np.hypot(self.X - rx, self.Y - ry); front = 2.6 * age
+            env = np.exp(-((r - front) / (1.2 + 0.25 * age)) ** 2) * np.exp(-age / 4.0) / (1.0 + 0.08 * r)
+            z += ra * env * np.cos(2 * np.pi * (r - front) / 1.6)
+            z += 0.6 * ra * np.exp(-(r / 3.0) ** 2) * np.exp(-((age - 0.3) / 0.5) ** 2)     # the swell as it breaks
         V = np.column_stack([self.X, self.Y, self.z0 + z])
         self.ob.data.vertices.foreach_set('co', V.ravel().astype(np.float32))
         self.ob.data.update()
+
+
+class Spray:
+    """v15 C3 (2026-11-30): the water the whale brings up as it surfaces - drops and sheets shed from the body at
+    the waterline, falling back; small camera-facing quads stretched along their motion over half a frame
+    (1/48 s), faintly self-lit (the cave's night) so they read against the dark lake. Per frame from the cache:
+    spray/f_####.npz (p, v)."""
+    def __init__(self, look, cache):
+        self.look = look; self.dir = cache / 'spray'
+        m = bpy.data.materials.new('Spray'); try_set(m, use_nodes=True)
+        try_set(m, surface_render_method='BLENDED', use_backface_culling=False)
+        nt = m.node_tree
+        for n in list(nt.nodes):
+            if n.type != 'OUTPUT_MATERIAL':
+                nt.nodes.remove(n)
+        em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (0.72, 0.84, 1.0, 1)
+        em.inputs['Strength'].default_value = look.get('spray_emit', 1.2)
+        tr = nt.nodes.new('ShaderNodeBsdfTransparent')
+        at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'pv_a'
+        mx = nt.nodes.new('ShaderNodeMixShader')
+        nt.links.new(at.outputs['Fac'], mx.inputs['Fac']); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2])
+        nt.links.new(mx.outputs[0], next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL').inputs['Surface'])
+        me = bpy.data.meshes.new('Spray'); self.ob = bpy.data.objects.new('Spray', me)
+        bpy.context.scene.collection.objects.link(self.ob); me.materials.append(m)
+
+    def update(self, fr):
+        f = self.dir / f"f_{fr['k']:04d}.npz"
+        me = self.ob.data
+        me.clear_geometry()
+        if not f.exists():
+            return
+        d = np.load(f); p = d['p'].astype(np.float64); v = d['v'].astype(np.float64); a = d['a'].astype(np.float64)
+        n = len(p)
+        if n == 0:
+            return
+        cam = fr['cam']; cp = np.array(cam['pos']); fwd = np.array(cam['f'])
+        to = p - cp; dist = np.linalg.norm(to, axis=1, keepdims=True); to /= dist
+        sz = np.maximum(d['s'].astype(np.float64)[:, None], dist * 0.0012)            # >= ~1 px at 960
+        st = v / 48.0                                                                  # half a frame of motion
+        st = st - to * np.sum(st * to, 1, keepdims=True)
+        L = np.linalg.norm(st, axis=1, keepdims=True)
+        ax = np.where(L > 1e-6, st / np.maximum(L, 1e-9), np.cross(to, np.array([0.0, 0.0, 1.0])))
+        ax /= np.maximum(np.linalg.norm(ax, axis=1, keepdims=True), 1e-9)
+        side = np.cross(to, ax); side /= np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 1e-9)
+        hl = 0.5 * np.maximum(L, sz); hw = 0.5 * sz
+        V = np.empty((n, 4, 3))
+        V[:, 0] = p - ax * hl - side * hw; V[:, 1] = p + ax * hl - side * hw
+        V[:, 2] = p + ax * hl + side * hw; V[:, 3] = p - ax * hl + side * hw
+        me.vertices.add(n * 4); me.vertices.foreach_set('co', V.ravel())
+        me.loops.add(n * 4); me.loops.foreach_set('vertex_index', np.arange(n * 4, dtype=np.int32))
+        me.polygons.add(n); me.polygons.foreach_set('loop_start', np.arange(0, n * 4, 4, dtype=np.int32))
+        try:
+            me.polygons.foreach_set('loop_total', np.full(n, 4, np.int32))
+        except Exception:
+            pass
+        me.update(calc_edges=True)
+        # thinner when stretched (the same water over a longer streak)
+        alpha = np.clip(a * (sz[:, 0] / np.maximum(2 * hl[:, 0], 1e-6)) ** 0.5, 0, 1)
+        at = me.attributes.get('pv_a') or me.attributes.new('pv_a', 'FLOAT', 'POINT')
+        at.data.foreach_set('value', np.repeat(alpha, 4).astype(np.float32))
+        me.update()
 
 
 class WhaleLight:
@@ -1926,6 +1998,7 @@ def main(argv):
         Ruins(look)
     hero = HeroFlower(look, meta, a.cache) if meta.get('hero_flower') else None
     lake = Lake(look, meta) if meta.get('lake') else None
+    spray = Spray(look, a.cache) if (a.cache / 'spray').exists() else None
     if look.get('petal_near_r', 0.0) > 0:
         pet.add_near(look)
     if look['fstop'] > 0:                          # focus on the whale: the near petals go soft
@@ -1968,6 +2041,8 @@ def main(argv):
         whale.update(fr); wl.update(fr)
         if lake is not None:
             lake.update(fr)
+        if spray is not None:
+            spray.update(fr)
         if look.get('beam_haze', 0.0) > 0:            # the dust settles as the whale's own light takes over
             hz = bpy.data.materials.get('BeamHaze')
             vs = next(n for n in hz.node_tree.nodes if n.type == 'SCATTER' or n.bl_idname == 'ShaderNodeVolumeScatter')

@@ -285,6 +285,66 @@ def ring_sparks(t, view=None, n=2200):
     return p, glint, ids.astype(np.float64)
 
 
+# ------------------------------------------------------------------ C3: the water it brings up
+EMERGE = (34.5, 40.0)       # path times the body breaks the lake's surface (centre z ~ -4.4 .. +3.7)
+_SPRAY = None
+
+
+def _body_r(xb):
+    """half-thickness of the hero body along its axis (head +12 m): a fat spindle ~2.6 m"""
+    return 2.6 * np.sqrt(np.clip(1.0 - ((xb - 1.0) / 12.0) ** 2, 0.0, 1.0))
+
+
+def spray_seeds(n=160000):
+    """births of the shed water: a point on the body surface at a time it sits at the waterline (spray thrown
+    out and up) or has just come out of it (sheets running off the back); (p0, v0, tb, size)"""
+    global _SPRAY
+    if _SPRAY is not None:
+        return _SPRAY
+    ids = np.arange(n)
+    tb = EMERGE[0] + (EMERGE[1] - EMERGE[0]) * hsh(ids, 41)
+    xb = -10.0 + 21.0 * hsh(ids, 42); th = 2 * np.pi * hsh(ids, 43)
+    # vectorised over the birth times (frames of the path at each tb)
+    c = vr.PATH.pos(tb); c2 = vr.PATH.pos(tb + 0.05); vel = (c2 - c) / 0.05
+    fwd = vel / np.linalg.norm(vel, axis=1, keepdims=True)
+    lft = np.cross(UP, fwd); lft /= np.linalg.norm(lft, axis=1, keepdims=True); upv = np.cross(fwd, lft)
+    R = _body_r(xb)
+    nrm = lft * np.cos(th)[:, None] + upv * np.sin(th)[:, None]
+    P = c + fwd * xb[:, None] + nrm * R[:, None]
+    z = P[:, 2]
+    line = (z > -0.25) & (z < 0.35)                       # at the waterline: thrown out and up
+    sheet = (z >= 0.35) & (z < 1.6) & (np.sin(th) > 0.2)  # just out: running off the back and sides
+    keep = (line | sheet) & (R > 0.3)
+    k1, k2 = hsh(ids, 44), hsh(ids, 45)
+    V = np.where(line[:, None], vel * 0.5 + nrm * (0.8 + 2.2 * k1)[:, None] + UP * (1.2 + 3.2 * k2)[:, None],
+                 vel * 0.85 + nrm * (0.3 + 0.6 * k1)[:, None])
+    size = np.where(line, 0.025 + 0.05 * k2, 0.04 + 0.08 * k2)
+    _SPRAY = (P[keep], V[keep], tb[keep], size[keep])
+    return _SPRAY
+
+
+def spray_at(t):
+    P0, V0, tb, sz = spray_seeds()
+    a = t - tb
+    al = (a > 0) & (a < 3.0)
+    a = a[al]; p = P0[al] + V0[al] * a[:, None] + np.array([0, 0, -4.9])[None] * (a ** 2)[:, None]
+    v = V0[al] + np.array([0, 0, -9.81])[None] * a[:, None]
+    up = p[:, 2] > 0.0
+    fade = np.clip(1.0 - a / 2.5, 0, 1)[up] * 0.9
+    return p[up], v[up], sz[al][up], fade
+
+
+def emerge_rings():
+    """lake rings where the body broke the surface: (x, y, t0, amp)"""
+    out = []
+    for t in np.arange(EMERGE[0], EMERGE[1], 0.5):
+        c = vr.PATH.pos(t)
+        k = float(np.clip(1.0 - abs(c[2] + 0.5) / 4.5, 0, 1))
+        if k > 0.05:
+            out.append([float(c[0]), float(c[1]), float(t), 0.10 * k])
+    return out
+
+
 def whale_lit(p, t, glow_I):
     """how much the glowing whale lights each petal (0..)"""
     if glow_I <= 0 or len(p) == 0:

@@ -102,7 +102,7 @@ AZ_E = math.degrees(math.atan2(vr.EXIT[1], vr.EXIT[0]))
 C9 = vr.PATH.pos(147.0) + np.array([0, 0, -25.0]) + np.array([math.cos(math.radians(AZ_E)), math.sin(math.radians(AZ_E)), 0]) * 5.0
 CUTS = {
     'C1': (0.0, 5.0, 3.5, lambda t: (PC, F1, 24.0)),
-    'C3': (5.0, 20.0, 35.5, cam_c3),                       # C2 + C3: one take
+    'C3': (5.0, 20.0, 34.8, cam_c3),                       # C2 + C3: one take (from the head breaking the surface)
     'C4': (20.0, 25.0, 51.5, lambda t: (np.array([-48.0, -86.0, 40.0]), pdir(-70, -32), 24.0)),
     'C5': (25.0, 33.0, 58.0, cam_c5),
     'C6': (33.0, 39.0, 82.0, lambda t: (gcam(30, -56, 0.15), pdir(38, 10), 24.0)),   # among the flowers
@@ -238,6 +238,26 @@ def c1_lake():
     return {'light': light.tolist(), 'aim': aim.tolist(), 'size': [6.0, 24.0], 'patch': [-14.0, 34.0, -56.0, -28.0]}
 
 
+def c3_lake():
+    """C3 (C2's half): the moon's path behind the surfacing whale (its head reads against the glitter, not in the
+    moonlight - that first touches it in C5), and the rings where it broke the surface"""
+    w0 = vr.PATH.pos(36.5); ray = w0 - PC; ray[2] = 0.0; ray = unit(ray)
+    light = PC + ray * 250.0; light[2] = 12.0
+    aim = PC + ray * 60.0; aim[2] = 0.0
+    return {'light': light.tolist(), 'aim': aim.tolist(), 'size': [6.0, 24.0], 'patch': [-82.0, -40.0, -64.0, -24.0],
+            'rings': fx.emerge_rings()}
+
+
+def write_spray(out, frames):
+    sd = out / 'spray'; sd.mkdir(exist_ok=True); nmax = 0
+    for fr in frames:
+        p, v, s, a = fx.spray_at(fr['tau'])
+        nmax = max(nmax, len(p))
+        np.savez_compressed(sd / f"f_{fr['k']:04d}.npz", p=p.astype(np.float32), v=v.astype(np.float32),
+                            s=s.astype(np.float32), a=a.astype(np.float32))
+    print(f'  spray: up to {nmax} drops per frame')
+
+
 def whale_light(t, p, up):
     return (p - up * 3.0).tolist(), float(smooth((t - CONTACT - 1.0) / 3.0))
 
@@ -277,7 +297,11 @@ def main():
         meta['focus_p'] = HERO_HEAD.tolist()
     if a.cut == 'C1':
         meta['lake'] = c1_lake()
+    if a.cut == 'C3':
+        meta['lake'] = c3_lake()
     a.out.mkdir(parents=True, exist_ok=True)
+    if a.cut == 'C3':
+        write_spray(a.out, frames)
     if a.cut in FX and FX[a.cut].get('flowers'):
         write_flowers(a.out, a.cut, frames, FX[a.cut]['flowers'])
     if a.cut in FX and (FX[a.cut].get('A') or FX[a.cut].get('rho')):
