@@ -251,8 +251,8 @@ def shots():
     # of light at x ~ 0 falling from the fissure behind us, its pool a bright strip on the ground ahead-left):
     # it glides right -> left out of the dark into the sheet, is lit by the moon, and leaves it glowing by itself.
     c5 = ground_cam(-24, -104, 1.2)
-    for k, t, g in (('in', 59.0, 0.0), ('mid', 62.5, 0.25), ('out', 66.0, 1.0)):
-        add('C5', k, t, c5, pdir(-75, 14), 24, glow=g)
+    for k, t, a, g in (('in', 58.5, -80, 0.0), ('mid', 62.0, -72, 0.25), ('out', 65.5, -62, 1.0)):  # slow pan left, 2.6 deg/s
+        add('C5', k, t, c5, pdir(a, 14), 24, glow=g)
     # C6: in the flower field, 1.6 m up, 24 mm, 12 deg up, NE: it comes over us from behind-right ~9 m up and
     # glides away left; the flowers open where its light has passed (bloom_time), buds ahead of it.
     c6 = ground_cam(30, -56, 1.6)
