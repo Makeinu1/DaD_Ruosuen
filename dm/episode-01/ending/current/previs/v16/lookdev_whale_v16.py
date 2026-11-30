@@ -88,6 +88,7 @@ def main(argv):
     ap.add_argument('--t', type=float, default=104.0); ap.add_argument('--res', type=int, default=960)
     ap.add_argument('--samples', type=int, default=32); ap.add_argument('--set', nargs='*', default=[])
     ap.add_argument('--views', default='c8,close'); ap.add_argument('--petals', type=int, default=0)
+    ap.add_argument('--sim', action='store_true', help='petals from the v16 petal simulation')
     a = ap.parse_args(argv); a.out.mkdir(parents=True, exist_ok=True)
     look = {}
     for kv in a.set:
@@ -147,6 +148,11 @@ def main(argv):
     wo = bpy.data.objects.new('WhaleCore', wd_); sc.collection.objects.link(wo); wo.location = Vector(tuple(p - 4.5 * upv))
     if a.petals > 0:
         add_petals(sc, p, fw, a.petals, look)
+    sim_state = None
+    if a.sim:
+        from petals_v16 import PetalSim
+        sim = PetalSim().advance_to(a.t, log=True)
+        sim_state = sim
     cd = bpy.data.cameras.new('Cam'); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36.0; cd.clip_start = 0.1; cd.clip_end = 3000
     cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
     views = {}
@@ -154,13 +160,30 @@ def main(argv):
     c, f, lens = camf(a.t); views['c8'] = (np.asarray(c, float), f, lens)
     cc = p + 26.0 * unit(-0.55 * fw + 0.75 * lf - 0.35 * upv) ; views['close'] = (cc, p - cc, 35.0)
     states = {'moon': (0.0, None), 'glow': (1.0, None), 'gold': (1.0, 'wave')}
+    pet_ob = None
     for vn in a.views.split(','):
         c, f, lens = views[vn]; look_at(cam, c, f); cd.lens = lens
+        if sim_state is not None:
+            import petal_mesh_v16 as pm
+            S = sim_state; i = np.nonzero(S.alive)[0]
+            D = S.pos[i] - c; fz = D @ unit(f); r_ = unit(np.cross(unit(f), UP)); u_ = np.cross(r_, unit(f))
+            tx = 18.0 / lens * 1.1; ty = 10.2 / lens * 1.1
+            keep = (fz > 0.3) & (fz < 260.0) & (np.abs(D @ r_) < fz * tx + 0.5) & (np.abs(D @ u_) < fz * ty + 0.5)
+            i = i[keep]; print(vn, 'petals in view', len(i), flush=True)
+            sz = S.size[i] * look.get('petal_size', 0.18)
+            if pet_ob is None:
+                pet_ob = pm.build_petals('PetalsSim', S.pos[i], S.nrm[i], S.tan[i], sz, pm.whale_lit(S.pos[i], p, 1.0))
+            else:
+                pet_ob = pm.update_petals(pet_ob, S.pos[i], S.nrm[i], S.tan[i], sz, pm.whale_lit(S.pos[i], p, 1.0))
+            pet_i = i
         for sn, (gl, hue) in states.items():
             h = None
             if hue:
                 x = rest['V'][:, 0]; h = np.exp(-((x - 2.0) / 2.5) ** 2)
             wl.set_glow(me, gl, h); me.update()
+            if pet_ob is not None:
+                lit = pm.whale_lit(sim_state.pos[pet_i], p, gl)
+                pet_ob.data.attributes['pv_lit'].data.foreach_set('value', np.repeat(lit.astype(np.float32), 11)); pet_ob.data.update()
             wd_.energy = core_light * gl
             sc.render.filepath = str(a.out / f'ld_{vn}_{sn}.png')
             bpy.ops.render.render(write_still=True)

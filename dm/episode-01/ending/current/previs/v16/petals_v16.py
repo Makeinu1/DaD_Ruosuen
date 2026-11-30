@@ -1,0 +1,194 @@
+"""v16 petals (200-point plan, stage 5; root cause R2 "the petals are formulas, the snow is confetti").
+
+v15 moved every petal by its own closed-form drift + flutter, and filled the air with seeded cells that rose
+uniformly: an even confetti with no relation to the whale (only the C8 ring touched it). Here the petals are
+particles carried by one air: a slow cave wind, divergence-free turbulence, and the WHALE'S WAKE - the body
+drags the air after it and the stroke leaves it turning - so the snow gathers behind the whale as a veil, turns
+round its path, opens where it passes and closes after it (the tunnel to the moon is the same wake).
+
+Sources
+  A  the field's own petals: each flower (v15_fx.field) lets go of its five petals at its release times
+  B  the colony's snow: the ledges of the whole cave open as the light passes and let go along the whale's way
+     (from SNOW_T0), a little ahead of it, so the whale swims into snow that is already in the air
+
+Each petal: position, velocity (relaxes to the air + its own fall + flutter), a normal that tumbles.
+
+  sim = PetalSim(); sim.advance_to(104.0); P, N, alive = sim.pos, sim.nrm, sim.alive
+Deterministic (seeded); stepping is the only way to a time (a render process simulates from the start).
+"""
+import math
+import sys
+from pathlib import Path
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+for p_ in (HERE.parent / 'v15-script', HERE.parent / 'v14-director-rebuild', HERE.parent.parent / 'production-v15' / 'bridge'):
+    if str(p_) not in sys.path:
+        sys.path.insert(0, str(p_))
+import v15_route as vr      # noqa: E402
+import v15_fx as fx         # noqa: E402
+
+PATH = vr.PATH
+UP = np.array([0.0, 0.0, 1.0])
+SNOW_T0 = 95.0
+T_START = 80.0
+
+AIR = dict(
+    wind=(0.25, 0.55, 0.0),     # m/s, the cave's slow draught (NNE, towards the opening)
+    lift=0.30,                  # m/s, the warm air rising in the cave (B petals ride it; A start on the ground)
+    turb=0.9,                   # m/s, turbulence amplitude
+    turb_scales=(5.0, 9.0, 16.0, 28.0),
+    wake_drag=0.85,             # share of the whale's velocity given to the air right behind it
+    wake_R=10.0,                # m, wake radius
+    wake_T=4.5,                 # s, how long the wake keeps moving
+    uplift=2.6,                 # m/s, the air under the whale's way rises after it (it calls the petals up)
+    uplift_R=13.0,              # m, horizontal radius of that column
+    uplift_T=5.0,               # s
+    wake_span=9.0,              # s of path behind the whale that has a wake
+    swirl=26.0,                 # m^2/s, circulation round the wake axis
+    swirl_rc=5.0,               # m, vortex core
+    body_R=7.0,                 # m, the body pushes petals out of its way
+    fall=0.42,                  # m/s, a petal's still-air fall speed
+    relax=0.35,                 # s, how fast a petal takes the air's speed
+    flutter=0.45,               # m/s
+)
+
+
+def _unit(V):
+    return V / (np.linalg.norm(V, axis=-1, keepdims=True) + 1e-12)
+
+
+class Turbulence:
+    """curl of a sum of travelling sine modes: divergence-free, smooth, deterministic"""
+    def __init__(self, scales, amp, seed=3):
+        g = np.random.default_rng(seed)
+        K, E, PH, OM, A = [], [], [], [], []
+        for s in scales:
+            for _ in range(4):
+                k = _unit(g.normal(size=3)) * (2 * math.pi / s)
+                e = _unit(np.cross(k, _unit(g.normal(size=3))))
+                K.append(k); E.append(e); PH.append(g.uniform(0, 2 * math.pi)); OM.append(g.uniform(0.15, 0.5))
+                A.append(amp * (s / max(scales)) ** 0.35 / math.sqrt(len(scales) * 4) * 2.2)
+        self.K = np.array(K); self.E = np.array(E); self.PH = np.array(PH); self.OM = np.array(OM); self.A = np.array(A)
+        self.KxE = np.cross(self.K, self.E) / np.linalg.norm(self.K, axis=1, keepdims=True)
+
+    def __call__(self, X, t):
+        arg = X @ self.K.T + self.PH[None] + self.OM[None] * t          # (n, m)
+        return (np.cos(arg) * self.A[None]) @ self.KxE                    # (n, 3)
+
+
+class PetalSim:
+    def __init__(self, seed=16, field_keep=0.45, n_snow=70000, dt=1.0 / 24.0, air=None, t_start=T_START):
+        self.air = dict(AIR); self.air.update(air or {})
+        g = np.random.default_rng(seed); self.g = g
+        self.dt = dt; self.t = t_start
+        self.turb = Turbulence(self.air['turb_scales'], self.air['turb'])
+        # A: the field
+        P, tb, det, _ = fx.field()
+        ok = np.isfinite(tb)
+        fi, j = np.nonzero(ok[:, None] & (g.random(det.shape) < field_keep))
+        a = 2 * math.pi * (j + 0.5) / 5 + g.uniform(0, 2 * math.pi, len(fi))
+        A0 = P[fi] + np.column_stack([0.03 * np.cos(a), 0.03 * np.sin(a), np.full(len(fi), fx.FLOWER_H)])
+        At = det[fi, j]
+        # B: the colony's snow along the way: ledges round the route each let go a plume of petals as the
+        # light comes near (a little ahead of the whale), so the air fills in streams, not evenly
+        n_sites = n_snow // 160
+        ts = g.uniform(SNOW_T0 - 4.0, 158.0, n_sites)
+        rs = 5.0 + 36.0 * g.random(n_sites) ** 1.3
+        th = g.uniform(0, 2 * math.pi, n_sites)
+        S = PATH.pos(ts) + np.column_stack([rs * np.cos(th), rs * np.sin(th), g.normal(-4.0, 8.0, n_sites)])
+        S[:, 2] = np.maximum(S[:, 2], 1.0)
+        site = g.integers(0, n_sites, n_snow)
+        B0 = S[site] + g.normal(0, 1.2, (n_snow, 3))
+        Bt = ts[site] - (rs[site] / 6.0) - g.uniform(0.0, 2.5, n_snow)
+        self.p0 = np.vstack([A0, B0]); self.t_rel = np.concatenate([At, Bt])
+        self.src = np.concatenate([np.zeros(len(A0), np.int8), np.ones(len(B0), np.int8)])
+        n = len(self.p0); self.n = n
+        self.pos = self.p0.copy(); self.vel = np.zeros((n, 3))
+        self.vel[len(A0):, 2] = g.uniform(0.3, 1.2, len(B0))          # a plume leaves its ledge rising
+        self.nrm = _unit(g.normal(size=(n, 3))); self.tan = _unit(np.cross(self.nrm, _unit(g.normal(size=(n, 3)))))
+        self.spin_ax = _unit(g.normal(size=(n, 3))); self.spin = g.uniform(1.2, 4.5, n) * g.choice([-1, 1], n)
+        self.ph = g.uniform(0, 2 * math.pi, n); self.fl_f = g.uniform(0.8, 1.6, n)
+        self.size = g.uniform(0.75, 1.25, n)
+        self.alive = self.t_rel <= self.t
+        # the wake: path samples behind the whale (positions, velocities) at fixed lags
+        self.lags = np.arange(0.0, self.air['wake_span'], 0.5)
+
+    # ------------------------------------------------------------------ air
+    def air_vel(self, X, t, src):
+        a = self.air
+        u = np.broadcast_to(np.array(a['wind']), X.shape).copy()
+        u[:, 2] += a['lift'] * np.where(src == 1, 1.0, np.clip(X[:, 2] / 6.0, 0.0, 1.0))
+        u += self.turb(X, t)
+        # wake: drag along the whale's velocity + swirl round its path, from the path it left behind
+        taus = t - self.lags
+        Pw = PATH.pos(taus); Vw = PATH.vel(taus)                                   # (m,3)
+        D = X[:, None, :] - Pw[None]                                                # (n,m,3)
+        d2 = np.einsum('nmk,nmk->nm', D, D)
+        age_w = np.exp(-self.lags / a['wake_T'])[None]
+        wgt = np.exp(-d2 / a['wake_R'] ** 2) * age_w                               # (n,m)
+        norm_ = age_w.sum()
+        drag = (wgt @ Vw) * (a['wake_drag'] / norm_)
+        Vh = _unit(Vw)
+        sw = np.cross(Vh[None], D) / (d2 + a['swirl_rc'] ** 2)[..., None]          # (n,m,3)
+        swirl = (a['swirl'] / (2 * math.pi)) * np.einsum('nm,nmk->nk', age_w * np.exp(-d2 / (2.2 * a['wake_R']) ** 2), sw) / norm_ * 2.0
+        u += drag + swirl
+        # the column under its way rises after it
+        dxy2 = D[..., 0] ** 2 + D[..., 1] ** 2
+        below = np.clip(-D[..., 2] / 3.0, 0.0, 1.0)
+        up = (np.exp(-dxy2 / a['uplift_R'] ** 2) * below * np.exp(-self.lags / a['uplift_T'])[None]).max(1)
+        u[:, 2] += a['uplift'] * up
+        # the body: push out of a sphere round the head-centre
+        Pb = PATH.pos(t); Db = X - Pb[None]; db = np.linalg.norm(Db, axis=1)
+        push = np.clip(1.0 - db / a['body_R'], 0.0, 1.0) ** 2 * 6.0
+        u += Db / (db[:, None] + 1e-6) * push[:, None]
+        return u
+
+    # ------------------------------------------------------------------ step
+    def step(self):
+        a = self.air; dt = self.dt; t = self.t + dt
+        newly = (~self.alive) & (self.t_rel <= t)
+        self.alive |= newly
+        i = np.nonzero(self.alive)[0]
+        if len(i):
+            X = self.pos[i]
+            u = self.air_vel(X, t, self.src[i])
+            # flutter: a petal side-slips along its own tilt, back and forth
+            n_ = self.nrm[i]
+            tilt = n_ - n_[:, 2:3] * UP[None]
+            fl = tilt * (a['flutter'] * np.sin(self.ph[i] + t * 2.0 * self.fl_f[i]))[:, None]
+            target = u + fl - np.array([0.0, 0.0, a['fall']])[None]
+            k = 1.0 - math.exp(-dt / a['relax'])
+            self.vel[i] += (target - self.vel[i]) * k
+            self.pos[i] += self.vel[i] * dt
+            # ground: a petal that lands stays (the floor is ~flat at the scale of a petal)
+            gz = fx.mesh_z(self.pos[i, 0], self.pos[i, 1]) + 0.01
+            low = self.pos[i, 2] < gz
+            if low.any():
+                ii = i[low]; self.pos[ii, 2] = gz[low]; self.vel[ii] *= 0.0
+            # tumble: rotate normal and tangent about the spin axis (faster in faster air)
+            sp = self.spin[i] * (0.6 + 0.4 * np.clip(np.linalg.norm(self.vel[i], axis=1), 0, 3.0)) * dt
+            for arr in (self.nrm, self.tan):
+                v = arr[i]; ax = self.spin_ax[i]
+                c, s = np.cos(sp)[:, None], np.sin(sp)[:, None]
+                arr[i] = v * c + np.cross(ax, v) * s + ax * np.sum(ax * v, 1, keepdims=True) * (1 - c)
+        self.t = t
+
+    def advance_to(self, t, log=False):
+        k = 0
+        while self.t < t - 1e-9:
+            self.step(); k += 1
+            if log and k % 240 == 0:
+                print(f'  petals t={self.t:.1f} alive={int(self.alive.sum())}', flush=True)
+        return self
+
+
+if __name__ == '__main__':
+    import time
+    t0 = time.time(); sim = PetalSim()
+    print('petals', sim.n, 'field', int((sim.src == 0).sum()), 'snow', int((sim.src == 1).sum()))
+    for tt in (90.0, 98.0, 104.0):
+        sim.advance_to(tt)
+        W = PATH.pos(tt); d = np.linalg.norm(sim.pos[sim.alive] - W, axis=1)
+        print(f't {tt}: alive {int(sim.alive.sum())}, within 15/30/60 m of the whale: {(d < 15).sum()}/{(d < 30).sum()}/{(d < 60).sum()}  [{time.time() - t0:.0f}s]')
+    np.savez_compressed(HERE / '_petals_t104.npz', pos=sim.pos[sim.alive].astype(np.float32), src=sim.src[sim.alive])
