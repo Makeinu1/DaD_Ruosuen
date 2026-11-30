@@ -38,16 +38,16 @@ class LensDrop:
         fac = N.new('ShaderNodeMath'); fac.operation = 'MULTIPLY'
         L.new(fb.outputs['Image'], fac.inputs[0])
         L.new(fac.outputs[0], mx.inputs[0]); L.new(src, mx.inputs[6]); L.new(bl.outputs['Image'], mx.inputs[7])
-        # the rim: a thin ring of the drop's edge catching light, added
+        # the rim: a drop's edge bends the light away - a thin darker ring (render 16-mb: a bright rim read as a UI circle)
         rb = N.new('CompositorNodeBlur'); rb.inputs['Size'].default_value = (4.0, 4.0)
         L.new(rim.outputs['Mask'], rb.inputs['Image'])
         rd = N.new('ShaderNodeMath'); rd.operation = 'SUBTRACT'
         L.new(rb.outputs['Image'], rd.inputs[0]); L.new(fb.outputs['Image'], rd.inputs[1])
         rk = N.new('ShaderNodeMath'); rk.operation = 'MULTIPLY'; rk.use_clamp = True
         L.new(rd.outputs[0], rk.inputs[0])
-        add = N.new('ShaderNodeMix'); add.data_type = 'RGBA'; add.blend_type = 'ADD'
+        add = N.new('ShaderNodeMix'); add.data_type = 'RGBA'; add.blend_type = 'MULTIPLY'
         L.new(rk.outputs[0], add.inputs[0]); L.new(mx.outputs[2], add.inputs[6])
-        add.inputs[7].default_value = (0.55, 0.62, 0.75, 1.0)
+        add.inputs[7].default_value = (0.35, 0.37, 0.40, 1.0)
         L.new(add.outputs[2], out.inputs[0])
         self.n = dict(xf=xf, em=em, rim=rim, fac=fac, rk=rk)
         self.update(None, '', 1920, 1080)
@@ -64,4 +64,4 @@ class LensDrop:
         n['rim'].inputs['Position'].default_value = (px, py + 0.002); n['rim'].inputs['Size'].default_value = (w * 1.04, h * 1.04)
         n['xf'].inputs['X'].default_value = (px - 0.5) * rx; n['xf'].inputs['Y'].default_value = (py - 0.5) * ry
         n['fac'].inputs[1].default_value = 0.92 * k
-        n['rk'].inputs[1].default_value = 0.10 * k      # render 16-s3drop: at 0.35 a hard grey outline, like a UI ring
+        n['rk'].inputs[1].default_value = 0.6 * k
