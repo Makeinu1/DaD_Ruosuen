@@ -248,11 +248,11 @@ C8 = ground(60.0, -10.0, 1.2)
 _s8 = None
 
 
-@cut('S8', 56.5, 69.5, 98.0, 'beat 5: the glowing whale and the dancing snow')
+@cut('S8', 56.5, 69.5, 100.0, 'beat 5: the glowing whale and the dancing snow')
 def cam_s8(t):
     global _s8
     if _s8 is None:
-        _s8 = Follow(lambda tt: whale_pt(tt - 0.5, -3.0), 97.0, 112.0, w_yaw=1.6, w_pitch=1.8,
+        _s8 = Follow(lambda tt: whale_pt(tt - 0.5, -3.0), 99.0, 114.0, w_yaw=1.6, w_pitch=1.8,
                      max_rate=math.radians(6), pitch_max=math.radians(60), level_k=0.0, pos=lambda tt: C8)
     return C8, _s8.aim(t), 85.0
 

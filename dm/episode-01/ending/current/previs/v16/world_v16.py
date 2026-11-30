@@ -43,8 +43,8 @@ LOOK_W = dict(
     exposure=0.35, bg=(0.003, 0.005, 0.012),
     moon_strength=6.0, moon_color=(0.70, 0.80, 1.0),
     vol_density=0.0005, vol_aniso=0.55, air_color=(0.6, 0.74, 1.0),
-    rock=(0.030, 0.032, 0.036), rock2=(0.055, 0.056, 0.058), soil=(0.016, 0.015, 0.014), moss=(0.008, 0.013, 0.010),
-    stone=(0.042, 0.043, 0.045), crack=(0.004, 0.004, 0.005), beam_haze=0.0010,
+    rock=(0.030, 0.032, 0.036), rock2=(0.055, 0.056, 0.058), soil=(0.009, 0.0085, 0.008), moss=(0.006, 0.010, 0.008),
+    stone=(0.026, 0.027, 0.029), bounce=2500.0, crack=(0.004, 0.004, 0.005), beam_haze=0.0010,
     carpet=(0.006, 0.016, 0.009), carpet_bud=(0.30, 0.27, 0.24), carpet_petal=(0.70, 0.66, 0.58),
     sky_low=(0.010, 0.016, 0.040), sky_high=(0.004, 0.007, 0.020), moon_emit=14.0, moon_r=10.2, halo=1.2,
 )
@@ -519,6 +519,20 @@ def build_air(lk):
         x0, x1, y0, y1, za, zb = lk.get('beam_haze_box', (-e2, e2, -e2, e2, 0.0, 188.0))
         V = [(x0, y0, za), (x1, y0, za), (x1, y1, za), (x0, y1, za), (x0, y0, zb), (x1, y0, zb), (x1, y1, zb), (x0, y1, zb)]
         _mesh('BeamHaze', V, F, hz, smooth=False)
+    # the beam's bounce: the moonlit pool (lake + shore) lights the cave softly from below - EEVEE has no global
+    # bounce at this scale, so one large up-facing area light stands in for it (render gate C1: under the canopy
+    # the whale was black on black in S2 / S3, the "boss" passing over the party unreadable)
+    if lk.get('bounce', 0.0) > 0:
+        bd = bpy.data.lights.new('BeamBounce', 'AREA'); bd.shape = 'DISK'; bd.size = lk.get('bounce_size', 70.0)
+        bd.energy = lk['bounce']; bd.color = lk['moon_color']
+        try:
+            bd.use_shadow = True
+        except Exception:
+            pass
+        bo = bpy.data.objects.new('BeamBounce', bd); sc.collection.objects.link(bo)
+        px, py = lk.get('beam_axis_p', (-7.9, -86.1, 0.0))[:2]
+        bo.location = (px, py, float(terrain_z(px, py)) + 0.5)
+        bo.rotation_euler = (math.pi, 0.0, 0.0)                     # facing up
     ld = bpy.data.lights.new('Moon', 'SUN'); ld.energy = lk['moon_strength']; ld.color = lk['moon_color']
     ld.angle = math.radians(0.6)
     mo = bpy.data.objects.new('Moon', ld); sc.collection.objects.link(mo)
