@@ -122,7 +122,7 @@ FX = {
     'C8': dict(A=True, rho=0.10, dmax=170.0, ring=True, base=0.025, near_min=30.0),     # the near layer: NearSnow
     'C9': dict(rho=0.10, dmax=90.0, near=(0.12, 25.0), tunnel=True, tunnel_k=2.5, tunnel_n=28000, base=0.02, near_b=0.2),
     'C10': dict(rho=0.03, dmax=380.0, tunnel=True, tunnel_k=1.8, base=0.05),
-    'C11': dict(rho=0.08, dmax=160.0, falling=True, base=0.035),        # near layer: NearSnow; lit only in the beam
+    'C11': dict(rho=0.08, dmax=160.0, falling=True, base=0.012, moonlit=1.0),        # near layer: NearSnow; lit only in the beam
 }
 
 
@@ -190,7 +190,8 @@ def write_petals(out, cut, frames, step):
             glint[sp_] = 0.0
             if spark is not None and len(spark[0]):
                 glint[sp_] = np.interp(ids[sp_] - 2e9, spark[2], spark[1])
-        bright = cfg['base'] * (0.7 + 0.6 * fx.hsh(ids, 12)) + fx.whale_lit(p, t, I) + 1.6 * glint + fx.beam_lit(p)
+        beam = cfg['moonlit'] * w.moonlit(p) if cfg.get('moonlit') else fx.beam_lit(p)   # C11: only the real moonbeam
+        bright = cfg['base'] * (0.7 + 0.6 * fx.hsh(ids, 12)) + fx.whale_lit(p, t, I) + 1.6 * glint + beam
         if cfg.get('near_b'):                          # the near petals catch the air's glow (they read as petals, not dust)
             bright += cfg['near_b'] * np.exp(-np.linalg.norm(p - np.array(cam['pos']), axis=1) / 15.0)
         nmax = max(nmax, len(p))
