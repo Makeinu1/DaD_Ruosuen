@@ -312,11 +312,11 @@ def build_world(look):
                     lk = b.inputs['Emission Strength'].links[0]; src = lk.from_socket; nt.links.remove(lk)
                     geo = nt.nodes.new('ShaderNodeNewGeometry'); sz = nt.nodes.new('ShaderNodeSeparateXYZ')
                     nt.links.new(geo.outputs['Position'], sz.inputs[0])
-                    rh = look.get('rock_rim_h', 14.0)
+                    rh = look.get('rock_rim_h', 9.0)
                     mr = nt.nodes.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHERSTEP'
                     mr.inputs['From Min'].default_value = w.TOP_Z - rh; mr.inputs['From Max'].default_value = w.TOP_Z
                     nt.links.new(sz.outputs['Z'], mr.inputs['Value'])
-                    nm = nt.nodes.new('ShaderNodeMapRange'); nm.inputs['From Min'].default_value = 0.35; nm.inputs['From Max'].default_value = 0.65
+                    nm = nt.nodes.new('ShaderNodeMapRange'); nm.inputs['From Min'].default_value = 0.25; nm.inputs['From Max'].default_value = 0.75
                     nt.links.new(nz.outputs['Fac'], nm.inputs['Value'])
                     m1 = nt.nodes.new('ShaderNodeMath'); m1.operation = 'MULTIPLY'
                     nt.links.new(mr.outputs['Result'], m1.inputs[0]); nt.links.new(nm.outputs['Result'], m1.inputs[1])
@@ -1560,6 +1560,9 @@ class HeroFlower:
             sc.frame_set(int(look.get('hero_rest_f', 85)))
             self.piv = sorted([o for o in coll.objects if o.name.startswith('Petal_0') and 'Pivot' in o.name], key=lambda o: o.name)
             self.M0 = [o.matrix_world.copy() for o in self.piv]
+            for o in self.piv:                            # the render re-evaluates actions: the pivots are ours now
+                mb = o.matrix_basis.copy(); o.animation_data_clear(); o.matrix_basis = mb
+            self.B0 = [o.matrix_basis.copy() for o in self.piv]
             cp = Vector(meta['frames'][0]['cam']['pos']); hd = Vector(hf['head'])
             fw = (hd - cp); fw.z = 0; fw.normalize(); self.side = Vector((-fw.y, fw.x, 0.0))   # the camera's left/right
             self.fw = fw
@@ -1586,6 +1589,8 @@ class HeroFlower:
         rel = rel[-order:] + rel[:-order] if order else rel
         for i, o in enumerate(self.piv):
             a = t - rel[i]
+            o.matrix_basis = self.B0[i]
+            bpy.context.view_layer.update()
             if a <= 0:
                 continue
             M0 = o.matrix_world.copy()                  # where it sits on the swaying head this frame
@@ -2108,6 +2113,23 @@ def main(argv):
         Ruins(look)
     hero = HeroFlower(look, meta, a.cache) if meta.get('hero_flower') else None
     lake = Lake(look, meta) if meta.get('lake') else None
+    if look.get('whale_skyrim', 0.0) > 0:
+        # v15 item 14 (C4, from 40 m up): the dark whale reads by a faint cool rim along its back - the cave's
+        # night sky light from beyond it, not the moonbeam (that first touches it in C5); it lights only the whale
+        c0 = meta['frames'][0]['cam']; fh = Vector(c0['f']); fh.z = 0; fh.normalize()
+        dl = (-fh * 0.55 + Vector((0, 0, -0.85))).normalized()           # travels from beyond the whale toward us
+        ld = bpy.data.lights.new('WhaleSkyRim', 'SUN'); ld.energy = look['whale_skyrim']; ld.color = (0.62, 0.72, 1.0)
+        try_set(ld, angle=math.radians(12.0), diffuse_factor=0.6, specular_factor=1.6, volume_factor=0.0)
+        ob = bpy.data.objects.new('WhaleSkyRim', ld); bpy.context.scene.collection.objects.link(ob)
+        ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = (-dl).to_track_quat('Z', 'Y')
+        try:
+            coll = bpy.data.collections.new('WhaleSkyRimRecv')
+            for o_ in bpy.data.objects:
+                if o_.name.startswith('WH01'):
+                    coll.objects.link(o_)
+            ob.light_linking.receiver_collection = coll
+        except Exception as ex:
+            print('  [skip] whale sky rim linking:', ex)
     spray = Spray(look, a.cache) if (a.cache / 'spray').exists() else None
     if look.get('petal_near_r', 0.0) > 0:
         pet.add_near(look)
