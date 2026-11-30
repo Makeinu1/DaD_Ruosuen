@@ -217,7 +217,7 @@ def shots():
     c2 = wp + h2 * 42 + np.array([0, 0, max(gz(*(wp + h2 * 42)[:2]), 0.0) + 1.0])
     to_cam = unit([c2[0] - wp[0], c2[1] - wp[1], 0])
     for k, z, pit in (('in', -3.5, 25), ('mid', 1.5, 22), ('out', 4.0, 0)):
-        S.append(dict(cut='C2', key=k, t={'in': 5.5, 'mid': 7.5, 'out': 9.5}[k], cam=c2, f=look_dir(c2, wp + [0, 0, 4]), lens=50,
+        S.append(dict(cut='C2', key=k, t={'in': 5.5, 'mid': 7.5, 'out': 9.5}[k], cam=c2, f=look_dir(c2, wp + [0, 0, 7.5]), lens=35,
                       whale=dict(p=wp + [0, 0, z], fwd=to_cam * math.cos(math.radians(pit)) + UP * math.sin(math.radians(pit)))))
     # C3 (C3+C4 merged into one POV take, 18 mm, handheld): it comes at us three-quarter on and rising,
     # passes ~7 m overhead (drop on the lens), the operator turns round and finds it going away, banking left
@@ -228,7 +228,7 @@ def shots():
     def heading(v, pit):
         return unit(v) * math.cos(math.radians(pit)) + UP * math.sin(math.radians(pit))
     take = (  # key, t, camera azimuth (deg from f3) & pitch, whale pos, heading (yaw from d3, pitch), bank
-        ('in', 10.5, 0, 6, np.array([wp[0], wp[1], 4.6]) + h2 * 3.0, (-30, 5), -6),  # where C2 left it, same heading
+        ('in', 10.5, 0, 6, PC - h3 * 40 + UP * 1.2, (-30, 5), -6),  # cut on its first stroke: same heading, centred
         ('mid', 13.0, 0, 16, PC - h3 * 26 - rotz(h3, 90) * 4 + UP * 5.5, (6, 10), 4),  # curving back onto us
         ('over', 15.5, 0, 78, PC - h3 * 2 + UP * 8.0, (-5, 6), 0),
         ('out', 18.5, 172, 12, PC + h3 * 32 + rotz(h3, 90) * 7 + UP * 9.0, (32, 8), -35),
