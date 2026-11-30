@@ -258,18 +258,37 @@ def hero_petal(t):
 @cut('S7', 46.5, 56.5, 84.0, 'beat 4: bud, bloom, one petal flies')
 def cam_s7(t):
     # low at the flower, the whale off to the right: it opens in the whale's light (lit from the side); one petal
-    # lets go and climbs towards the whale - the camera follows it up and right, and the glowing whale comes into
-    # the frame (gate C1: from the whale's side, following the petal swung the camera round and lost it; from
-    # the far side the flower was a silhouette)
+    # lets go and hangs; as it climbs the camera swings round behind it, a little low and to one side, so it hangs
+    # against the far glowing whale with the whale's light coming through it (flower.md: white-gold by the light
+    # it lets through); then the camera stops and the petal climbs on, away towards the whale, and the focus goes
+    # to the whale (gate C1: from the whale's side, following the petal swung the camera round and lost it; from
+    # the far side the flower was a silhouette; render 16-s7c: following it from the side, it was a dark blur
+    # against empty dark)
     yaw = math.atan2(_hero_dir()[1], _hero_dir()[0])
     c0 = HERO_HEAD + from_yp(yaw - math.pi / 2, math.radians(10)) * 0.30
-    a2 = max(0.0, t - HERO_REL0 - HERO_HANG); s = smooth(a2 / 4.0)
-    pp = hero_petal(t)
-    p = c0 + (pp - hero_petal(HERO_REL0)) * 0.85 - _hero_dir() * (0.5 * s) - np.array([0.0, 0.0, 0.25 * s])
-    k = smooth((t - (HERO_REL0 + HERO_HANG + 1.2)) / 1.8)      # from the petal to the whale
-    look = pp * (1 - k) + whale_pt(t) * k
-    lens = 50.0 - 18.0 * k
-    return p, unit(look - p), lens
+    b0 = hero_petal(HERO_REL0)
+    side = c0 - b0
+    tf = min(float(t), S7_HOLD)
+    pp = hero_petal(tf)
+    a2 = max(0.0, tf - HERO_REL0 - HERO_HANG); s = smooth(a2 / 2.2)
+    wd = unit(whale_pt(tf) - pp)
+    back = from_yp(math.atan2(wd[1], wd[0]) + math.radians(9), math.asin(float(wd[2])) - math.radians(5))
+    off = unit(unit(side) * (1 - s) - back * s) * (float(np.linalg.norm(side)) * (1 - s) + 0.85 * s)
+    p = pp + off
+    look = unit(unit(pp - p) * (1 - 0.3 * s) + unit(whale_pt(tf) - p) * 0.3 * s)
+    return p, look, 50.0 - 10.0 * s
+
+
+S7_HOLD = 92.6          # the camera stops following the petal; it climbs on out of the frame
+S7_RACK = (92.9, 93.7)  # the focus goes from the petal to the whale
+
+
+def focus_s7(t, c):
+    """S7 focus distance: the flower, then the petal it follows, then (once it has stopped) the whale"""
+    fp = float(np.linalg.norm(hero_petal(t) - c)) if t > HERO_REL0 else float(np.linalg.norm(HERO_HEAD - c))
+    fw = float(np.linalg.norm(whale_pt(t) - c))
+    k = smooth((t - S7_RACK[0]) / (S7_RACK[1] - S7_RACK[0]))
+    return fp * (1 - k) + fw * k
 
 
 # S8 55-68 the key shot (author: 85 mm, a slow follow pan, 0.5 s behind): the call, the ring wave, the voice once

@@ -24,6 +24,7 @@ OPEN_F = (1, 45)        # asset frames: the opening
 OPEN_DUR = 3.2          # s the opening takes in the film
 TB = 84.6               # path time the whale's light opens it (its wave reaches (44, -47) at ~84.2-84.8)
 REL0, HANG = vc.HERO_REL0, vc.HERO_HANG   # the first petal lets go, s it hangs before it climbs (and the others go)
+HERO_KEY = 40.0         # W: the whale's light at the flying petal (_petal_light)
 
 
 def _smooth(u):
@@ -69,12 +70,50 @@ class Hero:
             b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if m.node_tree else None
             if b is not None and 'Fruit' not in m.name:
                 b.inputs['Emission Strength'].default_value = 0.0        # flower.md: only the fruit glows
+        self._petal_light(coll)
         sc.frame_set(OPEN_F[1])
         for o in self.piv:                     # the release is ours: drop the asset's petal actions
             mb = o.matrix_basis.copy(); o.animation_data_clear(); o.matrix_basis = mb
         self.B0 = [o.matrix_basis.copy() for o in self.piv]
         self.rel = [REL0] + [REL0 + HANG + 0.15 * i for i in range(4)]
         print(f'  hero flower: {len(coll.objects)} objects at {tuple(round(v, 2) for v in p)}', flush=True)
+
+    def _petal_light(self, coll):
+        """the flying petal against the far whale: a petal is thin, the whale's light comes through it (flower.md:
+        white-gold by the light it reflects or lets through). EEVEE's subsurface on the asset's petal materials is
+        too weak to show it, so the petal tissue gets a translucent layer, and the whale's light at the petal - the
+        whale is 40-60 m off, its own lights too far to carry - is a small light on the whale's side of the petal
+        (whale colour, reaching only a few metres)"""
+        mats = set()
+        for o in coll.objects:
+            q = o
+            while q is not None and not (q.name.startswith('Petal_0') and 'Pivot' in q.name):
+                q = q.parent
+            if q is not None and o.type == 'MESH':
+                mats |= {m for m in o.data.materials if m is not None and 'Fruit' not in m.name}
+        for m in mats:
+            nt = m.node_tree
+            b = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+            out = next((n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'), None)
+            if b is None or out is None:
+                continue
+            tr = nt.nodes.new('ShaderNodeBsdfTranslucent'); mx = nt.nodes.new('ShaderNodeMixShader')
+            bc = b.inputs['Base Color']
+            if bc.is_linked:
+                nt.links.new(bc.links[0].from_socket, tr.inputs['Color'])
+            else:
+                tr.inputs['Color'].default_value = bc.default_value
+            mx.inputs['Fac'].default_value = 0.45
+            nt.links.new(b.outputs[0], mx.inputs[1]); nt.links.new(tr.outputs[0], mx.inputs[2])
+            nt.links.new(mx.outputs[0], out.inputs['Surface'])
+        ld = bpy.data.lights.new('HeroWhaleLight', 'POINT')
+        ld.color = (1.0, 0.82, 0.74); ld.shadow_soft_size = 0.4; ld.energy = 0.0
+        try:
+            ld.use_custom_distance = True; ld.cutoff_distance = 3.0
+        except AttributeError:
+            pass
+        self.light = bpy.data.objects.new('HeroWhaleLight', ld); coll.objects.link(self.light)
+        print(f'  hero: translucent petal tissue on {len(mats)} materials', flush=True)
 
     def update(self, t):
         sc = bpy.context.scene
@@ -88,6 +127,9 @@ class Hero:
         lean = math.radians(2.5) * _smooth((t - REL0 + 0.5) / 1.5)
         ax = self.side
         self.root.rotation_euler = (ax.x * (sw + lean), ax.y * (sw + lean), self.rz)
+        pp = vc.hero_petal(t); wd = vc.whale_pt(t) - pp; wd = wd / np.linalg.norm(wd)
+        self.light.location = Vector(tuple(pp + wd * 1.8))
+        self.light.data.energy = HERO_KEY * _smooth((t - REL0) / 1.0)
         bpy.context.view_layer.update()
         for i, o in enumerate(self.piv):
             o.matrix_basis = self.B0[i]

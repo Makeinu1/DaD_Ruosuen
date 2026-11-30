@@ -179,9 +179,8 @@ def main(argv):
             if clk.get('fstop', 0) > 0 and t is not None and t < 158.0:
                 cd.dof.use_dof = True; cd.dof.aperture_fstop = clk['fstop']
                 fd_w = float(np.linalg.norm(PATH.pos(t) - c))
-                if clk.get('focus') == 'hero':      # S7: on the flower, then (as the camera rises with the petal) the whale
-                    rise = float(vc.smooth((t - 89.0) / 4.0))
-                    fd = (1 - rise) * float(np.linalg.norm(vc.HERO_HEAD - c)) + rise * fd_w
+                if clk.get('focus') == 'hero':      # S7: the flower, the petal it follows, then the whale
+                    fd = vc.focus_s7(t, c)
                 else:
                     fd = float(clk.get('focus') or fd_w)
                 cd.dof.focus_distance = fd
