@@ -1,0 +1,250 @@
+"""v15 flowers and petal snow (2026-11-30), closed-form in path time t, for export_v15.py.
+
+Everything is a function of the one whale route (previs/v15-script/v15_route.py) and of time, so every cut
+sees the same field and the same snow, and any frame can be computed alone.
+
+Flowers (the S1 colony on the east bank, x 22..70, y -62..-18): FL-01 Crowd V3 S1 plants on a jittered grid.
+  Each opens when the whale's light passes within 16 m (bloom_time), lets go of its five petals a few
+  seconds later, one after another (det), and stands spent.  state: 0 closed, 1 opening, 2 open,
+  3 partial (1-4 petals gone), 4 spent.
+Petals:
+  A  the field's own petals: they hang a moment above their flower, then the air lifts them and drifts
+     them north-north-east (towards C8), fluttering.
+  B  the snow of the whole colony in the air of the cave, from t 95: world-space cells, seeded per cell,
+     rising slowly; around the exit line the whale bores a tunnel that stays open, then slowly closes.
+     In C11 (after the whale is gone) the snow comes down.
+  The one stroke of C8 (t_ring) sends a ring wave out from the tail: the petals it passes are pushed out
+  and glint.
+"""
+import math
+import numpy as np
+import v14_world as w
+import v15_route as vr
+
+UP = np.array([0.0, 0.0, 1.0])
+FIELD = (22.0, 70.0, -62.0, -18.0)
+FLOWER_H = 0.09            # head height above the ground (Hero V5 S1: plant 0.11 m, flower centre ~0.07-0.09)
+RING_T = 104.5             # C8: the stroke that sends the ring wave (the call)
+TUNNEL_T0 = 138.0          # the exit climb: the snow keeps the whale's way open from here
+SNOW_T0 = 95.0             # the colony's snow fills the air
+
+
+def smooth(u):
+    u = np.clip(u, 0.0, 1.0); return u * u * (3 - 2 * u)
+
+
+def ismooth(u):
+    """integral of smoothstep from 0 to u (0 below, u-0.5 beyond 1)"""
+    u = np.asarray(u, float); v = np.clip(u, 0.0, 1.0)
+    return np.where(u > 1.0, u - 0.5, v ** 3 - 0.5 * v ** 4)
+
+
+def hsh(i, c):
+    """stable 0..1 per (id, channel)"""
+    return np.mod(np.sin(np.asarray(i, float) * 12.9898 + c * 78.233) * 43758.5453, 1.0)
+
+
+# ------------------------------------------------------------------ ground as render_cut builds it
+_GX = np.arange(-300, 301, 4.0); _GY = np.arange(-300, 241, 4.0)
+_GXX, _GYY = np.meshgrid(_GX, _GY, indexing='ij')
+_GZ = w.ground_z(_GXX, _GYY) - np.where(w.is_land(_GXX, _GYY), 0.0, 1.5)
+
+
+def mesh_z(x, y):
+    """bilinear on render_cut's 4 m ground grid (the flowers stand on the mesh, not on the smooth field)"""
+    fx = (np.asarray(x) - _GX[0]) / 4.0; fy = (np.asarray(y) - _GY[0]) / 4.0
+    i = np.clip(fx.astype(int), 0, len(_GX) - 2); j = np.clip(fy.astype(int), 0, len(_GY) - 2)
+    u = fx - i; v = fy - j
+    return (_GZ[i, j] * (1 - u) * (1 - v) + _GZ[i + 1, j] * u * (1 - v) + _GZ[i, j + 1] * (1 - u) * v
+            + _GZ[i + 1, j + 1] * u * v)
+
+
+# ------------------------------------------------------------------ flowers
+_FIELD = None
+
+
+def field(spacing=0.24):
+    """the colony: (p (N,3) ground point, tb (N,) bloom time, det (N,5) petal release times, idx)"""
+    global _FIELD
+    if _FIELD is not None:
+        return _FIELD
+    g = np.random.default_rng(1506)
+    x0, x1, y0, y1 = FIELD
+    xs = np.arange(x0, x1, spacing); ys = np.arange(y0, y1, spacing)
+    X, Y = np.meshgrid(xs, ys, indexing='ij'); X = X.ravel(); Y = Y.ravel()
+    X = X + g.uniform(-0.45, 0.45, X.size) * spacing; Y = Y + g.uniform(-0.45, 0.45, Y.size) * spacing
+    # patchy, as a colony on rock ledges is: thin out by a smooth noise, and keep off the shore line
+    nz = (np.sin(X * 0.21 + 1.3) * np.sin(Y * 0.17 + 0.4) + 0.6 * np.sin(X * 0.53 - Y * 0.41 + 2.0)) * 0.5
+    keep = (w.is_land(X, Y) & (w.shore_y(X) - Y > 2.0) & (g.random(X.size) < 0.55 + 0.45 * np.tanh(2.5 * (nz + 0.25))))
+    X, Y = X[keep], Y[keep]
+    P = np.column_stack([X, Y, mesh_z(X, Y) + 0.005])
+    tb = vr.bloom_time(P)
+    tb = tb + g.uniform(0.0, 0.6, len(tb))
+    u = g.random(len(P))
+    det = tb[:, None] + 5.5 + 3.0 * u[:, None] + 0.35 * np.arange(5)[None, :] + g.uniform(0, 0.25, (len(P), 5))
+    _FIELD = (P, tb, det, np.arange(len(P)))
+    return _FIELD
+
+
+def flower_state(tb, det, t):
+    gone = (det <= t).sum(1)
+    s = np.where(t < tb, 0, np.where(t < tb + 0.8, 1, 2))
+    s = np.where(gone >= 5, 4, np.where(gone >= 1, 3, s))
+    return s.astype(np.int32)
+
+
+# ------------------------------------------------------------------ camera helpers
+def in_view(P, cam, margin=1.15, dmax=1e9, dmin=0.0):
+    cp = np.array(cam['pos']); r = np.array(cam['r']); u = np.array(cam['u']); f = np.array(cam['f'])
+    d = P - cp; z = d @ f
+    tx = 18.0 / cam['lens_mm'] * margin; ty = 10.125 / cam['lens_mm'] * margin
+    ok = (z > 0.02) & (np.abs(d @ r) < z * tx + 0.3) & (np.abs(d @ u) < z * ty + 0.3)
+    dist = np.linalg.norm(d, axis=1)
+    return ok & (dist < dmax) & (dist >= dmin)
+
+
+# ------------------------------------------------------------------ petals A: from the field
+def petals_field(t):
+    P, tb, det, idx = field()
+    rel = det <= t
+    if not rel.any():
+        return np.zeros((0, 3)), np.zeros(0), np.zeros(0)
+    fi, j = np.nonzero(rel)
+    tau = t - det[fi, j]
+    pid = fi * 5 + j
+    a = 2 * math.pi * (j + 0.5) / 5 + hsh(fi, 1) * 6.283
+    base = P[fi] + np.column_stack([0.028 * np.cos(a), 0.028 * np.sin(a), np.full(len(fi), FLOWER_H)])
+    # hang, then lift (up to ~0.9 m/s) and drift NNE (~0.55 m/s), each petal a little different
+    k = 0.75 + 0.5 * hsh(pid, 2)
+    z = 0.05 * tau + 0.9 * k * 2.5 * ismooth((tau - 0.6) / 2.5)
+    s = 0.55 * k * 3.0 * ismooth((tau - 0.3) / 3.0)
+    ad = math.radians(72.0) + 0.5 * (hsh(pid, 3) - 0.5)
+    amp = np.minimum(0.15 + 0.12 * tau, 1.6)
+    ph = 6.283 * hsh(pid, 4)
+    fl = np.column_stack([amp * np.sin(1.1 * tau + ph), amp * np.sin(0.83 * tau + 2 * ph), 0.25 * amp * np.sin(1.7 * tau + ph)])
+    p = base + np.column_stack([s * np.cos(ad), s * np.sin(ad), z]) + fl
+    spin = np.mod(ph + tau * (1.5 + 2.5 * hsh(pid, 5)), 2 * math.pi)
+    return p, spin, pid
+
+
+# ------------------------------------------------------------------ petals B: the colony's snow in the air
+CELL = 8.0
+
+
+def snow_drift(t, falling=False):
+    """mean drift of the snow at time t (from its seed position)"""
+    t = np.asarray(t, float)
+    if falling:
+        return np.stack([0.15 * t, 0.05 * t, -0.27 * t], -1)
+    return np.stack([0.08 * (t - 120.0), 0.12 * (t - 120.0), 0.25 * (t - 120.0)], -1)
+
+
+def snow_cells(cams, dmax, ts, falling=False):
+    """world cells (ix, iy, iz) whose seed positions any of the cameras sees within dmax at the times ts"""
+    out = set()
+    for cam in cams:
+        cp = np.array(cam['pos']); f = np.array(cam['f']); r = np.array(cam['r']); u = np.array(cam['u'])
+        tx = 18.0 / cam['lens_mm'] * 1.2; ty = 10.125 / cam['lens_mm'] * 1.2
+        Q = []
+        for z in np.arange(0.5, dmax + CELL, CELL * 0.5):
+            A = np.arange(-(z * tx + CELL), z * tx + CELL + 0.1, CELL * 0.5)
+            B = np.arange(-(z * ty + CELL), z * ty + CELL + 0.1, CELL * 0.5)
+            AA, BB = np.meshgrid(A, B, indexing='ij')
+            Q.append(cp + f * z + AA.reshape(-1, 1) * r + BB.reshape(-1, 1) * u)
+        Q = np.vstack(Q)
+        for t in ts:
+            for dz in (-1.5, 0.0, 1.5):              # the flutter (amp <= 1.4 m)
+                C = np.floor((Q - snow_drift(t, falling) + dz) / CELL).astype(int)
+                out.update(map(tuple, np.unique(C, axis=0)))
+    return sorted(out)
+
+
+def snow_seed(cells, rho):
+    """base positions (at t = 0 of the drift) and ids, rho per m^3"""
+    P, I = [], []
+    n = max(1, int(round(rho * CELL ** 3)))
+    for c in cells:
+        key = (c[0] * 73856093) ^ (c[1] * 19349663) ^ (c[2] * 83492791)
+        g = np.random.default_rng(key & 0x7fffffff)
+        P.append((np.array(c, float) + g.random((n, 3))) * CELL)
+        I.append((key & 0xffffff) * 64 + np.arange(n))
+    return np.vstack(P), np.concatenate(I).astype(np.float64)
+
+
+def snow_at(P0, ids, t, falling=False):
+    """positions of the colony's snow at path time t (falling: C11, after the whale has gone)"""
+    ph = 6.283 * hsh(ids, 7)
+    k = 0.8 + 0.4 * hsh(ids, 8)                    # each a little faster or slower than the mean
+    p = P0 + k[:, None] * snow_drift(t, falling)[None]
+    amp = 0.6 + 0.8 * hsh(ids, 9)
+    p = p + np.column_stack([amp * np.sin(0.37 * t + ph), amp * np.sin(0.29 * t + 2 * ph), 0.4 * amp * np.sin(0.51 * t + 3 * ph)])
+    spin = np.mod(ph + t * (1.2 + 2.0 * hsh(ids, 10)), 2 * math.pi)
+    return p, spin
+
+
+# ------------------------------------------------------------------ the whale's effects on the snow
+_TS = np.arange(TUNNEL_T0, 175.0, 0.1)
+_TP = vr.PATH.pos(_TS)
+
+
+def tunnel(p, t, R0=6.5):
+    """push the snow out of the whale's way along the exit climb (path TUNNEL_T0..t); returns p, glint"""
+    m = _TS <= t
+    glint = np.zeros(len(p))
+    if m.sum() < 2 or len(p) == 0:
+        return p, glint
+    S = _TP[m]; T = _TS[m]
+    a = S[:-1]; b = S[1:]; ab = b - a; L2 = (ab * ab).sum(1)
+    best_d = np.full(len(p), np.inf); best_q = np.zeros_like(p); best_t = np.zeros(len(p))
+    # coarse to fine would be faster; the exit line is short, a chunked brute force is fine
+    for i0 in range(0, len(a), 64):
+        A = a[i0:i0 + 64]; AB = ab[i0:i0 + 64]; l2 = L2[i0:i0 + 64]
+        s = np.clip(((p[:, None, :] - A[None]) * AB[None]).sum(2) / l2[None], 0, 1)
+        Q = A[None] + s[..., None] * AB[None]
+        d = np.linalg.norm(p[:, None, :] - Q, axis=2)
+        k = d.argmin(1); dk = d[np.arange(len(p)), k]
+        better = dk < best_d
+        best_d[better] = dk[better]; best_q[better] = Q[better, k[better]]
+        best_t[better] = (T[i0:i0 + 64][k] + s[np.arange(len(p)), k] * 0.1)[better]
+    age = t - best_t
+    R = R0 * (1.0 - 0.55 * smooth((age - 8.0) / 12.0))
+    inside = best_d < R * 1.6
+    if inside.any():
+        d = best_d[inside]; dirv = (p[inside] - best_q[inside]) / (d[:, None] + 1e-6)
+        dn = d + (R[inside] * 1.0 + 0.25 * d - d) * smooth(age[inside] / 0.9) * (d < R[inside] * 1.6)
+        dn = np.maximum(d, dn)
+        p = p.copy(); p[inside] = best_q[inside] + dirv * dn[:, None]
+        glint[inside] = np.exp(-age[inside] / 2.5) * np.exp(-((dn - R[inside]) / 1.5) ** 2)
+    return p, glint
+
+
+def ring(p, t):
+    """C8: the ring wave from the tail at RING_T (pushes out, glints)"""
+    age = t - RING_T
+    glint = np.zeros(len(p))
+    if age < 0 or age > 6 or len(p) == 0:
+        return p, glint
+    c, fw, l, u = vr.frame(RING_T)
+    o = c - fw * 12.0
+    d = p - o; ax = d @ fw; rad = d - ax[:, None] * fw[None]; rr = np.linalg.norm(rad, axis=1) + 1e-6
+    front = 9.0 * age
+    band = np.exp(-(ax / 3.5) ** 2)
+    push = 1.6 * smooth((front - rr) / 3.0) * band
+    p = p + rad / rr[:, None] * push[:, None]
+    glint = 2.5 * np.exp(-((rr - front) / 1.8) ** 2) * band * np.exp(-age / 2.5)
+    return p, glint
+
+
+def whale_lit(p, t, glow_I):
+    """how much the glowing whale lights each petal (0..)"""
+    if glow_I <= 0 or len(p) == 0:
+        return np.zeros(len(p))
+    c, fw, l, u = vr.frame(t)
+    seg = c[None] + np.linspace(-10, 10, 5)[:, None] * fw[None]
+    d = np.min(np.linalg.norm(p[:, None, :] - seg[None], axis=2), axis=1)
+    return glow_I * 1.8 / (1.0 + (d / 9.0) ** 2)
+
+
+def beam_lit(p):
+    """the moonbeam: a north-south sheet of light at x ~ 0 (a little light for the snow passing through)"""
+    return 0.8 * np.exp(-(p[:, 0] / 4.0) ** 2) * (p[:, 1] < 60)

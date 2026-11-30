@@ -6,11 +6,14 @@ same, per frame, in the format bridge/export_cut.py writes for the v14 cuts, so 
 with the production whale, light, flowers and petals:
 
   <out>/cut.json        meta (route='v15') + per-frame camera / whale body frame / whale light
+  <out>/flowers.npz     the S1 colony the cut sees (v15_fx.field: ground point, bloom time, petal release times)
+  <out>/petals/f_####.npz  the petal snow per frame (v15_fx: the field's petals, the colony's snow in the air,
+                        the C8 ring wave, the C9/C10 tunnel, the C11 falling snow)
 
 Film time runs at the whale's own speed inside a cut (1 s of film = 1 s of path time); time is only
 skipped between cuts.
 
-  python export_v15.py --cut C3 --out C:/VideoStudio/projects/ruosuen/cache/v15_C3 [--fps 24]
+  python export_v15.py --cut C3 --out C:/VideoStudio/projects/ruosuen/cache/v15_C3 [--fps 24] [--step 2]
 """
 import argparse, json, math, sys
 from pathlib import Path
@@ -21,6 +24,8 @@ PREV = HERE.parent.parent / 'previs'
 sys.path.insert(0, str(PREV / 'v15-script')); sys.path.insert(0, str(PREV / 'v14-director-rebuild'))
 import v14_world as w            # noqa: E402
 import v15_route as vr           # noqa: E402
+sys.path.insert(0, str(HERE))
+import v15_fx as fx              # noqa: E402
 
 UP = np.array([0.0, 0.0, 1.0]); PC = w.PC_EYE
 CONTACT = 60.5                   # path time the head enters the moonbeam (C5); the glow ignites head -> tail from here
@@ -85,6 +90,14 @@ def cam_c8(t):
     return C8, unit(p - f * 3.0 - C8), 85.0
 
 
+# C7: one flower of the colony (FL-01 Hero V5 S1, animated), 0.3 m, 50 mm, from the SW looking NE (the whale's
+# light far behind it): it is open; one petal lets go, then the rest, and they lift
+HERO = np.array([44.0, -47.0, 0.0]); HERO[2] = float(fx.mesh_z(HERO[0], HERO[1]))
+HERO_HEAD = HERO + np.array([0.0, 0.0, 0.075])
+C7_CAM = HERO_HEAD - pdir(42, -6) * 0.30
+HERO_F = (70.0, 150.0)          # Hero V5 S1 frames over C7 (f45 open, ~f95-150 the five petals and fruit let go)
+
+
 AZ_E = math.degrees(math.atan2(vr.EXIT[1], vr.EXIT[0]))
 C9 = vr.PATH.pos(147.0) + np.array([0, 0, -25.0]) + np.array([math.cos(math.radians(AZ_E)), math.sin(math.radians(AZ_E)), 0]) * 5.0
 CUTS = {
@@ -93,12 +106,72 @@ CUTS = {
     'C4': (20.0, 25.0, 51.5, lambda t: (np.array([-48.0, -86.0, 40.0]), pdir(-70, -32), 24.0)),
     'C5': (25.0, 33.0, 58.0, cam_c5),
     'C6': (33.0, 39.0, 82.0, lambda t: (gcam(30, -56, 1.6), pdir(38, 12), 24.0)),
+    'C7': (39.0, 43.5, 90.0, lambda t: (C7_CAM, unit(HERO_HEAD - C7_CAM), 50.0)),
     'C8': (43.5, 55.5, 99.0, cam_c8),
     'C9': (55.5, 60.0, 145.5, lambda t: (C9, pdir(AZ_E + 180, 72), 24.0)),
     'C10': (60.0, 68.0, 152.5, lambda t: (np.array([-55.5, -85.0, 4.1]), unit([0.0988, 0.7470, 0.6574]), 100.0)),
     'C11': (68.0, 75.0, None, lambda t: (PC, F1, 24.0)),
 }
 MOON = {'C10': {'p': [-4.8, 212.6, 255.0], 'ang_r': 0.040}}
+# flowers: max distance; snow: (field petals A, colony snow density /m^3, max distance, falling); None = none
+FX = {
+    'C6': dict(flowers=70.0, A=True),
+    'C7': dict(flowers=14.0, A=True),
+    'C8': dict(A=True, rho=0.05, dmax=170.0, ring=True),
+    'C9': dict(rho=0.06, dmax=90.0, tunnel=True),
+    'C10': dict(rho=0.012, dmax=380.0, tunnel=True),
+    'C11': dict(rho=0.05, dmax=70.0, falling=True),
+}
+
+
+def write_flowers(out, cut, frames, dmax):
+    P, tb, det, idx = fx.field()
+    vis = np.zeros(len(P), bool)
+    for fr in frames[::6]:
+        vis |= fx.in_view(P + [0, 0, fx.FLOWER_H], fr['cam'], margin=1.1, dmax=dmax)
+    if cut == 'C7':
+        vis &= np.linalg.norm(P[:, :2] - HERO[:2], axis=1) > 0.15
+    np.savez_compressed(out / 'flowers.npz', p=P[vis].astype(np.float32), tb=tb[vis].astype(np.float32),
+                        det=det[vis].astype(np.float32), idx=idx[vis])
+    print(f'  flowers: {int(vis.sum())} of {len(P)} in view')
+
+
+def write_petals(out, cut, frames, step):
+    cfg = FX[cut]; pd = out / 'petals'; pd.mkdir(exist_ok=True)
+    falling = cfg.get('falling', False)
+    snow = None
+    if cfg.get('rho'):
+        ts = [fr['_st'] for fr in frames[::12]] + [frames[-1]['_st']]
+        cells = fx.snow_cells([fr['cam'] for fr in frames[::12]] + [frames[-1]['cam']], cfg['dmax'], ts, falling)
+        snow = fx.snow_seed(cells, cfg['rho'])
+        print(f'  snow: {len(cells)} cells, {len(snow[0])} seeds')
+    nmax = 0
+    for fr in frames[::step]:
+        t = fr['tau']; cam = fr['cam']; I = fr['whale_light']['I']
+        Ps, Ss, Is, Gs = [], [], [], []
+        if cfg.get('A'):
+            p, sp, pid = fx.petals_field(t)
+            Ps.append(p); Ss.append(sp); Is.append(pid.astype(np.float64)); Gs.append(np.full(len(p), 1.0))
+        if snow is not None:
+            p, sp = fx.snow_at(snow[0], snow[1], fr['_st'], falling)
+            keep = np.ones(len(p), bool) if falling else fx.hsh(snow[1], 11) < fx.smooth((t - fx.SNOW_T0) / 8.0)
+            Ps.append(p[keep]); Ss.append(sp[keep]); Is.append(snow[1][keep] + 1e9); Gs.append(np.zeros(keep.sum()))
+        if not Ps:
+            continue
+        p = np.vstack(Ps); spin = np.concatenate(Ss); ids = np.concatenate(Is); fruit = np.concatenate(Gs)
+        v = fx.in_view(p, cam, margin=1.08, dmax=cfg.get('dmax', 120.0))
+        p, spin, ids, fruit = p[v], spin[v], ids[v], fruit[v]
+        glint = np.zeros(len(p))
+        if cfg.get('tunnel'):
+            p, g = fx.tunnel(p, t); glint += g
+        if cfg.get('ring'):
+            p, g = fx.ring(p, t); glint += g
+        bright = 0.32 + 0.2 * fx.hsh(ids, 12) + fx.whale_lit(p, t, I) + 1.6 * glint + fx.beam_lit(p)
+        nmax = max(nmax, len(p))
+        np.savez_compressed(pd / f"f_{fr['k']:04d}.npz", p=p.astype(np.float32), spin=spin.astype(np.float32),
+                            bright=bright.astype(np.float32), fruit=(fruit * (fx.hsh(ids, 13) < 0.25)).astype(np.float32),
+                            kind=np.zeros(len(p), np.int8), idx=ids)
+    print(f'  petals: up to {nmax} per frame')
 
 
 def cam_dict(pos, f, lens):
@@ -116,6 +189,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cut', required=True); ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--fps', type=int, default=24)
+    ap.add_argument('--step', type=int, default=1, help='petal files only every step frames (render --step)')
     a = ap.parse_args()
     s0, s1, t0, camf = CUTS[a.cut]
     n = int(round((s1 - s0) * a.fps)); frames = []
@@ -130,14 +204,25 @@ def main():
             rec_wh = {'p': p.tolist(), 'fwd': fw.tolist(), 'left': l.tolist(), 'up': u.tolist(), 'amp': 1.9,
                       'extra_roll': 0.0, 'glow': float(smooth((t - CONTACT) / 4.0)), 'opal': 0.0, 'melt': 0.0}
             wl = whale_light(t, p, u)
-        frames.append({'k': k, 't': round(s0 + ft, 5), 'tau': float(t), 'cam': cam_dict(pos, f, lens), 'whale': rec_wh,
-                       'whale_light': {'p': wl[0], 'I': wl[1]}, 'climax': 0.0})
+        frames.append({'k': k, 't': round(s0 + ft, 5), 'tau': float(t) if t0 is not None else 200.0 + ft,
+                       'cam': cam_dict(pos, f, lens), 'whale': rec_wh,
+                       'whale_light': {'p': wl[0], 'I': wl[1]}, 'climax': 0.0,
+                       '_st': float(t) if t0 is not None else 30.0 + ft})
     meta = {'cut': a.cut, 'route': 'v15', 'film_start_s': s0, 'film_end_s': s1, 'fps': a.fps, 'n_frames': n, 'every': 1,
             'moon': MOON.get(a.cut), 'previs_version': 'v15-script', 'coords': 'previs world: X east, Y north, Z up, metres; lake Z=0',
             'moon_dir': w.MOON_DIR.tolist(), 'ev_contact': CONTACT, 'rim_z': w.RIM_Z, 'top_z': w.TOP_Z,
             'top_narrow': w.TOP_NARROW, 'fissure': w.FISSURE, 'party': [], 'pc': w.PC.tolist(),
             'stroke_phase0': float(vr.PATH.stroke_phase0), 'fast_stroke_tau': None, 'frames': frames}
+    if a.cut == 'C7':
+        meta['hero_flower'] = {'p': HERO.tolist(), 'head': HERO_HEAD.tolist(), 'f0': HERO_F[0], 'f1': HERO_F[1]}
+        meta['focus_p'] = HERO_HEAD.tolist()
     a.out.mkdir(parents=True, exist_ok=True)
+    if a.cut in FX and FX[a.cut].get('flowers'):
+        write_flowers(a.out, a.cut, frames, FX[a.cut]['flowers'])
+    if a.cut in FX and (FX[a.cut].get('A') or FX[a.cut].get('rho')):
+        write_petals(a.out, a.cut, frames, a.step)
+    for fr in frames:
+        fr.pop('_st', None)
     (a.out / 'cut.json').write_text(json.dumps(meta, indent=1), encoding='utf-8')
     print('done', a.cut, n, 'frames ->', a.out)
 

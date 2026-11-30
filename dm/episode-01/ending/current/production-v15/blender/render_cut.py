@@ -1253,19 +1253,24 @@ class FlowerField:
     def __init__(self, look, cache):
         d = np.load(cache / 'flowers.npz')
         self.p = d['p'].astype(np.float64); self.det = d['det'].astype(np.float64)
+        # v15 (2026-11-30): the flowers also open - closed / opening / open / partial / spent, from the time the
+        # whale's light reaches each one (tb) and its petal release times (det); export_v15.py writes them
+        self.tb = d['tb'].astype(np.float64) if 'tb' in d.files else None
         n = len(self.p)
         g = np.random.default_rng(1313)
         rot = g.uniform(0, 2 * np.pi, n).astype(np.float32)
         scl = (look.get('flower_scale', 0.1) * g.uniform(0.85, 1.15, n)).astype(np.float32)
-        if look.get('flower_hero_d', 0.0) > 0:
+        if look.get('flower_hero_d', 0.0) > 0 and self.tb is None:
             look = dict(look, _hero_path=str(cache.parent / 'flower' / look.get('flower_hero', 'FL01_Hero_V5_S1_f045.blend')))
-        coll = self._variants(look)
-        # 2026-11-30: with Crowd V3, the flowers near the camera use the finer LOD (variants 4-7)
+        states = ('closed', 'opening', 'open', 'partial', 'spent') if self.tb is not None else ('open', 'partial', 'partial', 'spent')
+        self.ns = len(states)
+        coll = self._variants(look, states)
+        # 2026-11-30: with Crowd V3, the flowers near the camera use the finer LOD (variants ns..2ns-1)
         self.off = np.zeros(n, np.int32)
-        if look.get('flower_model', 'fl01') == 'crowd_v3' and look.get('flower_near_d', 0.0) > 0 and len(coll.objects) > 4:
+        if look.get('flower_model', 'fl01') == 'crowd_v3' and look.get('flower_near_d', 0.0) > 0 and len(coll.objects) > self.ns:
             cp = np.array(json.loads((cache / 'cut.json').read_text(encoding='utf-8'))['frames'][0]['cam']['pos'])
             dist = np.linalg.norm(self.p - cp, axis=1)
-            self.off[dist < look['flower_near_d']] = 4
+            self.off[dist < look['flower_near_d']] = self.ns
             if '_hero_path' in look and len(coll.objects) > 8:
                 # the nearest ones: the Hero V5 model (FL-01 v0.9 close-up asset, static, open) - variant 8
                 self.off[dist < look['flower_hero_d']] = 8
@@ -1279,9 +1284,9 @@ class FlowerField:
         md = self.ob.modifiers.new('FlowerInst', 'NODES'); md.node_group = self._tree(coll)
         print(f'  flowers: {n} instanced')
 
-    def _variants(self, look):
-        if look.get('flower_model', 'fl01') == 'crowd_v3':
-            return self._variants_v09(look)
+    def _variants(self, look, states=('open', 'partial', 'partial', 'spent')):
+        if look.get('flower_model', 'fl01') == 'crowd_v3' or len(states) != 4:
+            return self._variants_v09(look, states)
         bpy.ops.import_scene.gltf(filepath=str(ASSETS / 'fl01_open.glb'))
         obs = {o.name.split('.')[0]: o for o in bpy.context.selected_objects if o.type == 'MESH'}
         def arr(o):
@@ -1331,7 +1336,7 @@ class FlowerField:
         return coll
 
     @staticmethod
-    def _variants_v09(look):
+    def _variants_v09(look, states=('open', 'partial', 'partial', 'spent')):
         """2026-11-30: FL-01 v0.9 Crowd V3 (S1 mature flower, static LOD meshes, ../../../production/flower/v09/
         crowd-v3) instead of the v7 fl01_open.glb. The four variants keep the previs meaning (0-3 petals gone):
         open, partial, partial, spent; the released petals are still the Petals layer. Scaled so the plant is
@@ -1340,9 +1345,9 @@ class FlowerField:
         before, so the floor of R13 stays readable), the attached fruit a faint gold glow, nothing else glows."""
         src = HERE.parent.parent.parent / 'production' / 'flower' / 'v09' / 'crowd-v3' / 'FL01_Crowd_V3_S1.blend'
         lod = int(look.get('flower_lod', 2))
-        names = [f'FL01_S1_{st}_LOD{lod}' for st in ('open', 'partial', 'partial', 'spent')]
+        names = [f'FL01_S1_{st}_LOD{lod}' for st in states]
         if look.get('flower_near_d', 0.0) > 0:          # variants 4-7: the same states at the near LOD
-            names += [f'FL01_S1_{st}_LOD{int(look.get("flower_near_lod", 1))}' for st in ('open', 'partial', 'partial', 'spent')]
+            names += [f'FL01_S1_{st}_LOD{int(look.get("flower_near_lod", 1))}' for st in states]
         with bpy.data.libraries.load(str(src), link=False) as (src_d, dst_d):
             dst_d.objects = sorted(set(names))
         obs = {o.name: o for o in dst_d.objects if o is not None}
@@ -1364,7 +1369,7 @@ class FlowerField:
         for r, nm in enumerate(names):
             me = obs[nm].data.copy(); me.transform(Matrix.Scale(k, 4))
             coll.objects.link(bpy.data.objects.new(f'FlowerV{r}', me))
-        if look.get('_hero_path') and len(names) == 8 and Path(look['_hero_path']).exists():
+        if look.get('_hero_path') and len(names) == 8 and len(states) == 4 and Path(look['_hero_path']).exists():
             with bpy.data.libraries.load(look['_hero_path'], link=False) as (src_d, dst_d):
                 dst_d.objects = list(src_d.objects)
             ho = dst_d.objects[0]
@@ -1408,11 +1413,62 @@ class FlowerField:
         return ng
 
     def update(self, fr):
+        if self.tb is not None:
+            t = fr['tau']; gone = (self.det <= t).sum(1)
+            st = np.where(t < self.tb, 0, np.where(t < self.tb + 0.8, 1, 2))
+            st = np.where(gone >= 5, 4, np.where(gone >= 1, 3, st)).astype(np.int32)
+            self.ob.data.attributes['variant'].data.foreach_set('value', st + self.off)
+            self.ob.data.update()
+            return
         gone = np.round((self.det <= fr['tau']).sum(1) * 0.8).astype(np.int32).clip(0, 3)
         v = gone + self.off
         v[self.off == 8] = 8                       # the hero model has no petal-loss states
         self.ob.data.attributes['variant'].data.foreach_set('value', v)
         self.ob.data.update()
+
+
+class HeroFlower:
+    """v15 C7 (2026-11-30): one flower of the colony close up - the FL-01 v0.9 Hero V5 S1 model with its own
+    animation (open -> the five petals and their fruit let go), placed on the field (cut.json hero_flower: p,
+    head, f0..f1 = its frames over the cut), turned so its review-camera front faces our camera. Its frames are
+    driven by the scene frame; the cut's camera is fixed, so the camera keys do not care."""
+    def __init__(self, look, meta, cache):
+        hf = meta['hero_flower']
+        src = HERE.parent.parent.parent / 'production' / 'flower' / 'v09' / 'hero-v5' / 'FL01_v09_Hero_V5_S1.blend'
+        with bpy.data.libraries.load(str(src), link=False) as (src_d, dst_d):
+            dst_d.objects = list(src_d.objects)
+        obs = [o for o in dst_d.objects if o is not None]
+        sc = bpy.context.scene
+        coll = bpy.data.collections.new('HeroFlower'); sc.collection.children.link(coll)
+        root = rev = None
+        for o in obs:
+            if o.type in ('CAMERA', 'LIGHT'):
+                if o.type == 'CAMERA' and o.name.startswith('FL01_Review_Camera'):
+                    rev = o.matrix_world.translation.copy()
+                continue
+            coll.objects.link(o)
+            if o.parent is None and o.name.startswith('FL01_ROOT'):
+                root = o
+        if root is None:
+            raise RuntimeError('Hero V5: FL01_ROOT not found')
+        p = Vector(hf['p']); cam = Vector(meta['frames'][0]['cam']['pos'])
+        a_cam = math.atan2(cam.y - p.y, cam.x - p.x)
+        r0 = root.matrix_world.translation
+        a_rev = math.atan2(rev.y - r0.y, rev.x - r0.x) if rev is not None else -math.pi / 2
+        root.rotation_mode = 'XYZ'
+        root.rotation_euler = (0.0, 0.0, root.rotation_euler.z + a_cam - a_rev)
+        root.location = p
+        for m_ in {m for o in coll.objects for m in getattr(o.data, 'materials', []) if m is not None}:
+            b = next((n for n in m_.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if m_.node_tree else None
+            if b is not None and ('Petal' in m_.name or 'Pearl' in m_.name):
+                b.inputs['Emission Color'].default_value = (*_lin((236, 231, 214)), 1)
+                b.inputs['Emission Strength'].default_value = look.get('flower_emit', 0.12)
+        self.f0, self.f1, self.n = hf['f0'], hf['f1'], meta['n_frames']
+        print(f'  hero flower: {len(coll.objects)} objects, frames {self.f0:.0f}-{self.f1:.0f}')
+
+    def frame(self, k):
+        f = self.f0 + (self.f1 - self.f0) * k / max(1, self.n - 1)
+        bpy.context.scene.frame_set(int(f), subframe=f - int(f))
 
 
 class Ruins:
@@ -1763,6 +1819,7 @@ def main(argv):
     flowers = FlowerField(look, a.cache) if look.get('flowers', 0.0) > 0.5 and (a.cache / 'flowers.npz').exists() else None
     if look.get('ruins', 0.0) > 0.5:
         Ruins(look)
+    hero = HeroFlower(look, meta, a.cache) if meta.get('hero_flower') else None
     if look.get('petal_near_r', 0.0) > 0:
         pet.add_near(look)
     if look['fstop'] > 0:                          # focus on the whale: the near petals go soft
@@ -1795,6 +1852,8 @@ def main(argv):
     for i, k in enumerate(ks):
         fr = frames[k]
         sc.frame_set(k)
+        if hero is not None:
+            hero.frame(k)
         whale.update(fr); wl.update(fr)
         if flowers is not None:
             flowers.update(fr)
@@ -1803,7 +1862,7 @@ def main(argv):
         if near is not None:
             near.update(fr, k / meta['fps'])
         if look['fstop'] > 0:
-            cam.data.dof.focus_distance = float(np.linalg.norm(np.array(fr['whale']['p']) - np.array(fr['cam']['pos'])))
+            cam.data.dof.focus_distance = float(np.linalg.norm(np.array(meta.get('focus_p') or fr['whale']['p']) - np.array(fr['cam']['pos'])))
         npz = a.cache / 'petals' / f'f_{k:04d}.npz'
         if npz.exists():
             pet.update(fr, npz)
