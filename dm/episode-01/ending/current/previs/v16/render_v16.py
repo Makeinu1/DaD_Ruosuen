@@ -95,12 +95,13 @@ class Petals:
     def __init__(self, lk):
         from petals_v16 import PetalSim
         import petal_mesh_v16 as pm
-        self.pm = pm; self.sim = PetalSim(); self.ob = None; self.lk = lk; self.res = 1280
+        self.pm = pm; self.sim = PetalSim(); self.ob = None; self.rings = None; self.lk = lk; self.res = 1280
 
     def update(self, t, cam_p, cam_f, lens, g):
         if t is None or t < 80.0:
-            if self.ob is not None:
-                self.ob.hide_render = True
+            for o in (self.ob, self.rings):
+                if o is not None:
+                    o.hide_render = True
             return
         self.sim.advance_to(t, log=True)
         S = self.sim; i = np.nonzero(S.alive)[0]
@@ -113,6 +114,12 @@ class Petals:
         self.ob = (self.pm.build_petals('Petals', *args, alpha=alpha, fglow=fg) if self.ob is None
                    else self.pm.update_petals(self.ob, *args, alpha=alpha, fglow=fg))
         self.ob.hide_render = False
+        # rings on the lake where petals came down (S12)
+        from petals_v16 import ring_events
+        import rings_v16
+        xy, tl = ring_events(S)
+        if len(tl) or self.rings is not None:
+            self.rings = rings_v16.update_rings(self.rings, xy, tl, t, cam_p, cam_f, lens)
 
 
 def main(argv):

@@ -11,6 +11,9 @@ Sources
      release times
   B  the colony's snow: the ledges of the whole cave open as the light passes and let go along the whale's way
      (from SNOW_T0), a little ahead of it, so the whale swims into snow that is already in the air
+  C  the snow that stays (S11-S12): the petals the whale's air carried up the cave, high over the shore and the
+     lake; once the whale has gone home its warm air dies (AIR lift_end) and they come down - onto the shore, and
+     onto the lake, where they float and each one that lands sets off a ring (sim.rings)
 
 Each petal: position, velocity (relaxes to the air + its own fall + flutter), a normal that tumbles.
 
@@ -34,6 +37,10 @@ PATH = vr.PATH
 UP = np.array([0.0, 0.0, 1.0])
 SNOW_T0 = 95.0
 CLIMB_T = (134.0, 157.0)    # path times of the climb through the slot
+WATER_Z = 0.02              # world_v16.build_water: the lake's surface
+FALL_T = 140.0              # C: the snow that stays is up in the cave's air from here (none of S1-S10 sees there)
+FALL_BOX = (-75.0, 15.0, -115.0, -30.0, 3.0, 70.0)     # over the shore and the lake (S11, S12)
+FALL_NEAR = (-24.0, -72.0, 16.0, 0.5, 28.0)            # denser round S12's view: centre x, y, half-size, z0, z1
 T_START = 80.0
 
 AIR = dict(
@@ -60,7 +67,25 @@ AIR = dict(
                                 # cave's lift alone the released petals stayed within 2 m of the ground)
     bloom_lift_h=12.0,          # m above the ground over which that rise fades
     bloom_lift_delay=(4.0, 3.0),  # s after the bloom before it starts, s to come in
+    lift_end=(150.0, 8.0),      # the whale goes home (S11): its warm air dies over these s - the lift and the colony's
+                                # rise go, the turbulence calms - and the snow comes down (S12)
 )
+
+
+def _smooth(u):
+    u = min(max(u, 0.0), 1.0); return u * u * (3 - 2 * u)
+
+
+def wv_terrain(x, y):
+    import world_v16 as wv
+    return wv.terrain_z(x, y)
+
+
+def ring_events(sim):
+    """(xy (n,2), t (n,)) of every petal that came down on the lake so far"""
+    if not sim.rings[0]:
+        return np.zeros((0, 2)), np.zeros(0)
+    return np.vstack(sim.rings[0]), np.concatenate(sim.rings[1])
 
 
 def _unit(V):
@@ -101,7 +126,8 @@ class _GroundGrid:
 
 
 class PetalSim:
-    def __init__(self, seed=16, field_keep=1.0, n_snow=120000, n_climb=90000, dt=1.0 / 24.0, air=None, t_start=T_START):
+    def __init__(self, seed=16, field_keep=1.0, n_snow=120000, n_climb=90000, n_fall=60000, dt=1.0 / 24.0, air=None,
+                 t_start=T_START):
         self.air = dict(AIR); self.air.update(air or {})
         g = np.random.default_rng(seed); self.g = g
         self.dt = dt; self.t = t_start
@@ -135,16 +161,27 @@ class PetalSim:
             sc_ = g.integers(0, nc_s, n_climb)
             B0 = np.vstack([B0, Sc[sc_] + g.normal(0, 1.5, (n_climb, 3))])
             Bt = np.concatenate([Bt, tc[sc_] - 1.5 - g.uniform(0.0, 2.0, n_climb)])
-        self.p0 = np.vstack([A0, B0]); self.t_rel = np.concatenate([At, Bt])
-        self.src = np.concatenate([np.zeros(len(A0), np.int8), np.ones(len(B0), np.int8)])
+        # C: the snow that stays - up in the air over the shore and the lake, denser round S12's view
+        n_near = int(n_fall * 0.4); n_far = n_fall - n_near
+        x0, x1, y0, y1, z0, z1 = FALL_BOX
+        cx, cy, hs, nz0, nz1 = FALL_NEAR
+        C0 = np.vstack([np.column_stack([g.uniform(x0, x1, n_far), g.uniform(y0, y1, n_far), g.uniform(z0, z1, n_far)]),
+                        np.column_stack([g.uniform(cx - hs, cx + hs, n_near), g.uniform(cy - hs, cy + hs, n_near),
+                                         g.uniform(nz0, nz1, n_near)])]).reshape(-1, 3)
+        C0[:, 2] += np.maximum(wv_terrain(C0[:, 0], C0[:, 1]), WATER_Z)
+        Ct = np.full(len(C0), FALL_T)
+        self.p0 = np.vstack([A0, B0, C0]); self.t_rel = np.concatenate([At, Bt, Ct])
+        self.src = np.concatenate([np.zeros(len(A0), np.int8), np.ones(len(B0), np.int8), np.full(len(C0), 2, np.int8)])
         n = len(self.p0); self.n = n
         self.pos = self.p0.copy(); self.vel = np.zeros((n, 3))
-        self.vel[len(A0):, 2] = g.uniform(0.3, 1.2, len(B0))          # a plume leaves its ledge rising
+        self.vel[len(A0):len(A0) + len(B0), 2] = g.uniform(0.3, 1.2, len(B0))     # a plume leaves its ledge rising
         self.nrm = _unit(g.normal(size=(n, 3))); self.tan = _unit(np.cross(self.nrm, _unit(g.normal(size=(n, 3)))))
         self.spin_ax = _unit(g.normal(size=(n, 3))); self.spin = g.uniform(1.2, 4.5, n) * g.choice([-1, 1], n)
         self.ph = g.uniform(0, 2 * math.pi, n); self.fl_f = g.uniform(0.8, 1.6, n)
         self.size = g.uniform(0.75, 1.25, n)
         self.alive = self.t_rel <= self.t
+        self.rings = ([], [])                                           # where and when a petal came down on the lake
+        self.afloat = np.zeros(n, bool)
         import world_v16 as wv
         self.ground = _GroundGrid(wv.terrain_z)                        # the v16 ground the flowers stand on
         # the colony on a 2 m grid: how dense, when it bloomed (median), the ground height - for the bloom lift
@@ -165,8 +202,9 @@ class PetalSim:
     def air_vel(self, X, t, src):
         a = self.air
         u = np.broadcast_to(np.array(a['wind']), X.shape).copy()
-        u[:, 2] += a['lift'] * np.where(src == 1, 1.0, np.clip(X[:, 2] / 6.0, 0.0, 1.0))
-        u += self.turb(X, t)
+        e0, e1 = a['lift_end']; live = 1.0 - _smooth((t - e0) / e1)        # the whale's warm air, until it has gone
+        u[:, 2] += a['lift'] * live * np.where(src >= 1, 1.0, np.clip(X[:, 2] / 6.0, 0.0, 1.0))
+        u += self.turb(X, t) * (0.45 + 0.55 * live)
         # wake: drag along the whale's velocity + swirl round its path, from the path it left behind
         taus = t - self.lags
         Pw = PATH.pos(taus); Vw = PATH.vel(taus)                                   # (m,3)
@@ -198,7 +236,7 @@ class PetalSim:
             d0, d1 = a['bloom_lift_delay']
             on = np.clip((t - self.c_tb[ii, jj] - d0) / d1, 0.0, 1.0)
             h = np.maximum(X[inn, 2] - self.c_gz[ii, jj], 0.0)
-            u[inn, 2] += a['bloom_lift'] * self.c_den[ii, jj] * on * np.exp(-h / a['bloom_lift_h'])
+            u[inn, 2] += a['bloom_lift'] * live * self.c_den[ii, jj] * on * np.exp(-h / a['bloom_lift_h'])
         # the body: push out of a sphere round the head-centre
         Pb = PATH.pos(t); Db = X - Pb[None]; db = np.linalg.norm(Db, axis=1)
         push = np.clip(1.0 - db / a['body_R'], 0.0, 1.0) ** 2 * 6.0
@@ -222,11 +260,20 @@ class PetalSim:
             k = 1.0 - math.exp(-dt / a['relax'])
             self.vel[i] += (target - self.vel[i]) * k
             self.pos[i] += self.vel[i] * dt
-            # ground: a petal that lands stays (the floor is ~flat at the scale of a petal)
-            gz = self.ground(self.pos[i, 0], self.pos[i, 1]) + 0.01
+            # ground: a petal that lands stays (the floor is ~flat at the scale of a petal); on the lake it floats,
+            # and its landing sets off a ring
+            gt = self.ground(self.pos[i, 0], self.pos[i, 1])
+            wet = gt < WATER_Z
+            gz = np.where(wet, WATER_Z + 0.004, gt + 0.01)
             low = self.pos[i, 2] < gz
             if low.any():
-                ii = i[low]; self.pos[ii, 2] = gz[low]; self.vel[ii] *= 0.0
+                ii = i[low]
+                hit = wet[low] & ~self.afloat[ii]
+                if hit.any():
+                    self.rings[0].append(self.pos[ii[hit], :2].copy()); self.rings[1].append(np.full(int(hit.sum()), t))
+                self.afloat[ii] = wet[low]
+                self.pos[ii, 2] = gz[low]; self.vel[ii] *= 0.0
+            self.afloat[i[self.pos[i, 2] > gz + 0.05]] = False           # lifted off again
             # tumble: rotate normal and tangent about the spin axis (faster in faster air)
             sp = self.spin[i] * (0.6 + 0.4 * np.clip(np.linalg.norm(self.vel[i], axis=1), 0, 3.0)) * dt
             for arr in (self.nrm, self.tan):

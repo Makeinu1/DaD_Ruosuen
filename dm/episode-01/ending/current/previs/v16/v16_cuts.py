@@ -339,12 +339,17 @@ def cam_s11(t):
     return p, unit(a - p), 100.0
 
 
-# S12 87-96 the rest: the shore at the adventurers' height, the lake, the snow coming down, rings on the water
-@cut('S12', 88.5, 97.5, None, 'release: the snow that stays')
+# S12 87-96 the snow that stays: the whale has gone home, its warm air dies and the petals it carried up the cave
+#          come down (petals_v16 source C) - at the adventurers' height on the shore, over the lake, the beam at the
+#          right; they fall through the beam, settle on the water and float, each one sets off a small ring
+#          (rings_v16). Path time 160+: the whale is gone (render: hidden after 158), the fruit has gone dark
+#          (flower.md: its glow is gone by the end) - only white petals in the moonlight (gate C1: with no time
+#          the shot had no petals, a black void and the beam)
+@cut('S12', 88.5, 97.5, 160.0, 'release: the snow that stays')
 def cam_s12(t):
-    p = hermite([(0.0, (-60.0, -88.0, 4.4)), (9.0, (-59.4, -86.6, 4.5))], t)
-    a = hermite([(0.0, (-10.0, -20.0, 14.0)), (9.0, (-10.0, -20.0, 18.0))], t)
-    return p, unit(a - p), 24.0
+    p = hermite([(160.0, ground(-40.0, -80.0, 1.6)), (169.0, ground(-39.4, -79.0, 1.6))], t)
+    a = hermite([(160.0, (-8.0, -70.0, 5.0)), (169.0, (-8.0, -70.0, 6.0))], t)
+    return p, unit(a - p), 26.0
 
 
 # ------------------------------------------------------------------ frame check
