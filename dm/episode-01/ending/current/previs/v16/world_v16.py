@@ -648,14 +648,14 @@ def build_air(lk):
     # for that bright far side: the whale's back and its wake read against the band
     if lk.get('lake_glint', 0.0) > 0:
         gd = bpy.data.lights.new('LakeGlint', 'AREA'); gd.shape = 'RECTANGLE'
-        gd.size, gd.size_y = lk.get('glint_size', (120.0, 24.0)); gd.energy = lk['lake_glint']; gd.color = lk['moon_color']
+        gd.size, gd.size_y = lk.get('glint_size', (260.0, 40.0)); gd.energy = lk['lake_glint']; gd.color = lk['moon_color']
         for nm, v in (('diffuse_factor', 0.0), ('volume_factor', 0.0), ('specular_factor', 1.0)):
             try:
                 setattr(gd, nm, v)
             except Exception:
                 pass
         go_ = bpy.data.objects.new('LakeGlint', gd); sc.collection.objects.link(go_)
-        gp = np.array(lk.get('glint_pos', (20.0, 60.0, 14.0)), float); go_.location = tuple(gp)
+        gp = np.array(lk.get('glint_pos', (40.0, 110.0, 30.0)), float); go_.location = tuple(gp)
         to = np.array([PC_XY[0], PC_XY[1], 0.0]) - gp
         go_.rotation_mode = 'QUATERNION'; go_.rotation_quaternion = Vector(tuple(to)).to_track_quat('-Z', 'Z')
     ld = bpy.data.lights.new('Moon', 'SUN'); ld.energy = lk['moon_strength']; ld.color = lk['moon_color']
