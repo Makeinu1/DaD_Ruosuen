@@ -166,6 +166,9 @@ def write_petals(out, cut, frames, step):
             keep = np.ones(len(p), bool) if falling else fx.hsh(snow[1], 11) < fx.smooth((t - fx.SNOW_T0) / 8.0)
             Ps.append(p[keep]); Ss.append(sp[keep]); Is.append(snow[1][keep] + 1e9); Gs.append(np.zeros(keep.sum()))
         spark = None
+        if cfg.get('tunnel'):
+            spark = fx.tunnel_sparks(t)
+            Ps.append(spark[0]); Ss.append(fx.hsh(spark[2], 37) * 6.28); Is.append(spark[2] + 2e9); Gs.append(np.zeros(len(spark[0])))
         if cfg.get('ring'):
             spark = fx.ring_sparks(t, view=cam['f'])
             Ps.append(spark[0]); Ss.append(fx.hsh(spark[2], 37) * 6.28); Is.append(spark[2] + 2e9); Gs.append(np.zeros(len(spark[0])))
@@ -177,6 +180,10 @@ def write_petals(out, cut, frames, step):
         glint = np.zeros(len(p))
         if cfg.get('tunnel'):
             p, g = fx.tunnel(p, t); glint += g
+            sp_ = ids >= 2e9                            # the wall's own petals: only their glint
+            glint[sp_] = 0.0
+            if spark is not None and len(spark[0]):
+                glint[sp_] = np.interp(ids[sp_] - 2e9, spark[2], spark[1])
         if cfg.get('ring'):
             p, g = fx.ring(p, t); glint += g
             sp_ = ids >= 2e9                            # the wave's own sparks: only their glint

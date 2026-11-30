@@ -290,9 +290,22 @@ def build_world(look):
         _rock_glow(rock, look, look['rock_emit'] * look.get('rock_emit_canopy', 0.2))
     # canopy: bottom rim (190 m) and the narrower top rim (230 m) -> the moon beam is their intersection
     if look.get('slab_poly', 0.0) > 0.5:
-        slab_poly('Canopy_Rim190', w.RIM_Z, rock)
-        slab_poly('Canopy_Top230', w.TOP_Z, rock)
-        slot_wall('SlotWall', rock_slot)      # the slot between the rims (previs: dark faceted rock)
+        fine = look.get('rock_fine', 0.0) > 0.5    # v15 (C10, 100 mm): finer rock, smooth-shaded, with a rough bump
+        slab_poly('Canopy_Rim190', w.RIM_Z, rock, sub=24 if fine else 8)
+        slab_poly('Canopy_Top230', w.TOP_Z, rock, sub=24 if fine else 8)
+        slot_wall('SlotWall', rock_slot, sub=24 if fine else 8, levels=24 if fine else 6)
+        if fine:
+            for nm in ('Canopy_Rim190', 'Canopy_Top230', 'SlotWall'):
+                for pl in bpy.data.objects[nm].data.polygons:
+                    pl.use_smooth = True
+            for m in {rock, rock_slot}:
+                nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+                tc = nt.nodes.new('ShaderNodeTexCoord'); nz = nt.nodes.new('ShaderNodeTexNoise')
+                nz.inputs['Scale'].default_value = 0.35; nz.inputs['Detail'].default_value = 8.0; nz.inputs['Roughness'].default_value = 0.6
+                bm = nt.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = look.get('rock_bump', 0.6)
+                bm.inputs['Distance'].default_value = 2.0
+                nt.links.new(tc.outputs['Object'], nz.inputs['Vector']); nt.links.new(nz.outputs['Fac'], bm.inputs['Height'])
+                nt.links.new(bm.outputs['Normal'], b.inputs['Normal'])
     else:
         slab_with_hole('Canopy_Rim190', w.RIM_Z, 1.0, rock)
         slab_with_hole('Canopy_Top230', w.TOP_Z, w.TOP_NARROW, rock)

@@ -207,6 +207,26 @@ _TS = np.arange(TUNNEL_T0, 175.0, 0.1)
 _TP = vr.PATH.pos(_TS)
 
 
+def tunnel_sparks(t, n=7000, R0=6.5):
+    """C9/C10: the petals lining the way the whale bored - each holds a fixed place on the wall (path time ts,
+    an angle round the line), shows once the whale has passed, glows with the light it left and dims, while the
+    wall slowly closes in. From far below the line reads as a lit road up to the moon."""
+    ids = np.arange(n)
+    ts = TUNNEL_T0 + 26.0 * hsh(ids, 51)
+    age = t - ts - 0.25
+    ok = age > 0
+    if not ok.any():
+        return np.zeros((0, 3)), np.zeros(0), np.zeros(0)
+    ids, ts, age = ids[ok], ts[ok], age[ok]
+    c = vr.PATH.pos(ts); c2 = vr.PATH.pos(ts + 0.1); tg = c2 - c; tg /= np.linalg.norm(tg, axis=1, keepdims=True)
+    e1 = np.cross(tg, UP); e1 /= np.linalg.norm(e1, axis=1, keepdims=True); e2 = np.cross(e1, tg)
+    ph = 2 * np.pi * hsh(ids, 52)
+    R = R0 * (0.9 + 0.25 * hsh(ids, 53)) * (1.0 - 0.55 * smooth((age - 4.0) / 14.0))
+    p = c + (np.cos(ph)[:, None] * e1 + np.sin(ph)[:, None] * e2) * R[:, None] + UP * (0.15 * age * hsh(ids, 54))[:, None]
+    glint = (2.6 * np.exp(-age / 3.5) + 0.45 * np.exp(-age / 18.0)) * (0.5 + 0.8 * hsh(ids, 55) ** 2)
+    return p, glint, ids.astype(np.float64)
+
+
 def tunnel(p, t, R0=6.5):
     """push the snow out of the whale's way along the exit climb (path TUNNEL_T0..t); returns p, glint"""
     m = _TS <= t
