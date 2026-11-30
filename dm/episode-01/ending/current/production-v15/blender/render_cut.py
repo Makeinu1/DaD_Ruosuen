@@ -357,7 +357,32 @@ def _build_ground_water_air(sc, look, rock_soft):
     ii, jj = np.meshgrid(np.arange(nx - 1), np.arange(ny - 1), indexing='ij')
     a = (ii * ny + jj).ravel()
     F = np.column_stack([a, a + ny, a + ny + 1, a + 1])
-    mesh_obj('Ground', V, F, simple_mat('Moss', (0.020, 0.024, 0.021), 0.95))
+    moss = simple_mat('Moss', (0.020, 0.024, 0.021), 0.95)
+    mesh_obj('Ground', V, F, moss)
+    if look.get('ground_tex', 0.0) > 0:
+        # v15 item 14 (C4 from 40 m up, C6/C7 among the flowers): the ground is not a flat grey under the moon -
+        # moss patches over darker soil with paler stones, at two scales, and a matching bump
+        nt = moss.node_tree; N = nt.nodes; L = nt.links; b = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
+        tc = N.new('ShaderNodeTexCoord')
+        n1 = N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 0.18; n1.inputs['Detail'].default_value = 6.0
+        n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 2.2; n2.inputs['Detail'].default_value = 4.0
+        L.new(tc.outputs['Object'], n1.inputs['Vector']); L.new(tc.outputs['Object'], n2.inputs['Vector'])
+        r1 = N.new('ShaderNodeValToRGB'); r1.color_ramp.elements[0].position = 0.42; r1.color_ramp.elements[1].position = 0.6
+        r1.color_ramp.elements[0].color = (0.010, 0.011, 0.009, 1); r1.color_ramp.elements[1].color = (0.022, 0.028, 0.021, 1)
+        L.new(n1.outputs['Fac'], r1.inputs['Fac'])
+        r2 = N.new('ShaderNodeValToRGB'); r2.color_ramp.elements[0].position = 0.62; r2.color_ramp.elements[1].position = 0.72
+        r2.color_ramp.elements[0].color = (0, 0, 0, 1); r2.color_ramp.elements[1].color = (1, 1, 1, 1)
+        L.new(n2.outputs['Fac'], r2.inputs['Fac'])
+        mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'
+        L.new(r2.outputs['Color'], mx.inputs['Factor']); L.new(r1.outputs['Color'], mx.inputs[6])
+        mx.inputs[7].default_value = (0.05, 0.05, 0.047, 1)                     # pale stones
+        mk = N.new('ShaderNodeMix'); mk.data_type = 'RGBA'; mk.inputs['Factor'].default_value = min(1.0, look['ground_tex'])
+        mk.inputs[6].default_value = (0.020, 0.024, 0.021, 1); L.new(mx.outputs[2], mk.inputs[7])
+        L.new(mk.outputs[2], b.inputs['Base Color'])
+        ad = N.new('ShaderNodeMath'); ad.operation = 'ADD'
+        L.new(n1.outputs['Fac'], ad.inputs[0]); L.new(r2.outputs['Color'], ad.inputs[1])
+        bm = N.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.5 * look['ground_tex']; bm.inputs['Distance'].default_value = 0.3
+        L.new(ad.outputs[0], bm.inputs['Height']); L.new(bm.outputs['Normal'], b.inputs['Normal'])
     water = simple_mat('Water', (0.003, 0.004, 0.006), 0.06, 0.5)
     mesh_obj('Water', [(-340, -340, 0.02), (340, -340, 0.02), (340, 340, 0.02), (-340, 340, 0.02)], [(0, 1, 2, 3)], water)
     # cave wall: a dark cylinder (r 330 m) up to the canopy
