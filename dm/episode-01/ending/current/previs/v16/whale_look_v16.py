@@ -41,15 +41,15 @@ LOOK_V16 = dict(
     core_x=0.5, core_span=(2.0, 10.0), core_ends=0.30,   # body x of the light's centre, fall-off, share left at the ends
     core_tex=0.9,                  # how much the albedo strokes shade the light (0 none .. 1 all)
     tex_lo=0.05, tex_hi=0.14,      # v21 albedo luminance range of strokes .. clear skin
-    rim_emit=1.2,
-    gold_core=0.35,                # the wave also warms the core it passes
+    rim_emit=0.7,
+    gold_core=0.6,                 # the wave also warms the core it passes
     thin=(1.0, 0.42, 0.52),        # pale sakura in the fins and flukes (linear)
     thin_emit=1.4,
     edge_emit=2.4,
     mark=(1.0, 0.36, 0.48),        # pale sakura in the marks (linear)
     mark_emit=3.0,
     gold=(1.0, 0.52, 0.12),        # the wave (linear)
-    gold_emit=7.0,
+    gold_emit=10.0,
     skin_rough=0.48,
     skin_sss=0.12,
     skin_tint=(0.55, 0.62, 0.72),  # the albedo is multiplied by this (cool slate, so the core reads warm)

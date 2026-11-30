@@ -55,11 +55,39 @@ def add_glare(sc, strength):
         print('[glare skipped]', e)
 
 
+def add_petals(sc, p, fw, n, look, seed=7):
+    """the snow round the whale: petals (curved quads, random tumble) mostly in its wake, a few ahead; pale
+    sakura, a little self-light (they caught the whale's light), lit by the moon and the whale"""
+    rng = np.random.default_rng(seed)
+    k = rng.uniform(-8.0, 40.0, n)                       # along the wake (behind = +)
+    r = 6.0 + 0.45 * np.abs(k) + rng.normal(0, 3.0, n)
+    th = rng.uniform(0, 2 * np.pi, n)
+    side = unit(np.cross(fw, UP)); upn = np.cross(side, fw)
+    C = p[None] - fw[None] * k[:, None] + (np.cos(th) * r)[:, None] * side[None] + (np.sin(th) * r)[:, None] * upn[None]
+    s = rng.uniform(0.10, 0.17, n)
+    V, F = [], []
+    for i in range(n):
+        a_ = unit(rng.normal(size=3)); b_ = unit(np.cross(a_, unit(rng.normal(size=3))))
+        c_ = np.cross(a_, b_)
+        q = [C[i] + s[i] * (u * a_ + v * b_ * 0.62 + (u * u) * 0.18 * c_) for u, v in ((-1, 0), (0, -1), (1, 0), (0, 1))]
+        V += [tuple(x) for x in q]; F.append((4 * i, 4 * i + 1, 4 * i + 2, 4 * i + 3))
+    me = bpy.data.meshes.new('Petals'); me.from_pydata(V, [], F); me.update()
+    ob = bpy.data.objects.new('Petals', me); sc.collection.objects.link(ob)
+    m = bpy.data.materials.new('PetalMat'); m.use_nodes = True
+    bs = next(nd for nd in m.node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
+    bs.inputs['Base Color'].default_value = (1.0, 0.62, 0.70, 1); bs.inputs['Roughness'].default_value = 0.6
+    for nm, v in (('Transmission Weight', 0.3), ('Emission Strength', look.pop('petal_emit', 0.8))):
+        if nm in bs.inputs:
+            bs.inputs[nm].default_value = v
+    bs.inputs['Emission Color'].default_value = (1.0, 0.55, 0.65, 1)
+    me.materials.append(m)
+
+
 def main(argv):
     ap = argparse.ArgumentParser(); ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--t', type=float, default=104.0); ap.add_argument('--res', type=int, default=960)
     ap.add_argument('--samples', type=int, default=32); ap.add_argument('--set', nargs='*', default=[])
-    ap.add_argument('--views', default='c8,close')
+    ap.add_argument('--views', default='c8,close'); ap.add_argument('--petals', type=int, default=0)
     a = ap.parse_args(argv); a.out.mkdir(parents=True, exist_ok=True)
     look = {}
     for kv in a.set:
@@ -82,7 +110,7 @@ def main(argv):
     bg = next(n for n in wd.node_tree.nodes if n.type == 'BACKGROUND')
     bg.inputs['Color'].default_value = (0.006, 0.009, 0.018, 1); bg.inputs['Strength'].default_value = 1.0
     # the air: a thin scatter so the whale's light has a halo (the film's air is thicker near the beam)
-    dens = look.pop('air', 0.004)
+    dens = look.pop('air', 0.0015)
     if dens > 0:
         vs = wd.node_tree.nodes.new('ShaderNodeVolumeScatter'); vs.inputs['Density'].default_value = dens
         vs.inputs['Color'].default_value = (0.8, 0.85, 1.0, 1)
@@ -117,6 +145,8 @@ def main(argv):
     # a warm light inside the whale lights its surroundings (here: nothing but itself and the air)
     wd_ = bpy.data.lights.new('WhaleCore', 'POINT'); wd_.color = (1.0, 0.9, 0.78); wd_.shadow_soft_size = 3.0
     wo = bpy.data.objects.new('WhaleCore', wd_); sc.collection.objects.link(wo); wo.location = Vector(tuple(p - 4.5 * upv))
+    if a.petals > 0:
+        add_petals(sc, p, fw, a.petals, look)
     cd = bpy.data.cameras.new('Cam'); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36.0; cd.clip_start = 0.1; cd.clip_end = 3000
     cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
     views = {}
