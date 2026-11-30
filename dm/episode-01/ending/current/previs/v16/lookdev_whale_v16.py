@@ -30,6 +30,31 @@ def look_at(cam, c, f):
     cam.matrix_world = Matrix(((r[0], u[0], -f[0], c[0]), (r[1], u[1], -f[1], c[1]), (r[2], u[2], -f[2], c[2]), (0, 0, 0, 1)))
 
 
+def add_glare(sc, strength):
+    """compositor bloom: a light source glows into the air around it (the grade will do this in the film too)"""
+    if strength <= 0:
+        return
+    try:
+        sc.render.use_compositing = True
+        ng = bpy.data.node_groups.new('Comp', 'CompositorNodeTree'); sc.compositing_node_group = ng
+        ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+        rl = ng.nodes.new('CompositorNodeRLayers'); gl = ng.nodes.new('CompositorNodeGlare'); out = ng.nodes.new('NodeGroupOutput')
+        for k, v in (('glare_type', 'BLOOM'), ('quality', 'HIGH')):
+            try:
+                setattr(gl, k, v)
+            except Exception:
+                pass
+        for nm, v in (('Type', 'Bloom'), ('Threshold', 0.6), ('Strength', strength), ('Size', 0.7), ('Saturation', 1.0)):
+            if nm in gl.inputs:
+                try:
+                    gl.inputs[nm].default_value = v
+                except Exception:
+                    pass
+        ng.links.new(rl.outputs['Image'], gl.inputs['Image']); ng.links.new(gl.outputs['Image'], out.inputs[0])
+    except Exception as e:
+        print('[glare skipped]', e)
+
+
 def main(argv):
     ap = argparse.ArgumentParser(); ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--t', type=float, default=104.0); ap.add_argument('--res', type=int, default=960)
@@ -56,6 +81,18 @@ def main(argv):
     wd = bpy.data.worlds.new('W'); sc.world = wd; wd.use_nodes = True
     bg = next(n for n in wd.node_tree.nodes if n.type == 'BACKGROUND')
     bg.inputs['Color'].default_value = (0.006, 0.009, 0.018, 1); bg.inputs['Strength'].default_value = 1.0
+    # the air: a thin scatter so the whale's light has a halo (the film's air is thicker near the beam)
+    dens = look.pop('air', 0.004)
+    if dens > 0:
+        vs = wd.node_tree.nodes.new('ShaderNodeVolumeScatter'); vs.inputs['Density'].default_value = dens
+        vs.inputs['Color'].default_value = (0.8, 0.85, 1.0, 1)
+        wo_ = next(n for n in wd.node_tree.nodes if n.type == 'OUTPUT_WORLD'); wd.node_tree.links.new(vs.outputs[0], wo_.inputs['Volume'])
+        for k, v in dict(volumetric_end=300.0, volumetric_tile_size='4', use_volumetric_shadows=True).items():
+            try:
+                setattr(ee, k, v)
+            except Exception:
+                pass
+    add_glare(sc, look.pop('glare', 0.6))
     # the moon: a cool sun from the opening
     core_light = look.pop('core_light', 1500.0)
     md = bpy.data.lights.new('Moon', 'SUN'); md.color = (0.74, 0.84, 1.0); md.energy = look.pop('moon', 2.2)
@@ -92,7 +129,7 @@ def main(argv):
         for sn, (gl, hue) in states.items():
             h = None
             if hue:
-                x = rest['V'][:, 0]; h = np.exp(-((x - 2.0) / 1.6) ** 2)
+                x = rest['V'][:, 0]; h = np.exp(-((x - 2.0) / 2.5) ** 2)
             wl.set_glow(me, gl, h); me.update()
             wd_.energy = core_light * gl
             sc.render.filepath = str(a.out / f'ld_{vn}_{sn}.png')

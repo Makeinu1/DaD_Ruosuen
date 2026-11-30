@@ -36,8 +36,13 @@ except ImportError:          # the bake is plain numpy and can be checked outsid
 LOOK_V16 = dict(
     core=(1.0, 0.80, 0.58),        # warm white (linear; reads as a warm cream after the view transform)
     core_emit=1.6,                 # emission strength of the core at full glow, facing
-    core_grazing=0.18,             # share of the core left at grazing angles
-    core_tex=0.75,                 # how much the albedo strokes shade the light (0 none .. 1 all)
+    core_grazing=0.06,             # share of the core left at grazing angles
+    core_pow=2.4,
+    core_x=0.5, core_span=(2.0, 10.0), core_ends=0.30,   # body x of the light's centre, fall-off, share left at the ends
+    core_tex=0.9,                  # how much the albedo strokes shade the light (0 none .. 1 all)
+    tex_lo=0.05, tex_hi=0.14,      # v21 albedo luminance range of strokes .. clear skin
+    rim_emit=1.2,
+    gold_core=0.35,                # the wave also warms the core it passes
     thin=(1.0, 0.42, 0.52),        # pale sakura in the fins and flukes (linear)
     thin_emit=1.4,
     edge_emit=2.4,
@@ -200,7 +205,7 @@ def build_material(mat, look=None, eyering=False):
         L.new(alb, b.inputs['Base Color'])
         bw = g.node('ShaderNodeRGBToBW'); L.new(tex.outputs['Color'], bw.inputs[0])
         # the albedo's light parts let the core through, the strokes hold it back
-        lum = g.smooth(bw.outputs[0], 0.03, 0.18)
+        lum = g.smooth(bw.outputs[0], lk['tex_lo'], lk['tex_hi'])
         tex_k = g.madd(lum, lk['core_tex'], 1.0 - lk['core_tex'])
     else:
         b.inputs['Base Color'].default_value = (*lk['skin_tint'], 1.0); tex_k = None
@@ -216,11 +221,18 @@ def build_material(mat, look=None, eyering=False):
     lw = g.node('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.35
     facing = g.math('SUBTRACT', 1.0, lw.outputs['Facing'])               # 1 facing us .. 0 grazing
     # core: warm white through the skin, thick parts only
-    core_f = g.madd(g.math('POWER', facing, 1.6), 1.0 - lk['core_grazing'], lk['core_grazing'])
+    core_f = g.madd(g.math('POWER', facing, lk['core_pow']), 1.0 - lk['core_grazing'], lk['core_grazing'])
     if tex_k is not None:
         core_f = g.math('MULTIPLY', core_f, tex_k)
-    core_f = g.math('MULTIPLY', core_f, g.math('SUBTRACT', 1.0, thin))
-    core = g.scale_col(g.const_col(lk['core']), g.math('MULTIPLY', core_f, lk['core_emit']))
+    # the light sits in the chest: brightest round the pectorals, falling off to the head and the tail stock
+    cx0, cx1 = lk['core_span']
+    bell = g.math('SUBTRACT', 1.0, g.math('MULTIPLY', g.smooth(g.math('ABSOLUTE', g.math('SUBTRACT', rx, lk['core_x'])), cx0, cx1), 1.0 - lk['core_ends']))
+    core_f = g.math('MULTIPLY', g.math('MULTIPLY', core_f, bell), g.math('SUBTRACT', 1.0, thin))
+    core_col = g.mix_rgb(g.math('MULTIPLY', hue, lk['gold_core']), lk['core'], lk['gold'])
+    core = g.scale_col(core_col, g.math('MULTIPLY', core_f, lk['core_emit']))
+    # the silhouette: light scattered through the thin outer skin -> a sakura rim round the thick body
+    rim_f = g.math('MULTIPLY', g.math('POWER', g.math('SUBTRACT', 1.0, facing), 3.0), g.math('SUBTRACT', 1.0, thin))
+    core = g.add_col(core, g.scale_col(g.const_col(lk['thin']), g.math('MULTIPLY', g.math('MULTIPLY', rim_f, bell), lk['rim_emit'])))
     # thin plates: even sakura, brighter edges
     thin_f = g.math('MULTIPLY', thin, g.madd(facing, 0.35, 0.65))
     thin_s = g.math('ADD', g.math('MULTIPLY', thin_f, lk['thin_emit']), g.math('MULTIPLY', edge, lk['edge_emit']))
