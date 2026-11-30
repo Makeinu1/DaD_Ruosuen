@@ -276,11 +276,16 @@ def cam_s7(t):
     off = unit(unit(side) * (1 - s) - back * s) * (float(np.linalg.norm(side)) * (1 - s) + 0.42 * s)   # render 16-s7d: at 0.85 m the petal was a speck
     p = pp + off
     look = unit(unit(pp - p) * (1 - 0.3 * s) + unit(whale_pt(tf) - p) * 0.3 * s)
+    # held, the camera tilts after the petal as it climbs away into the snow; the whale (going away, tail-on - a
+    # glowing saucer in render 16-gateC2) drops out of the bottom of the frame and S8 shows it
+    u = 0.75 * smooth((float(t) - S7_HOLD) / 1.3)
+    if u > 0:
+        look = unit(look * (1 - u) + unit(hero_petal(t) - p) * u)
     return p, look, 50.0 - 6.0 * s
 
 
 S7_HOLD = 92.6          # the camera stops following the petal; it climbs on out of the frame
-S7_RACK = (92.9, 93.7)  # the focus goes from the petal to the whale
+S7_RACK = (99.0, 100.0)  # (no rack: the focus stays on the petal as it goes, past the end of the shot)
 
 
 def focus_s7(t, c):
