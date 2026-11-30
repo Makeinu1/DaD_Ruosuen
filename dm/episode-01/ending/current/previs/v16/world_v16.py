@@ -184,11 +184,21 @@ def ground_material(lk, name='GroundV16'):
     c2 = N.new('ShaderNodeMix'); c2.data_type = 'RGBA'; L.new(stn.outputs['Result'], c2.inputs['Factor'])
     L.new(c1.outputs[2], c2.inputs[6]); c2.inputs[7].default_value = (*lk['stone'], 1)
     # dark cracks between plates (a second voronoi's edges) and fine grit, so the moonlit pool reads as ground
-    vr2 = N.new('ShaderNodeTexVoronoi'); vr2.feature = 'DISTANCE_TO_EDGE'; vr2.inputs['Scale'].default_value = 0.55
-    L.new(tc.outputs['Object'], vr2.inputs['Vector'])
-    ck = N.new('ShaderNodeMapRange'); ck.inputs['From Min'].default_value = 0.05; ck.inputs['From Max'].default_value = 0.0
-    L.new(vr2.outputs['Distance'], ck.inputs['Value'])
-    c3 = N.new('ShaderNodeMix'); c3.data_type = 'RGBA'; L.new(ck.outputs['Result'], c3.inputs['Factor'])
+    # (coordinates warped by a noise so the plates are irregular, not tiles; only a share of the edges are cracks)
+    wn = N.new('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = 0.4; wn.inputs['Detail'].default_value = 3.0
+    L.new(tc.outputs['Object'], wn.inputs['Vector'])
+    wv_ = N.new('ShaderNodeMix'); wv_.data_type = 'VECTOR'; wv_.inputs['Factor'].default_value = 0.9
+    L.new(tc.outputs['Object'], wv_.inputs[4]); L.new(wn.outputs['Color'], wv_.inputs[5])
+    vr2 = N.new('ShaderNodeTexVoronoi'); vr2.feature = 'DISTANCE_TO_EDGE'; vr2.inputs['Scale'].default_value = 0.8
+    vr2.inputs['Randomness'].default_value = 1.0
+    L.new(wv_.outputs[1], vr2.inputs['Vector'])
+    ck0 = N.new('ShaderNodeMapRange'); ck0.inputs['From Min'].default_value = 0.035; ck0.inputs['From Max'].default_value = 0.0
+    L.new(vr2.outputs['Distance'], ck0.inputs['Value'])
+    cm = N.new('ShaderNodeTexNoise'); cm.inputs['Scale'].default_value = 0.6; L.new(tc.outputs['Object'], cm.inputs['Vector'])
+    cmr = N.new('ShaderNodeMapRange'); cmr.inputs['From Min'].default_value = 0.5; cmr.inputs['From Max'].default_value = 0.6
+    L.new(cm.outputs['Fac'], cmr.inputs['Value'])
+    ck = N.new('ShaderNodeMath'); ck.operation = 'MULTIPLY'; L.new(ck0.outputs['Result'], ck.inputs[0]); L.new(cmr.outputs['Result'], ck.inputs[1])
+    c3 = N.new('ShaderNodeMix'); c3.data_type = 'RGBA'; L.new(ck.outputs[0], c3.inputs['Factor'])
     L.new(c2.outputs[2], c3.inputs[6]); c3.inputs[7].default_value = (*lk['crack'], 1)
     gr = N.new('ShaderNodeTexNoise'); gr.inputs['Scale'].default_value = 40.0; L.new(tc.outputs['Object'], gr.inputs['Vector'])
     grm = N.new('ShaderNodeMapRange'); grm.inputs['To Min'].default_value = 0.6; grm.inputs['To Max'].default_value = 1.25
@@ -197,7 +207,7 @@ def ground_material(lk, name='GroundV16'):
     L.new(c3.outputs[2], c4.inputs[6]); L.new(grm.outputs['Result'], c4.inputs[7])
     L.new(c4.outputs[2], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.95
     hh = N.new('ShaderNodeMath'); hh.operation = 'ADD'; L.new(n3.outputs['Fac'], hh.inputs[0]); L.new(stn.outputs['Result'], hh.inputs[1])
-    hh2 = N.new('ShaderNodeMath'); hh2.operation = 'SUBTRACT'; L.new(hh.outputs[0], hh2.inputs[0]); L.new(ck.outputs['Result'], hh2.inputs[1])
+    hh2 = N.new('ShaderNodeMath'); hh2.operation = 'SUBTRACT'; L.new(hh.outputs[0], hh2.inputs[0]); L.new(ck.outputs[0], hh2.inputs[1])
     hh = hh2
     bm = N.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.7; bm.inputs['Distance'].default_value = 0.12
     L.new(hh.outputs[0], bm.inputs['Height']); L.new(bm.outputs['Normal'], b.inputs['Normal'])

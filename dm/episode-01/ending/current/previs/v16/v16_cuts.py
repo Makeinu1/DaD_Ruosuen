@@ -184,11 +184,12 @@ def cam_s3(t):
 # S4 24-29 the geography wide from the shore, south: the dark whale turning toward the curtain of moonlight
 @cut('S4', 25.5, 30.5, 51.0, 'beat 3: it heads for the light')
 def cam_s4(t):
-    p = hermite([(51.0, (-62.0, -80.0, 5.6)), (56.0, (-62.5, -81.0, 5.6))], t)
-    # the dark whale on the right heads left into the moon's column (the lit pool and the shaft on the left)
-    yaw = hermite([(51.0, -37.0), (56.0, -32.0)], t)     # math yaw (from +x); compass az 127 -> 122
-    pitch = hermite([(51.0, 14.0), (56.0, 12.0)], t)
-    return p, from_yp_deg(float(yaw), float(pitch)), 20.0
+    # from the shore west of its way: the dark whale crosses in front of the moon's column and heads into it -
+    # a shadow against the silver (colour script S4)
+    p = hermite([(51.0, (-84.0, -117.0, 6.0)), (56.0, (-84.5, -119.0, 6.0))], t)
+    a = hermite([(51.0, whale_pt(52.0) * 0.55 + np.array([-8.0, -128.0, 34.0]) * 0.45),
+                 (56.0, whale_pt(57.0) * 0.6 + np.array([-8.0, -130.0, 30.0]) * 0.4)], t)
+    return p, unit(a - p), 24.0
 
 
 # S5 29-39 the touch: low by the beam's foot, the head enters the light, a beat, the light kindles and spreads
