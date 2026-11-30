@@ -119,7 +119,7 @@ FX = {
 # base: how bright a petal is on its own (the petals borrow the whale's light: near it bright, far from it dim)
     'C6': dict(flowers=70.0, A=True, base=0.25),
     'C7': dict(flowers=14.0, A=True, base=0.25),
-    'C8': dict(A=True, rho=0.10, dmax=170.0, near=(0.15, 30.0), ring=True, base=0.025, near_b=0.3),
+    'C8': dict(A=True, rho=0.10, dmax=170.0, ring=True, base=0.025, near_min=30.0),     # the near layer: NearSnow
     'C9': dict(rho=0.10, dmax=90.0, near=(0.12, 25.0), tunnel=True, base=0.025, near_b=0.2),
     'C10': dict(rho=0.03, dmax=380.0, tunnel=True, base=0.05),
     'C11': dict(rho=0.08, dmax=70.0, near=(0.15, 20.0), falling=True, base=0.15),
@@ -168,7 +168,7 @@ def write_petals(out, cut, frames, step):
         if not Ps:
             continue
         p = np.vstack(Ps); spin = np.concatenate(Ss); ids = np.concatenate(Is); fruit = np.concatenate(Gs)
-        v = fx.in_view(p, cam, margin=1.08, dmax=cfg.get('dmax', 120.0))
+        v = fx.in_view(p, cam, margin=1.08, dmax=cfg.get('dmax', 120.0), dmin=cfg.get('near_min', 0.0))
         p, spin, ids, fruit = p[v], spin[v], ids[v], fruit[v]
         glint = np.zeros(len(p))
         if cfg.get('tunnel'):
@@ -192,6 +192,40 @@ def cam_dict(pos, f, lens):
             'yaw_deg': math.degrees(math.atan2(f[1], f[0])), 'pitch_deg': math.degrees(math.asin(f[2]))}
 
 
+# C8 (the key shot): one exaggerated move - a big stroke (anticipation), the ring wave from the tail, a slow
+# roll that shows the white belly to the camera, then back (the fins follow through in the deform)
+C8_ROLL = math.radians(48.0)
+
+
+def c8_roll(t):
+    """extra roll (rad) around the stroke at RING_T: in over 1.6 s, held, out over 2 s; its sign turns the belly
+    towards the camera"""
+    u = t - fx.RING_T
+    k = fx.smooth((u + 0.6) / 1.6) * (1.0 - fx.smooth((u - 2.4) / 2.0))
+    if k <= 0:
+        return 0.0
+    best = 0.0
+    for sg in (1.0, -1.0):
+        p, f, l, up = vr.PATH.frame(float(fx.RING_T + 1.0), extra_roll=sg * C8_ROLL)
+        score = float(np.dot(-up, unit(C8 - p)))
+        if score > best or best == 0.0:
+            best, sgn = score, sg
+    return float(sgn * C8_ROLL * k)
+
+
+def c8_amp(t):
+    """stroke amplitude: one big stroke just before the ring (the push that sends it)"""
+    u = t - fx.RING_T
+    return 1.9 + 1.6 * math.exp(-((u + 0.5) / 0.9) ** 2)
+
+
+def near_pulse(t, cam_pos):
+    """the ring front reaching the lens (0..1)"""
+    c, fw, l, u = vr.frame(fx.RING_T)
+    d = float(np.linalg.norm(np.asarray(cam_pos) - (c - fw * 12.0)))
+    return float(math.exp(-((t - fx.RING_T - d / fx.RING_V) / 0.5) ** 2))
+
+
 def whale_light(t, p, up):
     return (p - up * 3.0).tolist(), float(smooth((t - CONTACT - 1.0) / 3.0))
 
@@ -211,14 +245,18 @@ def main():
             rec_wh = {'p': [0.0, 0.0, -500.0], 'fwd': [1.0, 0, 0], 'left': [0, 1.0, 0], 'up': [0, 0, 1.0], 'amp': 0.0, 'hide': 1}
             wl = ([0.0, 0.0, -500.0], 0.0)
         else:
-            p, fw, l, u = vr.frame(t)
-            rec_wh = {'p': p.tolist(), 'fwd': fw.tolist(), 'left': l.tolist(), 'up': u.tolist(), 'amp': 1.9,
+            roll = c8_roll(t) if a.cut == 'C8' else 0.0
+            p, fw, l, u = vr.PATH.frame(float(t), extra_roll=roll)
+            rec_wh = {'p': p.tolist(), 'fwd': fw.tolist(), 'left': l.tolist(), 'up': u.tolist(),
+                      'amp': c8_amp(t) if a.cut == 'C8' else 1.9,
                       'extra_roll': 0.0, 'glow': float(smooth((t - CONTACT) / 4.0)), 'opal': 0.0, 'melt': 0.0}
             wl = whale_light(t, p, u)
         frames.append({'k': k, 't': round(s0 + ft, 5), 'tau': float(t) if t0 is not None else 200.0 + ft,
                        'cam': cam_dict(pos, f, lens), 'whale': rec_wh,
                        'whale_light': {'p': wl[0], 'I': wl[1]}, 'climax': 0.0,
                        '_st': float(t) if t0 is not None else 30.0 + ft})
+        if a.cut == 'C8':
+            frames[-1]['near_pulse'] = near_pulse(t, pos)
     meta = {'cut': a.cut, 'route': 'v15', 'film_start_s': s0, 'film_end_s': s1, 'fps': a.fps, 'n_frames': n, 'every': 1,
             'moon': MOON.get(a.cut), 'previs_version': 'v15-script', 'coords': 'previs world: X east, Y north, Z up, metres; lake Z=0',
             'moon_dir': w.MOON_DIR.tolist(), 'ev_contact': CONTACT, 'rim_z': w.RIM_Z, 'top_z': w.TOP_Z,

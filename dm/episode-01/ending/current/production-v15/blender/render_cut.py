@@ -1057,7 +1057,8 @@ class NearSnow:
         # evenly in depth like the previs local_snow (so more of them near the lens than uniform air would give).
         edges = list(look.get('near_edges', (look['near_zmin'], 4.0, 9.0, look['near_zmax'])))
         self.z0, self.z1 = edges[0], edges[-1]
-        ax_, ay_ = 18.0 / self.lens, 10.125 / self.lens
+        # near_ax_k: a wider sector for a camera that pans (v15 C8: 85 mm following the whale through ~26 deg)
+        ax_, ay_ = 18.0 / self.lens * look.get('near_ax_k', 1.0), 10.125 / self.lens * look.get('near_ax_k_y', 1.0)
         per_m = look['near_n'] / (self.z1 - self.z0)
         nb_ = len(edges) - 1
         cx = [0.3 * min(edges[j] - edges[j - 1], edges[j + 1] - edges[j]) for j in range(1, nb_)]   # crossfade half-widths
@@ -1239,7 +1240,9 @@ class NearSnow:
         if sl > 0:
             gl = pal(self.look).get('gold_light', (1.0, 0.80, 0.62)); k = self.look.get('slow_gold', 0.6) * sl
             col = tuple(a * (1 - k) + b * k for a, b in zip(col, gl))
-        self.light.data.energy = self.look['near_light'] * fr['whale_light']['I'] * (1 + self.look.get('slow_glint', 0.5) * sl)
+        # v15 C8: the ring wave of the one stroke reaches the lens (near_pulse) - the near petals flare in the whale's light
+        pulse = fr.get('near_pulse', 0.0) * self.look.get('near_pulse_k', 3.0)
+        self.light.data.energy = self.look['near_light'] * fr['whale_light']['I'] * (1 + self.look.get('slow_glint', 0.5) * sl + pulse)
         self.light.data.color = col
 
 

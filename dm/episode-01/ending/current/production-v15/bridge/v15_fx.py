@@ -25,6 +25,7 @@ UP = np.array([0.0, 0.0, 1.0])
 FIELD = (22.0, 70.0, -62.0, -18.0)
 FLOWER_H = 0.09            # head height above the ground (Hero V5 S1: plant 0.11 m, flower centre ~0.07-0.09)
 RING_T = 104.5             # C8: the stroke that sends the ring wave (the call)
+RING_V = 14.0              # m/s: the ring front (reaches the lens ~5 s later)
 TUNNEL_T0 = 138.0          # the exit climb: the snow keeps the whale's way open from here
 SNOW_T0 = 95.0             # the colony's snow fills the air
 
@@ -222,12 +223,12 @@ def ring(p, t):
     """C8: the ring wave from the tail at RING_T (pushes out, glints)"""
     age = t - RING_T
     glint = np.zeros(len(p))
-    if age < 0 or age > 6 or len(p) == 0:
+    if age < 0 or age > 7 or len(p) == 0:
         return p, glint
     c, fw, l, u = vr.frame(RING_T)
     o = c - fw * 12.0
     d = p - o; ax = d @ fw; rad = d - ax[:, None] * fw[None]; rr = np.linalg.norm(rad, axis=1) + 1e-6
-    front = 9.0 * age
+    front = RING_V * age
     band = np.exp(-(ax / 3.5) ** 2)
     push = 1.6 * smooth((front - rr) / 3.0) * band
     p = p + rad / rr[:, None] * push[:, None]
