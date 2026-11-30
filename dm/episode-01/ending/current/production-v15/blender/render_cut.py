@@ -387,6 +387,44 @@ def _lin(rgb255):
     return tuple((c / 255.0) ** 2.2 for c in rgb255)
 
 
+def build_ceiling_moss(look):
+    """2026-11-30 (proposal; world/02: 'the glowing moss of the ceiling can look like a starry sky'): faint
+    points of light on the underside of the canopy (z = RIM_Z), in patches and a sparse scatter, none inside
+    the fissure. Down-facing quads of a few decimetres (~1-2 px from the floor), pale blue-green to white; an
+    emitter too weak to light anything. moss_n points, moss_emit strength."""
+    g = np.random.default_rng(1902); n = int(look['moss_n']); Rc = 320.0
+    nc = max(1, n // 60)
+    cen = g.uniform(-Rc, Rc, (nc, 2)); cen = cen[np.hypot(cen[:, 0], cen[:, 1]) < Rc]
+    k_cl = int(n * look.get('moss_clump', 0.7))
+    P = np.vstack([cen[g.integers(0, len(cen), k_cl)] + g.normal(0, look.get('moss_sd', 9.0), (k_cl, 2)),
+                   g.uniform(-Rc, Rc, (n - k_cl, 2))])
+    P = P[np.hypot(P[:, 0], P[:, 1]) < Rc]
+    ins, _ = w._inside_rim(P[:, 0], P[:, 1], 1.0)
+    P = P[~ins]
+    z = w.RIM_Z - 0.4
+    h = g.uniform(0.12, 0.30, len(P))[:, None]
+    V = np.stack([np.column_stack([P + h * np.array(o), np.full(len(P), z)]) for o in ((-1, -1), (-1, 1), (1, 1), (1, -1))], 1).reshape(-1, 3)
+    F = np.arange(len(V)).reshape(-1, 4)
+    ob = mesh_obj('CeilingMoss', V, F, None)
+    m = bpy.data.materials.new('CeilingMoss'); try_set(m, use_nodes=True)
+    nt = m.node_tree; N = nt.nodes; L = nt.links
+    for nd in list(N):
+        if nd.type != 'OUTPUT_MATERIAL':
+            N.remove(nd)
+    at = N.new('ShaderNodeAttribute'); at.attribute_name = 'pv_col'
+    em = N.new('ShaderNodeEmission'); em.inputs['Strength'].default_value = look.get('moss_emit', 2.0)
+    L.new(at.outputs['Color'], em.inputs['Color'])
+    L.new(em.outputs[0], next(nd for nd in N if nd.type == 'OUTPUT_MATERIAL').inputs['Surface'])
+    ob.data.materials.append(m)
+    try_set(ob, visible_shadow=False)
+    hue = g.random(len(P))
+    base = np.where(hue[:, None] < 0.75, np.array(_lin((150, 225, 210))), np.array(_lin((225, 232, 245))))
+    col = np.repeat(base * g.uniform(0.25, 1.0, len(P))[:, None], 4, 0)
+    C = np.ones((len(col), 4), np.float32); C[:, :3] = col
+    ob.data.attributes.new('pv_col', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', C.ravel())
+    print(f'  ceiling moss: {len(P)} points')
+
+
 def build_sky(look, meta):
     """v16 (R17-R19, R01): the night sky, stars and moon seen through the opening, as the previs draws them:
     a navy sky (lighter low, darker high), its 700 stars (same seed), and the moon composed in the opening
@@ -425,6 +463,14 @@ def build_sky(look, meta):
     r = np.random.default_rng(7)
     el = np.radians(r.uniform(25, 89, 700)); az = r.uniform(-np.pi, np.pi, 700)
     sd = np.column_stack([np.cos(el) * np.sin(az), np.cos(el) * np.cos(az), np.sin(el)]); sb = r.uniform(0.3, 1.0, 700)
+    if look.get('milky_n', 0.0) > 0:
+        # 2026-11-30 (proposal): a faint winter Milky Way across the opening - many dim stars crowded about one
+        # great circle through the zenith (azimuth milky_az), thinning out with a Gaussian profile
+        g7 = np.random.default_rng(77); nm = int(look['milky_n']); a = math.radians(look.get('milky_az', 30.0))
+        nrm = np.array([math.cos(a), -math.sin(a), 0.0])          # normal of the band's plane (horizontal)
+        v = g7.normal(size=(nm * 6, 3)); v /= np.linalg.norm(v, axis=1, keepdims=True)
+        v = v[(v[:, 2] > math.sin(math.radians(25))) & (g7.random(len(v)) < np.exp(-((v @ nrm) / look.get('milky_w', 0.10)) ** 2))][:nm]
+        sd = np.vstack([sd, v]); sb = np.concatenate([sb, g7.uniform(0.12, 0.45, len(v)) * look.get('milky_b', 1.0)])
     Rs = 2300.0; P = cp + sd * Rs
     s = 1.6 * (36.0 / cam0['lens_mm'] / W) * Rs
     up = np.array([0, 0, 1.0])
@@ -1164,6 +1210,12 @@ class FlowerField:
         rot = g.uniform(0, 2 * np.pi, n).astype(np.float32)
         scl = (look.get('flower_scale', 0.1) * g.uniform(0.85, 1.15, n)).astype(np.float32)
         coll = self._variants(look)
+        # 2026-11-30: with Crowd V3, the flowers near the camera use the finer LOD (variants 4-7)
+        self.off = np.zeros(n, np.int32)
+        if look.get('flower_model', 'fl01') == 'crowd_v3' and look.get('flower_near_d', 0.0) > 0 and len(coll.objects) > 4:
+            cp = np.array(json.loads((cache / 'cut.json').read_text(encoding='utf-8'))['frames'][0]['cam']['pos'])
+            self.off[np.linalg.norm(self.p - cp, axis=1) < look['flower_near_d']] = 4
+            print(f'  flowers: {int((self.off > 0).sum())} within {look["flower_near_d"]:.0f} m use LOD{int(look.get("flower_near_lod", 1))}')
         me = bpy.data.meshes.new('FlowerPoints'); me.from_pydata(self.p.tolist(), [], [])
         me.attributes.new('variant', 'INT', 'POINT')
         me.attributes.new('rot', 'FLOAT', 'POINT').data.foreach_set('value', rot)
@@ -1234,11 +1286,13 @@ class FlowerField:
         src = HERE.parent.parent.parent / 'production' / 'flower' / 'v09' / 'crowd-v3' / 'FL01_Crowd_V3_S1.blend'
         lod = int(look.get('flower_lod', 2))
         names = [f'FL01_S1_{st}_LOD{lod}' for st in ('open', 'partial', 'partial', 'spent')]
+        if look.get('flower_near_d', 0.0) > 0:          # variants 4-7: the same states at the near LOD
+            names += [f'FL01_S1_{st}_LOD{int(look.get("flower_near_lod", 1))}' for st in ('open', 'partial', 'partial', 'spent')]
         with bpy.data.libraries.load(str(src), link=False) as (src_d, dst_d):
             dst_d.objects = sorted(set(names))
         obs = {o.name: o for o in dst_d.objects if o is not None}
         coll = bpy.data.collections.new('FlowerVariants')          # not linked to the scene: instanced only
-        h = max(o.dimensions.z for o in obs.values())
+        h = max(o.dimensions.z for o in obs.values() if o.name.endswith(f'LOD{lod}'))
         k = 0.75 / h
         for m_ in {m for o in obs.values() for m in o.data.materials if m is not None}:
             b = next((n for n in m_.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
@@ -1287,7 +1341,7 @@ class FlowerField:
 
     def update(self, fr):
         gone = np.round((self.det <= fr['tau']).sum(1) * 0.8).astype(np.int32).clip(0, 3)
-        self.ob.data.attributes['variant'].data.foreach_set('value', gone)
+        self.ob.data.attributes['variant'].data.foreach_set('value', gone + self.off)
         self.ob.data.update()
 
 
@@ -1628,6 +1682,8 @@ def main(argv):
     build_world(look)
     if look.get('sky', 0.0) > 0.5:
         build_sky(look, meta)
+    if look.get('moss_n', 0.0) > 0:
+        build_ceiling_moss(look)
     cam = build_camera(meta)
     setup_render(a, meta, look)
     whale = Whale(look, meta); wl = WhaleLight(look); pet = Petals(look, a.res)
