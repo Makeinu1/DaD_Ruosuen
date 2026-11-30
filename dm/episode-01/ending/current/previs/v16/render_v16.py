@@ -41,7 +41,7 @@ LOOK = dict(
 )
 CUT_LOOK = {          # per cut: depth of field (the lens and the subject distance decide it); focus: a fixed focus
                       # distance in m where the subject is not the whale (S6: the flowers the light reaches)
-    'S6': dict(fstop=4.0, focus=1.4), 'S7': dict(fstop=2.8, focus='hero'), 'S8': dict(fstop=2.8), 'S10': dict(fstop=4.0),
+    'S6': dict(fstop=4.0, focus=1.4), 'S7': dict(fstop=2.8, focus='hero'), 'S8': dict(fstop=2.8), 'S9': dict(fstop=2.8), 'S10': dict(fstop=4.0),
 }
 
 

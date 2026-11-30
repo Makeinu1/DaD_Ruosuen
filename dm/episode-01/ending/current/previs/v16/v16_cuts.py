@@ -312,9 +312,13 @@ def cam_s8(t):
 #          moon's light above (the title: snow falling into the sky)
 @cut('S9', 69.5, 75.5, 125.0, 'beat 6: it starts to climb')
 def cam_s9(t):
-    p = hermite([(125.0, (-40.0, -78.0, 4.6)), (131.0, (-40.0, -77.0, 4.7))], t)
-    a = hermite([(125.0, (-40.0, 70.0, 80.0)), (131.0, (-45.0, 80.0, 92.0))], t)
-    return p, unit(a - p), 28.0
+    # up in the cave's air, below and beside the whale as it banks and turns for the sky: it comes past ~40 m off
+    # through its snow and turns away up, the opening and the moon coming into the frame beyond it (gate C1: from
+    # the shore at 170 m it was a speck in a flat blue wedge, and the next two shots look from the shore too)
+    p = np.array([-68.3, 59.2, 38.6]) + np.array([0.0, 0.0, 2.2]) * smooth((t - 125.0) / 6.0)
+    w_ = whale_pt(t - 0.45)                 # the operator is a little behind it
+    look = unit(unit(w_ - p) * 0.75 + unit(MOON_P - p) * 0.25)
+    return p, look, 35.0
 
 
 # S10 74-79 under the tunnel (author: from below, the whale rises up the frame) - with the opening's rim and the
