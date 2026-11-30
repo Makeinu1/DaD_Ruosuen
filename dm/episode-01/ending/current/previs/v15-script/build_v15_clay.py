@@ -237,16 +237,20 @@ def shots():
     f1 = look_dir(PC, (-5, -30, 14))
     for k, t in (('in', 4.5), ('mid', 6.5), ('out', 8.5)):
         add('C1', k, t, PC, f1, 24, glow=0.0)
-    # C2: 32 deg off the players' line on their shore, 1 m up, 35 mm: it surfaces in the dark (west of the
-    # moonbeam) heading south at the players, crossing right -> left and growing.
-    c2 = ground_cam(-36, -70, 1.0)
-    for k, t in (('in', 35.0), ('mid', 37.0), ('out', 39.0)):
-        add('C2', k, t, c2, pdir(128, 4), 35, glow=0.0)
-    # C3 (one handheld POV take, 18 mm): it comes straight at us at eye level, pulls up and passes ~9 m over
-    # (drop on the lens); the operator spins round to the right (through the east) and finds it going away,
-    # already banking left into its wide turn. On-axis, so it carries the direction into C5.
+    # C2 = the first half of C3's take: the players' own eye, handheld 18 mm, from the moment the water bulges.
+    # It surfaces ~47 m out in the dark (west of the moonbeam), facing them, and keeps coming: no cut until C4,
+    # so the threat is never broken by a change of angle (the author's note, 2026-11-30).
+    for k, t, p in (('in', 35.5, 1), ('out', 38.5, 2)):
+        add('C2', k, t, PC, pdir(95, p), 18, glow=0.0)
+    # C3 (the same take, 18 mm handheld): it skims at eye level, pulls up and passes ~9 m over (drop on the lens);
+    # the operator spins round to the right (through the east) and finds it going away, starting its left turn.
     for k, t, a, p in (('in', 40.5, 95, 4), ('mid', 43.5, 93, 12), ('over', 46.5, 92, 70), ('turn', 48.5, -86, 45), ('out', 50.5, -80, 24)):
         add('C3', k, t, PC, pdir(a, p), 18, glow=0.0, drop=(k in ('over', 'turn', 'out')))
+    # C4: geography wide from above and behind the players (40 m up, 24 mm, 32 deg down, SE): the whale arcs
+    # right -> left across the land in its wide left turn toward the strip of moonlit ground ahead (frame left).
+    c4 = np.array([-48.0, -86.0, 40.0])
+    for k, t in (('in', 51.5), ('mid', 54.0), ('out', 56.5)):
+        add('C4', k, t, c4, pdir(-70, -32), 24, glow=0.0)
     # C5: low at the west edge of the moonlit ground, 24 mm, 14 deg up, facing south along the moonbeam (a sheet
     # of light at x ~ 0 falling from the fissure behind us, its pool a bright strip on the ground ahead-left):
     # it glides right -> left out of the dark into the sheet, is lit by the moon, and leaves it glowing by itself.
@@ -270,11 +274,12 @@ def shots():
         for lens in ((50, 85) if k == 'mid' else (50,)):
             add('C8', k + ('' if lens == 50 else '_85mm'), t, c8, f8 if lens == 50 else look_dir(c8, p - fw * 3), lens, fstop=4.0, focus=float(np.linalg.norm(p - c8)),
                 petals=dict(c=c8 + f8 * 55, r=42, n=5500, near=700, ring=(p - fw * 12.0, fw, 12.0) if k == 'mid' else None))
-    # C9: inside the petal snow, 60 deg up along its exit line: it comes past us from the right and recedes up
-    # into the fissure; the tunnel it bores stays open in the petals.
-    c9 = PATH.pos(143.0) + az(114) * 12 + np.array([0, 0, -8.0]); f9 = unit(EXIT + np.array([0, 0, 0.15]))
+    # C9: inside the petal snow, above and behind its exit line, 45 deg up: it passes under us and rises from the
+    # bottom of frame up toward the fissure, head up (the same upward move C10 continues); the tunnel stays open.
+    az_e = math.degrees(math.atan2(EXIT[1], EXIT[0])); dn = unit(-UP + EXIT * EXIT[2])
+    c9 = PATH.pos(143.0) - dn * 8.0; f9 = pdir(az_e, 45)
     hole = (PATH.pos(141.0), PATH.pos(160.0), 6.0)
-    for k, t in (('in', 143.8), ('mid', 145.5), ('out', 149.0)):
+    for k, t in (('in', 145.3), ('mid', 147.0), ('out', 150.5)):
         add('C9', k, t, c9, f9, 24, petals=dict(c=c9 + f9 * 30, r=34, n=4500, near=400, hole=hole if k != 'in' else None))
     # C10: R18's camera (players' shore, 100 mm) on the fissure and the moon: it rises up the tunnel into the moon
     c10 = np.array([-55.5, -85.0, 4.1]); f10 = unit([0.0988, 0.7470, 0.6574])
