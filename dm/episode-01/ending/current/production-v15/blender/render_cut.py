@@ -34,7 +34,10 @@ import v14_world as w           # noqa: E402  numpy only
 # its median gives the same glow factor as v20's albedo, ~0.58).
 WHALE_GLB = {
     20: dict(glb='wh01_v20_hero.glb', eye_out=None, eye_tex=False, tex_range=(0.4, 1.0)),
-    21: dict(glb='wh01_v21_hero.glb', eye_out=1.0, eye_tex=True, eye_rough=0.12, tex_range=(0.03, 0.18)),
+    21: dict(glb='wh01_v21_hero.glb', eye_out=1.0, eye_tex=True, eye_rough=0.12, tex_range=(0.03, 0.18),
+             # R15: the small eye drowned in the glow -> dim the glow of the skin around it
+             # (inner r, outer r [m], depth) so it reads as v20's dark eye did
+             eye_ring=(0.16, 0.42, 0.9)),
 }
 
 # ------------------------------------------------------------------ look parameters (tune here)
@@ -536,6 +539,13 @@ class Whale:
             ev = sorted({v for p_, k in zip(me.polygons, mi) if k in eye_mi for v in p_.vertices})
             eye_out = self.spec['eye_out'] if self.spec['eye_out'] is not None else look.get('eye_out', 1.08)
             self.V0[ev, 1] *= eye_out
+            if self.spec.get('eye_ring'):         # v21: a darker ring of skin around each eye (pv_eyering)
+                r0, r1, dep = self.spec['eye_ring']
+                E_ = self.V0[ev]; cs = [E_[E_[:, 1] > 0].mean(0), E_[E_[:, 1] < 0].mean(0)]
+                d_ = np.min([np.linalg.norm(self.V0 - c_, axis=1) for c_ in cs], axis=0)
+                t_ = np.clip((d_ - r0) / (r1 - r0), 0, 1); t_ = t_ * t_ * (3 - 2 * t_)
+                ring = me.attributes.new('pv_eyering', 'FLOAT', 'POINT')
+                ring.data.foreach_set('value', (1 - dep * (1 - t_)).astype(np.float32))
         # hero glb -> previs local frame: x forward (head +x), z up, y side (the body is mirror
         # symmetric, so the side sign does not change the shape; checked against BODY_V bounds)
         print('hero bounds', self.V0.min(0).round(2), self.V0.max(0).round(2), 'previs', w.BODY_V.min(0).round(2), w.BODY_V.max(0).round(2))
@@ -704,6 +714,10 @@ class Whale:
         L.new(sz.outputs['Z'], top.inputs['Value'])
         k2 = N.new('ShaderNodeMath'); k2.operation = 'MULTIPLY'
         L.new(k.outputs[0], k2.inputs[0]); L.new(top.outputs['Result'], k2.inputs[1])
+        if self.ob.data.attributes.get('pv_eyering') is not None:
+            er_ = N.new('ShaderNodeAttribute'); er_.attribute_name = 'pv_eyering'
+            k3 = N.new('ShaderNodeMath'); k3.operation = 'MULTIPLY'
+            L.new(k2.outputs[0], k3.inputs[0]); L.new(er_.outputs['Fac'], k3.inputs[1]); k2 = k3
         L.new(k2.outputs[0], b.inputs['Emission Strength'])
 
     def update(self, fr):
@@ -1159,6 +1173,8 @@ class FlowerField:
         print(f'  flowers: {n} instanced')
 
     def _variants(self, look):
+        if look.get('flower_model', 'fl01') == 'crowd_v3':
+            return self._variants_v09(look)
         bpy.ops.import_scene.gltf(filepath=str(ASSETS / 'fl01_open.glb'))
         obs = {o.name.split('.')[0]: o for o in bpy.context.selected_objects if o.type == 'MESH'}
         def arr(o):
@@ -1205,6 +1221,43 @@ class FlowerField:
             coll.objects.link(bpy.data.objects.new(f'FlowerV{r}', me))
         for o in obs.values():
             bpy.data.objects.remove(o, do_unlink=True)
+        return coll
+
+    @staticmethod
+    def _variants_v09(look):
+        """2026-11-30: FL-01 v0.9 Crowd V3 (S1 mature flower, static LOD meshes, ../../../production/flower/v09/
+        crowd-v3) instead of the v7 fl01_open.glb. The four variants keep the previs meaning (0-3 petals gone):
+        open, partial, partial, spent; the released petals are still the Petals layer. Scaled so the plant is
+        as tall as the old variant (0.75 before flower_scale, i.e. 7.5 cm at 0.1); no flower_sxy narrowing (the
+        v0.9 proportions are the art reference). Light: the petals only take a faint emission (flower_emit, as
+        before, so the floor of R13 stays readable), the attached fruit a faint gold glow, nothing else glows."""
+        src = HERE.parent.parent.parent / 'production' / 'flower' / 'v09' / 'crowd-v3' / 'FL01_Crowd_V3_S1.blend'
+        lod = int(look.get('flower_lod', 2))
+        names = [f'FL01_S1_{st}_LOD{lod}' for st in ('open', 'partial', 'partial', 'spent')]
+        with bpy.data.libraries.load(str(src), link=False) as (src_d, dst_d):
+            dst_d.objects = sorted(set(names))
+        obs = {o.name: o for o in dst_d.objects if o is not None}
+        coll = bpy.data.collections.new('FlowerVariants')          # not linked to the scene: instanced only
+        h = max(o.dimensions.z for o in obs.values())
+        k = 0.75 / h
+        for m_ in {m for o in obs.values() for m in o.data.materials if m is not None}:
+            b = next((n for n in m_.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+            if b is None:
+                continue
+            if 'Petal' in m_.name or 'Pearl' in m_.name:
+                b.inputs['Emission Color'].default_value = (*_lin((236, 231, 214)), 1)
+                b.inputs['Emission Strength'].default_value = look.get('flower_emit', 0.12)
+            elif 'Fruit' in m_.name:
+                b.inputs['Emission Color'].default_value = (*_lin((214, 180, 104)), 1)
+                b.inputs['Emission Strength'].default_value = 0.15
+            else:
+                b.inputs['Emission Strength'].default_value = 0.0
+        for r, nm in enumerate(names):
+            me = obs[nm].data.copy(); me.transform(Matrix.Scale(k, 4))
+            coll.objects.link(bpy.data.objects.new(f'FlowerV{r}', me))
+        for o in obs.values():
+            bpy.data.objects.remove(o, do_unlink=True)
+        print(f'  flowers: v0.9 Crowd V3 S1 LOD{lod}, scale {k:.2f} to the old variant height')
         return coll
 
     @staticmethod
