@@ -1453,10 +1453,16 @@ class HeroFlower:
             raise RuntimeError('Hero V5: FL01_ROOT not found')
         p = Vector(hf['p']); cam = Vector(meta['frames'][0]['cam']['pos'])
         a_cam = math.atan2(cam.y - p.y, cam.x - p.x)
-        r0 = root.matrix_world.translation
-        a_rev = math.atan2(rev.y - r0.y, rev.x - r0.x) if rev is not None else -math.pi / 2
+        # turn the plant so the open flower (its head hinge's +Z at the cut's first frame) faces the camera
+        hinge = next((o for o in coll.objects if o.name.startswith('Flower_Head_Hinge')), None)
+        sc.frame_set(int(hf['f0']))
+        if hinge is not None:
+            hz = hinge.matrix_world.col[2]; a_face = math.atan2(hz[1], hz[0])
+        else:
+            r0 = root.matrix_world.translation
+            a_face = math.atan2(rev.y - r0.y, rev.x - r0.x) if rev is not None else -math.pi / 2
         root.rotation_mode = 'XYZ'
-        root.rotation_euler = (0.0, 0.0, root.rotation_euler.z + a_cam - a_rev)
+        root.rotation_euler = (0.0, 0.0, root.rotation_euler.z + a_cam - a_face)
         root.location = p
         for m_ in {m for o in coll.objects for m in getattr(o.data, 'materials', []) if m is not None}:
             b = next((n for n in m_.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if m_.node_tree else None

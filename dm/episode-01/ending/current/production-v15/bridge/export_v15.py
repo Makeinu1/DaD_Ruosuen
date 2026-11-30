@@ -116,12 +116,13 @@ MOON = {'C10': {'p': [-4.8, 212.6, 255.0], 'ang_r': 0.040}}
 # flowers: max distance; snow: (field petals A, colony snow density /m^3, max distance, falling); None = none
 # near: a denser shell of the same snow around the lens (rho, dmax), so the foreground is never empty
 FX = {
-    'C6': dict(flowers=70.0, A=True),
-    'C7': dict(flowers=14.0, A=True),
-    'C8': dict(A=True, rho=0.10, dmax=170.0, near=(0.6, 30.0), ring=True),
-    'C9': dict(rho=0.10, dmax=90.0, near=(0.5, 25.0), tunnel=True),
-    'C10': dict(rho=0.03, dmax=380.0, tunnel=True),
-    'C11': dict(rho=0.10, dmax=70.0, near=(0.5, 20.0), falling=True),
+# base: how bright a petal is on its own (the petals borrow the whale's light: near it bright, far from it dim)
+    'C6': dict(flowers=70.0, A=True, base=0.25),
+    'C7': dict(flowers=14.0, A=True, base=0.25),
+    'C8': dict(A=True, rho=0.10, dmax=170.0, near=(0.6, 30.0), ring=True, base=0.07),
+    'C9': dict(rho=0.10, dmax=90.0, near=(0.5, 25.0), tunnel=True, base=0.07),
+    'C10': dict(rho=0.03, dmax=380.0, tunnel=True, base=0.12),
+    'C11': dict(rho=0.10, dmax=70.0, near=(0.5, 20.0), falling=True, base=0.25),
 }
 
 
@@ -174,7 +175,7 @@ def write_petals(out, cut, frames, step):
             p, g = fx.tunnel(p, t); glint += g
         if cfg.get('ring'):
             p, g = fx.ring(p, t); glint += g
-        bright = 0.32 + 0.2 * fx.hsh(ids, 12) + fx.whale_lit(p, t, I) + 1.6 * glint + fx.beam_lit(p)
+        bright = cfg['base'] * (0.7 + 0.6 * fx.hsh(ids, 12)) + fx.whale_lit(p, t, I) + 1.6 * glint + fx.beam_lit(p)
         nmax = max(nmax, len(p))
         np.savez_compressed(pd / f"f_{fr['k']:04d}.npz", p=p.astype(np.float32), spin=spin.astype(np.float32),
                             bright=bright.astype(np.float32), fruit=(fruit * (fx.hsh(ids, 13) < 0.25)).astype(np.float32),
