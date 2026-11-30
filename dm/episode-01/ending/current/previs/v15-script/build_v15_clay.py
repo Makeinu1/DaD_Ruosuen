@@ -230,15 +230,24 @@ def shots():
         t = math.radians(deg); return np.array([v[0] * math.cos(t) - v[1] * math.sin(t), v[0] * math.sin(t) + v[1] * math.cos(t), v[2]])
     def heading(v, pit):
         return unit(v) * math.cos(math.radians(pit)) + UP * math.sin(math.radians(pit))
+    def az(deg):
+        return np.array([math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0.0])
+    f3az = math.degrees(math.atan2(f3[1], f3[0]))
     take = (  # key, t, camera azimuth (deg from f3) & pitch, whale pos, heading (yaw from d3, pitch), bank
         ('in', 10.5, 0, 6, PC - h3 * 40 + UP * 1.2, (30, 5), 6),  # cut on its first stroke: same heading, centred
         ('mid', 13.0, 0, 16, PC - h3 * 26 + rotz(h3, 90) * 4 + UP * 5.5, (-6, 10), -4),  # curving back onto us
         ('over', 15.5, 0, 78, PC - h3 * 2 + UP * 8.0, (-5, 6), 0),
-        ('out', 18.5, 172, 12, PC + h3 * 32 + rotz(h3, 90) * 7 + UP * 9.0, (32, 8), -35),
+        # the operator turns right (~125 deg) and finds its back, banking left into a wide turn
+        ('turn', 17.3, -80 - f3az, 10, PC + az(-80) * 26 + UP * 8.0, (az(-25), 4), -35),
+        # and follows it back left to face east: it heads for the moonbeam (frame left) and leaves frame left.
+        # C5 faces north, 90 deg on, and it enters from the right still going left: one left-hand loop.
+        ('out', 19.0, 0 - f3az, 8, PC + az(-15) * 28 + UP * 9.0, (az(55), 3), -20),
     )
-    for k, t, az, cp, wp, (wy, wpit), bk in take:
-        S.append(dict(cut='C3', key=k, t=t, cam=PC, f=pitch_dir(rotz(f3, az), cp), lens=18,
-                      whale=dict(p=wp, fwd=heading(rotz(h3, wy), wpit), bank=bk), drop=(k in ('over', 'out'))))
+    for k, t, caz, cp, wp, (wy, wpit), bk in take:  # wy: yaw from d3 in deg, or an absolute heading vector
+        hd = wy if isinstance(wy, np.ndarray) else rotz(h3, wy)
+        S.append(dict(cut='C3', key=k, t=t, cam=PC, f=pitch_dir(rotz(f3, caz), cp), lens=18,
+                      whale=dict(p=wp, fwd=heading(hd, wpit), bank=bk),
+                      drop=(k in ('over', 'turn', 'out'))))
     # C5: low at the water's edge, 24 mm, 22 deg up, north: it stops stroking, glides into the beam and lights up
     c5 = np.array([-12.0, -70.0, gz(-12, -70) + 0.5]); f5 = pitch_dir((0, 1, 0), 22)
     for k, x, gl in (('in', 20, 0.0), ('mid', 4, 0.45), ('out', -8, 1.0)):
