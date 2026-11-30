@@ -90,11 +90,11 @@ def cam_c8(t):
     return C8, unit(p - f * 3.0 - C8), 85.0
 
 
-# C7: one flower of the colony (FL-01 Hero V5 S1, animated), 0.3 m, 50 mm, from the SW looking NE (the whale's
-# light far behind it): it is open; one petal lets go, then the rest, and they lift
+# C7: one flower of the colony (FL-01 Hero V5 S1, animated), 0.3 m, 50 mm, from the NNE looking SSW (the whale's
+# light from the front left): it is open; one petal lets go, then the rest, and they lift past us
 HERO = np.array([44.0, -47.0, 0.0]); HERO[2] = float(fx.mesh_z(HERO[0], HERO[1]))
 HERO_HEAD = HERO + np.array([0.0, 0.0, 0.075])
-C7_CAM = HERO_HEAD - pdir(42, -6) * 0.30
+C7_CAM = HERO_HEAD + pdir(20, 8) * 0.30     # on the whale's side (it is NE, leaving): its light models the flower
 HERO_F = (70.0, 150.0)          # Hero V5 S1 frames over C7 (f45 open, ~f95-150 the five petals and fruit let go)
 
 
@@ -114,13 +114,14 @@ CUTS = {
 }
 MOON = {'C10': {'p': [-4.8, 212.6, 255.0], 'ang_r': 0.040}}
 # flowers: max distance; snow: (field petals A, colony snow density /m^3, max distance, falling); None = none
+# near: a denser shell of the same snow around the lens (rho, dmax), so the foreground is never empty
 FX = {
     'C6': dict(flowers=70.0, A=True),
     'C7': dict(flowers=14.0, A=True),
-    'C8': dict(A=True, rho=0.05, dmax=170.0, ring=True),
-    'C9': dict(rho=0.06, dmax=90.0, tunnel=True),
-    'C10': dict(rho=0.012, dmax=380.0, tunnel=True),
-    'C11': dict(rho=0.05, dmax=70.0, falling=True),
+    'C8': dict(A=True, rho=0.10, dmax=170.0, near=(0.6, 30.0), ring=True),
+    'C9': dict(rho=0.10, dmax=90.0, near=(0.5, 25.0), tunnel=True),
+    'C10': dict(rho=0.03, dmax=380.0, tunnel=True),
+    'C11': dict(rho=0.10, dmax=70.0, near=(0.5, 20.0), falling=True),
 }
 
 
@@ -129,8 +130,10 @@ def write_flowers(out, cut, frames, dmax):
     vis = np.zeros(len(P), bool)
     for fr in frames[::6]:
         vis |= fx.in_view(P + [0, 0, fx.FLOWER_H], fr['cam'], margin=1.1, dmax=dmax)
-    if cut == 'C7':
-        vis &= np.linalg.norm(P[:, :2] - HERO[:2], axis=1) > 0.15
+    if cut == 'C7':                                   # nothing between the lens and the flower
+        q = P[:, :2]; a = C7_CAM[:2]; b = HERO[:2]; ab = b - a
+        s = np.clip(((q - a) @ ab) / (ab @ ab), 0, 1); dline = np.linalg.norm(q - (a + s[:, None] * ab), axis=1)
+        vis &= (np.linalg.norm(q - b, axis=1) > 0.15) & (dline > 0.12) & (np.linalg.norm(q - a, axis=1) > 0.35)
     np.savez_compressed(out / 'flowers.npz', p=P[vis].astype(np.float32), tb=tb[vis].astype(np.float32),
                         det=det[vis].astype(np.float32), idx=idx[vis])
     print(f'  flowers: {int(vis.sum())} of {len(P)} in view')
@@ -145,6 +148,11 @@ def write_petals(out, cut, frames, step):
         cells = fx.snow_cells([fr['cam'] for fr in frames[::12]] + [frames[-1]['cam']], cfg['dmax'], ts, falling)
         snow = fx.snow_seed(cells, cfg['rho'])
         print(f'  snow: {len(cells)} cells, {len(snow[0])} seeds')
+        if cfg.get('near'):
+            cells = fx.snow_cells([fr['cam'] for fr in frames[::12]] + [frames[-1]['cam']], cfg['near'][1], ts, falling)
+            near = fx.snow_seed(cells, cfg['near'][0], salt=7)
+            snow = (np.vstack([snow[0], near[0]]), np.concatenate([snow[1], near[1] + 5e8]))
+            print(f'  near snow: {len(cells)} cells, {len(near[0])} seeds')
     nmax = 0
     for fr in frames[::step]:
         t = fr['tau']; cam = fr['cam']; I = fr['whale_light']['I']

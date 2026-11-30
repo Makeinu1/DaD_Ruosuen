@@ -114,10 +114,10 @@ def petals_field(t):
     pid = fi * 5 + j
     a = 2 * math.pi * (j + 0.5) / 5 + hsh(fi, 1) * 6.283
     base = P[fi] + np.column_stack([0.028 * np.cos(a), 0.028 * np.sin(a), np.full(len(fi), FLOWER_H)])
-    # hang, then lift (up to ~0.9 m/s) and drift NNE (~0.55 m/s), each petal a little different
+    # hang, then lift (up to ~0.9 m/s) and drift NNE with the air the whale leaves (~1.4 m/s), each a little different
     k = 0.75 + 0.5 * hsh(pid, 2)
     z = 0.05 * tau + 0.9 * k * 2.5 * ismooth((tau - 0.6) / 2.5)
-    s = 0.55 * k * 3.0 * ismooth((tau - 0.3) / 3.0)
+    s = 1.4 * k * 3.0 * ismooth((tau - 0.3) / 3.0)
     ad = math.radians(72.0) + 0.5 * (hsh(pid, 3) - 0.5)
     amp = np.minimum(0.15 + 0.12 * tau, 1.6)
     ph = 6.283 * hsh(pid, 4)
@@ -159,12 +159,12 @@ def snow_cells(cams, dmax, ts, falling=False):
     return sorted(out)
 
 
-def snow_seed(cells, rho):
-    """base positions (at t = 0 of the drift) and ids, rho per m^3"""
+def snow_seed(cells, rho, salt=0):
+    """base positions (at t = 0 of the drift) and ids, rho per m^3 (salt: another population in the same cells)"""
     P, I = [], []
     n = max(1, int(round(rho * CELL ** 3)))
     for c in cells:
-        key = (c[0] * 73856093) ^ (c[1] * 19349663) ^ (c[2] * 83492791)
+        key = (c[0] * 73856093) ^ (c[1] * 19349663) ^ (c[2] * 83492791) ^ (salt * 2654435761)
         g = np.random.default_rng(key & 0x7fffffff)
         P.append((np.array(c, float) + g.random((n, 3))) * CELL)
         I.append((key & 0xffffff) * 64 + np.arange(n))
