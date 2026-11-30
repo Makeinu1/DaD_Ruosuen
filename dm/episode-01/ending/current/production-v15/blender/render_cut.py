@@ -1597,12 +1597,12 @@ class HeroFlower:
             first = (rel[i] == min(rel))
             if first:   # lifts ~1.5 cm, hangs turning slowly, then goes with the others
                 a2 = max(0.0, t - (t1 + hang))
-                up = 0.015 * (1 - math.exp(-a / 0.35)) + 0.004 * math.sin(2.2 * a) + 0.09 * a2 * a2 + 0.03 * a2
-                sd = 0.006 * math.sin(1.3 * a) + 0.02 * a2
+                up = 0.015 * (1 - math.exp(-a / 0.35)) + 0.004 * math.sin(2.2 * a) + 0.03 * a2 * a2 + 0.02 * a2
+                sd = 0.006 * math.sin(1.3 * a) + 0.012 * a2
                 rot = 0.35 * math.sin(1.1 * a) + 1.6 * a2
             else:
-                up = 0.11 * a * a + 0.02 * a
-                sd = (0.03 * a + 0.01 * a * a) * (1 if i % 2 else -1)
+                up = 0.03 * a * a + 0.025 * a
+                sd = (0.018 * a + 0.004 * a * a) * (1 if i % 2 else -1)
                 rot = (1.8 + 0.4 * i) * a
             P0 = M0.translation
             fly = Vector((0, 0, up)) + self.side * sd + self.fw * (0.01 * a)
