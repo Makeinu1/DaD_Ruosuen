@@ -285,7 +285,8 @@ def build_world(look):
         # faceted rock around the opening, ~(37,45,56) on the slot walls that see the sky, the canopy underside
         # much darker)
         rock_slot = simple_mat('RockSlot', (look['rock'],) * 3, 0.95)
-        _rock_glow(rock_slot, look, look['rock_emit'])
+        # sky_match: the slot walls sink toward the navy sky (the moon and its glow carry the opening)
+        _rock_glow(rock_slot, look, look['rock_emit'] * (look.get('slot_k', 0.35) if look.get('sky_match', 0.0) > 0.5 else 1.0))
         _rock_glow(rock, look, look['rock_emit'] * look.get('rock_emit_canopy', 0.2))
     # canopy: bottom rim (190 m) and the narrower top rim (230 m) -> the moon beam is their intersection
     if look.get('slab_poly', 0.0) > 0.5:
@@ -946,15 +947,15 @@ class Petals:
 
     def update(self, fr, npz):
         d = self._densify(np.load(npz))
-        kp = self.look.get('petal_keep', 1.0)
-        if kp < 1.0:                                   # fewer, by id: the same petals every frame
-            keep = self._h(d['idx'], 21, 0) < kp
-            d = {k: v[keep] for k, v in d.items()}
         if getattr(self, 'obn', None) is not None:
             cp0 = np.array(fr['cam']['pos'])
             nr = np.linalg.norm(d['p'].astype(np.float64) - cp0, axis=1) < self.look.get('petal_near_r', 5.0)
             self._update_near({k: v[nr] for k, v in d.items()})
             d = {k: v[~nr] for k, v in d.items()}
+        kp = self.look.get('petal_keep', 1.0)
+        if kp < 1.0:                                   # fewer far petals, by id: the same ones every frame
+            keep = self._h(d['idx'], 21, 0) < kp
+            d = {k: v[keep] for k, v in d.items()}
         p = d['p'].astype(np.float64); n = len(p)
         me = self.ob.data
         me.clear_geometry()
