@@ -119,10 +119,10 @@ FX = {
 # base: how bright a petal is on its own (the petals borrow the whale's light: near it bright, far from it dim)
     'C6': dict(flowers=70.0, A=True, base=0.25),
     'C7': dict(flowers=14.0, A=True, base=0.25),
-    'C8': dict(A=True, rho=0.10, dmax=170.0, near=(0.6, 30.0), ring=True, base=0.07),
-    'C9': dict(rho=0.10, dmax=90.0, near=(0.5, 25.0), tunnel=True, base=0.07),
-    'C10': dict(rho=0.03, dmax=380.0, tunnel=True, base=0.12),
-    'C11': dict(rho=0.10, dmax=70.0, near=(0.5, 20.0), falling=True, base=0.25),
+    'C8': dict(A=True, rho=0.10, dmax=170.0, near=(0.15, 30.0), ring=True, base=0.025),
+    'C9': dict(rho=0.10, dmax=90.0, near=(0.12, 25.0), tunnel=True, base=0.025),
+    'C10': dict(rho=0.03, dmax=380.0, tunnel=True, base=0.05),
+    'C11': dict(rho=0.08, dmax=70.0, near=(0.15, 20.0), falling=True, base=0.15),
 }
 
 

@@ -242,7 +242,7 @@ def whale_lit(p, t, glow_I):
     c, fw, l, u = vr.frame(t)
     seg = c[None] + np.linspace(-10, 10, 5)[:, None] * fw[None]
     d = np.min(np.linalg.norm(p[:, None, :] - seg[None], axis=2), axis=1)
-    return glow_I * 1.8 / (1.0 + (d / 9.0) ** 2)
+    return glow_I * 2.2 / (1.0 + (d / 16.0) ** 2) ** 1.5      # a lit cloud ~20 m round the whale, dark beyond
 
 
 def beam_lit(p):
