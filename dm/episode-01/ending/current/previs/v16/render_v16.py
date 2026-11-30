@@ -35,12 +35,13 @@ CONTACT = 60.5
 PULSES = fx.stroke_pulses(55.0, 162.0)
 
 LOOK = dict(
-    core_light=2.0e4, petal_size=0.035, fstop=0.0, glare=0.6,
+    core_light=2.0e4, petal_size=0.035, petal_floor_px=1.6, fstop=0.0, glare=0.6,
     flower_model='crowd_v3', flower_lod=2, flower_near_d=12.0, flower_near_lod=1, flower_scale=0.1, flower_emit=0.12,
     gold_w=2.6, gold_dur=1.8,
 )
-CUT_LOOK = {          # per cut: depth of field (the lens and the subject distance decide it)
-    'S6': dict(fstop=2.8), 'S7': dict(fstop=2.0), 'S8': dict(fstop=2.8), 'S10': dict(fstop=4.0),
+CUT_LOOK = {          # per cut: depth of field (the lens and the subject distance decide it); focus: a fixed focus
+                      # distance in m where the subject is not the whale (S6: the flowers the light reaches)
+    'S6': dict(fstop=4.0, focus=1.4), 'S7': dict(fstop=2.0), 'S8': dict(fstop=2.8), 'S10': dict(fstop=4.0),
 }
 
 
@@ -94,7 +95,7 @@ class Petals:
     def __init__(self, lk):
         from petals_v16 import PetalSim
         import petal_mesh_v16 as pm
-        self.pm = pm; self.sim = PetalSim(); self.ob = None; self.lk = lk
+        self.pm = pm; self.sim = PetalSim(); self.ob = None; self.lk = lk; self.res = 1280
 
     def update(self, t, cam_p, cam_f, lens, g):
         if t is None or t < 80.0:
@@ -106,8 +107,10 @@ class Petals:
         D = S.pos[i] - cam_p; fz = D @ cam_f; r_ = unit(np.cross(cam_f, UP)); u_ = np.cross(r_, cam_f)
         keep = (fz > 0.05) & (fz < 400.0) & (np.abs(D @ r_) < fz * 18.0 / lens * 1.1 + 0.2) & (np.abs(D @ u_) < fz * 10.2 / lens * 1.1 + 0.2)
         i = i[keep]
-        args = (S.pos[i], S.nrm[i], S.tan[i], S.size[i] * self.lk['petal_size'], self.pm.whale_lit(S.pos[i], PATH.pos(t), g))
-        self.ob = self.pm.build_petals('Petals', *args) if self.ob is None else self.pm.update_petals(self.ob, *args)
+        size, alpha = self.pm.pixel_floor(S.size[i] * self.lk['petal_size'], fz[keep], lens, self.res, self.lk['petal_floor_px'])
+        args = (S.pos[i], S.nrm[i], S.tan[i], size, self.pm.whale_lit(S.pos[i], PATH.pos(t), g))
+        self.ob = (self.pm.build_petals('Petals', *args, alpha=alpha) if self.ob is None
+                   else self.pm.update_petals(self.ob, *args, alpha=alpha))
         self.ob.hide_render = False
 
 
@@ -147,6 +150,8 @@ def main(argv):
     add_glare(sc, lk['glare'])
     whale = Whale(lk)
     petals = None if a.no_petals else Petals(lk)
+    if petals is not None:
+        petals.res = a.res
     cd = bpy.data.cameras.new('Cam'); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36.0; cd.clip_start = 0.02; cd.clip_end = 5000
     cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
     flowers = None
@@ -175,7 +180,7 @@ def main(argv):
                 petals.update(t, c, f, lens, g)
             if clk.get('fstop', 0) > 0 and t is not None and t < 158.0:
                 cd.dof.use_dof = True; cd.dof.aperture_fstop = clk['fstop']
-                cd.dof.focus_distance = float(np.linalg.norm(PATH.pos(t) - c))
+                cd.dof.focus_distance = float(clk.get('focus') or np.linalg.norm(PATH.pos(t) - c))
             else:
                 cd.dof.use_dof = False
             sc.render.filepath = str(od / f'{k:04d}.png')

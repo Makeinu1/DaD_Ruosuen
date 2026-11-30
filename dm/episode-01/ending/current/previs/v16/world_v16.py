@@ -253,6 +253,9 @@ def build_boulders(lk, n=420, seed=21):
     away = (_in_box(x, y, FIELD, 6.0) < 0.05) & (np.hypot(x - PC_XY[0], y - PC_XY[1]) > 14.0)
     k = np.nonzero(land & away)[0][:n]
     s = np.exp(g.normal(0.4, 0.55, len(k))).clip(0.5, 7.0)
+    # no stone between a cut's camera and the whale, nor at the lens (render 16-r2: a boulder hid S8's whale)
+    keep = _clear_of_sightlines(np.column_stack([x[k], y[k], terrain_z(x[k], y[k])]), s * 1.25)
+    k = k[keep]; s = s[keep]
     # an icosphere-ish base: subdivided octahedron, displaced
     V0, F0 = _ico(3)
     Vs, Fs = [], []
@@ -265,6 +268,32 @@ def build_boulders(lk, n=420, seed=21):
         z0 = terrain_z(x[j], y[j]) - 0.3 * sc[2]
         Vs.append(Vb + np.array([x[j], y[j], z0])); Fs.append(F0 + i * len(V0))
     return _mesh('Boulders', np.vstack(Vs), np.vstack(Fs), bpy.data.materials.get('RockV16') or rock_material(lk))
+
+
+def _sightlines(step=0.5):
+    """(camera, whale) pairs over every cut of v16_cuts (whale None where the cut has none)"""
+    import v16_cuts as vc
+    out = []
+    for name, (s0, s1, t0, beat, camf) in vc.CUTS.items():
+        for ft in np.arange(0.0, s1 - s0 + 1e-6, step):
+            t = (t0 + ft) if t0 is not None else ft
+            c = np.asarray(camf(t)[0], float)
+            out.append((c, vc.whale_pt(t) if t0 is not None else None))
+    return out
+
+
+def _clear_of_sightlines(B, R, near=3.0, body=7.0):
+    """keep-mask: False for a stone (centre B, radius R) at a camera or on the line from it to the whale (the line
+    widens to the whale's half-length at its end)"""
+    keep = np.ones(len(B), bool)
+    for c, wp in _sightlines():
+        keep &= np.linalg.norm(B - c, axis=1) > R + near
+        if wp is not None:
+            d = wp - c; L2 = float(d @ d)
+            u = np.clip((B - c) @ d / L2, 0.0, 1.0)
+            dist = np.linalg.norm(B - (c + u[:, None] * d), axis=1)
+            keep &= dist > R + 1.0 + body * u
+    return keep
 
 
 def _ico(sub):

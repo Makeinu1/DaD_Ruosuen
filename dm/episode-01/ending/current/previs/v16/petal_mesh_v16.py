@@ -2,8 +2,11 @@
 from the petal simulation's positions / normals / tangents - no camera-facing cards, no minimum pixel size, so
 a far petal is as small as it is and a near one shows its shape; the snow reads by density and light.
 
-  ob = build_petals(name, P, N, T, size, lit)   # lit: 0..1 per petal, how much of the whale's light it caught
-  update_petals(ob, P, N, T, size, lit)         # same count -> foreach_set; other count -> rebuilt
+  ob = build_petals(name, P, N, T, size, lit, alpha=None)   # lit: how much of the whale's light it caught
+  update_petals(ob, P, N, T, size, lit, alpha=None)         # same count -> foreach_set; other count -> rebuilt
+  alpha: coverage 0..1 per petal. A petal smaller than a pixel is drawn at the pixel floor with its coverage
+  lowered by the area ratio (pixel_floor): the same light, spread - far snow is a soft haze, not sparkling
+  points that read as stars (render 16-r2).
 """
 import numpy as np
 import bpy
@@ -41,7 +44,10 @@ def petal_material(name='PetalV16', look=None):
     L.new(at.outputs['Fac'], k.inputs[0])
     bs.inputs['Emission Color'].default_value = (*lk['emit'], 1)
     L.new(k.outputs[0], bs.inputs['Emission Strength'])
-    L.new(bs.outputs[0], out.inputs['Surface'])
+    al = N.new('ShaderNodeAttribute'); al.attribute_name = 'pv_alpha'
+    tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
+    L.new(al.outputs['Fac'], mx.inputs['Fac']); L.new(tr.outputs[0], mx.inputs[1]); L.new(bs.outputs[0], mx.inputs[2])
+    L.new(mx.outputs[0], out.inputs['Surface'])
     try:
         m.use_backface_culling = False
     except Exception:
@@ -49,7 +55,7 @@ def petal_material(name='PetalV16', look=None):
     return m
 
 
-def build_petals(name, P, N, T, size, lit, mat=None):
+def build_petals(name, P, N, T, size, lit, mat=None, alpha=None):
     n = len(P)
     me = bpy.data.meshes.new(name)
     me.vertices.add(n * _K)
@@ -62,19 +68,22 @@ def build_petals(name, P, N, T, size, lit, mat=None):
     me.update(calc_edges=True)
     a = me.attributes.new('pv_lit', 'FLOAT', 'POINT')
     a.data.foreach_set('value', np.repeat(np.asarray(lit, np.float32), _K))
+    b = me.attributes.new('pv_alpha', 'FLOAT', 'POINT')
+    b.data.foreach_set('value', np.repeat(np.ones(n, np.float32) if alpha is None else np.asarray(alpha, np.float32), _K))
     ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
     me.materials.append(mat or petal_material())
     return ob
 
 
-def update_petals(ob, P, N, T, size, lit):
+def update_petals(ob, P, N, T, size, lit, alpha=None):
     me = ob.data
     if len(me.vertices) != len(P) * _K:
         mat = me.materials[0] if me.materials else None
         name = ob.name; bpy.data.objects.remove(ob, do_unlink=True); bpy.data.meshes.remove(me)
-        return build_petals(name, P, N, T, size, lit, mat)
+        return build_petals(name, P, N, T, size, lit, mat, alpha)
     me.vertices.foreach_set('co', _verts(P, N, T, size).astype(np.float32).ravel())
     me.attributes['pv_lit'].data.foreach_set('value', np.repeat(np.asarray(lit, np.float32), _K))
+    me.attributes['pv_alpha'].data.foreach_set('value', np.repeat(np.ones(len(P), np.float32) if alpha is None else np.asarray(alpha, np.float32), _K))
     me.update()
     return ob
 
@@ -83,3 +92,10 @@ def whale_lit(P, whale_p, glow, R=14.0):
     """how much of the whale's light a petal caught: inverse-square-ish, soft near the body"""
     d = np.linalg.norm(P - whale_p[None], axis=1)
     return glow * np.clip((R / np.maximum(d, 4.0)) ** 2, 0.0, 1.5)
+
+
+def pixel_floor(size, depth, lens, res, floor_px=1.6, sensor=36.0):
+    """(drawn size, coverage): a petal under floor_px pixels is drawn at floor_px with coverage = area ratio"""
+    px = np.asarray(size, float) * lens / sensor * res / np.maximum(depth, 1e-3)
+    k = np.maximum(floor_px / np.maximum(px, 1e-6), 1.0)
+    return size * k, np.clip(1.0 / k ** 2, 0.01, 1.0)

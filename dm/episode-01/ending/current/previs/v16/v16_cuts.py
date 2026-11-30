@@ -217,7 +217,10 @@ def cam_s6(t):
     # east of its line, low among the buds: it glides past left -> right in profile, its light crossing to us
     p = hermite([(77.0, ground(53.0, -62.0, 0.25)), (83.0, ground(53.2, -61.0, 0.32))], t)
     a = hermite([(77.0, whale_pt(78.0) * 0.7 + ground(48.0, -62.0, 0.2) * 0.3), (83.0, whale_pt(82.5) * 0.6 + ground(47.0, -56.0, 0.2) * 0.4)], t)
-    return p, unit(a - p), 20.0
+    # the flowers are the subject (the light reaches them): the head stays low, the buds fill the lower third, the
+    # whale crosses the top of the frame (render 16-r2: aimed at the whale, the frame held no flowers)
+    yaw, _ = yaw_pitch(a - p)
+    return p, from_yp(yaw, math.radians(13.0 + 3.0 * smooth((t - 77.0) / 6.0))), 20.0
 
 
 # S7 45-55 one flower's life (Hero V5): the bud swells, opens outer to inner, shivers in the whale's air, lets one
