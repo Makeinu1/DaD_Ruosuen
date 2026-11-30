@@ -209,10 +209,12 @@ def shots():
     for k, x in (('in', 5), ('mid', -20), ('out', -40)):
         S.append(dict(cut='C1', key=k, t={'in': 0.5, 'mid': 2.5, 'out': 4.5}[k], cam=PC, f=f1, lens=24,
                       whale=dict(p=(x, -48, -0.6), fwd=(-1, 0, 0))))
-    # C2: 30 deg right of the players' line (looking more toward the moon, so the beam glows behind it), low over the water, 50 mm: the whale surfaces facing this camera.
+    # C2: 30 deg left of the players' line, low, 35 mm: the beam column stands behind the whale, low over the water, 50 mm: the whale surfaces facing this camera.
     # It is a different angle from C1/C3 (not the same axis), so the cut to the players' eye in C3 reads as a
-    # new view; the whale keeps this heading into C3, where we see it three-quarter, heading screen-right, then it curves back onto us.
-    wp = np.array([-12.0, -40.0, 0.0]); hp = unit([PC[0] - wp[0], PC[1] - wp[1], 0]); t30 = math.radians(30)
+    # new view; the whale keeps this heading into C3, where we see it three-quarter, heading screen-left, then it curves back onto us.
+    # It surfaces in the dark just west of the moonlit water (the beam footprint is x -32..8): the moonlight must
+    # not touch its skin before C5, where that touch is the event. The beam stands behind it, unlit on it.
+    wp = np.array([-42.0, -50.0, 0.0]); hp = unit([PC[0] - wp[0], PC[1] - wp[1], 0]); t30 = math.radians(-30)
     h2 = np.array([hp[0] * math.cos(t30) - hp[1] * math.sin(t30), hp[0] * math.sin(t30) + hp[1] * math.cos(t30), 0])
     c2 = wp + h2 * 42 + np.array([0, 0, max(gz(*(wp + h2 * 42)[:2]), 0.0) + 1.0])
     to_cam = unit([c2[0] - wp[0], c2[1] - wp[1], 0])
@@ -225,7 +227,7 @@ def shots():
     # C3 (C3+C4 merged into one POV take, 18 mm, handheld): it comes at us three-quarter on and rising,
     # passes ~7 m overhead (drop on the lens), the operator turns round and finds it going away, banking left
     # back toward the moonlight. The line is crossed by this on-screen move, so C5 picks it up entering right.
-    start = np.array([-12.0, -40.0, PC[2]]); d3 = unit(PC - start); f3 = -d3; h3 = unit([d3[0], d3[1], 0])
+    start = np.array([wp[0], wp[1], PC[2]]); d3 = unit(PC - start); f3 = -d3; h3 = unit([d3[0], d3[1], 0])
     def rotz(v, deg):
         t = math.radians(deg); return np.array([v[0] * math.cos(t) - v[1] * math.sin(t), v[0] * math.sin(t) + v[1] * math.cos(t), v[2]])
     def heading(v, pit):
@@ -234,8 +236,8 @@ def shots():
         return np.array([math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0.0])
     f3az = math.degrees(math.atan2(f3[1], f3[0]))
     take = (  # key, t, camera azimuth (deg from f3) & pitch, whale pos, heading (yaw from d3, pitch), bank
-        ('in', 10.5, 0, 6, PC - h3 * 40 + UP * 1.2, (30, 5), 6),  # cut on its first stroke: same heading, centred
-        ('mid', 13.0, 0, 16, PC - h3 * 26 + rotz(h3, 90) * 4 + UP * 5.5, (-6, 10), -4),  # curving back onto us
+        ('in', 10.5, 0, 6, PC - h3 * 37 + UP * 1.2, (-30, 5), -6),  # cut on its first stroke: same heading, centred
+        ('mid', 13.0, 0, 16, PC - h3 * 24 - rotz(h3, 90) * 4 + UP * 5.5, (6, 10), 4),  # curving back onto us
         ('over', 15.5, 0, 78, PC - h3 * 2 + UP * 8.0, (-5, 6), 0),
         # the operator turns right (~125 deg) and finds its back, banking left into a wide turn
         ('turn', 17.3, -80 - f3az, 10, PC + az(-80) * 26 + UP * 8.0, (az(-25), 4), -35),
