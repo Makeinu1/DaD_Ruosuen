@@ -42,9 +42,11 @@ LOOK = dict(
 )
 CUT_LOOK = {          # per cut: depth of field (the lens and the subject distance decide it); focus: a fixed focus
                       # distance in m where the subject is not the whale (S6: the flowers the light reaches)
-    'S2': dict(exposure=1.25, glint=0.35), 'S3': dict(exposure=1.25, glint=1.0),   # gate C2 16-s3b: the approach was black;
+    'S2': dict(exposure=1.25, glint=0.02, ripple=0.45), 'S3': dict(exposure=1.25, glint=0.05, ripple=0.45),   # gate C2 16-s3b: the approach was black;
                       # glint: the lake's band of far light (world_v16 LakeGlint) the dark whale reads against - 16-glint: at
-                      # full strength it blew S2 white, so it is a share per cut and off where the lake is not the stage
+                      # full strength it blew S2 white, so it is a share per cut and off where the lake is not the stage;
+                      # 16-glint2: a mirror shows a light at its full radiance - a hard white slab - so it is faint, and
+                      # the lake is stirred (ripple: the water's bump) to break it into a band of streaks
     'S6': dict(fstop=4.0, focus=1.4), 'S7': dict(fstop=2.8, focus='hero'), 'S8': dict(fstop=2.8), 'S9': dict(fstop=2.8), 'S10': dict(fstop=4.0),
     'S12': dict(fstop=2.8, focus=7.0),       # the near snow soft, so it reads as snow and not as stars
 }
@@ -170,6 +172,11 @@ def main(argv):
         gl = bpy.data.objects.get('LakeGlint')
         if gl is not None:
             gl.data.energy = wv.LOOK_W.get('lake_glint', 0.0) * float(clk.get('glint', 0.0)); gl.hide_render = gl.data.energy <= 0
+        wm = bpy.data.materials.get('WaterV16')
+        if wm is not None:
+            for nd in wm.node_tree.nodes:
+                if nd.type == 'BUMP':
+                    nd.inputs['Strength'].default_value = float(clk.get('ripple', 0.05))
         od = a.out / name; od.mkdir(parents=True, exist_ok=True)
         n = int(round((s1 - s0) * a.fps)); ks = list(range(0, n, a.every))
         if a.frames:
