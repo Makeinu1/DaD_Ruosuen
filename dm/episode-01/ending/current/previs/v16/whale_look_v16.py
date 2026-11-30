@@ -94,12 +94,25 @@ def bake_rest_arrays(V, N=None, cell=0.20, thin_t=(0.35, 0.9)):
     return thin.astype(np.float32), edge.astype(np.float32), (belly * (1 - thin)).astype(np.float32)
 
 
+def relax(f, E, n, iters):
+    """Laplacian smoothing of a per-vertex field along mesh edges E (m,2)"""
+    f = np.asarray(f, np.float64).copy()
+    deg = np.bincount(E.ravel(), minlength=n).astype(np.float64) + 1e-9
+    for _ in range(iters):
+        acc = np.zeros(n); np.add.at(acc, E[:, 0], f[E[:, 1]]); np.add.at(acc, E[:, 1], f[E[:, 0]])
+        f = 0.5 * f + 0.5 * acc / deg
+    return f.astype(np.float32)
+
+
 def bake_rest_attrs(me):
     """Blender: bake pv_rest / pv_thin / pv_edge / pv_belly on the mesh from its current (rest) vertices."""
     n = len(me.vertices)
     V = np.empty(n * 3); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3)
     N = np.empty(n * 3); me.vertices.foreach_get('normal', N); N = N.reshape(-1, 3)
     thin, edge, belly = bake_rest_arrays(V, N)
+    # the grid makes stair-steps where a plate meets the body: relax the fields over the mesh's own edges
+    E = np.empty(len(me.edges) * 2, np.int64); me.edges.foreach_get('vertices', E); E = E.reshape(-1, 2)
+    thin, edge, belly = (relax(f, E, n, it) for f, it in ((thin, 12), (edge, 4), (belly, 6)))
     def put(name, typ, vals):
         a = me.attributes.get(name) or me.attributes.new(name, typ, 'POINT')
         a.data.foreach_set('vector' if typ == 'FLOAT_VECTOR' else 'value', np.asarray(vals, np.float32).ravel())
