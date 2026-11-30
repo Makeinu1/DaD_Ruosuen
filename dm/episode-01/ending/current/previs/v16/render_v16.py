@@ -36,6 +36,7 @@ CONTACT = 60.5
 PULSES = fx.stroke_pulses(55.0, 162.0)
 
 LOOK = dict(
+    mblur=0.5,                 # shutter (share of a frame; 0 = off) - mblur_v16
     core_light=1.2e4, petal_size=0.035, petal_floor_px=1.6, fstop=0.0, glare=0.6,
     gold_w=2.6, gold_dur=1.8,
 )
@@ -84,7 +85,7 @@ class Whale:
         if t is None or t > 158.0:
             self.ob.hide_render = True; self.light.data.energy = 0.0; return 0.0
         self.ob.hide_render = False
-        W = self.rig.pose(t, amp=1.0); self.me.vertices.foreach_set('co', W.ravel())
+        W = self.rig.pose(t, amp=1.0); self.me.vertices.foreach_set('co', W.ravel()); self.W = W
         g = glow_at(t)
         wl.set_glow(self.me, g, gold_at(self.rest['V'][:, 0], t, self.lk) * g)
         self.me.update()
@@ -148,6 +149,8 @@ def main(argv):
     add_glare(sc, lk['glare'])
     import lens_drop_v16
     drop = lens_drop_v16.LensDrop(sc)
+    import mblur_v16
+    mb = mblur_v16.MotionBlur(sc, float(lk['mblur']))
     whale = Whale(lk)
     petals = None if a.no_petals else Petals(lk)
     if petals is not None:
@@ -201,6 +204,15 @@ def main(argv):
             else:
                 cd.dof.use_dof = False
             drop.update(t, name, sc.render.resolution_x, sc.render.resolution_y)
+            # motion blur: key the camera and the whale one frame either side (after everything that sets the frame)
+            dtf = 1.0 / a.fps
+            def _M(tt):
+                cc, ff, _ = camf(tt); cc = np.asarray(cc, float); ff = unit(ff); rr = unit(np.cross(ff, UP)); uu = np.cross(rr, ff)
+                return Matrix(((rr[0], uu[0], -ff[0], cc[0]), (rr[1], uu[1], -ff[1], cc[1]), (rr[2], uu[2], -ff[2], cc[2]), (0, 0, 0, 1)))
+            tc_ = t if t is not None else ft
+            mb.camera(cam, _M(tc_ - dtf), cam.matrix_world.copy(), _M(tc_ + dtf))
+            if t is not None and not whale.ob.hide_render and mb.on:
+                mb.mesh(whale.ob, whale.rig.pose(t - dtf, amp=1.0), whale.W, whale.rig.pose(t + dtf, amp=1.0))
             # S1-S3: the rings the whale's back leaves under the surface; the water off its body (spray_v16)
             if t is not None and t < 56.0:
                 import rings_v16
