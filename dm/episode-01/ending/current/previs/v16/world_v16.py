@@ -44,7 +44,7 @@ LOOK_W = dict(
     moon_strength=6.0, moon_color=(0.70, 0.80, 1.0),
     vol_density=0.0005, vol_aniso=0.55, air_color=(0.6, 0.74, 1.0),
     rock=(0.030, 0.032, 0.036), rock2=(0.055, 0.056, 0.058), soil=(0.009, 0.0085, 0.008), moss=(0.006, 0.010, 0.008),
-    stone=(0.026, 0.027, 0.029), bounce=2500.0, crack=(0.004, 0.004, 0.005), beam_haze=0.0010, stones=50000, air_streak=0.75, air_streak_scale=0.11,
+    stone=(0.026, 0.027, 0.029), bounce=2500.0, crack=(0.004, 0.004, 0.005), beam_haze=0.0010, stones=50000, lake_glint=3.0e5, air_streak=0.75, air_streak_scale=0.11,
     carpet=(0.006, 0.016, 0.009), carpet_bud=(0.30, 0.27, 0.24), carpet_petal=(0.70, 0.66, 0.58),
     sky_low=(0.010, 0.016, 0.040), sky_high=(0.004, 0.007, 0.020), moon_emit=14.0, moon_r=10.2, halo=1.2,
 )
@@ -642,6 +642,22 @@ def build_air(lk):
         px, py = lk.get('beam_axis_p', (-7.9, -86.1, 0.0))[:2]
         bo.location = (px, py, float(terrain_z(px, py)) + 0.5)
         bo.rotation_euler = (math.pi, 0.0, 0.0)                     # facing up
+    # the lake's glint: the far side of the cave, lit by the beam's bounce, seen in the lake as a long broken band
+    # of light from the party's shore. EEVEE does not mirror the haze, so the lake stayed black and the dark whale
+    # coming under it could not be seen (gate C2, S3) - a reflection-only light (no diffuse, no volume) stands in
+    # for that bright far side: the whale's back and its wake read against the band
+    if lk.get('lake_glint', 0.0) > 0:
+        gd = bpy.data.lights.new('LakeGlint', 'AREA'); gd.shape = 'RECTANGLE'
+        gd.size, gd.size_y = lk.get('glint_size', (90.0, 10.0)); gd.energy = lk['lake_glint']; gd.color = lk['moon_color']
+        for nm, v in (('diffuse_factor', 0.0), ('volume_factor', 0.0), ('specular_factor', 1.0)):
+            try:
+                setattr(gd, nm, v)
+            except Exception:
+                pass
+        go_ = bpy.data.objects.new('LakeGlint', gd); sc.collection.objects.link(go_)
+        gp = np.array(lk.get('glint_pos', (20.0, 60.0, 14.0)), float); go_.location = tuple(gp)
+        to = np.array([PC_XY[0], PC_XY[1], 0.0]) - gp
+        go_.rotation_mode = 'QUATERNION'; go_.rotation_quaternion = Vector(tuple(to)).to_track_quat('-Z', 'Z')
     ld = bpy.data.lights.new('Moon', 'SUN'); ld.energy = lk['moon_strength']; ld.color = lk['moon_color']
     ld.angle = math.radians(0.6)
     mo = bpy.data.objects.new('Moon', ld); sc.collection.objects.link(mo)
