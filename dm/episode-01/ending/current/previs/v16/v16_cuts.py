@@ -264,22 +264,17 @@ def cam_s7(t):
     # to the whale (gate C1: from the whale's side, following the petal swung the camera round and lost it; from
     # the far side the flower was a silhouette; render 16-s7c: following it from the side, it was a dark blur
     # against empty dark)
+    # gate D: the swing behind the petal never read (the petal lost, the whale a blurred tail-on saucer or gone);
+    # the shot stays where the flower opened: the petal lets go and climbs out of the top of the frame, the others
+    # follow, and the shot ends on the bare flower, its fruit glowing (flower.md: only the fruit glows, after release)
     yaw = math.atan2(_hero_dir()[1], _hero_dir()[0])
     c0 = HERO_HEAD + from_yp(yaw - math.pi / 2, math.radians(10)) * 0.30
-    b0 = hero_petal(HERO_REL0)
-    side = c0 - b0
-    tf = min(float(t), S7_HOLD)
-    pp = hero_petal(tf)
-    a2 = max(0.0, tf - HERO_REL0 - HERO_HANG); s = smooth(a2 / 2.2)
-    wd = unit(whale_pt(tf) - pp)
-    back = from_yp(math.atan2(wd[1], wd[0]) + math.radians(9), math.asin(float(wd[2])) - math.radians(5))
-    off = unit(unit(side) * (1 - s) - back * s) * (float(np.linalg.norm(side)) * (1 - s) + 0.42 * s)   # render 16-s7d: at 0.85 m the petal was a speck
-    p = pp + off
-    look = unit(unit(pp - p) * (1 - 0.3 * s) + unit(whale_pt(tf) - p) * 0.3 * s)
-    # held: the petal climbs out of the top of the frame and the shot ends on the flower it left (gate D: tilting
-    # after it, the petal was lost and the motion blur drew grey streaks; gate C2: racking to the whale showed a
-    # tail-on saucer). S7 starts at 85 (gate D: 84-85.5 was a blur before the bud is there), S6 runs a second on
-    return p, look, 50.0 - 6.0 * s
+    look = unit(HERO_HEAD + np.array([0.0, 0.0, 0.012]) - c0)
+    a = float(t) - HERO_REL0
+    if a > 0:            # the head lifts a little after the petal, and settles back on the flower
+        u = 0.28 * smooth(a / 1.6) * (1.0 - 0.6 * smooth((a - 2.2) / 2.0))
+        look = unit(look * (1 - u) + unit(hero_petal(min(float(t), HERO_REL0 + 2.0)) - c0) * u)
+    return c0, look, 50.0
 
 
 S7_HOLD = 92.6          # the camera stops following the petal; it climbs on out of the frame
@@ -288,7 +283,7 @@ S7_RACK = (99.0, 100.0)  # (no rack: the focus stays on the petal as it goes, pa
 
 def focus_s7(t, c):
     """S7 focus distance: the flower, then the petal it follows, then (once it has stopped) the whale"""
-    fp = float(np.linalg.norm(hero_petal(t) - c)) if t > HERO_REL0 else float(np.linalg.norm(HERO_HEAD - c))
+    fp = float(np.linalg.norm(HERO_HEAD - c))          # gate D: the focus stays on the flower; the petal goes soft as it leaves
     fw = float(np.linalg.norm(whale_pt(t) - c))
     k = smooth((t - S7_RACK[0]) / (S7_RACK[1] - S7_RACK[0]))
     return fp * (1 - k) + fw * k
