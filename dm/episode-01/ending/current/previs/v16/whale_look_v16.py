@@ -140,6 +140,16 @@ class _G:
                 self.L.new(v, n.inputs[i])
         return n.outputs[0]
 
+    def madd(self, a, b, c):
+        """a * b + c"""
+        n = self.node('ShaderNodeMath', operation='MULTIPLY_ADD')
+        for i, v in enumerate((a, b, c)):
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                self.L.new(v, n.inputs[i])
+        return n.outputs[0]
+
     def mix_rgb(self, fac, a, b, blend='MIX'):
         n = self.node('ShaderNodeMix', data_type='RGBA', blend_type=blend)
         for sock, v in ((n.inputs['Factor'], fac), (n.inputs[6], a), (n.inputs[7], b)):
@@ -191,7 +201,7 @@ def build_material(mat, look=None, eyering=False):
         bw = g.node('ShaderNodeRGBToBW'); L.new(tex.outputs['Color'], bw.inputs[0])
         # the albedo's light parts let the core through, the strokes hold it back
         lum = g.smooth(bw.outputs[0], 0.03, 0.18)
-        tex_k = g.math('MULTIPLY_ADD', lum, lk['core_tex']); g.N[-1].inputs[2].default_value = 1.0 - lk['core_tex']
+        tex_k = g.madd(lum, lk['core_tex'], 1.0 - lk['core_tex'])
     else:
         b.inputs['Base Color'].default_value = (*lk['skin_tint'], 1.0); tex_k = None
     b.inputs['Roughness'].default_value = lk['skin_rough']
@@ -206,13 +216,13 @@ def build_material(mat, look=None, eyering=False):
     lw = g.node('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.35
     facing = g.math('SUBTRACT', 1.0, lw.outputs['Facing'])               # 1 facing us .. 0 grazing
     # core: warm white through the skin, thick parts only
-    core_f = g.math('MULTIPLY_ADD', g.math('POWER', facing, 1.6), 1.0 - lk['core_grazing']); g.N[-1].inputs[2].default_value = lk['core_grazing']
+    core_f = g.madd(g.math('POWER', facing, 1.6), 1.0 - lk['core_grazing'], lk['core_grazing'])
     if tex_k is not None:
         core_f = g.math('MULTIPLY', core_f, tex_k)
     core_f = g.math('MULTIPLY', core_f, g.math('SUBTRACT', 1.0, thin))
     core = g.scale_col(g.const_col(lk['core']), g.math('MULTIPLY', core_f, lk['core_emit']))
     # thin plates: even sakura, brighter edges
-    thin_f = g.math('MULTIPLY', thin, g.math('MULTIPLY_ADD', facing, 0.35)); g.N[-1].inputs[2].default_value = 0.65
+    thin_f = g.math('MULTIPLY', thin, g.madd(facing, 0.35, 0.65))
     thin_s = g.math('ADD', g.math('MULTIPLY', thin_f, lk['thin_emit']), g.math('MULTIPLY', edge, lk['edge_emit']))
     thin_c = g.scale_col(g.const_col(lk['thin']), thin_s)
     # marks: ventral grooves + lateral dot rows + fin edges (procedural on the rest position)
@@ -235,8 +245,7 @@ def build_material(mat, look=None, eyering=False):
     dots = g.math('MULTIPLY', g.math('MULTIPLY', dots, dwin), flank)
     marks = g.math('MAXIMUM', g.math('MAXIMUM', groove, dots), edge)
     mark_c = g.scale_col(g.mix_rgb(hue, lk['mark'], lk['gold']),
-                         g.math('MULTIPLY', marks, g.math('MULTIPLY_ADD', hue, lk['gold_emit'] - lk['mark_emit'])))
-    g.N[-1].inputs[2].default_value = lk['mark_emit']
+                         g.math('MULTIPLY', marks, g.madd(hue, lk['gold_emit'] - lk['mark_emit'], lk['mark_emit'])))
     em = g.add_col(g.add_col(core, thin_c), mark_c)
     k = g.math('MULTIPLY', glow, g.attr('pv_eyering')) if eyering else glow     # only if pv_eyering is baked
     L.new(em, b.inputs['Emission Color'])
