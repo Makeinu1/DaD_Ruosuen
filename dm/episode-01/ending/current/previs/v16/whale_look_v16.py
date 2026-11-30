@@ -39,7 +39,8 @@ LOOK_V16 = dict(
     core_grazing=0.06,             # share of the core left at grazing angles
     core_pow=2.4,
     core_x=0.5, core_span=(2.0, 10.0), core_ends=0.30,   # body x of the light's centre, fall-off, share left at the ends
-    core_tex=0.9,                  # how much the albedo strokes shade the light (0 none .. 1 all)
+    core_tex=0.5,                  # how much the albedo strokes shade the light (0 none .. 1 all; render 16-r5: at 0.9
+                                   # the painted throat grooves lit as stripes from below)
     tex_lo=0.05, tex_hi=0.14,      # v21 albedo luminance range of strokes .. clear skin
     rim_emit=0.7,
     gold_core=0.6,                 # the wave also warms the core it passes

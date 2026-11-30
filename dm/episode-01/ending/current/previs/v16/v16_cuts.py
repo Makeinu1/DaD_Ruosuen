@@ -212,14 +212,17 @@ def cam_s5(t):
 
 # S6 39-45 among the buds, the light comes: the glowing whale low over the field in the distance, its light
 #          crossing the ground toward the lens; the nearest buds catch it
-@cut('S6', 40.5, 46.5, 77.0, 'beat 4: its light reaches the flowers')
+@cut('S6', 40.5, 46.5, 79.5, 'beat 4: its light reaches the flowers')
 def cam_s6(t):
     # in the colony, low among the buds, facing the whale as it comes: it glides in overhead and out of the top of
     # the frame, and the waves of light it sends with each stroke run over the carpet towards us, opening it
     # (render 16-r4: from the field's edge the frame held bare ground; the flowers are the subject)
-    p = hermite([(77.0, ground(46.0, -43.5, 0.35)), (83.0, ground(46.0, -44.5, 0.35))], t)
-    yaw = math.atan2(-70.0 - (-44.0), 38.0 - 46.0)
-    return p, from_yp(yaw, math.radians(9.0 + 5.0 * smooth((t - 77.0) / 6.0))), 20.0
+    # (path 79.5-85.5: the first wave of light that reaches the colony leaves the whale at 80.8 and opens the
+    # south of the field from 81.5, then runs to the lens by ~84 while the whale passes over at ~82.5)
+    p = hermite([(79.5, ground(40.0, -49.5, 0.35)), (85.5, ground(40.0, -50.5, 0.35))], t)
+    yaw = math.atan2(-75.0 - (-50.0), 36.0 - 40.0)
+    # the head starts up with the whale coming in, and settles down onto the flowers as it passes over
+    return p, from_yp(yaw, math.radians(19.0 - 10.0 * smooth((t - 80.5) / 3.0))), 20.0
 
 
 # S7 45-55 one flower's life (Hero V5): the bud swells, opens outer to inner, shivers in the whale's air, lets one
@@ -227,7 +230,7 @@ def cam_s6(t):
 HERO = np.array([44.0, -47.0, 0.0]); HERO[2] = gz(*HERO[:2]); HERO_HEAD = HERO + np.array([0, 0, 0.075])
 
 
-@cut('S7', 46.5, 56.5, 82.5, 'beat 4: bud, bloom, one petal flies')
+@cut('S7', 46.5, 56.5, 84.0, 'beat 4: bud, bloom, one petal flies')
 def cam_s7(t):
     c0 = HERO_HEAD + from_yp(math.radians(20), math.radians(8)) * 0.30
     rise = smooth((t - 89.0) / 4.0)                          # the petal flies from ~89: the camera rises with it
@@ -238,6 +241,9 @@ def cam_s7(t):
 
 
 # S8 55-68 the key shot (author: 85 mm, a slow follow pan, 0.5 s behind): the call, the ring wave, the voice once
+# on the shore, in the colony there (colony_v16): the whale passed over it at path ~90, its light opened it, and in
+# this shot its petals let go and rise all round the camera (render 16-r3: with only the field's petals, the air
+# here held only far snow)
 C8 = ground(60.0, -10.0, 1.2)
 _s8 = None
 

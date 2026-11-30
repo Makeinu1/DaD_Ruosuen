@@ -7,7 +7,8 @@ drags the air after it and the stroke leaves it turning - so the snow gathers be
 round its path, opens where it passes and closes after it (the tunnel to the moon is the same wake).
 
 Sources
-  A  the field's own petals: each flower (v15_fx.field) lets go of its five petals at its release times
+  A  the colony's own petals: each flower (colony_v16: the field + the shore) lets go of its five petals at its
+     release times
   B  the colony's snow: the ledges of the whole cave open as the light passes and let go along the whale's way
      (from SNOW_T0), a little ahead of it, so the whale swims into snow that is already in the air
 
@@ -27,6 +28,7 @@ for p_ in (HERE.parent / 'v15-script', HERE.parent / 'v14-director-rebuild', HER
         sys.path.insert(0, str(p_))
 import v15_route as vr      # noqa: E402
 import v15_fx as fx         # noqa: E402
+import colony_v16           # noqa: E402
 
 PATH = vr.PATH
 UP = np.array([0.0, 0.0, 1.0])
@@ -35,7 +37,8 @@ T_START = 80.0
 
 AIR = dict(
     wind=(0.25, 0.55, 0.0),     # m/s, the cave's slow draught (NNE, towards the opening)
-    lift=0.30,                  # m/s, the warm air rising in the cave (B petals ride it; A start on the ground)
+    lift=0.55,                  # m/s, the warm air rising in the cave (B petals ride it; A start on the ground). Above
+                                # the fall speed: the snow falls into the sky (render 16-r3: at 0.30 it sank back)
     turb=0.9,                   # m/s, turbulence amplitude
     turb_scales=(5.0, 9.0, 16.0, 28.0),
     wake_drag=0.30,             # share of the whale's velocity given to the air behind it (low: the snow is stirred and
@@ -44,7 +47,7 @@ AIR = dict(
     wake_T=4.5,                 # s, how long the wake keeps moving
     uplift=2.6,                 # m/s, the air under the whale's way rises after it (it calls the petals up)
     uplift_R=13.0,              # m, horizontal radius of that column
-    uplift_T=5.0,               # s
+    uplift_T=12.0,              # s (the column keeps rising after a body that size passed: it lifts the released petals)
     wake_span=9.0,              # s of path behind the whale that has a wake
     swirl=26.0,                 # m^2/s, circulation round the wake axis
     swirl_rc=5.0,               # m, vortex core
@@ -79,13 +82,13 @@ class Turbulence:
 
 
 class PetalSim:
-    def __init__(self, seed=16, field_keep=0.45, n_snow=70000, dt=1.0 / 24.0, air=None, t_start=T_START):
+    def __init__(self, seed=16, field_keep=1.0, n_snow=120000, dt=1.0 / 24.0, air=None, t_start=T_START):
         self.air = dict(AIR); self.air.update(air or {})
         g = np.random.default_rng(seed); self.g = g
         self.dt = dt; self.t = t_start
         self.turb = Turbulence(self.air['turb_scales'], self.air['turb'])
         # A: the field
-        P, tb, det, _ = fx.field()
+        P, tb, det, _ = colony_v16.colony()
         ok = np.isfinite(tb)
         fi, j = np.nonzero(ok[:, None] & (g.random(det.shape) < field_keep))
         a = 2 * math.pi * (j + 0.5) / 5 + g.uniform(0, 2 * math.pi, len(fi))
@@ -112,6 +115,8 @@ class PetalSim:
         self.ph = g.uniform(0, 2 * math.pi, n); self.fl_f = g.uniform(0.8, 1.6, n)
         self.size = g.uniform(0.75, 1.25, n)
         self.alive = self.t_rel <= self.t
+        import world_v16 as wv
+        self.ground = wv.terrain_z                                     # the v16 ground the flowers stand on
         # the wake: path samples behind the whale (positions, velocities) at fixed lags
         self.lags = np.arange(0.0, self.air['wake_span'], 0.5)
 
@@ -163,7 +168,7 @@ class PetalSim:
             self.vel[i] += (target - self.vel[i]) * k
             self.pos[i] += self.vel[i] * dt
             # ground: a petal that lands stays (the floor is ~flat at the scale of a petal)
-            gz = fx.mesh_z(self.pos[i, 0], self.pos[i, 1]) + 0.01
+            gz = self.ground(self.pos[i, 0], self.pos[i, 1]) + 0.01
             low = self.pos[i, 2] < gz
             if low.any():
                 ii = i[low]; self.pos[ii, 2] = gz[low]; self.vel[ii] *= 0.0

@@ -258,13 +258,10 @@ def _emit(name, rgb, strength):
 # ------------------------------------------------------------------------------------------------ parts
 def colony_density(X, Y, step):
     """0..1: how densely the colony (v15_fx.field, the flowers the petals come from) covers the ground at grid
-    points X, Y (spacing step) - the ground under the flowers is their carpet (render 16-r3: the flowers stood
+    points X, Y (spacing step) - the ground under the flowers (colony_v16: the field + the shore) is their carpet (render 16-r3: the flowers stood
     one by one on bare sand)"""
-    p_ = HERE.parent.parent / 'production-v15' / 'bridge'
-    if str(p_) not in sys.path:
-        sys.path.insert(0, str(p_))
-    import v15_fx as fx
-    P = fx.field()[0]
+    import colony_v16
+    P = colony_v16.colony()[0]
     xs, ys = X[:, 0], Y[0]
     H, _, _ = np.histogram2d(P[:, 0], P[:, 1], bins=[np.append(xs - step / 2, xs[-1] + step / 2), np.append(ys - step / 2, ys[-1] + step / 2)])
     for _ in range(2):                     # a little blur: the carpet's edge is soft

@@ -1,6 +1,6 @@
 """v16 flower field (render 16-r3: the colony read as a few dark weeds standing one by one on bare sand).
 
-The colony is the v15_fx.field flowers (their bloom times tb and petal release times det drive the petals too),
+The colony is the colony_v16 flowers (the field + the shore) (their bloom times tb and petal release times det drive the petals too),
 drawn as a carpet:
   - fill: around each colony flower FILL more flowers of the same patch (same bloom wave, a little later or
     earlier), visual only - the petals still come from the colony flowers (petals_v16)
@@ -23,6 +23,7 @@ for p_ in (PROD / 'blender', PROD / 'bridge'):
     if str(p_) not in sys.path:
         sys.path.insert(0, str(p_))
 import v15_fx as fx          # noqa: E402
+import colony_v16             # noqa: E402
 
 STATES = ('closed', 'opening', 'open', 'partial', 'spent')
 LOOK_F = dict(fill=5, flower_scale=0.1, flower_lod=2, flower_near_lod=1, flower_near_d=10.0,
@@ -37,7 +38,7 @@ class Field:
     def __init__(self, look=None):
         import render_cut as rc
         lk = dict(LOOK_F); lk.update(look or {}); lk['flower_model'] = 'crowd_v3'; self.lk = lk
-        P, tb, det, _ = fx.field()
+        P, tb, det, _ = colony_v16.colony()
         g = np.random.default_rng(1616)
         k = int(lk['fill'])
         n0 = len(P)
@@ -45,7 +46,8 @@ class Field:
         par = np.repeat(np.arange(n0), k)
         off = g.uniform(-0.15, 0.15, (n0 * k, 2))
         Pf = P[par].copy(); Pf[:, :2] += off
-        Pf[:, 2] = fx.mesh_z(Pf[:, 0], Pf[:, 1]) + 0.005
+        import world_v16 as wv
+        Pf[:, 2] = wv.terrain_z(Pf[:, 0], Pf[:, 1]) + 0.005
         dtb = g.uniform(-0.15, 0.4, n0 * k)
         self.p = np.vstack([P, Pf]); self.tb = np.concatenate([tb, tb[par] + dtb])
         self.det = np.vstack([det, det[par] + dtb[:, None] + g.uniform(0.0, 1.5, (n0 * k, 1))])
