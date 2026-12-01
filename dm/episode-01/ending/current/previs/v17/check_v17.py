@@ -61,7 +61,11 @@ def main(argv):
             U = np.array([x['uv'] for x in on]); spread = float((U.max(0) - U.min(0)).max())
             sz = [x['size'] for x in on]; grow = max(sz) / max(min(sz), 1e-6); mv = np.mean([x['sp'] for x in on])
             if mv > 2.0 and spread < 0.25 and grow < 2.0:
-                OUT.append(('FAIL', c, f'hover: {mv:.1f} m/s but within {spread:.2f} of the frame, size x{grow:.1f}'))
+                # as check_v16: a fixed thing in frame shows it moving - here the moon's column (drawn, still in space)
+                s_ = av.state(c, 0.0); fx = bool(s_.get('beam')) and proj(on[0]['c'], on[0]['f'], on[0]['lens'],
+                                                                           av.bb.beam(40.0)) is not None
+                OUT.append(('WARN' if fx else 'FAIL', c, f'hover: {mv:.1f} m/s but within {spread:.2f} of the frame, '
+                            f'size x{grow:.1f}' + (' (the column is in frame and still: it shows the climb)' if fx else '')))
             print(f'{c}: crosses {spread:.2f} of the frame, size x{grow:.1f}, {mv:.1f} m/s', flush=True)
     for A, B in zip(cuts, cuts[1:]):
         x = st(A, av.CUTS[A][1] - av.CUTS[A][0] - 1.0 / 24); y = st(B, 0.0); wh = f'{A}->{B}'
