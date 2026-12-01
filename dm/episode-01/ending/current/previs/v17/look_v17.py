@@ -50,7 +50,7 @@ MOMENTS = {
     'C8a': dict(cut='C8a', u=2.5, fstop=2.8, n_far=60000, halo=0.35, n_col=45000, col_s=(0.0, 95.0),
                 near_col=9, mist=1.0,
                 look=dict(beam_haze_r=(4.0, 7.5), beam_haze=0.012, vol_density=0.00005, air_streak=0.2, bounce=0.0,
-                          shaft_r=6.5, whale_reach=14.0, near_k=0.0, near_fill=0.0)),
+                          shaft_r=7.5, whale_reach=14.0, near_k=0.0, near_fill=0.0)),
     'C10': dict(cut='C10', u=1.6, fstop=0.0, halo=1.0,    # in the rock opening, the whale at the disc's lower edge;
                 tilt=(14.0, 40.0), lamp_k=0.3,          # director: end-on from below it read as a turtle - it rolls
                 look=dict(beam_haze=0.0, vol_density=0.00004, bounce=0.0)),   # and leans; looking up the beam the
@@ -191,7 +191,7 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
     if lk.get('n_col'):                 # the column's own snow, all along it (A2: down to the lens)
         gc = np.random.default_rng(21); n_ = int(lk['n_col']); s0_, s1_ = lk['col_s']
         A = np.asarray(av.bb.FOOT, float); e1 = unit(np.cross(MOON_DIR, UP)); e2 = np.cross(e1, MOON_DIR)
-        rr = lk.get('shaft_r', 9.0) * 1.6 * np.sqrt(gc.random(n_)); th = gc.uniform(0, 2 * np.pi, n_)
+        rr = lk.get('shaft_r', 9.0) * np.sqrt(gc.random(n_)); th = gc.uniform(0, 2 * np.pi, n_)
         P = np.vstack([P, A + MOON_DIR * gc.uniform(s0_, s1_, n_)[:, None] + (rr * np.cos(th))[:, None] * e1 + (rr * np.sin(th))[:, None] * e2])
     if lk.get('near_col'):              # a few big petals in the column's light close to the lens (C8a): points in
         gc = np.random.default_rng(23); A = np.asarray(av.bb.FOOT, float)   # the frame 3-14 m out, inside the column
@@ -199,7 +199,7 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
         d_ = gc.uniform(3.0, 14.0, n_)
         Qc = c + f * d_[:, None] + r_ * (gc.uniform(-0.84, 0.84, n_) * d_ * 18.0 / lens)[:, None] \
             + u_ * (gc.uniform(-0.84, 0.84, n_) * d_ * 10.1 / lens)[:, None]
-        Qc = Qc[np.linalg.norm(np.cross(Qc - A, MOON_DIR), axis=1) < lk.get('shaft_r', 6.5) * 1.6][:1500]
+        Qc = Qc[np.linalg.norm(np.cross(Qc - A, MOON_DIR), axis=1) < lk.get('shaft_r', 6.5)][:1500]
         Qn = list(Qc[in_moonlight(Qc)][:int(lk['near_col'])])
         nearcol = np.array(Qn) if Qn else np.zeros((0, 3))
         print('  near column petals', len(Qn), [(round(float(np.linalg.norm(q - c)), 1), round(float((q - c) @ r_ / ((q - c) @ f)), 2),
@@ -237,7 +237,7 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
         if nm == 'PetalsFar':
             A = np.asarray(av.bb.FOOT, float); dax = np.linalg.norm(np.cross(Q - A, MOON_DIR), axis=1)
             dwh = np.linalg.norm(Q - np.asarray(whale_p, float), axis=1) if whale_p is not None else np.full(len(Q), 1e9)
-            near_axis = dax < lk.get('shaft_r', 14.0) * 1.6
+            near_axis = dax < lk.get('shaft_r', 14.0)      # the column as drawn (its haze), inside the moonlit slot
             cand = keep & near_axis
             lit = np.zeros(len(Q), bool); idx = np.nonzero(cand)[0]
             lit[idx] = in_moonlight(Q[idx])
