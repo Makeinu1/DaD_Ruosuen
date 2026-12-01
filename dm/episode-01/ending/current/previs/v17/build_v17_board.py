@@ -48,10 +48,10 @@ def panels():
     # back's arc, black
     # (the beam's lower column stands behind it: from the west the column rises right -> left from its foot)
     c2 = np.array([-58.0, -54.0, 0.8])
-    P['C2'] = dict(cam=c2, f=unit(np.array([-14.0, -66.0, 13.0]) - c2), lens=35,
-                   whale=dict(p=(-30.0, -60.0, -0.7), f=hd(90, -9), grey=0.03), spout=True)
+    P['C2'] = dict(cam=c2, f=unit(np.array([-18.0, -68.0, 9.0]) - c2), lens=35, air=0.0035,
+                   whale=dict(p=(-30.0, -60.0, -0.1), f=hd(90, -4), grey=0.03), spout=True)
     # C3 12-22 one handheld take from the adventurers, 18 mm: a) the head coming b) the belly over c) the look back
-    P['C3a'] = dict(cam=PC, f=hd(92, 6), lens=18, whale=dict(p=(-58.5, -65.5, 4.6), f=hd(-88, -4), grey=0.05))
+    P['C3a'] = dict(cam=PC, f=hd(92, 6), lens=18, whale=dict(p=(-61.5, -65.5, 4.6), f=hd(-68, -4), grey=0.05))
     P['C3b'] = dict(cam=PC, f=hd(92, 72), lens=18, whale=dict(p=(-57.0, -82.0, 12.5), f=hd(-88, 6), grey=0.05),
                     drop=True)
     P['C3c'] = dict(cam=PC, f=hd(-58, 16), lens=18, whale=dict(p=(-44.0, -114.0, 15.5), f=hd(-40, 2), bank=-25, grey=0.05),
@@ -65,8 +65,8 @@ def panels():
     # C6 30-36 鯨の光が通った所から花が咲く: low in the field, 24 mm; the whale over, its pool of light on the carpet
     # (from the field's south edge looking north: open flowers near, where it has passed; buds ahead of it)
     c6 = ground_cam(44.0, -62.0, 0.5)
-    P['C6'] = dict(cam=c6, f=hd(90, 10), lens=24,
-                   whale=dict(p=(45.0, -44.0, 7.5), f=hd(72, -2), glow=1.0, light=0.25), field=83.5)
+    P['C6'] = dict(cam=c6, f=hd(90, 6), lens=24,
+                   whale=dict(p=(46.0, -38.0, 7.0), f=hd(72, -2), glow=1.0, light=0.6), field=83.5)
     # C7 36-42 花弁が離れ、舞い上がる: one flower, 50 mm: a petal let go, hanging; the glowing whale far behind
     fl = np.array([44.0, -47.0, w.ground_z(44, -47) + 0.40]); c7 = fl + np.array([-0.22, -0.20, 0.02])
     P['C7'] = dict(cam=c7, f=unit(fl + np.array([0, 0, 0.02]) - c7), lens=50, fstop=2.8, focus=0.3, flower=fl,
