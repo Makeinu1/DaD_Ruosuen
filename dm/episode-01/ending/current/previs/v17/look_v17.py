@@ -60,6 +60,12 @@ MOMENTS = {
                    aim_off=(-6.0, 2.0, -3.0), n_col=26000, col_s=(0.0, 95.0),
                    look=dict(beam_haze_r=(5.0, 11.0), beam_haze=0.010, vol_density=0.00012, air_streak=0.3,
                              shaft_r=9.0, whale_reach=14.0, near_k=0.0, near_fill=0.0)),
+    #  B2 B from A2's place: the column softer, the snow thick round the whale and lit by its glow - held in the
+    #     petals' light rather than cut out by the column
+    'C8a-B2': dict(cut='C8a', u=2.5, fstop=2.8, n_far=200000, halo=1.5, cam=(-16.0, -91.0, 1.7), lens=40.0,
+                   aim_off=(-6.0, 2.0, -3.0), n_col=18000, col_s=(0.0, 95.0),
+                   look=dict(beam_haze_r=(6.0, 14.0), beam_haze=0.005, vol_density=0.0002, air_streak=0.3,
+                             shaft_r=9.0, whale_reach=42.0, near_k=0.0, near_fill=0.0)),
     'C10': dict(cut='C10', u=1.6, fstop=0.0, halo=1.0,    # in the rock opening, the whale at the disc's lower edge;
                 tilt=(14.0, 40.0), lamp_k=0.3,          # director: end-on from below it read as a turtle - it rolls
                 look=dict(beam_haze=0.0, vol_density=0.00012)),   # and leans; looking up the beam the haze washed it
