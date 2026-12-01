@@ -139,6 +139,16 @@ class Whale(b15.Whale):
 _TMP = []
 
 
+_MC = {}
+
+
+def cmat(name, *a, **k):
+    """clay material, made once (an animation draws thousands of frames)"""
+    if name not in _MC:
+        _MC[name] = clay(name, *a, **k)
+    return _MC[name]
+
+
 def tmp(o):
     _TMP.append(o); return o
 
@@ -159,7 +169,7 @@ def disc(name, c, n_vec, r, mat, k=32):
 def beam_proxy(k):
     """the moon's column as a picture (clay stand-in for the lit air in the beam): a soft glowing cylinder on the
     beam's axis from its foot up to the opening"""
-    m = clay('BeamMat', 1.0, emit=0.5 * k, alpha=0.12)
+    m = cmat('BeamMat%.2f' % k, 1.0, emit=0.5 * k, alpha=0.12)
     a = FOOT; b = beam(235.0); ax = unit(b - a); e1 = unit(np.cross(ax, UP)); e2 = np.cross(ax, e1); n = 48; R = 9.0
     V = [tuple(p + R * (math.cos(t) * e1 + math.sin(t) * e2)) for p in (a, b) for t in np.linspace(0, 2 * np.pi, n, endpoint=False)]
     F = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
@@ -181,7 +191,7 @@ def cull_over_whale(P, c, wd):
 def moon_road(cam):
     """the moon's road on the lake: a glittering wedge from the shore below the camera towards the moon's bearing
     (the canon wants the road; a mirror lake does not make one - drawn as a picture, under the water's skin)"""
-    m = clay('RoadMat', 1.0, emit=2.2)
+    m = cmat('RoadMat', 1.0, emit=2.2)
     V, F = [], []
     g = np.random.default_rng(7)
     for i in range(900):
@@ -195,24 +205,26 @@ def moon_road(cam):
         for y in np.linspace(cam[1] + 4, 300.0, 40):
             d = y - cam[1]; h = a_ * d + b_; V += [(cam[0] - h, y, z_), (cam[0] + h, y, z_)]
         F = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(39)]
-        tmp(rc.mesh_obj('MoonRoadBand%d' % k, V, F, clay('RoadBandMat%d' % k, 1.0, emit=e_)))
+        tmp(rc.mesh_obj('MoonRoadBand%d' % k, V, F, cmat('RoadBandMat%d' % k, 1.0, emit=e_)))
 
 
-def spout(p, fw, up):
-    m = clay('SpoutMat', 0.95, emit=0.6, alpha=0.55)
+def spout(p, fw, up, k=1.0):
+    m = cmat('SpoutMat', 0.95, emit=0.6, alpha=0.55)
     g = np.random.default_rng(3); base = np.asarray(p) + fw * 7.0 + up * 2.0
     m.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value = 0.3
-    for i in range(240):
-        h = g.uniform(0, 7.0) ** 1.0; q = base + up * h + g.normal(0, 0.12 + 0.16 * h, 3) * np.array([1, 1, 0.3])
+    for i in range(int(240 * k)):
+        h = g.uniform(0, 7.0 * k); q = base + up * h + g.normal(0, 0.12 + 0.16 * h, 3) * np.array([1, 1, 0.3])
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.10 + 0.05 * h, location=tuple(q))
         o = bpy.context.active_object; o.data.materials.append(m); tmp(o)
 
 
-def lake_rings(cam):
-    m = clay('RingMat', 0.9, emit=0.5)
+def lake_rings(cam, n=14, grow=1.0):
+    m = cmat('RingMat', 0.9, emit=0.5)
     g = np.random.default_rng(9)
     for i in range(14):
-        c = np.array([cam[0] + g.uniform(-14, 14), cam[1] + g.uniform(10, 40), 0.02]); r = g.uniform(0.4, 1.6)
+        c = np.array([cam[0] + g.uniform(-14, 14), cam[1] + g.uniform(10, 40), 0.02]); r = g.uniform(0.4, 1.6) * grow
+        if i >= n:
+            continue
         V, F = [], []
         for k in range(32):
             a = 2 * math.pi * k / 32
@@ -222,46 +234,56 @@ def lake_rings(cam):
 
 
 # ------------------------------------------------------------------ render
-def main(argv):
-    ap = argparse.ArgumentParser(); ap.add_argument('--out', type=Path, required=True)
-    ap.add_argument('--res', type=int, default=960); ap.add_argument('--only', default='')
-    ap.add_argument('--samples', type=int, default=24)
-    a = ap.parse_args(argv); a.out.mkdir(parents=True, exist_ok=True)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    sc = bpy.context.scene
-    b15.build_world(); whale = Whale()
-    try:
-        sc.render.engine = 'BLENDER_EEVEE'
-    except TypeError:
-        sc.render.engine = 'BLENDER_EEVEE_NEXT'
-    rc.try_set(sc.eevee, taa_render_samples=a.samples, volumetric_end=900.0, volumetric_tile_size='4',
-               use_volumetric_shadows=True, use_raytracing=True, shadow_pool_size='1024')
-    sc.render.resolution_x = a.res; sc.render.resolution_y = a.res * 9 // 16
-    rc.try_set(sc.view_settings, view_transform='AgX', exposure=0.8)
-    cd = bpy.data.cameras.new('Cam'); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36.0; cd.clip_start = 0.02; cd.clip_end = 5000
-    cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
-    # petals do not glow of themselves (flower.md): lit only by the whale's or the moon's light. In clay the light
-    # coming through them (backlit by the beam or the whale) is stood in for by a little emission, so none reads black
-    petals = b15.Layer('Petals', 0.9, 0.2); nearp = b15.Layer('PetalsNear', 0.95, 0.9)
-    ring = b15.Layer('PetalsRing', 0.95, 0.0); heads = b15.Layer('FlowerHeads', 0.95, 0.25); buds = b15.Layer('Buds', 0.18, 0.0)
-    fp = b15.field_points()
-    air = next(nd for nd in bpy.data.materials['ClayAir'].node_tree.nodes if nd.type == 'PRINCIPLED_VOLUME')
-    gb = next(nd for nd in bpy.data.materials['ClayGround'].node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
-    for name, s in panels().items():
-        if a.only and name not in a.only.split(','):
-            continue
+class Stage:
+    """the clay world, the whale, the camera and the layers; draw(state, path) renders one frame of a panel state"""
+
+    def __init__(self, res=960, samples=24):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        sc = self.sc = bpy.context.scene
+        b15.build_world(); self.whale = Whale()
+        try:
+            sc.render.engine = 'BLENDER_EEVEE'
+        except TypeError:
+            sc.render.engine = 'BLENDER_EEVEE_NEXT'
+        rc.try_set(sc.eevee, taa_render_samples=samples, volumetric_end=900.0, volumetric_tile_size='4',
+                   use_volumetric_shadows=True, use_raytracing=True, shadow_pool_size='1024')
+        sc.render.resolution_x = res; sc.render.resolution_y = res * 9 // 16
+        rc.try_set(sc.view_settings, view_transform='AgX', exposure=0.8)
+        cd = self.cd = bpy.data.cameras.new('Cam'); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36.0; cd.clip_start = 0.02; cd.clip_end = 5000
+        self.cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(self.cam); sc.camera = self.cam
+        # petals do not glow of themselves (flower.md): lit only by the whale's or the moon's light. In clay the light
+        # coming through them (backlit by the beam or the whale) is stood in for by a little emission, so none reads black
+        self.petals = b15.Layer('Petals', 0.9, 0.2); self.nearp = b15.Layer('PetalsNear', 0.95, 0.9)
+        self.ring = b15.Layer('PetalsRing', 0.95, 0.0); self.heads = b15.Layer('FlowerHeads', 0.95, 0.25)
+        self.buds = b15.Layer('Buds', 0.18, 0.0)
+        self.fp = b15.field_points()
+        self.air = next(nd for nd in bpy.data.materials['ClayAir'].node_tree.nodes if nd.type == 'PRINCIPLED_VOLUME')
+        self.gb = next(nd for nd in bpy.data.materials['ClayGround'].node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
+        self.sun = bpy.data.objects['Moon'].data; self.sun_e = self.sun.energy
+        self._flower_key = None
+
+    def draw(self, s, path):
+        sc, cd, whale = self.sc, self.cd, self.whale
+        petals, nearp, ring, heads, buds = self.petals, self.nearp, self.ring, self.heads, self.buds
         clear_tmp()
         c = np.asarray(s['cam'], float); f = unit(s['f']); r = unit(np.cross(f, UP)); u = np.cross(r, f)
-        cam.matrix_world = Matrix(((r[0], u[0], -f[0], c[0]), (r[1], u[1], -f[1], c[1]), (r[2], u[2], -f[2], c[2]), (0, 0, 0, 1)))
+        self.cam.matrix_world = Matrix(((r[0], u[0], -f[0], c[0]), (r[1], u[1], -f[1], c[1]), (r[2], u[2], -f[2], c[2]), (0, 0, 0, 1)))
         cd.lens = s['lens']
         rc.try_set(cd.dof, use_dof='fstop' in s, aperture_fstop=s.get('fstop', 8), focus_distance=s.get('focus', 10))
         whale.place(s.get('whale'))
-        air.inputs['Density'].default_value = s.get('air', 0.0012)
+        self.air.inputs['Density'].default_value = s.get('air', 0.0012)
+        self.sun.energy = self.sun_e * s.get('sun', 1.0)
         wd = s.get('whale')
         pe = s.get('petals')
         if pe:
-            petals.set(cull_over_whale(cloud(pe['c'], pe['r'], pe['n'], 11, pe.get('hole'), pe.get('flat', 1.0)), c, wd), 0.26, r, u)
-            nearp.set(cull_over_whale(near(c, f, pe['near'], 12, 1.2, 8.0), c, wd) if pe.get('near') else [], 0.05, r, u)
+            off = np.asarray(pe.get('off', (0.0, 0.0, 0.0)), float)
+            P = cloud(pe['c'], pe['r'], pe['n'], 11, None, pe.get('flat', 1.0)) + off
+            if pe.get('hole'):
+                a_, b_, hr = np.asarray(pe['hole'][0], float), np.asarray(pe['hole'][1], float), pe['hole'][2]
+                d_ = unit(b_ - a_); t_ = np.clip((P - a_) @ d_, 0, np.linalg.norm(b_ - a_))
+                P = P[np.linalg.norm(P - (a_ + t_[:, None] * d_), axis=1) > hr]
+            petals.set(cull_over_whale(P, c, wd), 0.26, r, u)
+            nearp.set(cull_over_whale(near(c, f, pe['near'], 12, 1.2, 8.0) + off * 0.3, c, wd) if pe.get('near') else [], 0.05, r, u)
             if pe.get('ring'):
                 rc_, ax, rr = pe['ring']; ax = unit(ax); g = np.random.default_rng(5); t = g.uniform(0, 2 * np.pi, 1800)
                 e1 = unit(np.cross(ax, UP)); e2 = np.cross(e1, ax)
@@ -271,41 +293,59 @@ def main(argv):
                 ring.set([], 0.1, r, u)
         else:
             petals.set([], 0.1, r, u); nearp.set([], 0.1, r, u); ring.set([], 0.1, r, u)
-        gv = 0.09 if 'field' in s else 0.22; gb.inputs['Base Color'].default_value = (gv, gv, gv, 1)
+        gv = 0.09 if 'field' in s else 0.22; self.gb.inputs['Base Color'].default_value = (gv, gv, gv, 1)
         if 'field' in s:
-            q = fp[np.linalg.norm(fp - c, axis=1) > 2.5]; op = b15.bloom_time(q) <= s['field']
+            q = self.fp[np.linalg.norm(self.fp - c, axis=1) > 2.5]; op = b15.bloom_time(q) <= s['field']
             if s.get('carpet'):
                 g_ = np.random.default_rng(4); n_ = 2400; d_ = np.sqrt(g_.uniform(0.7 ** 2, 22.0 ** 2, n_))
                 a_ = np.radians(90 + g_.uniform(-50, 50, n_)); X = c[0] + d_ * np.cos(a_); Y = c[1] + d_ * np.sin(a_)
                 q = np.vstack([q, np.column_stack([X, Y, w.ground_z(X, Y)])]); op = b15.bloom_time(q) <= s['field']
             hs = 0.09 if s.get('carpet') else 0.16
             heads.set(q[op] + [0, 0, 0.30], hs, r, u); buds.set(q[~op] + [0, 0, 0.16], 0.05, r, u)
-        elif 'flower' in s:
-            b15.build_flower(s['flower'], 'mid'); heads.set([], 0.1, r, u); buds.set([], 0.1, r, u)
-            pm = bpy.data.materials.get('Petal')
-            if pm:   # white where the light comes through (clay stand-in; the petal does not glow of itself)
-                pb = next(nd for nd in pm.node_tree.nodes if nd.type == 'BSDF_PRINCIPLED'); pb.inputs['Emission Strength'].default_value = 0.6
         else:
             heads.set([], 0.1, r, u); buds.set([], 0.1, r, u)
-        if 'flower' not in s:
-            b15.build_flower(None, None)
+        if 'flower' in s:
+            key = (tuple(np.round(s['flower'], 4)), s.get('flower_state', 'mid'))
+            if key != self._flower_key:
+                b15.build_flower(s['flower'], s.get('flower_state', 'mid')); self._flower_key = key
+                pm = bpy.data.materials.get('Petal')
+                if pm:   # white where the light comes through (clay stand-in; the petal does not glow of itself)
+                    pb = next(nd for nd in pm.node_tree.nodes if nd.type == 'BSDF_PRINCIPLED'); pb.inputs['Emission Strength'].default_value = 0.6
+                self._pet0 = next((o for o in b15._FLOWER if o.name.startswith('pet0')), None)
+                self._pet0_loc = tuple(self._pet0.location) if self._pet0 else None
+            if self._pet0 is not None:
+                self._pet0.location = tuple(np.asarray(self._pet0_loc) + np.asarray(s.get('pet_lift', (0, 0, 0))))
+        elif self._flower_key is not None:
+            b15.build_flower(None, None); self._flower_key = None
         if s.get('beam'):
             beam_proxy(s['beam'])
         if s.get('road'):
             moon_road(c)
         if s.get('rings'):
-            lake_rings(c)
+            lake_rings(c, s.get('rings_n', 14), s.get('rings_grow', 1.0))
         if s.get('spout') and wd:
             fw = unit(wd['f']); l = unit(np.cross(UP, fw)); up = np.cross(fw, l)
-            spout(wd['p'], fw, up)
+            spout(s.get('spout_p', wd['p']), fw, up, s.get('spout_k', 1.0))
         if s.get('moon'):
             Q = c + MOON_DIR * 1800.0
-            disc('MoonDisc', Q, -MOON_DIR, 1800.0 * math.tan(math.radians(s['moon'] / 2)), clay('MoonMat', 1.0, emit=8.0), 64)
+            disc('MoonDisc', Q, -MOON_DIR, 1800.0 * math.tan(math.radians(s['moon'] / 2)), cmat('MoonMat', 1.0, emit=8.0), 64)
         if s.get('drop'):
             p = c + f * 0.06 + r * 0.019 + u * 0.008
-            disc('Drop', p, f, 0.0028, clay('DropMat', 0.9, emit=0.15, alpha=0.22), 24)
-        sc.render.filepath = str(a.out / f'{name}.png')
+            disc('Drop', p, f, 0.0028, cmat('DropMat', 0.9, emit=0.15, alpha=0.22), 24)
+        sc.render.filepath = str(path)
         bpy.ops.render.render(write_still=True)
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(); ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--res', type=int, default=960); ap.add_argument('--only', default='')
+    ap.add_argument('--samples', type=int, default=24)
+    a = ap.parse_args(argv); a.out.mkdir(parents=True, exist_ok=True)
+    st = Stage(a.res, a.samples)
+    for name, s in panels().items():
+        if a.only and name not in a.only.split(','):
+            continue
+        st.draw(s, a.out / f'{name}.png')
         print('rendered', name, flush=True)
 
 
