@@ -254,7 +254,7 @@ def state(cut, u):
         s['petals'] = pe
     elif cut == 'C9':                     # up the column, belly to us, bottom -> top; the tunnel stays open behind it
         wp9 = np.asarray(P['C9']['whale']['p'], float)
-        s['petals']['col_only'] = True          # v5: no points outside the column
+        s['petals']['col_only'] = True; s['petals']['near'] = 0     # v5: no points outside the column
         p = wp9 + MOON_DIR * 11.0 * (u - 2.0); W['p'] = tuple(p)
         s['petals']['hole'] = (tuple(wp9 - MOON_DIR * 60), tuple(p), 7.0)
         s['petals']['off'] = (0.0, 0.0, 0.3 * u)
