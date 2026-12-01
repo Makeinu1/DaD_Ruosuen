@@ -113,7 +113,15 @@ def state(cut, u):
         # v2 (gate D's 'hovering' again in v1): the pan follows at under half its speed, so it crosses the frame
         # right -> left (in from right of centre, out left of it); the room ahead closes as the cut ends
         mid = 4.0 if cut == 'C8a' else 11.0
-        s['f'] = unit(pos(mid) + 0.42 * (pos(tt) - pos(mid)) + fw * 3.0 - PC); s['focus'] = float(np.linalg.norm(pos(tt) - PC))
+        if cut == 'C8a':
+            # look v2 (director, 2026-12-01): from the shore at the column's foot, 40 mm - the column passes the lens,
+            # its petals near enough to read as petals, the moon in the opening above the whale; the party stand on
+            # the same south shore as for C8b (PC, 45 m west), so the whale still crosses right -> left
+            c8 = np.array([-16.0, -91.0, float(bb.w.ground_z(-16.0, -91.0)) + 1.7]); s['cam'] = tuple(c8); s['lens'] = 40.0
+            s['f'] = unit(pos(mid) + 0.42 * (pos(tt) - pos(mid)) + np.array([-6.0, 2.0, -3.0]) - c8)
+            s['focus'] = float(np.linalg.norm(pos(tt) - c8)); s.pop('fstop', None); s['fstop'] = 2.8
+        else:
+            s['f'] = unit(pos(mid) + 0.42 * (pos(tt) - pos(mid)) + fw * 3.0 - PC); s['focus'] = float(np.linalg.norm(pos(tt) - PC))
         s['petals']['off'] = (0.0, 0.0, 0.35 * tt)
         if cut == 'C8b':
             s['petals']['c'] = P['C8a']['petals']['c']

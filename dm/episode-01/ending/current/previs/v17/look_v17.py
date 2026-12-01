@@ -44,34 +44,22 @@ MOMENTS = {
     'C5': dict(cut='C5', u=4.0, fstop=0.0, halo=1.0,      # the light half way from the head to the tail
                look=dict(beam_haze_r=(5.0, 11.0), beam_haze=0.008, vol_density=0.0003, air_streak=0.3)),
                # the moon's curtain as one band, the whale's head in it (v1: thin streaks over the whole frame)
-    # C8a, two ways for the author to choose between (director):
-    #  A  the column strong, the dark deep: the snow only in the column's light, gone outside it; no near bokeh
-    'C8a-A': dict(cut='C8a', u=2.5, fstop=2.8, n_far=140000, halo=1.0,
-                  look=dict(beam_haze_r=(5.0, 11.0), beam_haze=0.010, vol_density=0.00012, air_streak=0.3,
-                            shaft_r=9.0, whale_reach=14.0, near_k=0.0, near_fill=0.0)),
-    #  B  held in the petals' light: the snow round the whale lit by its glow, a few near petals soft in front
-    'C8a-B': dict(cut='C8a', u=2.5, fstop=2.8, n_far=140000, halo=1.3,
-                  look=dict(beam_haze_r=(6.0, 13.0), beam_haze=0.006, vol_density=0.0002, air_streak=0.3,
-                            shaft_r=10.0, whale_reach=40.0, near_k=0.45, near_fill=12000.0,
-                            near_fill_color=(1.0, 0.86, 0.74))),
-    #  A2 A, but from the shore at the column's foot (not the party's eye 45 m west of it): the column's lower part
-    #     passes the lens, so its petals come near enough to read as petals, lit, and the dark outside stays empty
-    'C8a-A2': dict(cut='C8a', u=2.5, fstop=2.8, n_far=60000, halo=1.0, cam=(-16.0, -91.0, 1.7), lens=40.0,
-                   aim_off=(-6.0, 2.0, -3.0), n_col=26000, col_s=(0.0, 95.0),
-                   look=dict(beam_haze_r=(5.0, 11.0), beam_haze=0.010, vol_density=0.00012, air_streak=0.3,
-                             shaft_r=9.0, whale_reach=14.0, near_k=0.0, near_fill=0.0)),
-    #  B2 B from A2's place: the column softer, the snow thick round the whale and lit by its glow - held in the
-    #     petals' light rather than cut out by the column
-    'C8a-B2': dict(cut='C8a', u=2.5, fstop=2.8, n_far=200000, halo=1.5, cam=(-16.0, -91.0, 1.7), lens=40.0,
-                   aim_off=(-6.0, 2.0, -3.0), n_col=18000, col_s=(0.0, 95.0),
-                   look=dict(beam_haze_r=(6.0, 14.0), beam_haze=0.005, vol_density=0.0002, air_streak=0.3,
-                             shaft_r=9.0, whale_reach=42.0, near_k=0.0, near_fill=0.0)),
+    # C8a (director, look v2: A - the column strong, the dark deep; from the column's foot, now in the animatic):
+    # the snow only in the column's light and thickest round the whale; a few big petals near the lens, lit, curled,
+    # their edges letting the light through; the dark outside empty; no up-light on the belly (it lit the whale white)
+    'C8a': dict(cut='C8a', u=2.5, fstop=2.8, n_far=60000, halo=0.35, n_col=20000, col_s=(0.0, 95.0),
+                near_col=9, mist=1.0,
+                look=dict(beam_haze_r=(4.0, 7.5), beam_haze=0.012, vol_density=0.00005, air_streak=0.2, bounce=0.0,
+                          shaft_r=6.5, whale_reach=14.0, near_k=0.0, near_fill=0.0)),
     'C10': dict(cut='C10', u=1.6, fstop=0.0, halo=1.0,    # in the rock opening, the whale at the disc's lower edge;
                 tilt=(14.0, 40.0), lamp_k=0.3,          # director: end-on from below it read as a turtle - it rolls
-                look=dict(beam_haze=0.0, vol_density=0.00012)),   # and leans; looking up the beam the haze washed it
+                look=dict(beam_haze=0.0, vol_density=0.00004, bounce=0.0)),   # and leans; looking up the beam the
+                                                       # haze washed it grey (C5 v2 is the darkness to match)
 }
 LOOK = dict(rv.LOOK)
 LOOK.update(WHALE_LOOK)
+# the moon (director: like Tsukihime's - larger, white and shining, a soft glow round it, its face faint)
+LOOK.update(moon_ang=6.5, moon_face=7.0, moon_gamma=0.75, moon_halo=1.6, halo_r=3.0)
 LOOK.update(petal_size=0.040, petal_floor_px=1.6, mblur=0.5, near_fill=20000.0, near_k=1.0, halo_k=0.06)
 DT = 1.0 / 24.0
 
@@ -163,6 +151,26 @@ def halo(whale, k, col=(1.0, 0.80, 0.60)):
     ob.data.materials[0].node_tree.nodes['HaloK'].inputs[1].default_value = k * whale.g
 
 
+def mist(p, k, r=24.0):
+    """the snow round the whale too fine to draw petal by petal (under a pixel from the lens): as what it is at
+    that distance - a thicker, lit air round it in the column (gate D2: far snow is the haze's density)"""
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=r, location=tuple(p))
+    ob = bpy.context.active_object; ob.name = 'SnowMist'
+    m = bpy.data.materials.new('SnowMistV17'); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links
+    for n in list(N):
+        N.remove(n)
+    out = N.new('ShaderNodeOutputMaterial'); vs = N.new('ShaderNodeVolumeScatter')
+    vs.inputs['Color'].default_value = (0.95, 0.93, 0.9, 1); vs.inputs['Anisotropy'].default_value = 0.35
+    tc = N.new('ShaderNodeTexCoord'); ln = N.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'
+    L.new(tc.outputs['Object'], ln.inputs[0])
+    mr = N.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHSTEP'
+    mr.inputs['From Min'].default_value = r; mr.inputs['From Max'].default_value = 0.3 * r
+    mr.inputs['To Max'].default_value = 0.004 * k
+    L.new(ln.outputs['Value'], mr.inputs['Value']); L.new(mr.outputs['Result'], vs.inputs['Density'])
+    L.new(vs.outputs[0], out.inputs['Volume']); ob.data.materials.append(m)
+    return ob
+
+
 def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
     """the snow of the animatic's cloud (many more, real size) and a few near petals; each with its own drift and
     flutter so the shutter draws it (prev / next vertex arrays for the motion blur)"""
@@ -176,11 +184,23 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
         A = np.asarray(av.bb.FOOT, float); e1 = unit(np.cross(MOON_DIR, UP)); e2 = np.cross(e1, MOON_DIR)
         rr = lk.get('shaft_r', 9.0) * np.sqrt(gc.random(n_)); th = gc.uniform(0, 2 * np.pi, n_)
         P = np.vstack([P, A + MOON_DIR * gc.uniform(s0_, s1_, n_)[:, None] + (rr * np.cos(th))[:, None] * e1 + (rr * np.sin(th))[:, None] * e2])
+    if lk.get('near_col'):              # a few big petals in the column's light close to the lens (C8a)
+        gc = np.random.default_rng(23); A = np.asarray(av.bb.FOOT, float)
+        e1 = unit(np.cross(MOON_DIR, UP)); e2 = np.cross(e1, MOON_DIR); Qn = []
+        while len(Qn) < int(lk['near_col']):
+            rr = lk.get('shaft_r', 6.5) * 0.9 * math.sqrt(gc.random()); th = gc.uniform(0, 2 * np.pi)
+            q = A + MOON_DIR * gc.uniform(0.0, 20.0) + rr * math.cos(th) * e1 + rr * math.sin(th) * e2
+            dq = q - c; dd = float(np.linalg.norm(dq))
+            if 2.5 < dd < 9.0 and (dq @ f) / dd > 0.80:
+                Qn.append(q)
+        nearcol = np.array(Qn)
+    else:
+        nearcol = np.zeros((0, 3))
     nn = int(pe.get('near', 0) * lk.get('near_k', 1.0))
     # near petals 4-14 m out: soft, but still the shape of a petal at f/2.8 (v1: 1.5-9 m, white eggs)
     Pn = near(c, f, nn, 12, 4.0, 14.0) + off * 0.3 if nn > 0 else np.zeros((0, 3))
     obs = []
-    for nm, Q, seed in (('PetalsFar', P, 7), ('PetalsNear', Pn, 8)):
+    for nm, Q, seed in (('PetalsFar', P, 7), ('PetalsNear', Pn, 8), ('PetalsNearCol', nearcol, 9)):
         if not len(Q):
             continue
         g = np.random.default_rng(seed)
@@ -210,6 +230,8 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
             keep &= (dax < lk.get('shaft_r', 14.0)) | (dwh < lk.get('whale_reach', 26.0))
         Q, N, T, fz = Q[keep], N[keep], T[keep], fz[keep]
         size = lk['petal_size'] * g.uniform(0.8, 1.25, len(Q))
+        if nm == 'PetalsNearCol':
+            size = size * 1.3                # the larger of the real ones (flower 6-8 cm across)
         # gate D2's plan: far snow ends where a petal is under a pixel - past that it is the haze, not points
         px = size * lens / 36.0 * res / np.maximum(fz, 1e-3)
         if nm == 'PetalsFar':
@@ -259,7 +281,7 @@ def main(argv):
     a = ap.parse_args(argv); a.out.mkdir(parents=True, exist_ok=True)
     name = a.look; m = MOMENTS[name]; cut = m['cut']
     lk = dict(LOOK); lk.update(m.get('look', {}))
-    for k_ in ('n_col', 'col_s'):
+    for k_ in ('n_col', 'col_s', 'near_col'):
         if k_ in m:
             lk[k_] = m[k_]
     for kv in a.set:
@@ -307,6 +329,8 @@ def main(argv):
     if wd is not None:
         Wp, Wn = whale.poses(); mb.mesh(whale.ob, Wp, whale.W, Wn)
     halo(whale, lk['halo_k'] * m.get('halo', 1.0))
+    if m.get('mist') and wd is not None:
+        mist(np.asarray(wd['p'], float), float(m['mist']))
     lp = s.get('lamp')
     if lp:
         lo_ = bpy.data.objects.new('ShaftLampL', bpy.data.lights.new('ShaftLampL', 'POINT')); sc.collection.objects.link(lo_)
