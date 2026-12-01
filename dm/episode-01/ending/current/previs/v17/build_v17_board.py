@@ -168,7 +168,7 @@ def moon_road(cam):
     for y in np.linspace(cam[1] + 4, 160.0, 40):
         d = y - cam[1]; h = 0.10 * d + 1.0; V += [(cam[0] - h, y, -6.5), (cam[0] + h, y, -6.5)]
     F = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(39)]
-    tmp(rc.mesh_obj('MoonRoadBand', V, F, clay('RoadBandMat', 1.0, emit=0.7)))
+    tmp(rc.mesh_obj('MoonRoadBand', V, F, clay('RoadBandMat', 1.0, emit=3.0)))
 
 
 def spout(p, fw, up):
