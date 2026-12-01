@@ -70,9 +70,9 @@ class Whale(rv.Whale):
         W = self.rig.pose(tau, amp=1.0); self.me.vertices.foreach_set('co', W.ravel()); self.W = W
         x = self.rest['V'][:, 0]
         glow, lit = float(d.get('glow', 0.0)), float(d.get('lit', 1.0))
-        # lit: the share of the body (from the head, x +11 .. -12) the moon's light has reached; a soft 3 m edge
+        # lit: the share of the body (from the head, x +11 .. -12) the moon's light has reached; a soft 6 m edge
         edge = 11.0 - lit * 23.0
-        gv = glow * np.clip((x - edge) / 3.0 + 0.5, 0.0, 1.0)
+        gv = glow * np.clip((x - edge) / 6.0 + 0.5, 0.0, 1.0) ** 1.5
         wl.set_glow(self.me, gv, np.zeros_like(gv), np.ones_like(gv))
         self.me.update()
         p, fw, lf, upv = path.frame(tau)
