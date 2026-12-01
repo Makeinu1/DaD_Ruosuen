@@ -52,7 +52,7 @@ LOOK = dict(
     mblur=0.5,                 # shutter (share of a frame; 0 = off) - mblur_v16
     core_light=1.2e4, petal_size=0.035, petal_floor_px=1.6, fstop=0.0, glare=0.6,
     gold_w=2.6, gold_dur=1.8,
-    home=(174.0, 8.0),        # path t, s: going home - through the opening into the moon's disc, head first, the body
+    home=(176.0, 8.0),        # S12: inside the moon's disc from ~180 (from C11), gone by ~184        # path t, s: going home - through the opening into the moon's disc, head first, the body
     home_glow=2.5,             # brightens to the moon's light (x home_glow) and goes into it (pv_alpha -> 0)
 )
 CUT_LOOK = {          # per cut (every cut has an entry, even an empty one - check_v16: a key lost in a comment shows): depth of field (the lens and the subject distance decide it); focus: a fixed focus

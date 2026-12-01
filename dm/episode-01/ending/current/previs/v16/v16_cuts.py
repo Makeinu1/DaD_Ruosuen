@@ -374,12 +374,14 @@ def cam_s11(t):
     return C11, unit((1 - u) * a + u * MOON_DIR), 35.0
 
 
-# S12 107.5-119.0 home: locked off on the beam's axis, looking up it at the moon; the whale runs up the column
-#           out through the opening, goes small into the moon's disc and its light into the moon's (render_v16 home)
-C12 = ground(-12.0, -84.0, 1.6)
+# S12 107.5-121.5 home: the same place, the long lens on the moon (a punch-in on the axis S11 settled on); the
+#           whale runs up the column below the moon, out through the opening and up into the disc - small, end-on, its
+#           flukes against the moon - and its light goes into the moon's (render_v16 home). d2s: from right on the axis
+#           (gate D2 stills) it was inside the disc from the first frame - no going in, only shrinking
+C12 = C11
 
 
-@cut('S12', 107.5, 119.0, 172.0, 'beat 6: it goes home to the moon')
+@cut('S12', 107.5, 121.5, 170.0, 'beat 6: it goes home to the moon')
 def cam_s12(t):
     return C12, MOON_DIR, 85.0
 
@@ -390,7 +392,7 @@ def cam_s12(t):
 S13_T0 = 209.0          # the snow's air died at 176-184 (petals_v16 lift_end): 25 s of falling, as gate D's S12 saw
 
 
-@cut('S13', 119.0, 128.0, S13_T0, 'release: the snow that stays')
+@cut('S13', 121.5, 130.5, S13_T0, 'release: the snow that stays')
 def cam_s13(t):
     p = hermite([(S13_T0, ground(-40.0, -80.0, 1.6)), (S13_T0 + 9.0, ground(-39.4, -79.0, 1.6))], t)
     a = hermite([(S13_T0, (-8.0, -70.0, 0.6)), (S13_T0 + 9.0, (-8.0, -70.0, 1.4))], t)
