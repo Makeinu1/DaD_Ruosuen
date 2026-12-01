@@ -42,54 +42,58 @@ def panels():
     # C1 0-6  湖に何か巨大なものがいる: the shore, north, 24 mm; a moon road on the water; a black shape under it
     # (from the rocks of the shore, ~3 m over the water, so the shape under it is seen from above enough to read)
     c1 = ground_cam(-50.0, -66.0, 3.0)
-    P['C1'] = dict(cam=c1, f=hd(90, -11), lens=24, whale=dict(p=(-50.0, -45.0, -2.8), f=hd(180), grey=0.03),
+    P['C1'] = dict(cam=c1, f=hd(90, -11), lens=24, whale=dict(p=(-50.0, -45.0, -2.0), f=hd(180), grey=0.03),
                    road=True)
     # C2 6-12 それが鯨だ: water level ~30 deg off the shore's look, 35 mm, against the beam's foot: the spout, the
     # back's arc, black
     # (the beam's lower column stands behind it: from the west the column rises right -> left from its foot)
-    c2 = np.array([-58.0, -54.0, 0.8])
-    P['C2'] = dict(cam=c2, f=unit(np.array([-18.0, -68.0, 9.0]) - c2), lens=35, air=0.0035,
-                   whale=dict(p=(-30.0, -60.0, -0.1), f=hd(90, -4), grey=0.03), spout=True)
+    # bg: dark; the bright thing is the beam's foot and column straight behind it (the camera is on the line foot ->
+    # whale); the back's hump and the spout cut out against it
+    wp2 = np.array([-30.0, -62.0, -1.7]); c2 = wp2 + unit(wp2 - FOOT) * np.array([1, 1, 0]) * 34.0; c2[2] = 0.45
+    P['C2'] = dict(cam=c2, f=unit(np.array([FOOT[0], FOOT[1], 7.0]) - c2), lens=35, beam=0.9,
+                   whale=dict(p=tuple(wp2), f=hd(45, 2), grey=0.03), spout=True)
     # C3 12-22 one handheld take from the adventurers, 18 mm: a) the head coming b) the belly over c) the look back
     P['C3a'] = dict(cam=PC, f=hd(92, 6), lens=18, whale=dict(p=(-61.5, -65.5, 4.6), f=hd(-68, -4), grey=0.05))
     P['C3b'] = dict(cam=PC, f=hd(92, 72), lens=18, whale=dict(p=(-57.0, -82.0, 12.5), f=hd(-88, 6), grey=0.05),
                     drop=True)
-    P['C3c'] = dict(cam=PC, f=hd(-58, 16), lens=18, whale=dict(p=(-44.0, -114.0, 15.5), f=hd(-40, 2), bank=-25, grey=0.05),
-                    drop=True)
+    P['C3c'] = dict(cam=PC, f=hd(-58, 16), lens=18, whale=dict(p=(-44.0, -114.0, 15.5), f=hd(-40, 2), bank=-25, grey=0.05))
     # C5 22-30 月光に触れた瞬間、鯨が光った: the shore, 50 mm, locked; it glides into the moon's curtain and the
     # light runs head -> tail (the frame: half way)
     c5 = ground_cam(-70.0, -78.0, 1.6)
     wp5 = np.array([-8.0, -72.0, 13.0])
     P['C5'] = dict(cam=c5, f=unit(wp5 + np.array([0, -6.0, 6.0]) - c5), lens=50,
-                   whale=dict(p=tuple(wp5), f=hd(92, 2), glow=0.6, lit=0.45, grey=0.05), air=0.004)
+                   whale=dict(p=tuple(wp5), f=hd(92, 2), glow=0.6, lit=0.45, grey=0.05, light=0.3), air=0.0003, beam=1.0)
     # C6 30-36 鯨の光が通った所から花が咲く: low in the field, 24 mm; the whale over, its pool of light on the carpet
     # (from the field's south edge looking north: open flowers near, where it has passed; buds ahead of it)
-    c6 = ground_cam(44.0, -62.0, 0.5)
-    P['C6'] = dict(cam=c6, f=hd(90, 6), lens=24,
-                   whale=dict(p=(46.0, -38.0, 7.0), f=hd(72, -2), glow=1.0, light=0.6), field=83.5)
+    # bg: dark; the flowers fill the lower half (open ones near, where it has passed; buds further on), the whale is
+    # the light along the top edge
+    c6 = ground_cam(44.0, -62.0, 0.25)
+    P['C6'] = dict(cam=c6, f=hd(90, 5), lens=24, air=0.0003,
+                   whale=dict(p=(46.0, -34.0, 13.5), f=hd(72, -2), glow=1.0, light=0.5), field=83.5, carpet=True)
     # C7 36-42 花弁が離れ、舞い上がる: one flower, 50 mm: a petal let go, hanging; the glowing whale far behind
     fl = np.array([44.0, -47.0, w.ground_z(44, -47) + 0.40]); c7 = fl + np.array([-0.22, -0.20, 0.02])
     P['C7'] = dict(cam=c7, f=unit(fl + np.array([0, 0, 0.02]) - c7), lens=50, fstop=2.8, focus=0.3, flower=fl,
-                   whale=dict(p=(64.0, -8.0, 14.0), f=hd(64, 6), glow=1.0))
+                   whale=dict(p=(64.0, -8.0, 14.0), f=hd(64, 6), glow=1.0, light=0.15), air=0.0003)
     # C8a 42-50 決め: from the shore looking up, 85 mm; the whale whole with room ahead, the beam in frame, big soft
     # petals near, haze far - whale, petals and moonlight in one frame
-    wp8 = np.array([2.0, -22.0, 52.0])
-    f8 = unit(wp8 + np.array([-10.0, 4.0, 0.0]) - PC)
-    P['C8a'] = dict(cam=PC, f=f8, lens=85, fstop=2.0, focus=float(np.linalg.norm(wp8 - PC)),
-                    whale=dict(p=tuple(wp8), f=hd(150, 4), bank=8, glow=1.0),
+    # bg: dark; the moon's column runs through the frame and the whale crosses it (whale, petals, moonlight in one)
+    wp8 = beam(52.0) + np.array([3.0, 0.0, 0.0])
+    f8 = unit(wp8 + np.array([-8.0, 3.0, 0.0]) - PC)
+    P['C8a'] = dict(cam=PC, f=f8, lens=70, fstop=2.0, focus=float(np.linalg.norm(wp8 - PC)), air=0.0003, beam=1.0,
+                    whale=dict(p=tuple(wp8), f=hd(150, 4), bank=8, glow=1.0, light=0.6),
                     petals=dict(c=tuple(wp8 + np.array([0, 0, -6])), r=46, n=6500, near=140))
     # C8b 50-56 鯨の一漕ぎで花吹雪が波打つ: the same direction, a little wider; the stroke's ring through the snow
     wp8b = wp8 + np.array([-7.0, 4.0, 1.5])
-    P['C8b'] = dict(cam=PC, f=unit(wp8b + np.array([-4.0, 2.0, 0.0]) - PC), lens=60, fstop=2.0,
-                    focus=float(np.linalg.norm(wp8b - PC)),
-                    whale=dict(p=tuple(wp8b), f=hd(150, 4), bank=8, glow=1.0, tail_up=12),
+    P['C8b'] = dict(cam=PC, f=unit(wp8b + np.array([-4.0, 2.0, 0.0]) - PC), lens=55, fstop=2.0,
+                    focus=float(np.linalg.norm(wp8b - PC)), air=0.0003, beam=1.0,
+                    whale=dict(p=tuple(wp8b), f=hd(150, 4), bank=8, glow=1.0, light=0.6),
                     petals=dict(c=tuple(wp8b + np.array([4, -2, -6])), r=48, n=6500, near=140,
                                 ring=(tuple(wp8b - hd(150, 4) * 14.0), wp8b - PC, 13.0)))
     # C9 56-60 鯨が上へ抜けていく: inside the snow looking straight up, 24 mm; the belly, bottom -> top; its tunnel
-    wp9 = np.array([-8.0, -20.0, 78.0])
+    wp9 = beam(78.0)
     bu = np.array([0.0, -MOON_DIR[2], MOON_DIR[1]])            # the whale's belly-to-back axis
     c9 = wp9 - bu * 28.0 + MOON_DIR * 7.0                        # under its belly, a little ahead: it comes in low
-    P['C9'] = dict(cam=c9, f=bu, lens=24, whale=dict(p=tuple(wp9), f=MOON_DIR, glow=1.0),
+    P['C9'] = dict(cam=c9, f=bu, lens=24, whale=dict(p=tuple(wp9), f=MOON_DIR, glow=1.0, light=0.6), air=0.0003, beam=1.0,
                    petals=dict(c=tuple(wp9 + np.array([0, -4, -6])), r=36, n=7000, near=120,
                                hole=(tuple(wp9 - MOON_DIR * 40), tuple(wp9 + MOON_DIR * 30), 7.0)))
     # C10 60-70 鯨が月へ帰った: in the beam at its foot, up the axis, 100 mm; the moon big and fine; the whale small
@@ -152,6 +156,28 @@ def disc(name, c, n_vec, r, mat, k=32):
     return tmp(rc.mesh_obj(name, V, [(0, i + 1, (i + 1) % k + 1) for i in range(k)], mat))
 
 
+def beam_proxy(k):
+    """the moon's column as a picture (clay stand-in for the lit air in the beam): a soft glowing cylinder on the
+    beam's axis from its foot up to the opening"""
+    m = clay('BeamMat', 1.0, emit=0.5 * k, alpha=0.12)
+    a = FOOT; b = beam(235.0); ax = unit(b - a); e1 = unit(np.cross(ax, UP)); e2 = np.cross(ax, e1); n = 48; R = 9.0
+    V = [tuple(p + R * (math.cos(t) * e1 + math.sin(t) * e2)) for p in (a, b) for t in np.linspace(0, 2 * np.pi, n, endpoint=False)]
+    F = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    tmp(rc.mesh_obj('BeamProxy', V, F, m))
+
+
+def cull_over_whale(P, c, wd):
+    """no petal between the lens and the whale's body (a dark dot on the glowing body reads as dirt or an insect)"""
+    if wd is None or len(P) == 0:
+        return P
+    fw = unit(wd['f']); A = np.asarray(wd['p'], float) + np.linspace(-11, 11, 23)[:, None] * fw
+    dA = A - c; zA = np.linalg.norm(dA, axis=1); uA = dA / zA[:, None]
+    dP = P - c; zP = np.linalg.norm(dP, axis=1); uP = dP / zP[:, None]
+    ang = np.arccos(np.clip(uP @ uA.T, -1, 1))
+    hit = (ang < (3.6 / zA)[None, :]) & (zP[:, None] < zA[None, :])
+    return P[~hit.any(1)]
+
+
 def moon_road(cam):
     """the moon's road on the lake: a glittering wedge from the shore below the camera towards the moon's bearing
     (the canon wants the road; a mirror lake does not make one - drawn as a picture, under the water's skin)"""
@@ -168,7 +194,7 @@ def moon_road(cam):
     for y in np.linspace(cam[1] + 4, 160.0, 40):
         d = y - cam[1]; h = 0.10 * d + 1.0; V += [(cam[0] - h, y, -6.5), (cam[0] + h, y, -6.5)]
     F = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(39)]
-    tmp(rc.mesh_obj('MoonRoadBand', V, F, clay('RoadBandMat', 1.0, emit=3.0)))
+    tmp(rc.mesh_obj('MoonRoadBand', V, F, clay('RoadBandMat', 1.0, emit=7.0)))
 
 
 def spout(p, fw, up):
@@ -214,8 +240,8 @@ def main(argv):
     cd = bpy.data.cameras.new('Cam'); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36.0; cd.clip_start = 0.02; cd.clip_end = 5000
     cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
     # petals do not glow of themselves (flower.md): lit only by the whale's or the moon's light
-    petals = b15.Layer('Petals', 0.9, 0.0); nearp = b15.Layer('PetalsNear', 0.9, 0.0)
-    ring = b15.Layer('PetalsRing', 0.95, 0.0); heads = b15.Layer('FlowerHeads', 0.9, 0.0); buds = b15.Layer('Buds', 0.18, 0.0)
+    petals = b15.Layer('Petals', 0.9, 0.0); nearp = b15.Layer('PetalsNear', 0.95, 0.9)
+    ring = b15.Layer('PetalsRing', 0.95, 0.0); heads = b15.Layer('FlowerHeads', 0.95, 0.5); buds = b15.Layer('Buds', 0.18, 0.0)
     fp = b15.field_points()
     air = next(nd for nd in bpy.data.materials['ClayAir'].node_tree.nodes if nd.type == 'PRINCIPLED_VOLUME')
     gb = next(nd for nd in bpy.data.materials['ClayGround'].node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
@@ -232,8 +258,8 @@ def main(argv):
         wd = s.get('whale')
         pe = s.get('petals')
         if pe:
-            petals.set(cloud(pe['c'], pe['r'], pe['n'], 11, pe.get('hole'), pe.get('flat', 1.0)), 0.26, r, u)
-            nearp.set(near(c, f, pe['near'], 12, 1.2, 8.0) if pe.get('near') else [], 0.05, r, u)
+            petals.set(cull_over_whale(cloud(pe['c'], pe['r'], pe['n'], 11, pe.get('hole'), pe.get('flat', 1.0)), c, wd), 0.26, r, u)
+            nearp.set(cull_over_whale(near(c, f, pe['near'], 12, 1.2, 8.0), c, wd) if pe.get('near') else [], 0.05, r, u)
             if pe.get('ring'):
                 rc_, ax, rr = pe['ring']; ax = unit(ax); g = np.random.default_rng(5); t = g.uniform(0, 2 * np.pi, 1800)
                 e1 = unit(np.cross(ax, UP)); e2 = np.cross(e1, ax)
@@ -246,13 +272,22 @@ def main(argv):
         gv = 0.09 if 'field' in s else 0.22; gb.inputs['Base Color'].default_value = (gv, gv, gv, 1)
         if 'field' in s:
             q = fp[np.linalg.norm(fp - c, axis=1) > 2.5]; op = b15.bloom_time(q) <= s['field']
-            heads.set(q[op] + [0, 0, 0.42], 0.25, r, u); buds.set(q[~op] + [0, 0, 0.22], 0.09, r, u)
+            if s.get('carpet'):
+                g_ = np.random.default_rng(4); n_ = 2600; d_ = g_.uniform(1.2, 22.0, n_) ** 1.0
+                a_ = np.radians(90 + g_.uniform(-50, 50, n_)); X = c[0] + d_ * np.cos(a_); Y = c[1] + d_ * np.sin(a_)
+                q = np.vstack([q, np.column_stack([X, Y, w.ground_z(X, Y)])]); op = b15.bloom_time(q) <= s['field']
+            heads.set(q[op] + [0, 0, 0.30], 0.16, r, u); buds.set(q[~op] + [0, 0, 0.16], 0.07, r, u)
         elif 'flower' in s:
             b15.build_flower(s['flower'], 'mid'); heads.set([], 0.1, r, u); buds.set([], 0.1, r, u)
+            pm = bpy.data.materials.get('Petal')
+            if pm:   # white where the light comes through (clay stand-in; the petal does not glow of itself)
+                pb = next(nd for nd in pm.node_tree.nodes if nd.type == 'BSDF_PRINCIPLED'); pb.inputs['Emission Strength'].default_value = 0.6
         else:
             heads.set([], 0.1, r, u); buds.set([], 0.1, r, u)
         if 'flower' not in s:
             b15.build_flower(None, None)
+        if s.get('beam'):
+            beam_proxy(s['beam'])
         if s.get('road'):
             moon_road(c)
         if s.get('rings'):
