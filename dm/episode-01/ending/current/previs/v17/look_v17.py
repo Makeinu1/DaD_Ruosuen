@@ -35,8 +35,8 @@ import petal_mesh_v16 as pm           # noqa: E402
 # brightest, showing through the skin (its strokes hold it back: skin), the dots small, uneven and faint (they read as
 # bulbs / stitching), no neon edge on the fins - the thin parts let the light through, pale sakura
 WHALE_LOOK = dict(dot_r=0.045, dot_k=0.16, dot_jitter=0.85, edge_emit=0.0, edge_k=0.0, thin_emit=0.5, rim_emit=0.35,
-                  skin_tint=(0.30, 0.34, 0.42), core_tex=0.8, core_mottle=0.45, back_dim=0.92, core_grazing=0.03,
-                  core_emit=2.0)
+                  skin_tint=(0.30, 0.34, 0.42), core_tex=0.95, core_mottle=0.6, back_dim=0.95, core_grazing=0.02,
+                  core_emit=1.3, core_pow=4.0)
 
 # each look frame: its cut, the moment in the cut (s), the lens's stop and its own look (world, whale, petals; one
 # look frame a process, the world is built once)
@@ -56,7 +56,7 @@ MOMENTS = {
                             near_fill_color=(1.0, 0.86, 0.74))),
     #  A2 A, but from the shore at the column's foot (not the party's eye 45 m west of it): the column's lower part
     #     passes the lens, so its petals come near enough to read as petals, lit, and the dark outside stays empty
-    'C8a-A2': dict(cut='C8a', u=2.5, fstop=2.8, n_far=60000, halo=1.0, cam=(-27.0, -92.0, 1.7), lens=40.0,
+    'C8a-A2': dict(cut='C8a', u=2.5, fstop=2.8, n_far=60000, halo=1.0, cam=(-16.0, -91.0, 1.7), lens=40.0,
                    aim_off=(-6.0, 2.0, -3.0), n_col=26000, col_s=(0.0, 95.0),
                    look=dict(beam_haze_r=(5.0, 11.0), beam_haze=0.010, vol_density=0.00012, air_streak=0.3,
                              shaft_r=9.0, whale_reach=14.0, near_k=0.0, near_fill=0.0)),
