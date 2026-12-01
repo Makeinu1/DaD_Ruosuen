@@ -220,12 +220,15 @@ def state(cut, u):
             # (fix 3b) at the stroke the column's light swells (the air itself), every petal in it catching it
             sw = sm((t - SYNC) / 0.25) * (1.0 - 0.35 * sm((t - SYNC - 1.5) / 3.0))
             s['beam'] = 1.4 + 2.6 * sw; pe_emit = 0.2 + 1.3 * sw
-        s['cam'] = tuple(c); s['focus'] = float(np.linalg.norm(p - c))
+        # the near petals as close, soft shapes (fix 4: no mid-size points that read as stars or insects): the lens
+        # open, focused on the whale (C8a: on the column)
+        s['cam'] = tuple(c); s['fstop'] = 2.0
+        s['focus'] = float(np.linalg.norm((p if cut != 'C8a' else bb.beam(32.0)) - c))
         if cut == 'C8a':
             s['whale'] = None
         lit, _ = petals8(t, p)
         s['petals'] = dict(pts=lit, near_pts=near8(c, unit(s['f']), s['lens'], nclock(cut, t)), emit=pe_emit,
-                           size={'C8a': 0.5, 'C8b': 0.3, 'C8c': 0.45}[cut], near_size=0.05)
+                           size={'C8a': 0.5, 'C8b': 0.3, 'C8c': 0.45}[cut], near_size=0.07)
     elif cut == 'C9':                     # up the column, belly to us, bottom -> top; the tunnel stays open behind it
         wp9 = np.asarray(P['C9']['whale']['p'], float)
         # v4 draft: the whole shot moved up the axis to take the whale where C8c leaves it (it climbs faster now)
