@@ -1,0 +1,25 @@
+Image 1: Approved E01-ST-001 (Style Anchor). Inherit only matte opaque gouache brushwork, restrained thin brown ink contours, muted saturation, and the color of the shadows. Do not copy the layout, buildings, props, or people.
+
+[1. SCENE & GOAL]
+16:9 full-bleed tabletop projection background illustration for a fantasy RPG.
+Scene: Narrow, unmaintained natural rock cave passage sloping gently downward (ceiling 2 to 4 meters high), lit only by an off-screen handheld warm light source, with subtle signs of a wild beast ahead.
+Emotional read: Claustrophobic tension and hushed vigilance just before combat ("squeeze").
+
+[2. SUBJECT, ACTION & 3-TIER CROWD]
+Foreground: Uneven damp natural stone floor, cracked limestone walls pressing in from left and right, and a low rugged rock ceiling; tucked modestly in a shadowed rock crevice near the lower floor are a few stray tufts of coarse animal fur and a small weathered bone. Dry-brush texture on the nearest wet rock ridges.
+Midground focus: Single winding natural tunnel descending gently into unlit darkness ahead; no side tunnels or artificial paving.
+Background crowd: Strictly zero people or creatures visible.
+
+[3. SPATIAL LAYOUT, CAMERA & LIGHTING]
+Camera: First-person adventurer eye level at 1.55m looking down the single narrow natural passage; authentic 3D-consistent rock enclosure.
+Resting space: Keep at least 40% of the frame as quiet deep charcoal-umber rock shadows fading into the dark passage ahead.
+Lighting & Palette: Warm flickering torch/lantern light originating from just behind the viewer's left, falling off sharply across the damp rock walls into cool dark shadows; palette anchored to #303238, #4A4944, #857662, and #BD9B63, keeping shadow forms readable without crushed blacks.
+
+[4. MEDIUM, BRUSHWORK & STYLE LOCK (VERBATIM)]
+Classical hand-painted fantasy environment illustration inspired by nostalgic storybook gouache and restrained ink brushwork, designed so 2D backgrounds and stylized 3D/CG elements blend seamlessly. Strict spatial truth with believable perspective, grounded footing, coherent architectural support, and human-scale eye-level staging unless the shot requires otherwise. Warm weathered stone, timber, brass, and fabric; selective detail, atmospheric depth with clear foreground, middle ground, and distant masses. Muted earth and slate tones with warm amber practical lights against cool natural shadows; readable midtones, no crushed blacks. Painted with matte opaque gouache on heavy paper, dry-brush texture on select foreground edges, soft brown ink contours limited to focal subjects, and simplified flat color shapes in the distance.
+
+[5. CONSTRAINTS (HARD LOCKS)]
+MEDIUM: Matte hand-painted gouache only; zero glossy CGI, photorealism, horror gore, or floating embers/particles.
+LIGHTING: Single warm handheld light from behind the viewer with rapid natural falloff; never uniformly lit.
+ABSENT: Zero wolf or monster visible, zero glowing moss, zero crystals, zero man-made lamps or road markers, zero branching tunnels, zero spider webs, zero fixed hero PCs in frame. Across the frame, omit readable text, logos, watermarks, UI, borders, unapproved flags, crests or religious symbols, and modern manufactured fixtures. Keep all depicted architecture, furniture and figures coherently supported, with no floating light particles, gratuitous oversized crystals, or lens flares.
+CONTINUITY: Single gently sloping natural cave passage (2-4m ceiling); subtle fur and bone hints only.

@@ -1,0 +1,25 @@
+Image 1: Approved E01-ST-001 (Style Anchor). Inherit only matte opaque gouache brushwork, restrained thin brown ink contours, muted saturation, and the color of the shadows. Do not copy the layout, buildings, props, or people.
+
+[1. SCENE & GOAL]
+16:9 full-bleed tabletop projection background illustration for a fantasy RPG.
+Scene: Emerging from a narrow cave mouth onto the quiet shore of a vast subterranean lake lit by a faint shaft of natural moonlight from a high ceiling fissure, with low dark grey-brown lakeside plants and no obvious white flowers visible from the entrance.
+Emotional read: Sudden stillness, quiet relief after combat, and serene mystery.
+
+[2. SUBJECT, ACTION & 3-TIER CROWD]
+Foreground: Wet dark slate-grey rock ledges framing the cave exit, sparse tufts of low dull grey-brown lakeside foliage along the damp shore; gentle matte gouache brushwork on wet rock edges.
+Midground focus: Calm, wide underground lake stretching into dim cavern shadows with faint moonlit ripples across the water.
+Background: High distant cavern ceiling with a narrow natural fissure admitting pale silver-white moonlight. Zero people or creatures.
+
+[3. SPATIAL LAYOUT, CAMERA & LIGHTING]
+Camera: Adventurer eye level at 1.6m standing at the rocky shore entrance, wide calm perspective across the water.
+Resting space: Keep at least 45% of the frame as calm flat water reflections and quiet shadowed cavern air.
+Lighting & Palette: Soft pale natural moonlight from above only; palette anchored to #242E42, #46556C, #697E92, and #DFE3DD, with readable cool-slate midtones and no crushed blacks.
+
+[4. MEDIUM, BRUSHWORK & STYLE LOCK (VERBATIM)]
+Classical hand-painted fantasy environment illustration inspired by nostalgic storybook gouache and restrained ink brushwork, designed so 2D backgrounds and stylized 3D/CG elements blend seamlessly. Strict spatial truth with believable perspective, grounded footing, coherent architectural support, and human-scale eye-level staging unless the shot requires otherwise. Warm weathered stone, timber, brass, and fabric; selective detail, atmospheric depth with clear foreground, middle ground, and distant masses. Muted earth and slate tones with warm amber practical lights against cool natural shadows; readable midtones, no crushed blacks. Painted with matte opaque gouache on heavy paper, dry-brush texture on select foreground edges, soft brown ink contours limited to focal subjects, and simplified flat color shapes in the distance.
+
+[5. CONSTRAINTS (HARD LOCKS)]
+MEDIUM: Matte hand-painted gouache only; zero glossy CGI, photorealism, HDR bloom, or floating sparkles.
+LIGHTING: Faint pale natural moonlight only; zero self-luminous plants or bright pink/gold glow.
+ABSENT: Zero clearly visible white flowers or blooming white flower fields, zero whale, zero floating flower-snow petals, zero characters, zero man-made lamps or signs. Across the frame, omit readable text, logos, watermarks, UI, borders, unapproved flags, crests or religious symbols, and modern manufactured fixtures. Keep all depicted architecture, furniture and figures coherently supported, with no floating light particles, gratuitous oversized crystals, or lens flares. No depiction of the whale, flower-snow, or strong pink or pale-gold glow.
+CONTINUITY: Quiet initial arrival state where white flowers are not yet noticed from the entrance.

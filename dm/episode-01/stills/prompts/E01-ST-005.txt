@@ -1,0 +1,28 @@
+Image 1: Approved E01-ST-001 (Style Anchor). Inherit only matte opaque gouache brushwork, restrained thin brown ink contours, muted saturation, and the color of the shadows. Do not copy the layout, buildings, props, or people.
+Image 2: dm/episode-01/stills/references/A04-R3-r01.webp — Approved reference for packed-earth road with partial stone paving patches, low brown moss and short dry grass along shoulders, subtle pale blue-green glow-moss in damp crevices, and localized pale blue-white path lanterns.
+Image 3: dm/episode-01/stills/references/JOB-06-r01.webp — Reference for underground roadkeeper (Tomoshimori) muted grey-green workwear.
+
+[1. SCENE & GOAL]
+16:9 full-bleed tabletop projection background illustration for a fantasy RPG.
+Scene: Well-maintained subterranean main thoroughfare Alden Highway (R3), shaped into natural cavern terrain by the Royal Cartographic Institute's roadkeepers, with year-end foot traffic.
+Emotional read: Reassuring human stewardship and everyday life persisting deep underground.
+
+[2. SUBJECT, ACTION & 3-TIER CROWD]
+Foreground: Packed earth and gravel roadbed reinforced with irregular stone paving patches; road edges bordered by low brown moss, short dry grass tufts, and sparse, softly glowing pale blue-green moss tucked only into damp stone joints. Dry-brush texture on the nearest patched flagstones.
+Midground focus (2-3 figures max): A roadkeeper in muted dark olive-grey workwear tending a roadside stone edge or lantern post, and one or two returning multi-species travelers carrying packs along the curving road.
+Background crowd: Three to five faceless silhouettes walking in both directions further along the gently curving subterranean road.
+Keep any visible nonhuman face anatomically appropriate, with clothing and furniture fitted to the body.
+
+[3. SPATIAL LAYOUT, CAMERA & LIGHTING]
+Camera: Pedestrian eye level at 1.6m following the curving road into cavern depth, grounded perspective with natural rock walls arching overhead.
+Resting space: Keep at least 35% of the frame as quiet shadowed cavern walls and soft dark upper vault.
+Lighting & Palette: Localized pale blue-white auxiliary lanterns at bends and steps illuminating only the footing nearby, leaving calm shadowy intervals; palette anchored to #303C40, #4E605D, #77877B, and #8A9774.
+
+[4. MEDIUM, BRUSHWORK & STYLE LOCK (VERBATIM)]
+Classical hand-painted fantasy environment illustration inspired by nostalgic storybook gouache and restrained ink brushwork, designed so 2D backgrounds and stylized 3D/CG elements blend seamlessly. Strict spatial truth with believable perspective, grounded footing, coherent architectural support, and human-scale eye-level staging unless the shot requires otherwise. Warm weathered stone, timber, brass, and fabric; selective detail, atmospheric depth with clear foreground, middle ground, and distant masses. Muted earth and slate tones with warm amber practical lights against cool natural shadows; readable midtones, no crushed blacks. Painted with matte opaque gouache on heavy paper, dry-brush texture on select foreground edges, soft brown ink contours limited to focal subjects, and simplified flat color shapes in the distance.
+
+[5. CONSTRAINTS (HARD LOCKS)]
+MEDIUM: Matte hand-painted gouache only; zero glossy CGI, photorealism, neon bioluminescence, or floating particles.
+LIGHTING: Restrained localized path lamps and very faint damp-seam glow-moss; never floodlit.
+ABSENT: Zero uniform modern paved road, zero giant glowing crystals, zero readable numbers or text on milestones ("R3"), zero mine rails, zero monster encounters. Across the frame, omit readable text, logos, watermarks, UI, borders, unapproved flags, crests or religious symbols, and modern manufactured fixtures. Keep all depicted architecture, furniture and figures coherently supported, with no floating light particles, gratuitous oversized crystals, or lens flares.
+CONTINUITY: Road blends organically into natural rock terrain with brown moss predominant over faint glow-moss.

@@ -1,0 +1,27 @@
+Image 1: assets/ruosuen-first-adventure-b.webp — Use ONLY for matte gouache paint feel, restrained ink contour weight, and selective detail. Do not copy its layout or characters.
+Image 2: dm/episode-01/stills/references/LOC-01-r04.webp — Use ONLY for limestone masonry, pitched terracotta/slate roofs, arched windows with wooden shutters, stone arch bridges, wooden handcart, and the stone station-style surface HOME entrance. Strictly IGNORE and REMOVE all snow and frost shown in Image 2.
+Image 3: dm/episode-01/stills/references/COST-04-r01.webp — Use ONLY for multi-species winter wool/leather coat variety. Keep crowd density lower than Image 3 and strictly IGNORE the hanging cage in its background.
+
+[1. SCENE & GOAL]
+16:9 full-bleed tabletop projection background illustration for a fantasy RPG.
+Scene: Clear, snow-free sunny winter day in the stone city of Ruosuen built along both cliffs of a 150-meter-wide Great Chasm, showing everyday year-end bustle.
+Emotional read: Crisp winter air, lived-in warmth, and quiet anticipation before a journey.
+
+[2. SUBJECT, ACTION & 3-TIER CROWD]
+Foreground: Cobblestone west-bank street with a weathered limestone parapet on the right, wooden crates tied with hemp rope, a two-wheeled wooden handcart, and a stone storefront with rolled-up muted rust-red canvas awning; show dry-brush wear along the near parapet edge and slight uneven sag in the fabric awning. Bare deciduous branches hint at winter.
+Midground focus (2-3 figures max): Two or three multi-species residents (such as a dwarf, human, and beastfolk in thick layered winter wool coats and scarves) packing travel parcels and closing a shopfront, drawn in slightly stylized storybook proportions that harmonize with 3D characters. Preserve true nonhuman muzzle or beak anatomy whenever a beastfolk face is visible; vary stature, garment length and layers, and the tools or bundles people carry.
+Background crowd: Six to ten faceless midground silhouettes crossing the street and the stone arch bridge, communicating varied heights, horns, ears, and muted winter coat color blocks; tiny paint strokes for distant pedestrians on the far east bank.
+
+[3. SPATIAL LAYOUT, CAMERA & LIGHTING]
+Camera: Human eye level at 1.6m on the west-bank old town street, looking diagonally across the chasm toward the east bank with natural 35-50mm perspective and 3D-buildable architectural support. In the midground, a stone station-style HOME lift entrance with a broad semicircular stone arch and timber colonnade sits near the cliff edge, with multi-arch stone bridges spanning the chasm to the east-bank workshop district and the distant silhouette of the Matenrou tower.
+Resting space: For the broad three-value design, read the pale high-value winter sky, the middle-value town and bridges, and the darker cool near-street shadows as separate masses. Keep at least 35% of the frame as quiet flat color planes of crisp pale-blue winter sky and simple shadowed stone wall without micro-detail.
+Lighting & Palette: Low, clear 10 a.m. winter sunlight casting crisp cool-slate shadows; palette anchored to #6F777D, #C6CFD1, #D8C6A5, and #B78E59. All outdoor wrought-iron street lanterns are strictly unlit in broad daylight.
+
+[4. MEDIUM, BRUSHWORK & STYLE LOCK (VERBATIM)]
+Classical hand-painted fantasy environment illustration inspired by nostalgic storybook gouache and restrained ink brushwork, designed so 2D backgrounds and stylized 3D/CG elements blend seamlessly. Strict spatial truth with believable perspective, grounded footing, coherent architectural support, and human-scale eye-level staging unless the shot requires otherwise. Warm weathered stone, timber, brass, and fabric; selective detail, atmospheric depth with clear foreground, middle ground, and distant masses. Muted earth and slate tones with warm amber practical lights against cool natural shadows; readable midtones, no crushed blacks. Painted with matte opaque gouache on heavy paper, dry-brush texture on select foreground edges, soft brown ink contours limited to focal subjects, and simplified flat color shapes in the distance.
+
+[5. CONSTRAINTS (HARD LOCKS)]
+MEDIUM: Matte hand-painted gouache only; zero glossy CGI, photorealism, oil impasto, cel-shading, HDR bloom, or floating glow particles.
+LIGHTING: Clear sunny winter daytime; every outdoor street lamp is completely OFF.
+ABSENT: Zero snow, zero frost, zero snowflakes, zero underground cavern panorama, zero flying airships above the surface city, zero ocean beneath the town, zero readable text/signage/logos/frames, zero unapproved flags, crests or religious symbols; zero modern street equipment, giant crystals, floating light particles, or depiction of the ending reveal.
+CONTINUITY: Chasm spans roughly 150m between limestone cliffs connected by grounded semicircular stone arch bridges with springings seated visibly in limestone and realistic masonry abutments; dry winter streets with bare trees only. Keep all figures, equipment and parapets on coherent walkable planes.

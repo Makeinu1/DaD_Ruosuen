@@ -1,0 +1,27 @@
+Image 1: Approved E01-ST-001 (Style Anchor). Inherit only matte opaque gouache brushwork, restrained thin brown ink contours, muted saturation, and the color of the shadows. Do not copy the layout, buildings, props, or people.
+Image 2: assets/ruosuen-walk-mole-inn-20261117.webp — Use ONLY the timber, stone, hearth, and furniture material samples. Disregard the reference composition, large foreground patrons, pennants, marks, paper edges, and exterior view. The new image is an unobstructed scene with its own architecture and crop.
+
+[1. SCENE & GOAL]
+16:9 full-bleed tabletop projection background illustration for a fantasy RPG.
+Scene: Cozy interior of the Mole Inn (Mogura no Nedoko) during year-end, featuring heavy timber beams, stone arches, long wooden tables, a glowing stone hearth, and the wooden Tick-Tock notice board on its own clear wall section.
+Emotional read: Warm home-base comfort where four adventurers gather and depart.
+
+[2. SUBJECT, ACTION & 3-TIER CROWD]
+Foreground: Worn dark-wood floorboards and the corner of a sturdy thick-plank table with tin mugs and ceramic bowls; visible brush grain on the near timber post and uneven wear along the bench edge. Keep the central walking aisle and foreground open so characters and conversation have breathing room.
+Midground focus (2-3 figures max): Two or three unnamed multi-species patrons (e.g., a traveler tying a travel pack, two patrons chatting over soup in warm indoor layers) seated away from the immediate foreground.
+Background crowd: Five to seven faceless silhouettes of varied stature (tall and short species seated on appropriately scaled benches) near the far hearth and counter.
+Keep any visible nonhuman face anatomically appropriate, with clothing and furniture fitted to the body.
+
+[3. SPATIAL LAYOUT, CAMERA & LIGHTING]
+Camera: Human eye level at 1.55m near the entrance looking diagonally across the hall; grounded furniture perspective suitable for 3D character overlay. Place the wooden Tick-Tock notice board covered in pinned, unreadable paper slips on a distinct side wall, separate from the hearth and bar.
+Resting space: Keep at least 30% of the frame as calm warm-shadowed timber ceiling and plain plaster/stone wall planes.
+Lighting & Palette: Warm amber practical light from the stone hearth and hanging square glass lanterns in wrought-iron frames; palette anchored to #544033, #8C6846, #B68A52, and #E7B777, with readable warm-brown shadows and zero crushed blacks.
+
+[4. MEDIUM, BRUSHWORK & STYLE LOCK (VERBATIM)]
+Classical hand-painted fantasy environment illustration inspired by nostalgic storybook gouache and restrained ink brushwork, designed so 2D backgrounds and stylized 3D/CG elements blend seamlessly. Strict spatial truth with believable perspective, grounded footing, coherent architectural support, and human-scale eye-level staging unless the shot requires otherwise. Warm weathered stone, timber, brass, and fabric; selective detail, atmospheric depth with clear foreground, middle ground, and distant masses. Muted earth and slate tones with warm amber practical lights against cool natural shadows; readable midtones, no crushed blacks. Painted with matte opaque gouache on heavy paper, dry-brush texture on select foreground edges, soft brown ink contours limited to focal subjects, and simplified flat color shapes in the distance.
+
+[5. CONSTRAINTS (HARD LOCKS)]
+MEDIUM: Matte hand-painted gouache only; zero glossy CGI, photorealism, oil impasto, cel-shading, HDR bloom, or floating dust sparkles.
+LIGHTING: Source-motivated hearth and lantern glow only; readable midtones, no crushed black shadows.
+ABSENT: Zero readable writing on notice board slips, zero fixed hero PCs, zero foreground-blocking named NPCs (do not depict Bell, Tucker, or Marta occupying the foreground), zero modern bar stools or industrial kitchen fixtures, zero frames or logos. Across the frame, omit readable text, logos, watermarks, UI, borders, unapproved flags, crests or religious symbols, and modern manufactured fixtures. Keep all depicted architecture, furniture and figures coherently supported, with no floating light particles, gratuitous oversized crystals, or lens flares.
+CONTINUITY: Tick-Tock notice board stands on a distinct wall area with clear floor walkway in front.
