@@ -115,7 +115,9 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
                 idx = np.nonzero(near_)[0]
                 cosmax = (Dn[idx] @ Wd.T).max(1)
                 # the margin: the petal's own size plus its blur (wider the nearer it is)
-                marg = np.radians(1.0) + np.arctan2(0.6, np.linalg.norm(D[idx], axis=1))
+                # (blur radius ~ the aperture's radius over the distance, for a lens focused far behind it)
+                ap_r = lens / 1000.0 / max(float(lk.get('fstop_now', 2.0)), 0.5) / 2.0
+                marg = np.radians(0.5) + (0.03 + ap_r) / np.linalg.norm(D[idx], axis=1)
                 over = np.arccos(np.clip(cosmax, -1, 1)) < marg
                 keep[idx[over]] = False
         # the far snow shows where light falls on it - in the moon's column or the whale's light - and is not
@@ -123,7 +125,7 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
         if nm == 'PetalsFar':
             A = np.asarray(av.bb.FOOT, float); dax = np.linalg.norm(np.cross(Q - A, MOON_DIR), axis=1)
             dwh = np.linalg.norm(Q - np.asarray(whale_p, float), axis=1) if whale_p is not None else np.full(len(Q), 1e9)
-            keep &= (dax < lk.get('shaft_r', 14.0)) | (dwh < lk.get('whale_reach', 26.0))
+            keep &= ((dax < lk.get('shaft_r', 14.0)) & (dwh < 45.0)) | (dwh < lk.get('whale_reach', 26.0))
         Q, N, T, fz = Q[keep], N[keep], T[keep], fz[keep]
         size = lk['petal_size'] * g.uniform(0.8, 1.25, len(Q))
         size, alpha = pm.pixel_floor(size, fz, lens, res, lk['petal_floor_px'])
@@ -189,6 +191,7 @@ def main(argv):
         wd = s.get('whale'); whale.place(wd)
         for o in (pet or []):
             bpy.data.objects.remove(o, do_unlink=True)
+        lk['fstop_now'] = m.get('fstop', 0.0) or 8.0
         pet = petals_for(s, c, f, s['lens'], a.res, lk, m.get('n_far', 30000), wd['p'] if wd else None,
                          whale.W if wd else None)
         fs = m.get('fstop', 0.0)
