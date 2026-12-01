@@ -47,7 +47,7 @@ MOMENTS = {
     # C8a (director, look v2: A - the column strong, the dark deep; from the column's foot, now in the animatic):
     # the snow only in the column's light and thickest round the whale; a few big petals near the lens, lit, curled,
     # their edges letting the light through; the dark outside empty; no up-light on the belly (it lit the whale white)
-    'C8a': dict(cut='C8a', u=2.5, fstop=2.8, n_far=60000, halo=0.35, n_col=20000, col_s=(0.0, 95.0),
+    'C8a': dict(cut='C8a', u=2.5, fstop=2.8, n_far=60000, halo=0.35, n_col=45000, col_s=(0.0, 95.0),
                 near_col=9, mist=1.0,
                 look=dict(beam_haze_r=(4.0, 7.5), beam_haze=0.012, vol_density=0.00005, air_streak=0.2, bounce=0.0,
                           shaft_r=6.5, whale_reach=14.0, near_k=0.0, near_fill=0.0)),
@@ -151,6 +151,16 @@ def halo(whale, k, col=(1.0, 0.80, 0.60)):
     ob.data.materials[0].node_tree.nodes['HaloK'].inputs[1].default_value = k * whale.g
 
 
+def in_moonlight(P, step=1):
+    """which points the moon's light reaches (a ray toward the moon from each, through the cave's rock): the snow
+    shows only there (director: lit in the column, gone outside it). Run before any volume / petal mesh exists"""
+    sc = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get(); d = Vector(tuple(MOON_DIR)); ok = np.zeros(len(P), bool)
+    for i, p in enumerate(P):
+        hit = sc.ray_cast(dg, Vector(tuple(p)), d, distance=800.0)[0]
+        ok[i] = not hit
+    return ok
+
+
 def mist(p, k, r=24.0):
     """the snow round the whale too fine to draw petal by petal (under a pixel from the lens): as what it is at
     that distance - a thicker, lit air round it in the column (gate D2: far snow is the haze's density)"""
@@ -182,7 +192,7 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
     if lk.get('n_col'):                 # the column's own snow, all along it (A2: down to the lens)
         gc = np.random.default_rng(21); n_ = int(lk['n_col']); s0_, s1_ = lk['col_s']
         A = np.asarray(av.bb.FOOT, float); e1 = unit(np.cross(MOON_DIR, UP)); e2 = np.cross(e1, MOON_DIR)
-        rr = lk.get('shaft_r', 9.0) * np.sqrt(gc.random(n_)); th = gc.uniform(0, 2 * np.pi, n_)
+        rr = lk.get('shaft_r', 9.0) * 1.6 * np.sqrt(gc.random(n_)); th = gc.uniform(0, 2 * np.pi, n_)
         P = np.vstack([P, A + MOON_DIR * gc.uniform(s0_, s1_, n_)[:, None] + (rr * np.cos(th))[:, None] * e1 + (rr * np.sin(th))[:, None] * e2])
     if lk.get('near_col'):              # a few big petals in the column's light close to the lens (C8a): points in
         gc = np.random.default_rng(23); A = np.asarray(av.bb.FOOT, float)   # the frame 3-14 m out, inside the column
@@ -190,7 +200,7 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
         for _ in range(200000):
             d_ = gc.uniform(3.0, 14.0); q = c + f * d_ + r_ * gc.uniform(-0.42, 0.42) * d_ * 18.0 / lens * 2 \
                 + u_ * gc.uniform(-0.42, 0.42) * d_ * 10.1 / lens * 2
-            if np.linalg.norm(np.cross(q - A, MOON_DIR)) < lk.get('shaft_r', 6.5) * 0.95:
+            if np.linalg.norm(np.cross(q - A, MOON_DIR)) < lk.get('shaft_r', 6.5) * 1.6 and in_moonlight([q])[0]:
                 Qn.append(q)
                 if len(Qn) >= int(lk['near_col']):
                     break
@@ -230,7 +240,11 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
         if nm == 'PetalsFar':
             A = np.asarray(av.bb.FOOT, float); dax = np.linalg.norm(np.cross(Q - A, MOON_DIR), axis=1)
             dwh = np.linalg.norm(Q - np.asarray(whale_p, float), axis=1) if whale_p is not None else np.full(len(Q), 1e9)
-            keep &= (dax < lk.get('shaft_r', 14.0)) | (dwh < lk.get('whale_reach', 26.0))
+            near_axis = dax < lk.get('shaft_r', 14.0) * 1.6
+            cand = keep & near_axis
+            lit = np.zeros(len(Q), bool); idx = np.nonzero(cand)[0]
+            lit[idx] = in_moonlight(Q[idx])
+            keep &= lit | (dwh < lk.get('whale_reach', 26.0))
         Q, N, T, fz = Q[keep], N[keep], T[keep], fz[keep]
         print('  petals', nm, int(keep.sum()), 'of', len(keep), flush=True)
         size = lk['petal_size'] * g.uniform(0.8, 1.25, len(Q))
@@ -332,9 +346,6 @@ def main(argv):
     whale.place(wd)
     if wd is not None:
         Wp, Wn = whale.poses(); mb.mesh(whale.ob, Wp, whale.W, Wn)
-    halo(whale, lk['halo_k'] * m.get('halo', 1.0))
-    if m.get('mist') and wd is not None:
-        mist(np.asarray(wd['p'], float), float(m['mist']))
     lp = s.get('lamp')
     if lp:
         lo_ = bpy.data.objects.new('ShaftLampL', bpy.data.lights.new('ShaftLampL', 'POINT')); sc.collection.objects.link(lo_)
@@ -345,6 +356,9 @@ def main(argv):
                      whale.W if wd else None)
     for ob, Vp, V, Vn in (res[0] if res else []):
         mb.mesh(ob, Vp, V, Vn)
+    halo(whale, lk['halo_k'] * m.get('halo', 1.0))
+    if m.get('mist') and wd is not None:
+        mist(np.asarray(wd['p'], float), float(m['mist']))
     fs = m.get('fstop', 0.0)
     cd.dof.use_dof = fs > 0
     if fs > 0:
