@@ -35,7 +35,8 @@ import petal_mesh_v16 as pm           # noqa: E402
 MOMENTS = {
     'C5': dict(u=4.0, fstop=0.0,                       # the light half way from the head to the tail
                world=dict(beam_haze_r=(8.0, 18.0), beam_haze=0.004)),   # the moon's curtain as a band it is in
-    'C8a': dict(u=4.0, fstop=2.0, n_far=60000),        # the key frame: mid-crossing, snow round it, near bokeh
+    'C8a': dict(u=4.0, fstop=2.0, n_far=90000,         # the key frame: mid-crossing, snow round it, near bokeh
+                world=dict(beam_haze_r=(8.0, 18.0), beam_haze=0.003)),  # the column behind it
     'C10': dict(u=2.2, fstop=0.0),                     # (the fixed composition: in the rock opening)
 }
 LOOK = dict(rv.LOOK)
@@ -84,7 +85,7 @@ class Whale(rv.Whale):
         return g
 
 
-def petals_for(s, c, f, lens, res, lk, n_far, whale_p):
+def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
     """the snow of the animatic's cloud (more of it: the clay had few big flakes) and its near bokeh petals"""
     pe = s.get('petals')
     if not pe:
@@ -103,10 +104,26 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p):
         r_ = unit(np.cross(f, UP)); u_ = np.cross(r_, f)
         keep = (fz > 0.3) & (np.abs(D @ r_) < fz * 18.0 / lens * 1.15 + 0.3) & (np.abs(D @ u_) < fz * 10.2 / lens * 1.15 + 0.3)
         # none over the whale's body in front of it (the board's rule: near petals never sit on the whale)
-        if whale_p is not None:
-            dw = np.asarray(whale_p, float) - c; dwn = np.linalg.norm(dw)
-            ang = np.degrees(np.arccos(np.clip((D @ dw) / (np.linalg.norm(D, axis=1) * dwn + 1e-9), -1, 1)))
-            keep &= ~((ang < np.degrees(np.arctan2(9.0, dwn))) & (np.linalg.norm(D, axis=1) < dwn - 12.0))
+        # its body's outline as directions from the lens; a petal nearer than the whale whose (defocused) disc
+        # would touch that outline is left out
+        if whale_W is not None:
+            Wd = whale_W[::max(1, len(whale_W) // 1500)] - c; dwn = float(np.median(np.linalg.norm(Wd, axis=1)))
+            Wd /= np.linalg.norm(Wd, axis=1, keepdims=True)
+            Dn = D / np.maximum(np.linalg.norm(D, axis=1, keepdims=True), 1e-6)
+            near_ = np.linalg.norm(D, axis=1) < dwn - 12.0
+            if near_.any():
+                idx = np.nonzero(near_)[0]
+                cosmax = (Dn[idx] @ Wd.T).max(1)
+                # the margin: the petal's own size plus its blur (wider the nearer it is)
+                marg = np.radians(1.0) + np.arctan2(0.6, np.linalg.norm(D[idx], axis=1))
+                over = np.arccos(np.clip(cosmax, -1, 1)) < marg
+                keep[idx[over]] = False
+        # the far snow shows where light falls on it - in the moon's column or the whale's light - and is not
+        # drawn where nothing lights it (unlit, it was black specks: dirt on the frame)
+        if nm == 'PetalsFar':
+            A = np.asarray(av.bb.FOOT, float); dax = np.linalg.norm(np.cross(Q - A, MOON_DIR), axis=1)
+            dwh = np.linalg.norm(Q - np.asarray(whale_p, float), axis=1) if whale_p is not None else np.full(len(Q), 1e9)
+            keep &= (dax < lk.get('shaft_r', 14.0)) | (dwh < lk.get('whale_reach', 26.0))
         Q, N, T, fz = Q[keep], N[keep], T[keep], fz[keep]
         size = lk['petal_size'] * g.uniform(0.8, 1.25, len(Q))
         size, alpha = pm.pixel_floor(size, fz, lens, res, lk['petal_floor_px'])
@@ -172,7 +189,8 @@ def main(argv):
         wd = s.get('whale'); whale.place(wd)
         for o in (pet or []):
             bpy.data.objects.remove(o, do_unlink=True)
-        pet = petals_for(s, c, f, s['lens'], a.res, lk, m.get('n_far', 30000), wd['p'] if wd else None)
+        pet = petals_for(s, c, f, s['lens'], a.res, lk, m.get('n_far', 30000), wd['p'] if wd else None,
+                         whale.W if wd else None)
         fs = m.get('fstop', 0.0)
         cd.dof.use_dof = fs > 0
         if fs > 0:
