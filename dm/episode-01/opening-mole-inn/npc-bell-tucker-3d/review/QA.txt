@@ -1,0 +1,90 @@
+ベルとタッカーの既存3Dメッシュ改修 v01
+2026-12-02  |  既存メッシュでの初回改修  |  SHIP WITH NOTES
+
+作業ファイルと入力
+blender/bell-tucker-existing-mesh-v01.blend
+blender_mac の get_addon_status / get_scene_info settings と bpy で
+macOS arm64、Blender 5.3.0、作業ファイルの実パスを確認。
+開始時は既定シーン、未保存の編集なし。作業ファイルへ切り替えてから編集した。
+保存後にマスターを開き直し、ローカルデータ、6アクション、パック画像7点を確認。
+元データ3ファイルは読み取り専用で使用し、作業前後でSHA-256が一致した。
+GitHub収録版では制作機の絶対パスを除き、比較画像の解像度を保った可逆WebPを格納した。
+
+Bell   bell-expressions-final.blend
+       NPC_Bell / Bell_Rig 13ボーン / Bell 8,186頂点・11,991三角面 /
+       Bell_Mouth_Interior 34頂点・32三角面。計12,023三角面。
+Tucker tucker-expressions-final.blend
+       NPC_Tucker / Tucker_Rig 11ボーン / Tucker 7,997頂点・11,992三角面 /
+       Tucker_Mouth 34頂点・32三角面。計12,024三角面。
+旧シーン mole-inn-seated-look-final.blend は従来の光と見え方の参照。
+各NPCは NPC_Lookdev の同名ビューレイヤーで単独編集・表示できる。
+E01-ST-002 Projection QA は二人のコレクションインスタンスを配置した投影確認用シーン。
+
+使用Skillsと判断・画像
+character-location-prop-bible
+  VISUAL_BIBLE §1・§6.1と採用キャラクターシートで、輪郭、固有色、帯の通り道、
+  本人左前腰の同型時計を先に固定。最新正面画を顔・彩色の基準にし、三面図の
+  背面ウエストタブと裾刺繍は補完案として扱った。
+  bell-turnaround-reference-comparison.webp / tucker-turnaround-reference-comparison.webp
+
+blender-skills / character-artist / creature-artist
+  ベルは頬、上着と短いズボンの丸み、耳先の垂れ、腰中央の尾を局所調整。
+  兎の短い口吻、鼻の色、琥珀の視線を原画と照合。尾は側面での突き出しを短くした。
+  タッカーは胴の細さ、立ち耳、頬脇と尾の外側を調整。細い目、長い口吻と片笑いを
+  残し、本人左へ振る尾と外套の重なりを右側面・背面で照合。
+  各NPCの front / right-side / back / three-quarter / turnaround-reference-comparison。
+
+blender-skills / rigging / retopology / uv-workflow
+  両者のリグを元と同じ原点、回転0、縮尺1で保存。局所変位をBasisと全キーへ同じ量だけ
+  加算し、タッカーの尾でUV境界を挟む同位置頂点の変位を揃えた。元の対応する頂点対
+  （ベル本体2,644組、タッカー本体2,315組）に0.1 mm超の新しい開きは0。
+  三角面インデックス、頂点・面数、全ウェイト、UVMapとUV_Front、骨・親子関係、
+  アーマチュアモディファイア、アクション曲線・ハンドル・スロット、ドライバーの
+  参照先を照合。比較した数値は取り込み直後と一致。両口内とも頭ボーンへウェイト1。
+  bell-wireframe.webp / tucker-wireframe.webp / 両acting-comparison.webp
+
+blender-skills / texture-workflow / materials
+  既存アトラス・正面投影・閉眼画が混ざった後に、部位マスクで固有色を調整。
+  ベルは #EAD4B0 / #45666A / #C9963C、タッカーは #BC673F / #E4BC95 /
+  #783C47 をBase Colorの目安にした。手と袖の境界を局所調整。背面の帯は既存面の
+  彩色で本人左肩から右腰への経路をつなぎ、外套の背と尾の色へ別々のマスクを使用。
+  時計は両者とも投影の写り込みを腰周囲で抑え、既存アトラス側の文字盤を使用。
+  布・毛の粗さ .83/.79、革 .54/.58、真鍮 .42。真鍮には共通の古色を使用した。
+  両shape-and-material-comparison.webp / 両three-quarter-comparison.webp /
+  両turnaround-reference-comparison.webp
+
+hand-drawn / STYLES.md §12・§14
+  マットなガッシュの大きな色面と、方向のある乾いた筆触を毛束・耳・襟・袖口へ集中。
+  手や眼の輪郭を読みやすくし、反射を革・真鍮・瞳に小さく残した。
+  両shape-and-material-comparison.webp / 両acting-comparison.webp
+
+blender-python-previs / blender-skills / lookdev / qa-review
+  既存前方は −Y。正面 −Y、本人右 −X（鼻先が画面右）、背面 +Y の各正投影幅は
+  0.92 m、同じ床線・頭頂基準・カメラ高さで151fを撮影。斜めも前後同条件。
+  形状→中立光での素材→002の照明の順に静止画で分けて確認した。
+  002は96f、37 mm / 36 mmゲート。元背景をパックし、右奥の暖炉170 W、左窓118 W、
+  正面の木床反射83 W、床の影を合成。保存後の評価済み足裏は両者とも z=0.000000 m。
+  002内の身長はベル約1.31 m、タッカー約1.76 m、比は約1.34。投影の配置用の値。
+  002-before / 002-after は同じ照明・カメラ。002-after-neutral-light / 002-after は
+  改修済みモデルとカメラを固定して照明を切り替えた。各1920×1080と480×270。
+  両turnaround-reference-comparison.webp / 両shape-and-material-comparison.webp / 002の6点。
+
+ponytail
+  既存のアクション・メッシュ・UV・シェーダーの入力を使い、改修と回帰検査を
+  Blender標準の bpy で実行した。両wireframe.webp / 両acting-comparison.webp。
+
+表情と動作の再生確認
+ベル   NLAの Bell_Body / Bell_Face / Bell_Mouth
+       1f Concern、4f 瞬き、96f 左前腕、101f 開口、181f Focus、211f Joy。
+タッカー 直接割り当ての Tucker_Body / Tucker_Face / Tucker_Mouth
+       1f Wry、14f 瞬き、93f 開口、95f 左前腕、161f Wry、191f Offer。
+元と改修後を評価し、瞬きの閉眼ドライバー、ボディと口内の開口同期、表情ターゲット、
+両腕の回転値を確認。演技比較の上段は元、下段はv01。両acting-comparison.webp。
+
+残った課題
+ベルの顎裏とスカーフの境目、耳裏の影に元形状の段差が見える。接写でさらに弱める場合、
+口元と首のウェイト、開口シェイプとの取り合いを含む局所的な面構成の検討が必要。
+ベルの短い尾先には既存の尖りが残る。タッカーの尾の付け根には外套ボーンで強く
+変形する元の面が含まれるため、より大きく尾を振る演技ではウェイトと面構成を再評価する。
+背面の帯は表面の彩色。補完案のタブと裾刺繍は参考として比較に掲載。
+002の480×270では、タッカーの奥側の手袋と尾の一部が背景の人物と近い明度になる。

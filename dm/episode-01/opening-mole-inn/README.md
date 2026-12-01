@@ -2,6 +2,10 @@
 
 2026-11-29 時点の着席ショット（`mole-inn-seated-look`）におけるベル・タッカーの Blender 5.3.0 Lookdev 確定仕様・再現スクリプト・バイナリ台帳をまとめる。
 
+## 既存3Dメッシュ改修 v01（2026-12-02 作者承認）
+
+会話用のベルとタッカーの編集マスター、三面図・表情の比較、002背景での検証は[既存3Dメッシュ改修 v01](npc-bell-tucker-3d/README.md)に収録。以下は2026-11-29の着席ショットの制作記録。
+
 ## 確定ルックの要約（QA 判定：`SHIP`）
 
 `blender-skills` および `style-cinematography-director` の基準に基づき、Tripo H2.5 生成モデル特有の「粘土感」「複数視点投影による顔の滲み・ブレ」「左手のスキニング破綻」「青灰色UV余白の漏れ」「背景と矛盾する照明」を段階的に解消した。
@@ -43,7 +47,7 @@ blender --background mole-inn-seated-look-step7.blend --python scripts/apply_ste
 blender --background mole-inn-seated-look-step8.blend --python scripts/apply_step8_2_tucker_clean.py
 ```
 
-## 次工程（未実施）
+## 2026-11-29時点の次工程
 
 - 本番の `bell-expressions.blend` / `tucker-expressions.blend` への確定 Lookdev 移植（およびベルの待機時閉じ口ドライバー追加）。
 - Three.js / ADV 組み込み用の 2048px PBR ベイク済み最新 GLB 書き出し。
