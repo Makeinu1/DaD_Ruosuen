@@ -355,7 +355,7 @@ def main(argv):
     lp = s.get('lamp')
     if lp:
         lo_ = bpy.data.objects.new('ShaftLampL', bpy.data.lights.new('ShaftLampL', 'POINT')); sc.collection.objects.link(lo_)
-        lo_.data.shadow_soft_size = 6.0; lo_.data.color = lk.get('moon_color', (0.70, 0.80, 1.0))
+        av.bb.no_shadow(lo_.data); lo_.data.shadow_soft_size = 6.0; lo_.data.color = lk.get('moon_color', (0.70, 0.80, 1.0))
         lo_.location = tuple(lp[0]); lo_.data.energy = float(lp[1]) * m.get('lamp_k', 1.0)
     lk['fstop_now'] = m.get('fstop', 0.0) or 8.0
     res = petals_for(s, c, f, s['lens'], a.res, lk, m.get('n_far', 30000), wd['p'] if wd else None,

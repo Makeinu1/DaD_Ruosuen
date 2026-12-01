@@ -235,6 +235,18 @@ def lake_rings(cam, n=14, grow=1.0):
 
 
 # ------------------------------------------------------------------ render
+def no_shadow(ld):
+    for k in ('use_shadow',):
+        try:
+            setattr(ld, k, False)
+        except (AttributeError, TypeError):
+            pass
+    try:
+        ld.cycles.cast_shadow = False
+    except AttributeError:
+        pass
+
+
 class Stage:
     """the clay world, the whale, the camera and the layers; draw(state, path) renders one frame of a panel state"""
 
@@ -264,6 +276,9 @@ class Stage:
         self._flower_key = None
         # a stand-in for the moonlight in the opening's rock walls (C10): a point light on the axis, off unless asked
         ld = bpy.data.lights.new('ShaftLamp', 'POINT'); ld.energy = 0.0; ld.shadow_soft_size = 6.0
+        # it casts no shadow: the moonlight it stands in for comes from infinity, so the whale passing the lamp (at
+        # ~231 m of 240, 57.2 s) must not sweep its shadow over the walls (the 3-frame dip the director saw at 57 s)
+        no_shadow(ld)
         self.lamp = bpy.data.objects.new('ShaftLamp', ld); sc.collection.objects.link(self.lamp)
 
     def draw(self, s, path):
