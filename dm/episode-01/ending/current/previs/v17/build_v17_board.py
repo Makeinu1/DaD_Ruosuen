@@ -69,7 +69,7 @@ def panels():
     # the light along the top edge
     c6 = ground_cam(44.0, -62.0, 0.7)
     P['C6'] = dict(cam=c6, f=hd(90, -7), lens=24, air=0.0003,
-                   whale=dict(p=(46.0, -36.0, 8.5), f=hd(72, -2), glow=1.0, light=0.5), field=83.5, carpet=True)
+                   whale=dict(p=(47.0, -30.0, 11.0), f=hd(72, -2), glow=1.0, light=0.5), field=82.6, carpet=True)
     # C7 36-42 花弁が離れ、舞い上がる: one flower, 50 mm: a petal let go, hanging; the glowing whale far behind
     fl = np.array([44.0, -47.0, w.ground_z(44, -47) + 0.40]); c7 = fl + np.array([-0.22, -0.20, 0.02])
     P['C7'] = dict(cam=c7, f=unit(fl + np.array([0, 0, 0.02]) - c7), lens=50, fstop=2.8, focus=0.3, flower=fl,
@@ -275,10 +275,11 @@ def main(argv):
         if 'field' in s:
             q = fp[np.linalg.norm(fp - c, axis=1) > 2.5]; op = b15.bloom_time(q) <= s['field']
             if s.get('carpet'):
-                g_ = np.random.default_rng(4); n_ = 2600; d_ = g_.uniform(1.2, 22.0, n_) ** 1.0
+                g_ = np.random.default_rng(4); n_ = 6000; d_ = g_.uniform(1.2, 22.0, n_) ** 1.0
                 a_ = np.radians(90 + g_.uniform(-50, 50, n_)); X = c[0] + d_ * np.cos(a_); Y = c[1] + d_ * np.sin(a_)
                 q = np.vstack([q, np.column_stack([X, Y, w.ground_z(X, Y)])]); op = b15.bloom_time(q) <= s['field']
-            heads.set(q[op] + [0, 0, 0.30], 0.16, r, u); buds.set(q[~op] + [0, 0, 0.16], 0.07, r, u)
+            hs = 0.09 if s.get('carpet') else 0.16
+            heads.set(q[op] + [0, 0, 0.30], hs, r, u); buds.set(q[~op] + [0, 0, 0.16], 0.05, r, u)
         elif 'flower' in s:
             b15.build_flower(s['flower'], 'mid'); heads.set([], 0.1, r, u); buds.set([], 0.1, r, u)
             pm = bpy.data.materials.get('Petal')
