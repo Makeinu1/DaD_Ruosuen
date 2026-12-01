@@ -42,16 +42,16 @@ def panels():
     # C1 0-6  湖に何か巨大なものがいる: the shore, north, 24 mm; a moon road on the water; a black shape under it
     # (from the rocks of the shore, ~3 m over the water, so the shape under it is seen from above enough to read)
     c1 = ground_cam(-50.0, -66.0, 3.0)
-    P['C1'] = dict(cam=c1, f=hd(90, -11), lens=24, whale=dict(p=(-50.0, -45.0, -2.0), f=hd(180), grey=0.03),
+    P['C1'] = dict(cam=c1, f=hd(90, -11), lens=24, whale=dict(p=(-50.0, -45.0, -2.4), f=hd(180), grey=0.03),
                    road=True)
     # C2 6-12 それが鯨だ: water level ~30 deg off the shore's look, 35 mm, against the beam's foot: the spout, the
     # back's arc, black
     # (the beam's lower column stands behind it: from the west the column rises right -> left from its foot)
     # bg: dark; the bright thing is the beam's foot and column straight behind it (the camera is on the line foot ->
     # whale); the back's hump and the spout cut out against it
-    wp2 = np.array([-30.0, -62.0, -1.7]); c2 = wp2 + unit(wp2 - FOOT) * np.array([1, 1, 0]) * 34.0; c2[2] = 0.45
+    wp2 = np.array([-30.0, -62.0, -0.9]); c2 = wp2 + unit(wp2 - FOOT) * np.array([1, 1, 0]) * 34.0; c2[2] = 0.45
     P['C2'] = dict(cam=c2, f=unit(np.array([FOOT[0], FOOT[1], 7.0]) - c2), lens=35, beam=0.9,
-                   whale=dict(p=tuple(wp2), f=hd(45, 2), grey=0.03), spout=True)
+                   whale=dict(p=tuple(wp2), f=hd(45, -10), grey=0.03), spout=True)
     # C3 12-22 one handheld take from the adventurers, 18 mm: a) the head coming b) the belly over c) the look back
     P['C3a'] = dict(cam=PC, f=hd(92, 6), lens=18, whale=dict(p=(-61.5, -65.5, 4.6), f=hd(-68, -4), grey=0.05))
     P['C3b'] = dict(cam=PC, f=hd(92, 72), lens=18, whale=dict(p=(-57.0, -82.0, 12.5), f=hd(-88, 6), grey=0.05),
@@ -186,13 +186,13 @@ def moon_road(cam):
     g = np.random.default_rng(7)
     for i in range(900):
         y = g.uniform(cam[1] + 6, 160.0); d = y - cam[1]
-        x = cam[0] + g.normal(0, 0.16 * d + 0.8); s = 0.25 + 0.012 * d; z = -6.0
+        x = cam[0] + g.normal(0, 0.16 * d + 0.8); s = 0.25 + 0.012 * d; z = -4.6
         k = len(V); V += [(x - 2.2 * s, y, z), (x, y - 0.4 * s, z), (x + 2.2 * s, y, z), (x, y + 0.4 * s, z)]
         F.append((k, k + 1, k + 2, k + 3))
     tmp(rc.mesh_obj('MoonRoad', V, F, m))
     V = []
     for y in np.linspace(cam[1] + 4, 160.0, 40):
-        d = y - cam[1]; h = 0.10 * d + 1.0; V += [(cam[0] - h, y, -6.5), (cam[0] + h, y, -6.5)]
+        d = y - cam[1]; h = 0.10 * d + 1.0; V += [(cam[0] - h, y, -4.8), (cam[0] + h, y, -4.8)]
     F = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(39)]
     tmp(rc.mesh_obj('MoonRoadBand', V, F, clay('RoadBandMat', 1.0, emit=7.0)))
 
