@@ -22,6 +22,12 @@ class MotionBlur:
             except AttributeError:
                 pass
 
+    def set(self, shutter):
+        """per cut: 0 turns it off"""
+        self.on = shutter > 0; self.sc.render.use_motion_blur = self.on
+        if self.on:
+            self.sc.render.motion_blur_shutter = shutter
+
     def _linear(self, idb):
         ad = idb.animation_data
         if ad and ad.action:
@@ -36,8 +42,8 @@ class MotionBlur:
                                 kp.interpolation = 'LINEAR'
 
     def camera(self, cam, Mp, M, Mn):
-        if not self.on:
-            cam.matrix_world = M; return
+        if not self.on:           # (a cut may turn it off: drop the keys an earlier cut left)
+            cam.animation_data_clear(); cam.matrix_world = M; return
         F = self.sc.frame_current
         cam.animation_data_clear(); cam.rotation_mode = 'QUATERNION'
         q0 = None
@@ -53,6 +59,8 @@ class MotionBlur:
     def mesh(self, ob, Vp, V, Vn):
         me = ob.data
         if not self.on:
+            if me.shape_keys is not None:
+                ob.shape_key_clear()
             me.vertices.foreach_set('co', V.ravel()); me.update(); return
         F = self.sc.frame_current
         if me.shape_keys is not None:

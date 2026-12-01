@@ -47,7 +47,7 @@ CUT_LOOK = {          # per cut: depth of field (the lens and the subject distan
                       # full strength it blew S2 white, so it is a share per cut and off where the lake is not the stage;
                       # 16-glint2: a mirror shows a light at its full radiance - a hard white slab - so it is faint, and
                       # neither faint nor rough helped (16-glint3, glint4): the lake no longer sees it (world_v16)
-    'S6': dict(fstop=4.0, focus=1.4), 'S7': dict(fstop=2.8, focus='hero'), 'S8': dict(fstop=2.8), 'S9': dict(fstop=2.8), 'S10': dict(fstop=4.0),
+    'S6': dict(fstop=4.0, focus=1.4), 'S7': dict(fstop=2.8, focus='hero', mblur=0.0),   # S7 mblur off: gate D, the colony's petals rising past a lens 0.3 m from the flower drew vertical smears over the frame 'S8': dict(fstop=2.8), 'S9': dict(fstop=2.8), 'S10': dict(fstop=4.0),
     'S12': dict(fstop=2.8, focus=7.0),       # the near snow soft, so it reads as snow and not as stars
 }
 
@@ -169,6 +169,7 @@ def main(argv):
         s0, s1, t0, beat, camf = vc.CUTS[name]
         clk = dict(lk); clk.update(CUT_LOOK.get(name, {}))
         sc.view_settings.exposure = float(clk.get("exposure", wv.LOOK_W["exposure"] if hasattr(wv, "LOOK_W") else 0.35))   # a cut may open up (a night shot's stop)
+        mb.set(float(clk.get('mblur', lk['mblur'])))
         gl = bpy.data.objects.get('LakeGlint')
         if gl is not None:
             gl.data.energy = wv.LOOK_W.get('lake_glint', 0.0) * float(clk.get('glint', 0.0)); gl.hide_render = gl.data.energy <= 0
