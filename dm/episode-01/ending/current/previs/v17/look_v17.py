@@ -54,6 +54,12 @@ MOMENTS = {
                   look=dict(beam_haze_r=(6.0, 13.0), beam_haze=0.006, vol_density=0.0002, air_streak=0.3,
                             shaft_r=10.0, whale_reach=40.0, near_k=0.45, near_fill=12000.0,
                             near_fill_color=(1.0, 0.86, 0.74))),
+    #  A2 A, but from the shore at the column's foot (not the party's eye 45 m west of it): the column's lower part
+    #     passes the lens, so its petals come near enough to read as petals, lit, and the dark outside stays empty
+    'C8a-A2': dict(cut='C8a', u=2.5, fstop=2.8, n_far=60000, halo=1.0, cam=(-27.0, -92.0, 1.7), lens=40.0,
+                   aim_off=(-6.0, 2.0, -3.0), n_col=26000, col_s=(0.0, 95.0),
+                   look=dict(beam_haze_r=(5.0, 11.0), beam_haze=0.010, vol_density=0.00012, air_streak=0.3,
+                             shaft_r=9.0, whale_reach=14.0, near_k=0.0, near_fill=0.0)),
     'C10': dict(cut='C10', u=1.6, fstop=0.0, halo=1.0,    # in the rock opening, the whale at the disc's lower edge;
                 tilt=(14.0, 40.0), lamp_k=0.3,          # director: end-on from below it read as a turtle - it rolls
                 look=dict(beam_haze=0.0, vol_density=0.00012)),   # and leans; looking up the beam the haze washed it
@@ -159,6 +165,11 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
         return []
     off = np.asarray(pe.get('off', (0.0, 0.0, 0.0)), float)
     P = cloud(pe['c'], pe['r'] * 1.4, n_far, 11, pe.get('hole'), pe.get('flat', 1.0)) + off
+    if lk.get('n_col'):                 # the column's own snow, all along it (A2: down to the lens)
+        gc = np.random.default_rng(21); n_ = int(lk['n_col']); s0_, s1_ = lk['col_s']
+        A = np.asarray(av.bb.FOOT, float); e1 = unit(np.cross(MOON_DIR, UP)); e2 = np.cross(e1, MOON_DIR)
+        rr = lk.get('shaft_r', 9.0) * np.sqrt(gc.random(n_)); th = gc.uniform(0, 2 * np.pi, n_)
+        P = np.vstack([P, A + MOON_DIR * gc.uniform(s0_, s1_, n_)[:, None] + (rr * np.cos(th))[:, None] * e1 + (rr * np.sin(th))[:, None] * e2])
     nn = int(pe.get('near', 0) * lk.get('near_k', 1.0))
     # near petals 4-14 m out: soft, but still the shape of a petal at f/2.8 (v1: 1.5-9 m, white eggs)
     Pn = near(c, f, nn, 12, 4.0, 14.0) + off * 0.3 if nn > 0 else np.zeros((0, 3))
@@ -242,6 +253,9 @@ def main(argv):
     a = ap.parse_args(argv); a.out.mkdir(parents=True, exist_ok=True)
     name = a.look; m = MOMENTS[name]; cut = m['cut']
     lk = dict(LOOK); lk.update(m.get('look', {}))
+    for k_ in ('n_col', 'col_s'):
+        if k_ in m:
+            lk[k_] = m[k_]
     for kv in a.set:
         k, v = kv.split('=')
         try:
@@ -265,6 +279,12 @@ def main(argv):
 
     def shot(u):
         s = av.state(cut, u); c = np.asarray(s['cam'], float)
+        if m.get('cam'):                 # a look's own camera (A2), aimed with the animatic's pan on the whale
+            cx, cy, dz = m['cam']; c = np.array([cx, cy, float(wv.terrain_z(cx, cy)) + dz])
+            s['cam'] = tuple(c); s['lens'] = m.get('lens', s['lens'])
+            s['f'] = tuple(unit(np.asarray(s['whale']['p'], float) + np.asarray(m.get('aim_off', (0, 0, 0)), float) - c))
+            s['focus'] = float(np.linalg.norm(np.asarray(s['whale']['p'], float) - c))
+            return s, c, unit(s['f'])
         gz = float(wv.terrain_z(c[0], c[1]))            # the camera on the real ground where the clay's stood in
         if c[2] < gz + 0.4:
             c[2] = gz + (c[2] - float(av.bb.w.ground_z(c[0], c[1])))
