@@ -33,12 +33,12 @@ import petal_mesh_v16 as pm           # noqa: E402
 
 # the moment of each look frame in its cut (s), and its own look
 MOMENTS = {
-    'C5': dict(u=4.3, fstop=0.0),                      # the light half way from the head to the tail
+    'C5': dict(u=4.0, fstop=0.0),                      # the light half way from the head to the tail
     'C8a': dict(u=4.0, fstop=2.0, n_far=60000),        # the key frame: mid-crossing, snow round it, near bokeh
     'C10': dict(u=2.2, fstop=0.0),                     # (the fixed composition: in the rock opening)
 }
 LOOK = dict(rv.LOOK)
-LOOK.update(petal_size=0.040, petal_floor_px=1.6, mblur=0.0, near_fill=1500.0)
+LOOK.update(petal_size=0.040, petal_floor_px=1.6, mblur=0.0, near_fill=20000.0, near_k=3.0)
 
 
 class StraightPath:
@@ -77,7 +77,8 @@ class Whale(rv.Whale):
         self.me.update()
         p, fw, lf, upv = path.frame(tau)
         g = float(np.mean(np.minimum(gv, 1.0)))
-        self.light.location = Vector(tuple(p - 3.0 * upv))
+        xc = 0.5 * (11.0 + max(edge, -12.0))               # the light sits in the lit part of the body
+        self.light.location = Vector(tuple(p + fw * (xc - 1.5) - 3.0 * upv))
         self.light.data.energy = self.lk['core_light'] * g
         return g
 
@@ -116,6 +117,10 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p):
     if obs[1] is not None and lk.get('near_fill', 0) > 0:
         ld = bpy.data.lights.new('NearFill', 'AREA'); ld.shape = 'DISK'; ld.size = 14.0; ld.energy = lk['near_fill']
         ld.color = lk.get('moon_color', (0.70, 0.80, 1.0))
+        try:
+            ld.volume_factor = 0.0          # it lights the petals, not the air
+        except Exception:
+            pass
         lo = bpy.data.objects.new('NearFill', ld); bpy.context.scene.collection.objects.link(lo)
         lo.location = tuple(c + f * 14.0); lo.rotation_mode = 'QUATERNION'
         lo.rotation_quaternion = Vector(tuple(-f)).to_track_quat('-Z', 'Z')
