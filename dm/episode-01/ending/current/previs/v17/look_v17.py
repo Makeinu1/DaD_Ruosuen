@@ -54,8 +54,8 @@ MOMENTS = {
                 near_col=9, mist=1.0,
                 look=dict(beam_haze_r=(4.0, 7.5), beam_haze=0.012, vol_density=0.00005, air_streak=0.2, bounce=0.0,
                           shaft_r=7.5, whale_reach=14.0, near_k=0.0, near_fill=0.0)),
-    'C10': dict(cut='C10', u=1.6, fstop=0.0, halo=1.0,    # in the rock opening, the whale at the disc's lower edge;
-                tilt=(14.0, 40.0), lamp_k=0.3,          # director: end-on from below it read as a turtle - it rolls
+    'C10': dict(cut='C10', u=1.6, fstop=0.0, halo=0.6, glow_k=2.0,    # in the rock opening, the whale at the disc's lower edge;
+                tilt=(25.0, 160.0), lamp_k=0.3,         # director: end-on from below it read as a turtle - it rolls
                 look=dict(beam_haze=0.0, vol_density=0.00004, bounce=0.0)),   # and leans; looking up the beam the
                                                        # haze washed it grey (C5 v2 is the darkness to match)
 }
