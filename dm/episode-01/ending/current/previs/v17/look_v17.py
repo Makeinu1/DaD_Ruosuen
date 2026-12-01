@@ -47,7 +47,10 @@ MOMENTS = {
     # C8a (director, look v2: A - the column strong, the dark deep; from the column's foot, now in the animatic):
     # the snow only in the column's light and thickest round the whale; a few big petals near the lens, lit, curled,
     # their edges letting the light through; the dark outside empty; no up-light on the belly (it lit the whale white)
+    # (the camera is the look's own until the author picks C8a's movement - director: the animatic's C8a waits; the
+    # moon is first seen face on in C10, so here it stays behind the opening's edge, above the frame)
     'C8a': dict(cut='C8a', u=2.5, fstop=2.8, n_far=60000, halo=0.35, n_col=45000, col_s=(0.0, 95.0),
+                cam=(-16.0, -91.0, 1.7), lens=40.0, aim_off=(-6.0, 2.0, -14.0),
                 near_col=9, mist=1.0,
                 look=dict(beam_haze_r=(4.0, 7.5), beam_haze=0.012, vol_density=0.00005, air_streak=0.2, bounce=0.0,
                           shaft_r=7.5, whale_reach=14.0, near_k=0.0, near_fill=0.0)),
