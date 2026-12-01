@@ -275,7 +275,7 @@ def main(argv):
         if 'field' in s:
             q = fp[np.linalg.norm(fp - c, axis=1) > 2.5]; op = b15.bloom_time(q) <= s['field']
             if s.get('carpet'):
-                g_ = np.random.default_rng(4); n_ = 9000; d_ = 0.7 + 21.0 * g_.random(n_) ** 1.6
+                g_ = np.random.default_rng(4); n_ = 2400; d_ = np.sqrt(g_.uniform(0.7 ** 2, 22.0 ** 2, n_))
                 a_ = np.radians(90 + g_.uniform(-50, 50, n_)); X = c[0] + d_ * np.cos(a_); Y = c[1] + d_ * np.sin(a_)
                 q = np.vstack([q, np.column_stack([X, Y, w.ground_z(X, Y)])]); op = b15.bloom_time(q) <= s['field']
             hs = 0.09 if s.get('carpet') else 0.16
