@@ -249,7 +249,10 @@ def state(cut, u):
             # (fix 1) the camera looks up after it a beat late and only part way: the whale moves on the screen and
             # leaves by the top edge (C9 takes it from the bottom)
             lag = keys(_K8, max(t - 0.7, SYNC)) - p0
-            s['f'] = unit(look0 + 0.22 * lag - c)
+            f0 = unit(look0 - c); rr = unit(np.cross(f0, np.array([0.0, 0.0, 1.0]))); uu = np.cross(rr, f0)
+            # it climbs north (to the right from here) and up: the pan keeps it across, the tilt lags, so it leaves
+            # by the top (draft 3: C9 takes it from the bottom)
+            s['f'] = unit(look0 + 0.85 * (lag @ rr) * rr + 0.12 * (lag @ uu) * uu + 0.3 * (lag @ f0) * f0 - c)
             # (fix 3b) at the stroke the column's light swells (the air itself), every petal in it catching it
             sw = sm((t - SYNC) / 0.25) * (1.0 - 0.35 * sm((t - SYNC - 1.5) / 3.0))
             s['beam'] = 1.4 + 2.6 * sw; pe_emit = 0.2 + 1.3 * sw
