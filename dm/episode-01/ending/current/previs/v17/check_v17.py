@@ -45,12 +45,12 @@ def st(cut, u, dt=1.0 / 24):
 
 
 def main(argv):
-    cuts = argv[argv.index('--cuts') + 1].split(',') if '--cuts' in argv else ['C7', 'C8a', 'C8b', 'C9']
+    cuts = argv[argv.index('--cuts') + 1].split(',') if '--cuts' in argv else ['C7', 'C8a', 'C8b', 'C8c', 'C9']
     for c in cuts:
         s0, s1 = av.CUTS[c]; us = np.arange(0, s1 - s0, 0.25); S = [st(c, u) for u in us]
         on = [x for x in S if x['on']]
         print(f'{c}: whale on screen {len(on)}/{len(S)}, u {[round(x["uv"][0], 2) for x in on][::4]}', flush=True)
-        if c in ('C8a', 'C8b'):
+        if c in ('C8a', 'C8b', 'C8c'):
             for u, x in zip(us, S):
                 m = proj(x['c'], x['f'], x['lens'], x['c'] + MOON_DIR * 1e4)
                 if m is not None and -0.03 <= m[0] <= 1.03 and -0.03 <= m[1] <= 1.03:

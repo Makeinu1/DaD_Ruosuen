@@ -302,7 +302,9 @@ class Stage:
         self.dark.set(np.asarray(pe['dark'], float) if pe and len(pe.get('dark', [])) else [], 0.26, r, u)
         if pe and pe.get('pts') is not None:       # explicit points (C8 v4: the flow into the column and the swirl)
             petals.set(cull_over_whale(np.asarray(pe['pts'], float), c, wd), 0.26, r, u)
-            nearp.set([], 0.1, r, u); ring.set([], 0.1, r, u)
+            nearp.set(cull_over_whale(np.asarray(pe['near_pts'], float), c, wd) if pe.get('near_pts') is not None else [],
+                      0.05, r, u)
+            ring.set([], 0.1, r, u)
         elif pe:
             off = np.asarray(pe.get('off', (0.0, 0.0, 0.0)), float)
             P = cloud(pe['c'], pe['r'], pe['n'], 11, None, pe.get('flat', 1.0)) + off
@@ -346,7 +348,7 @@ class Stage:
         elif self._flower_key is not None:
             b15.build_flower(None, None); self._flower_key = None
         if s.get('beam'):
-            beam_proxy(s['beam'])
+            beam_proxy(round(float(s['beam']), 2))
         if s.get('road'):
             moon_road(c)
         if s.get('rings'):
