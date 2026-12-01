@@ -54,10 +54,13 @@ MOMENTS = {
                 near_col=9, mist=1.0,
                 look=dict(beam_haze_r=(4.0, 7.5), beam_haze=0.012, vol_density=0.00005, air_streak=0.2, bounce=0.0,
                           shaft_r=7.5, whale_reach=14.0, near_k=0.0, near_fill=0.0)),
-    'C10': dict(cut='C10', u=1.6, fstop=0.0, halo=0.6, glow_k=2.0,    # in the rock opening, the whale at the disc's lower edge;
-                tilt=(25.0, 160.0), lamp_k=0.3,         # director: end-on from below it read as a turtle - it rolls
-                look=dict(beam_haze=0.0, vol_density=0.00004, bounce=0.0)),   # and leans; looking up the beam the
-                                                       # haze washed it grey (C5 v2 is the darkness to match)
+    'C10': dict(cut='C10', u=1.6, fstop=0.0, halo=0.12, halo_col=(1.0, 0.93, 0.84), lamp_k=0.3,
+                # director, C10 v1 -> v2: against the moon the whale is backlit - no light on its belly (the rock's
+                # stand-in excluded, the core's outside lamp off), the body dark, the moon only at its edges and through
+                # the thin fins; the core warm white from inside, no pink rim on the body, the dots faint; it goes away
+                # from the lens towards the moon, leaning across the disc so the long body, fins and flukes read
+                tilt=(60.0, 0.0, 60.0),
+                look=dict(beam_haze=0.0, vol_density=0.00004, bounce=0.0, core_light=0.0, rim_emit=0.0, dot_k=0.08)),
 }
 LOOK = dict(rv.LOOK)
 LOOK.update(WHALE_LOOK)
@@ -344,8 +347,15 @@ def main(argv):
     mb.camera(cam, cam_matrix(*shot(u0 - DT)[1:]), cam_matrix(c, f), cam_matrix(*shot(u0 + DT)[1:]))
     wd = s.get('whale')
     if wd is not None and m.get('tilt'):
-        a_, b_ = m['tilt']; side = unit(np.cross(np.asarray(wd['f'], float), UP))
-        wd['f'] = tuple(unit(np.asarray(wd['f'], float) * math.cos(math.radians(a_)) + side * math.sin(math.radians(a_))))
+        # (off the axis deg, bank deg[, screen angle deg]): with a screen angle the whale leans that way across the
+        # frame (0 = right, 90 = up), going away from the lens - its long body, fins and flukes over the disc (C10 v2)
+        t_ = m['tilt']; a_, b_ = t_[0], t_[1]; f0 = unit(np.asarray(wd['f'], float))
+        if len(t_) > 2:
+            rr = unit(np.cross(f, UP)); uu = np.cross(rr, f); ph = math.radians(t_[2])
+            side = unit(rr * math.cos(ph) + uu * math.sin(ph))
+        else:
+            side = unit(np.cross(f0, UP))
+        wd['f'] = tuple(unit(f0 * math.cos(math.radians(a_)) + side * math.sin(math.radians(a_))))
         wd['bank'] = b_
     if wd is not None and m.get('glow_k'):
         wd['glow'] = float(wd.get('glow', 1.0)) * m['glow_k']
@@ -357,12 +367,16 @@ def main(argv):
         lo_ = bpy.data.objects.new('ShaftLampL', bpy.data.lights.new('ShaftLampL', 'POINT')); sc.collection.objects.link(lo_)
         av.bb.no_shadow(lo_.data); lo_.data.shadow_soft_size = 6.0; lo_.data.color = lk.get('moon_color', (0.70, 0.80, 1.0))
         lo_.location = tuple(lp[0]); lo_.data.energy = float(lp[1]) * m.get('lamp_k', 1.0)
+        if wd is not None:                  # the rock's stand-in light does not touch the whale: against the moon
+            xc_ = bpy.data.collections.new('ShaftLampExcl'); xc_.objects.link(whale.ob)   # it is backlit (C10 v2)
+            lo_.light_linking.receiver_collection = xc_
+            xc_.collection_objects[0].light_linking.link_state = 'EXCLUDE'
     lk['fstop_now'] = m.get('fstop', 0.0) or 8.0
     res = petals_for(s, c, f, s['lens'], a.res, lk, m.get('n_far', 30000), wd['p'] if wd else None,
                      whale.W if wd else None)
     for ob, Vp, V, Vn in (res[0] if res else []):
         mb.mesh(ob, Vp, V, Vn)
-    halo(whale, lk['halo_k'] * m.get('halo', 1.0))
+    halo(whale, lk['halo_k'] * m.get('halo', 1.0), m.get('halo_col', (1.0, 0.80, 0.60)))
     if m.get('mist') and wd is not None:
         mist(np.asarray(wd['p'], float), float(m['mist']))
     fs = m.get('fstop', 0.0)
