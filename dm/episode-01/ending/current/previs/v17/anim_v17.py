@@ -64,7 +64,8 @@ def state(cut, u):
     elif cut == 'C2':                     # the spout, the back's arc, then the flukes go up and it dives (4 s)
         k = u / 4.0; p0 = np.asarray(P['C2']['whale']['p'], float)
         W['p'] = tuple(p0 + hd(45) * (-3.0 + 5.0 * k) + np.array([0, 0, 0.2 - 7.0 * sm(k) ** 1.6]))
-        W['f'] = hd(45, 8 - 70 * sm(k) ** 1.3)
+        # it turns away from us as it goes down, so the flukes come up broad to the lens, not edge-on
+        W['f'] = hd(45 - 85 * sm((k - 0.35) / 0.65), 8 - 70 * sm(k) ** 1.3)
         s['spout_k'] = float(np.clip(1.0 - (u - 1.0) / 1.6, 0.0, 1.0))
         s['spout_p'] = tuple(p0 + hd(45) * -3.0 + np.array([0, 0, 0.2]))
         if s['spout_k'] <= 0.02:
