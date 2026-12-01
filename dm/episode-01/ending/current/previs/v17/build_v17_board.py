@@ -288,7 +288,7 @@ class Stage:
         self.ring = b15.Layer('PetalsRing', 0.95, 0.35); self.heads = b15.Layer('FlowerHeads', 0.95, 0.25)
         self.buds = b15.Layer('Buds', 0.18, 0.0)
         # petals out of the moonlight (C8 v4): the flow coming into the column, seen only as faint shapes
-        self.dark = b15.Layer('PetalsDark', 0.55, 0.12)   # (v5: the flow from the field, dim - a haze)
+        self.dark = b15.Layer('PetalsDark', 0.8, 0.45)   # (v5: the flow from the field, dim - a haze)
         self.glint = b15.Layer('Glints', 1.0, 2.5)        # (v5: light spilling down, C5 -> C6)
         self.fp = b15.field_points()
         self.air = next(nd for nd in bpy.data.materials['ClayAir'].node_tree.nodes if nd.type == 'PRINCIPLED_VOLUME')
@@ -319,7 +319,7 @@ class Stage:
         wd = s.get('whale')
         pe = s.get('petals')
         self.dark.set(cull_over_whale(np.asarray(pe['dark'], float), c, wd) if pe and len(pe.get('dark', [])) else [],
-                      0.3, r, u)
+                      0.55, r, u)
         self.glint.set(np.asarray(s['glints'], float) if len(s.get('glints', [])) else [], 0.22, r, u)
         nm_ = nearp.me.materials[0] if nearp.me.materials else None
         if nm_ is not None:                      # the near petals catching the light at the stroke (v5 C8b)

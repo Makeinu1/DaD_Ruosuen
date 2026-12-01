@@ -225,7 +225,7 @@ def state(cut, u):
             s['f'] = unit(aim - c)
             f0 = unit(A0 - c); hero = c + f0 * 1.4 + np.array([0.0, 0.0, 0.25 * u + 0.30 * u * u])
             pe['hero'] = [hero] if u < 2.6 else []
-            pe['dark'] = stream5(t)
+            pe['dark'] = stream5(t); s['field'] = 86.0          # the field in bloom (where the whale's light went)
             nr = near5(c, unit(s['f']), s['lens'], 0.8 * u)
             pe['near_pts'] = nr[: int(len(nr) * sm((u - 1.2) / 1.5))]
             s['fstop'] = 2.8
