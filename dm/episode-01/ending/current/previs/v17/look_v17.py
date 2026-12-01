@@ -229,6 +229,7 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
             dwh = np.linalg.norm(Q - np.asarray(whale_p, float), axis=1) if whale_p is not None else np.full(len(Q), 1e9)
             keep &= (dax < lk.get('shaft_r', 14.0)) | (dwh < lk.get('whale_reach', 26.0))
         Q, N, T, fz = Q[keep], N[keep], T[keep], fz[keep]
+        print('  petals', nm, int(keep.sum()), 'of', len(keep), flush=True)
         size = lk['petal_size'] * g.uniform(0.8, 1.25, len(Q))
         if nm == 'PetalsNearCol':
             size = size * 1.3                # the larger of the real ones (flower 6-8 cm across)
