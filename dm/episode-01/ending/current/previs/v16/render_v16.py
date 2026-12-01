@@ -47,7 +47,13 @@ CUT_LOOK = {          # per cut: depth of field (the lens and the subject distan
                       # full strength it blew S2 white, so it is a share per cut and off where the lake is not the stage;
                       # 16-glint2: a mirror shows a light at its full radiance - a hard white slab - so it is faint, and
                       # neither faint nor rough helped (16-glint3, glint4): the lake no longer sees it (world_v16)
-    'S6': dict(fstop=4.0, focus=1.4), 'S7': dict(fstop=2.8, focus='hero', mblur=0.0),   # S7 mblur off: gate D, the colony's petals rising past a lens 0.3 m from the flower drew vertical smears over the frame 'S8': dict(fstop=2.8), 'S9': dict(fstop=2.8), 'S10': dict(fstop=4.0),
+    'S6': dict(fstop=4.0, focus=1.4),
+    'S7': dict(fstop=2.8, focus='hero', mblur=0.0, exp_ramp=(90.5, 93.0, 0.7)),
+                      # S7 mblur off: gate D, the colony's petals rising past a lens 0.3 m from the flower drew vertical
+                      # smears over the frame; exp_ramp (path t0, t1, stops): gate D, once the whale's light has gone the
+                      # bare flower sank to black - the eye opens to it as the shot holds
+    'S8': dict(fstop=2.8), 'S9': dict(fstop=2.8),
+    'S10': dict(fstop=2.0),   # gate D: at f/4 the far snow up the tunnel was pin-sharp points on black - stars
     'S12': dict(fstop=2.8, focus=7.0),       # the near snow soft, so it reads as snow and not as stars
 }
 
@@ -184,6 +190,9 @@ def main(argv):
             f0, f1 = (int(x) for x in a.frames.split(':')); ks = [k for k in ks if f0 <= k < f1]
         for k in ks:
             ft = k / a.fps; t = (t0 + ft) if t0 is not None else None
+            if clk.get('exp_ramp') and t is not None:
+                ra, rb, rd = clk['exp_ramp']
+                sc.view_settings.exposure = float(clk.get('exposure', wv.LOOK_W['exposure'])) + rd * float(vc.smooth((t - ra) / (rb - ra)))
             c, f, lens = camf(t if t is not None else ft); c = np.asarray(c, float); f = unit(f)
             r = unit(np.cross(f, UP)); u = np.cross(r, f)
             cam.matrix_world = Matrix(((r[0], u[0], -f[0], c[0]), (r[1], u[1], -f[1], c[1]), (r[2], u[2], -f[2], c[2]), (0, 0, 0, 1)))
