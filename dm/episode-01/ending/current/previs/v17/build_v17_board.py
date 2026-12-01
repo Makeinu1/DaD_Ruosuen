@@ -67,9 +67,9 @@ def panels():
     # (from the field's south edge looking north: open flowers near, where it has passed; buds ahead of it)
     # bg: dark; the flowers fill the lower half (open ones near, where it has passed; buds further on), the whale is
     # the light along the top edge
-    c6 = ground_cam(44.0, -62.0, 0.25)
-    P['C6'] = dict(cam=c6, f=hd(90, 5), lens=24, air=0.0003,
-                   whale=dict(p=(46.0, -34.0, 13.5), f=hd(72, -2), glow=1.0, light=0.5), field=83.5, carpet=True)
+    c6 = ground_cam(44.0, -62.0, 0.7)
+    P['C6'] = dict(cam=c6, f=hd(90, -7), lens=24, air=0.0003,
+                   whale=dict(p=(46.0, -36.0, 8.5), f=hd(72, -2), glow=1.0, light=0.5), field=83.5, carpet=True)
     # C7 36-42 花弁が離れ、舞い上がる: one flower, 50 mm: a petal let go, hanging; the glowing whale far behind
     fl = np.array([44.0, -47.0, w.ground_z(44, -47) + 0.40]); c7 = fl + np.array([-0.22, -0.20, 0.02])
     P['C7'] = dict(cam=c7, f=unit(fl + np.array([0, 0, 0.02]) - c7), lens=50, fstop=2.8, focus=0.3, flower=fl,
@@ -239,9 +239,10 @@ def main(argv):
     rc.try_set(sc.view_settings, view_transform='AgX', exposure=0.8)
     cd = bpy.data.cameras.new('Cam'); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36.0; cd.clip_start = 0.02; cd.clip_end = 5000
     cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
-    # petals do not glow of themselves (flower.md): lit only by the whale's or the moon's light
-    petals = b15.Layer('Petals', 0.9, 0.0); nearp = b15.Layer('PetalsNear', 0.95, 0.9)
-    ring = b15.Layer('PetalsRing', 0.95, 0.0); heads = b15.Layer('FlowerHeads', 0.95, 0.5); buds = b15.Layer('Buds', 0.18, 0.0)
+    # petals do not glow of themselves (flower.md): lit only by the whale's or the moon's light. In clay the light
+    # coming through them (backlit by the beam or the whale) is stood in for by a little emission, so none reads black
+    petals = b15.Layer('Petals', 0.9, 0.2); nearp = b15.Layer('PetalsNear', 0.95, 0.9)
+    ring = b15.Layer('PetalsRing', 0.95, 0.0); heads = b15.Layer('FlowerHeads', 0.95, 0.25); buds = b15.Layer('Buds', 0.18, 0.0)
     fp = b15.field_points()
     air = next(nd for nd in bpy.data.materials['ClayAir'].node_tree.nodes if nd.type == 'PRINCIPLED_VOLUME')
     gb = next(nd for nd in bpy.data.materials['ClayGround'].node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
