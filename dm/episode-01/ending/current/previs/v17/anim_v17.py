@@ -75,7 +75,7 @@ def tau8(t):
     return float(np.trapz(r, ts)) if t > 36.0 else 0.0
 
 
-_G8 = np.random.default_rng(81); _N8 = 6500
+_G8 = np.random.default_rng(81); _N8 = 9000
 _H8 = _G8.uniform(4.0, 100.0, _N8); _R8 = 9.0 + _G8.uniform(0.0, 1.0, _N8) ** 0.7 * 45.0
 _A8 = _G8.uniform(0, 2 * np.pi, _N8); _V8 = _G8.uniform(0.6, 1.4, _N8); _J8 = _G8.normal(0, 0.8, (_N8, 3))
 _E1 = unit(np.cross(MOON_DIR, np.array([0.0, 0.0, 1.0]))); _E2 = np.cross(MOON_DIR, _E1)
@@ -86,7 +86,7 @@ def petals8(t, wp):
     column answers at once - swirled round the whale's way and thrown up, then slowly coming down while it climbs.
     -> (points in the moonlight, points out of it)"""
     k = tau8(t)
-    r = 7.5 + (_R8 - 7.5) * np.exp(-0.22 * k * _V8)
+    r = 7.5 + (_R8 - 7.5) * np.exp(-0.35 * k * _V8)
     h = _H8 + 1.2 * k * _V8
     a = _A8 + 0.05 * k
     if t > SYNC:
@@ -190,7 +190,7 @@ def state(cut, u):
             s['f'] = unit(keys(_K8, 41.25) + np.array([0.0, -2.0, 0.0]) + np.array([0.0, 0.8, 0.1]) * u - c)
             s['beam'] = 1.0 + 0.4 * sm(u / 2.5); nsp = 0.6
         else:                # the valley, the stroke, the apex held: the whole whale and the column, looking up
-            c = CAM8[cut]; s['lens'] = 24
+            c = CAM8[cut]; s['lens'] = 35
             # the tilt answers the stroke but only part of the climb: the whale rises through the frame (no hover)
             look0 = np.array([-5.0, -50.0, 45.0]); look1 = np.array([-5.5, -46.0, 51.0])
             s['f'] = unit(look0 + (look1 - look0) * sm((t - SYNC) / 0.6) - c)      # one quick look up, then held
@@ -200,7 +200,9 @@ def state(cut, u):
         if cut == 'C8a':
             s['whale'] = None
         lit, dark = petals8(t, p)
-        s['petals'] = dict(pts=lit, dark=dark, near_pts=near8(c, unit(s['f']), s['lens'], t, nsp))
+        # clay sizes: far petals drawn big enough to read as a flurry (the director: shapes or one glowing haze, no dust)
+        s['petals'] = dict(pts=lit, dark=dark, near_pts=near8(c, unit(s['f']), s['lens'], t, nsp),
+                           size={'C8a': 0.5, 'C8b': 0.3, 'C8c': 0.6}[cut])
     elif cut == 'C9':                     # up the column, belly to us, bottom -> top; the tunnel stays open behind it
         wp9 = np.asarray(P['C9']['whale']['p'], float)
         p = wp9 + MOON_DIR * 11.0 * (u - 2.0); W['p'] = tuple(p)
