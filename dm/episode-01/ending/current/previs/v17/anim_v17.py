@@ -98,7 +98,7 @@ def state(cut, u):
         lift = np.array([0.15, 0.1, 1.0]) * 1.6 * sm((u - 2.6) / 3.4) ** 1.3
         s['pet_lift'] = tuple(lift)
         tgt = fl + np.array([0.0, 0.0, 0.035]) + lift
-        c = np.asarray(P['C7']['cam'], float) + lift * 0.9 + np.array([0, 0, 0.04]) * sm((u - 2.6) / 3.4)
+        c = np.asarray(P['C7']['cam'], float) + lift - np.array([0, 0, 0.06]) * sm((u - 2.6) / 3.4)   # travels with it, a little below
         s['cam'] = tuple(c); s['f'] = unit(tgt - c); s['focus'] = float(np.linalg.norm(tgt - c))
 
     elif cut in ('C8a', 'C8b'):           # the key shot: it swims across the column through the snow; the pan follows
