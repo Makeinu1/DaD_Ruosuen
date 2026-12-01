@@ -59,9 +59,10 @@ MOMENTS = {
                 # stand-in excluded, the core's outside lamp off), the body dark, the moon only at its edges and through
                 # the thin fins; the core warm white from inside, no pink rim on the body, the dots faint; it goes away
                 # from the lens towards the moon, leaning across the disc so the long body, fins and flukes read
-                tilt=(55.0, -90.0, 125.0),         # up-left over the disc, its back to us (bank +90 showed the belly grooves)
+                tilt=(55.0, -90.0, 108.0),         # up over the disc, its back to us (bank +90 showed the belly grooves;
+                                                   # 125 deg put its head on the rock, director C10 v2)
                 look=dict(beam_haze=0.0, vol_density=0.00004, bounce=0.0, core_light=0.0, rim_emit=0.0, dot_k=0.08,
-                          core_emit=2.0)),
+                          core_emit=3.0)),   # a faint core in the chest, on its way into the moon's white
 }
 LOOK = dict(rv.LOOK)
 LOOK.update(WHALE_LOOK)
