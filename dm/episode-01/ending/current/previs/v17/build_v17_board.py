@@ -288,7 +288,8 @@ class Stage:
         self.ring = b15.Layer('PetalsRing', 0.95, 0.35); self.heads = b15.Layer('FlowerHeads', 0.95, 0.25)
         self.buds = b15.Layer('Buds', 0.18, 0.0)
         # petals out of the moonlight (C8 v4): the flow coming into the column, seen only as faint shapes
-        self.dark = b15.Layer('PetalsDark', 0.55, 0.12)   # (draft 3: the flow from the field, dim)
+        self.dark = b15.Layer('PetalsDark', 0.55, 0.12)   # (v5: the flow from the field, dim - a haze)
+        self.glint = b15.Layer('Glints', 1.0, 2.5)        # (v5: light spilling down, C5 -> C6)
         self.fp = b15.field_points()
         self.air = next(nd for nd in bpy.data.materials['ClayAir'].node_tree.nodes if nd.type == 'PRINCIPLED_VOLUME')
         self.gb = next(nd for nd in bpy.data.materials['ClayGround'].node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
@@ -319,6 +320,11 @@ class Stage:
         pe = s.get('petals')
         self.dark.set(cull_over_whale(np.asarray(pe['dark'], float), c, wd) if pe and len(pe.get('dark', [])) else [],
                       0.3, r, u)
+        self.glint.set(np.asarray(s['glints'], float) if len(s.get('glints', [])) else [], 0.22, r, u)
+        nm_ = nearp.me.materials[0] if nearp.me.materials else None
+        if nm_ is not None:                      # the near petals catching the light at the stroke (v5 C8b)
+            nb_ = next(nd for nd in nm_.node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
+            nb_.inputs['Emission Strength'].default_value = float(pe.get('near_emit', 0.9)) if pe else 0.9
         pm_ = petals.me.materials[0] if petals.me.materials else None
         if pm_ is not None:                      # the column's petals catching the light at the stroke (C8 v4)
             pb_ = next(nd for nd in pm_.node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
@@ -327,10 +333,21 @@ class Stage:
             petals.set(cull_over_whale(np.asarray(pe['pts'], float), c, wd), pe.get('size', 0.26), r, u)
             nearp.set(cull_over_whale(np.asarray(pe['near_pts'], float), c, wd) if pe.get('near_pts') is not None else [],
                       pe.get('near_size', 0.05), r, u)
-            ring.set(np.asarray(pe['hero'], float) if pe.get('hero') else [], 0.045, r, u)   # C7's one petal
+            if pe.get('hero'):
+                ring.set(np.asarray(pe['hero'], float), 0.045, r, u)                       # C7's one petal
+            elif pe.get('ring_pts'):                                                       # the stroke's ring wave
+                rc_, rr, _w = pe['ring_pts']; rc_ = np.asarray(rc_, float); ax = unit(c - rc_)
+                g = np.random.default_rng(5); t_ = g.uniform(0, 2 * np.pi, 1800)
+                e1 = unit(np.cross(ax, UP)); e2 = np.cross(e1, ax)
+                ring.set(rc_ + rr * (np.cos(t_)[:, None] * e1 + np.sin(t_)[:, None] * e2) + g.normal(0, 0.9, (1800, 3)),
+                         0.34, r, u)
+            else:
+                ring.set([], 0.1, r, u)
         elif pe:
             off = np.asarray(pe.get('off', (0.0, 0.0, 0.0)), float)
             P = cloud(pe['c'], pe['r'], pe['n'], 11, None, pe.get('flat', 1.0)) + off
+            if pe.get('col_only'):               # v5: only in the moon's column (no mid points outside it)
+                t_ = (P - FOOT) @ MOON_DIR; P = P[np.linalg.norm(P - (FOOT + t_[:, None] * MOON_DIR), axis=1) < 9.5]
             if pe.get('hole'):
                 a_, b_, hr = np.asarray(pe['hole'][0], float), np.asarray(pe['hole'][1], float), pe['hole'][2]
                 d_ = unit(b_ - a_); t_ = np.clip((P - a_) @ d_, 0, np.linalg.norm(b_ - a_))

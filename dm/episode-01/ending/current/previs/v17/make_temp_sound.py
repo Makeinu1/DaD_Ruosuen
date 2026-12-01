@@ -8,9 +8,9 @@ import sys, wave
 import numpy as np
 
 T = 72.0; SPOUT = 6.2; OVER = 13.0; LIGHT = 20.8; WIND = (34.0, 36.6); KEY = 36.0; QUIET = 50.0
-# animatic v4 draft (C8 staircase): the theme climbs from C8a, falls back to a breath in the valley (42.5-44.0), and its
-# peak's downbeat and voice B land on the stroke (44.0), held to C9
-VALLEY = 42.5; STROKE = 44.0
+# animatic v5: the theme climbs through C8a, falls back to a breath in C8b's pause (44.5-45.5), and its peak's
+# downbeat and voice B land on the stroke (45.5), held to C9 (the valley and the downbeat as measured in the v4 drafts)
+VALLEY = 44.5; STROKE = 45.5
 HOME = 54.0; GONE = 60.5; CUT = 62.0
 sr = 48000; t = np.arange(int(T * sr)) / sr; y = np.zeros_like(t); g = np.random.default_rng(1)
 
