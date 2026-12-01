@@ -1,0 +1,152 @@
+{
+  "style_lock": "Classical hand-painted fantasy environment illustration inspired by nostalgic storybook gouache and restrained ink brushwork, designed so 2D backgrounds and stylized 3D/CG elements blend seamlessly. Strict spatial truth with believable perspective, grounded footing, coherent architectural support, and human-scale eye-level staging unless the shot requires otherwise. Warm weathered stone, timber, brass, and fabric; selective detail, atmospheric depth with clear foreground, middle ground, and distant masses. Muted earth and slate tones with warm amber practical lights against cool natural shadows; readable midtones, no crushed blacks. Painted with matte opaque gouache on heavy paper, dry-brush texture on select foreground edges, soft brown ink contours limited to focal subjects, and simplified flat color shapes in the distance.",
+  "scenes": [
+    {
+      "id": "E01-ST-001",
+      "tier": 1,
+      "quiet_min": 35,
+      "references": [
+        "assets/ruosuen-first-adventure-b.webp",
+        "dm/episode-01/stills/references/LOC-01-r04.webp",
+        "dm/episode-01/stills/references/COST-04-r01.webp"
+      ]
+    },
+    {
+      "id": "E01-ST-002",
+      "tier": 1,
+      "quiet_min": 30,
+      "references": [
+        "@E01-ST-001",
+        "assets/ruosuen-walk-mole-inn-20261117.webp"
+      ]
+    },
+    {
+      "id": "E01-ST-003",
+      "tier": 1,
+      "quiet_min": 35,
+      "references": [
+        "@E01-ST-001",
+        "dm/episode-01/stills/references/UG-P01-r02.webp",
+        "dm/episode-01/stills/references/UG-P01b-r01.webp"
+      ]
+    },
+    {
+      "id": "E01-ST-023",
+      "tier": 1,
+      "quiet_min": 40,
+      "references": [
+        "@E01-ST-001",
+        "dm/episode-01/stills/references/E01-ST-023-draft.webp",
+        "dm/episode-01/stills/references/UG-P02-r02.webp",
+        "dm/episode-01/stills/references/UG-PORT-04-r01.webp"
+      ]
+    },
+    {
+      "id": "E01-ST-004",
+      "tier": 1,
+      "quiet_min": 35,
+      "references": [
+        "@E01-ST-001",
+        "dm/episode-01/stills/references/A03-GATE-01-r01.webp"
+      ]
+    },
+    {
+      "id": "E01-ST-005",
+      "tier": 1,
+      "quiet_min": 35,
+      "references": [
+        "@E01-ST-001",
+        "dm/episode-01/stills/references/A04-R3-r01.webp",
+        "dm/episode-01/stills/references/JOB-06-r01.webp"
+      ]
+    },
+    {
+      "id": "E01-ST-006",
+      "tier": 1,
+      "quiet_min": 40,
+      "references": [
+        "@E01-ST-001",
+        "@E01-ST-005"
+      ]
+    },
+    {
+      "id": "E01-ST-008",
+      "tier": 1,
+      "quiet_min": 40,
+      "references": [
+        "@E01-ST-001"
+      ]
+    },
+    {
+      "id": "E01-ST-017",
+      "tier": 1,
+      "quiet_min": 30,
+      "references": [
+        "@E01-ST-001",
+        "assets/ruosuen-walk-mole-inn-20261117.webp"
+      ]
+    },
+    {
+      "id": "E01-ST-019",
+      "tier": 2,
+      "quiet_min": 30,
+      "references": [
+        "@E01-ST-001",
+        "assets/ruosuen-walk-maps-20261117.webp",
+        "dm/episode-01/stills/references/JOB-04-r01.webp"
+      ]
+    },
+    {
+      "id": "E01-ST-021",
+      "tier": 2,
+      "quiet_min": 35,
+      "references": [
+        "@E01-ST-001",
+        "assets/ruosuen-walk-tower-20261117.webp",
+        "dm/episode-01/stills/references/JOB-04-r01.webp"
+      ]
+    },
+    {
+      "id": "E01-ST-010",
+      "tier": 3,
+      "quiet_min": 45,
+      "references": [
+        "@E01-ST-001"
+      ]
+    },
+    {
+      "id": "E01-ST-011",
+      "tier": 3,
+      "quiet_min": 35,
+      "references": [
+        "@E01-ST-001",
+        "dm/episode-01/ending/production/flower/v09/FL01_v09_bloom.png"
+      ]
+    },
+    {
+      "id": "E01-ST-012",
+      "tier": 3,
+      "quiet_min": 35,
+      "references": [
+        "@E01-ST-001",
+        "dm/episode-01/ending/production/flower/v09/FL01_v09_moonlight.png"
+      ]
+    },
+    {
+      "id": "E01-ST-013",
+      "tier": 3,
+      "quiet_min": 35,
+      "references": [
+        "@E01-ST-012"
+      ]
+    },
+    {
+      "id": "E01-ST-015",
+      "tier": 3,
+      "quiet_min": 45,
+      "references": [
+        "@E01-ST-001"
+      ]
+    }
+  ]
+}

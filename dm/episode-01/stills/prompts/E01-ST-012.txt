@@ -1,0 +1,25 @@
+Image 1: Approved E01-ST-001 (Style Anchor). Inherit only matte opaque gouache brushwork, restrained thin brown ink contours, muted saturation, and the color of the shadows. Do not copy the layout, buildings, props, or people.
+Image 2: dm/episode-01/ending/production/flower/v09/FL01_v09_moonlight.png — Use only the closed, before-light state of the bud and the leaf shape. Exclude the illuminated-state example, gift ribbon, diagram or wording, visible white petals, and rounded older floral shapes.
+
+[1. SCENE & GOAL]
+16:9 full-bleed tabletop projection background illustration for a fantasy RPG.
+Scene: Fixed-camera view of a recognizable flat lakeside rock in dim shadow with a clump of closed Kuusetsuka plants that look like dull dried weeds, creating the gameplay puzzle contrast before moonlight arrives.
+Emotional read: Quiet puzzlement ("there are supposed to be many flowers here, yet none are blooming").
+
+[2. SUBJECT, ACTION & 3-TIER CROWD]
+Foreground & Subject: A distinct, memorable flat dark-slate rock on the left-center of the shore, with a clump of living Kuusetsuka plants rooted beside its right edge: dull deep-green broad serrated leaves, a drooping main bud wrapped tightly in dull grey-brown to dark-brown outer sepals (almost zero white visible), dark-brown oval side buds, and tiny dark-brown clustered juvenile buds.
+Background: Calm shadowed lake shoreline and dim water edge. Zero people.
+
+[3. SPATIAL LAYOUT, CAMERA & LIGHTING]
+Camera: Locked medium-close eye-level tripod framing (must remain 100% identical for delta shot E01-ST-013); flat rock landmark clearly positioned so players recognize the exact same spot later.
+Resting space: Keep at least 35% of the frame as quiet shadowed rock and calm dark water.
+Lighting & Palette: Dim, cool indirect ambient cavern light with NO direct moonlight hitting the plant yet; palette anchored to #242E42, #364152, #46556C, and muted olive-brown foliage.
+
+[4. MEDIUM, BRUSHWORK & STYLE LOCK (VERBATIM)]
+Classical hand-painted fantasy environment illustration inspired by nostalgic storybook gouache and restrained ink brushwork, designed so 2D backgrounds and stylized 3D/CG elements blend seamlessly. Strict spatial truth with believable perspective, grounded footing, coherent architectural support, and human-scale eye-level staging unless the shot requires otherwise. Warm weathered stone, timber, brass, and fabric; selective detail, atmospheric depth with clear foreground, middle ground, and distant masses. Muted earth and slate tones with warm amber practical lights against cool natural shadows; readable midtones, no crushed blacks. Painted with matte opaque gouache on heavy paper, dry-brush texture on select foreground edges, soft brown ink contours limited to focal subjects, and simplified flat color shapes in the distance.
+
+[5. CONSTRAINTS (HARD LOCKS)]
+MEDIUM: Matte hand-painted gouache only; zero glossy CGI, photorealism, or glow effects.
+LIGHTING: Dim indirect cavern light only; direct moonlight has not reached this rock yet.
+ABSENT: Zero open white flowers, zero white glowing buds, zero arrows/labels/text, zero characters, zero whale. Across the frame, omit readable text, logos, watermarks, UI, borders, unapproved flags, crests or religious symbols, and modern manufactured fixtures. Keep all depicted architecture, furniture and figures coherently supported, with no floating light particles, gratuitous oversized crystals, or lens flares. No depiction of the whale, flower-snow, or strong pink or pale-gold glow.
+CONTINUITY: Master baseplate for E01-ST-013; lock exact flat rock contour, waterline, root base, and serrated leaf positions.

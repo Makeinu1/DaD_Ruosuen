@@ -1,0 +1,27 @@
+Image 1: Approved E01-ST-001 (Style Anchor). Inherit only matte opaque gouache brushwork, restrained thin brown ink contours, muted saturation, and the color of the shadows. Do not copy the layout, buildings, props, or people.
+Image 2: dm/episode-01/stills/references/A03-GATE-01-r01.webp — Approved reference for the lower NODE:GATE (-345m) layout: left disembarkation edge, central natural rock dividing left road R3 and right road R7, pale blue-white lanterns, scattered pale blue-green glow-moss, and the mine rail tucked against the far-right R7 wall.
+
+[1. SCENE & GOAL]
+16:9 full-bleed tabletop projection background illustration for a fantasy RPG.
+Scene: Lower underground trailhead NODE:GATE (-345m), where explorers step off the secondary descent lift onto a stone threshold facing two diverging underground roads separated by a central natural rock mass: Road R3 curving left and Road R7 curving right.
+Emotional read: Quiet threshold of decision, stepping from civilization into the labyrinth roads.
+
+[2. SUBJECT, ACTION & 3-TIER CROWD]
+Foreground: Worn fitted stone paving slabs at the left lift exit, low wooden-and-iron threshold posts, and damp stone joints holding sparse clusters of pale blue-green glow-moss and low brown moss; visible dry-brush stone edges near the left corner.
+Midground focus (2-3 figures max): One or two explorers checking a folded map or adjusting packs near the fork in muted practical winter/dungeon coats.
+Background crowd: Two or three small faceless silhouettes walking away down the left R3 road into dim cavern depth. Far right along the R7 rock wall (strictly separated from the walking path) sits a narrow iron mine rail (FACILITY:10).
+Keep any visible nonhuman face anatomically appropriate, with clothing and furniture fitted to the body.
+
+[3. SPATIAL LAYOUT, CAMERA & LIGHTING]
+Camera: Human eye level at 1.6m standing at the left exit point, looking straight toward the central rock split so both left (R3) and right (R7) roads read clearly as equal choices.
+Resting space: Use three broad value groups: the darkest natural divider and roof, mid-value walkable road surfaces, and small pale pools of lantern light. Keep at least 35% of the frame as quiet shadowed cavern rock and dim unlit gaps between lanterns.
+Lighting & Palette: Weak cool reflected light from high above, localized pale blue-white lantern pools illuminating only the footing and nearest rock faces with deliberate dark pockets between lamps, and subtle pale blue-green glow-moss in damp stone crevices; palette anchored to #293C50, #303C40, #506878, and #7995A4.
+
+[4. MEDIUM, BRUSHWORK & STYLE LOCK (VERBATIM)]
+Classical hand-painted fantasy environment illustration inspired by nostalgic storybook gouache and restrained ink brushwork, designed so 2D backgrounds and stylized 3D/CG elements blend seamlessly. Strict spatial truth with believable perspective, grounded footing, coherent architectural support, and human-scale eye-level staging unless the shot requires otherwise. Warm weathered stone, timber, brass, and fabric; selective detail, atmospheric depth with clear foreground, middle ground, and distant masses. Muted earth and slate tones with warm amber practical lights against cool natural shadows; readable midtones, no crushed blacks. Painted with matte opaque gouache on heavy paper, dry-brush texture on select foreground edges, soft brown ink contours limited to focal subjects, and simplified flat color shapes in the distance.
+
+[5. CONSTRAINTS (HARD LOCKS)]
+MEDIUM: Matte hand-painted gouache only; zero glossy CGI, photorealism, neon glow, HDR bloom, or floating spores.
+LIGHTING: Localized pale blue-white lanterns with dark intervals between them; weak overhead reflection only, never bright daylight ceiling light.
+ABSENT: Zero surface HOME or upper GATE waiting deck visible in frame, zero mine rail on the left R3 road, zero readable route numbers or signage ("R3", "R7", "GATE"), zero modern turnstiles or metal lockers, zero giant crystals. Across the frame, omit readable text, logos, watermarks, UI, borders, unapproved flags, crests or religious symbols, and modern manufactured fixtures. Keep all depicted architecture, furniture and figures coherently supported, with no floating light particles, gratuitous oversized crystals, or lens flares.
+CONTINUITY: Left branch is R3 (clean walking road), right branch is R7 (mine rail set off against far-right wall).

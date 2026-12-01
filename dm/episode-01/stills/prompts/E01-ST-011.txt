@@ -1,0 +1,25 @@
+Image 1: Approved E01-ST-001 (Style Anchor). Inherit only matte opaque gouache brushwork, restrained thin brown ink contours, muted saturation, and the color of the shadows. Do not copy the layout, buildings, props, or people.
+Image 2: dm/episode-01/ending/production/flower/v09/FL01_v09_bloom.png — Use only the author-approved young bloom morphology and colors: two pointed fives, nonluminous golden grains, and broad serrated leaves. Exclude the gift ribbon, any lettering or diagram framing, and any glow effects, rounded petals, or older flower designs.
+
+[1. SCENE & GOAL]
+16:9 full-bleed tabletop projection background illustration for a fantasy RPG.
+Scene: Close observation view of a single young Kuusetsuka (FL-01 v0.9) blooming beside a damp lakeside rock in a soft patch of natural moonlight.
+Emotional read: Quiet discovery and small triumph.
+
+[2. SUBJECT, ACTION & 3-TIER CROWD]
+Foreground & Subject: One single young blooming Kuusetsuka plant rooted beside a damp dark slate stone at the water's edge. Exact botanical form (FL-01 v0.9): a pointed double-star blossom in milky-white to pearl-white (5 larger pointed outer petal-like sepals + 5 smaller pointed inner true petals), a dense cluster of tiny golden-yellow grains at the flower center (reflecting moonlight, NOT self-glowing), broad deep-green serrated leaves on a supple stem, flanked by smaller pearly oval side buds and clusters of tiny frost-white juvenile buds.
+Background: Softly blurred damp shore rocks and dark quiet lake water. Zero people.
+
+[3. SPATIAL LAYOUT, CAMERA & LIGHTING]
+Camera: Natural kneeling observation distance (close-up eye level) looking slightly down at the single blooming flower beside the rock.
+Resting space: Keep at least 35% of the frame as quiet shadowed wet rock and dark still water.
+Lighting & Palette: Soft pale natural moonlight illuminating the milky-white double star and glinting softly off the dark green serrated leaves; palette anchored to #242E42, #46556C, #697E92, and #DFE3DD.
+
+[4. MEDIUM, BRUSHWORK & STYLE LOCK (VERBATIM)]
+Classical hand-painted fantasy environment illustration inspired by nostalgic storybook gouache and restrained ink brushwork, designed so 2D backgrounds and stylized 3D/CG elements blend seamlessly. Strict spatial truth with believable perspective, grounded footing, coherent architectural support, and human-scale eye-level staging unless the shot requires otherwise. Warm weathered stone, timber, brass, and fabric; selective detail, atmospheric depth with clear foreground, middle ground, and distant masses. Muted earth and slate tones with warm amber practical lights against cool natural shadows; readable midtones, no crushed blacks. Painted with matte opaque gouache on heavy paper, dry-brush texture on select foreground edges, soft brown ink contours limited to focal subjects, and simplified flat color shapes in the distance.
+
+[5. CONSTRAINTS (HARD LOCKS)]
+MEDIUM: Matte hand-painted gouache only; zero glossy CGI, photorealism, or neon glow.
+LIGHTING: Reflected pale moonlight only; petals and golden center do NOT self-emit light.
+ABSENT: Zero gift ribbon, zero rounded rose/lily petals, zero detaching petals or floating seeds, zero mass cluster of blooming flowers, zero whale, zero text or botanical labels. Across the frame, omit readable text, logos, watermarks, UI, borders, unapproved flags, crests or religious symbols, and modern manufactured fixtures. Keep all depicted architecture, furniture and figures coherently supported, with no floating light particles, gratuitous oversized crystals, or lens flares. No depiction of the whale, flower-snow, or strong pink or pale-gold glow.
+CONTINUITY: Exact FL-01 v0.9 morphology (5 outer pointed sepals + 5 inner pointed petals + dense golden granular center + broad deep-green serrated leaves + pearly side buds and frosted tiny bud clusters).

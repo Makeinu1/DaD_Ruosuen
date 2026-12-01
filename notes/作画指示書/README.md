@@ -1,5 +1,7 @@
 # 作画指示書（2026-11-18 改訂）
 
+> **用途境界（2026-12-01）**：このディレクトリは**Web公開サイト（Pages）専用**です。第一話の卓上投影静止画の作画・QCには、FF9風単一ラインを定義した [dm/episode-01/stills/VISUAL_BIBLE.md](../../dm/episode-01/stills/VISUAL_BIBLE.md) を使用し、画風を混同しないでください。
+
 公開サイトの絵を描き直すための指示書。**1枚の絵につき1ファイル**。各ファイルは ChatGPT にそのまま渡せるように、掲載条件・構図・明暗・光と色・描写密度・人物・禁止事項・依頼文・合格基準を順に書いている。手順は [illustration-composition](../../.agents/skills/illustration-composition/SKILL.md) に従う。ここに書いた建物・人物・地形は制作指示であり、世界設定ではない。
 
 ## 一覧

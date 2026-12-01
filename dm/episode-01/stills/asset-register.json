@@ -9,10 +9,11 @@
       "title": "年の瀬のルオスエン",
       "priority": "P0",
       "mode": "new",
-      "status": "draft-unregistered",
+      "status": "in-review",
       "task": "E01-08A-A01",
       "trigger": "開始前〜導入",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "DESIGN.md",
         "assets/reuna-turn-10.webp",
         "assets/ruosuen-first-adventure-b.webp",
@@ -20,14 +21,32 @@
         "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md",
         "notes/maps/ruosuen-regional-map-20261122-v1.webp",
         "world/underground/terminal-geography.md",
-        "dm/episode-01/terminal-art-handoff.md"
+        "dm/episode-01/terminal-art-handoff.md",
+        "dm/episode-01/stills/references/LOC-01-r01.webp",
+        "dm/episode-01/stills/references/LOC-01-r02.webp",
+        "dm/episode-01/stills/references/LOC-01-r03.webp",
+        "dm/episode-01/stills/references/LOC-01-r04.webp",
+        "dm/episode-01/stills/references/E01-ST-001-draft.webp",
+        "dm/episode-01/stills/references/RACE-01-r01.webp",
+        "dm/episode-01/stills/references/RACE-02-r01.webp",
+        "dm/episode-01/stills/references/RACE-03-r01.webp",
+        "dm/episode-01/stills/references/RACE-04-r01.webp",
+        "dm/episode-01/stills/references/RACE-05-r01.webp",
+        "dm/episode-01/stills/references/RACE-07-r01.webp",
+        "dm/episode-01/stills/references/COST-01-r01.webp",
+        "dm/episode-01/stills/references/COST-03-r01.webp",
+        "dm/episode-01/stills/references/COST-04-r01.webp",
+        "dm/episode-01/stills/references/JOB-01-r01.webp",
+        "dm/episode-01/stills/references/JOB-02-r01.webp",
+        "dm/episode-01/stills/references/JOB-07-r01.webp",
+        "dm/episode-01/stills/references/JOB-08-r01.webp"
       ],
       "brief": "生活の終わりと旅の始まり。既存の都市昼夜対と同じ建物・橋の配置を優先。目線高の街路、手前に荷造りと店じまい、中景に橋、遠景に断裂両岸の家。冬の日中。屋外の街灯は消灯し、必要な室内・日陰の作業灯のみ。厚手の外套、帰郷客、荷造り・店じまい、冬の淡い日差し。積雪・祭礼は未承認。試作WebPはreferencesに収録。投影採用は未決。 001/016の基準構図は西岸の旧市街側から東岸へ斜めに望む案を優先。石造アーチ橋は両岸に接続し、遠景には東岸の摩天楼を識別可能なシルエットで置く案。塔の正確な高さ・様式・位置は未決。滝と河港は同じ地理に属するが実際の視野に入る場合のみ。広域図を一枚の風景に詰め込まない。 海を市街の直下に描かない。川の全量を断裂へ落とさない。地上の日常的な魔導船飛行、地上河港と地下PORTの同高度化、伽藍の塔を地上の高塔とする描写を禁止。地図の正確な縮尺・橋数・街区境界・塔の詳細・地下水系を確定しない。 地表の裂け目幅約150m、東西各一基のHOME（地上乗降場）を基本配置。滝は主要街区北側寄り、昇降路・船の航行空間から離す。正確な座標・外形・機構は未決。 VIEW-01。西HOMEを中景候補、対岸HOMEは視野内のみ。地下全貌は温存。",
       "approval": "pending",
-      "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "original": "E01-ST-001-r01.png",
+      "projection": "projection/E01-ST-001-r01.webp",
+      "sha256": "0c3014c10aea2a75d27b98e90d74434bcea0b4b8099bd49550500d6c77f8204f",
+      "revision": 1,
       "location_id": "LOC-01",
       "prop_ids": [
         "PR-01",
@@ -35,7 +54,14 @@
         "PR-03",
         "PR-04",
         "PR-09"
-      ]
+      ],
+      "original_sha256": "6f1ebef0e504edfc76e341340f43daad509aecb93102db19da9615470973d626",
+      "original_bytes": 2958468,
+      "original_storage": "local archive outside repository",
+      "projection_bytes": 367208,
+      "projection_reduction_pct": 87.59,
+      "sha256_target": "projection WebP",
+      "review": "reviews/E01-ST-001-review.md"
     },
     {
       "id": "E01-ST-002",
@@ -43,25 +69,37 @@
       "title": "モグラの寝床 内観",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "in-review",
       "task": "E01-08A-A01",
       "trigger": "PCが店内で開始／ベルとの会話",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "assets/ruosuen-walk-mole-inn-20261117.webp",
-        "dm/episode-01/e01-04-town-preparation-v01.md"
+        "dm/episode-01/e01-04-town-preparation-v01.md",
+        "dm/episode-01/stills/references/JOB-02-r01.webp",
+        "dm/episode-01/stills/references/JOB-05-r01.webp",
+        "dm/episode-01/stills/references/JOB-07-r01.webp",
+        "dm/episode-01/stills/references/RACE-07-r01.webp"
       ],
       "brief": "木梁・石壁・暖炉・食卓、帰省支度。既存画の空間と生活感を参照し、今回の美術ラインで新規制作。掲示板は文字なし、ベル・タッカーは別素材。会話を邪魔しない焦点と明度。",
       "approval": "pending",
-      "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "original": "E01-ST-002-r01.png",
+      "projection": "projection/E01-ST-002-r01.webp",
+      "sha256": "04cbc990e9b6fbd7aee63a418a1d380749b46e3b23e6181a40fffb47fac37b96",
+      "revision": 1,
       "location_id": "LOC-02",
       "prop_ids": [
         "PR-02",
         "PR-05",
         "PR-06"
-      ]
+      ],
+      "original_sha256": "fdf58a8cea53a93df6d9db426e643488421fc24e7974d4bf1d9df103b34d9cd6",
+      "original_bytes": 3012666,
+      "original_storage": "local archive outside repository",
+      "projection_bytes": 404282,
+      "projection_reduction_pct": 86.58,
+      "sha256_target": "projection WebP",
+      "review": "reviews/E01-ST-002-review.md"
     },
     {
       "id": "E01-ST-019",
@@ -69,24 +107,35 @@
       "title": "王立地図院 内部全景",
       "priority": "P1",
       "mode": "new",
-      "status": "planned",
+      "status": "in-review",
       "task": "E01-08A-A02",
       "trigger": "訪問した場合、入室時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "world/05_ルオスエンの主要組織.md",
-        "assets/ruosuen-walk-maps-20261117.webp"
+        "assets/ruosuen-walk-maps-20261117.webp",
+        "dm/episode-01/stills/references/JOB-04-r01.webp",
+        "dm/episode-01/stills/references/JOB-06-r01.webp",
+        "dm/episode-01/stills/references/JOB-08-r01.webp"
       ],
       "brief": "受付から見える広い作業室、石造アーチ、収納棚、測量道具。公共性・地道な仕事を見せ、豪華宮殿や新紋章にしない。020と同じ建物キット。",
       "approval": "pending",
-      "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "original": "E01-ST-019-r01.png",
+      "projection": "projection/E01-ST-019-r01.webp",
+      "sha256": "747616173575fe9fa78a36a74d1213d12667c53640a6f7f6907e944488341a0c",
+      "revision": 1,
       "location_id": "LOC-03",
       "prop_ids": [
         "PR-02",
         "PR-07"
-      ]
+      ],
+      "original_sha256": "eb5a2b93366bb6e5f2720d3c01bdb71312cefa59d84333a8a0c7afd8c7cd3ba4",
+      "original_bytes": 2949393,
+      "original_storage": "local archive outside repository",
+      "projection_bytes": 369286,
+      "projection_reduction_pct": 87.48,
+      "sha256_target": "projection WebP",
+      "review": "reviews/E01-ST-019-review.md"
     },
     {
       "id": "E01-ST-020",
@@ -98,8 +147,10 @@
       "task": "E01-08A-A02",
       "trigger": "資料を実際に閲覧する時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "assets/ruosuen-walk-maps-20261117.webp",
-        "dm/episode-01/e01-04-town-preparation-v01.md"
+        "dm/episode-01/e01-04-town-preparation-v01.md",
+        "dm/episode-01/stills/references/JOB-04-r01.webp"
       ],
       "brief": "既存画の机・地図・職員・測量器具を形状と生活感の参照として新規制作。紙地図の正本を置き換えず、読める偽地図や文字を手掛かりにしない。019と同じ建築・器具。",
       "approval": "pending",
@@ -119,27 +170,37 @@
       "title": "伽藍の塔 導入景",
       "priority": "P1",
       "mode": "new",
-      "status": "planned",
+      "status": "in-review",
       "task": "E01-08A-A02",
       "trigger": "塔に立ち寄った場合",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "assets/ruosuen-walk-tower-20261117.webp",
         "world/05_ルオスエンの主要組織.md",
         "world/02_マナ・魔石・迷宮と社会.md",
         "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md",
-        "notes/maps/ruosuen-regional-map-20261122-v1.webp"
+        "notes/maps/ruosuen-regional-map-20261122-v1.webp",
+        "dm/episode-01/stills/references/JOB-03-r01.webp",
+        "dm/episode-01/stills/references/JOB-04-r01.webp"
       ],
       "brief": "既存画の巨大な下方へ延びる研究施設、橋・棚・骨格標本などを空間参照とし、新規制作。眺望位置と現行設定を照合。022と建築キットを共有。 地上の摩天楼（東岸・上へ）と伽藍の塔（地下・下へ）を混同しない。",
       "approval": "pending",
-      "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "original": "E01-ST-021-r01.png",
+      "projection": "projection/E01-ST-021-r01.webp",
+      "sha256": "fbb205fc6345321955e1a1fe63538127f3d4e6075119bad13428f06155e3772f",
+      "revision": 1,
       "location_id": "LOC-04",
       "prop_ids": [
         "PR-02",
         "PR-08"
-      ]
+      ],
+      "original_sha256": "383f73b79e628fb071d7feb0fbf70746cb42f4fb3941b55e78f570c08fd90956",
+      "original_bytes": 2666888,
+      "original_storage": "local archive outside repository",
+      "projection_bytes": 295542,
+      "projection_reduction_pct": 88.92,
+      "sha256_target": "projection WebP",
+      "review": "reviews/E01-ST-021-review.md"
     },
     {
       "id": "E01-ST-022",
@@ -151,8 +212,10 @@
       "task": "E01-08A-A02",
       "trigger": "閲覧契約・調査時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/e01-04-town-preparation-v01.md",
-        "assets/ruosuen-walk-tower-20261117.webp"
+        "assets/ruosuen-walk-tower-20261117.webp",
+        "dm/episode-01/stills/references/JOB-04-r01.webp"
       ],
       "brief": "書棚・標本棚・研究机、暖灯と地下の冷光。職業的な研究の場。空雪花の閉蕾・月光の答え・鯨を先に見せない。標本は具体的な情報開示に従う。",
       "approval": "pending",
@@ -176,13 +239,20 @@
       "task": "E01-08A-A02",
       "trigger": "買物希望時のみ",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "assets/ruosuen-street-market-gouache.webp",
         "dm/episode-01/e01-04-town-preparation-v01.md",
         "world/02_マナ・魔石・迷宮と社会.md",
         "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md",
         "notes/maps/ruosuen-regional-map-20261122-v1.webp",
         "world/underground/terminal-geography.md",
-        "dm/episode-01/terminal-art-handoff.md"
+        "dm/episode-01/terminal-art-handoff.md",
+        "dm/episode-01/stills/references/LOC-01-r04.webp",
+        "dm/episode-01/stills/references/COST-01-r01.webp",
+        "dm/episode-01/stills/references/COST-03-r01.webp",
+        "dm/episode-01/stills/references/COST-04-r01.webp",
+        "dm/episode-01/stills/references/JOB-02-r01.webp",
+        "dm/episode-01/stills/references/JOB-07-r01.webp"
       ],
       "brief": "既存市場画の店・荷車・生活物資を参照し年末の荷造り・店じまいの新規画を制作。月視薬完成品の存在を示さない。未承認の祭礼・降雪を描かない。 西岸旧市街・河港と東岸工房街の位置関係を参照し、地上に海や飛行魔導船を描かない。市場の厳密な場所は未決。 冬の日中。屋外の街灯は消灯し、必要な室内・日陰の作業灯のみ。厚手の外套、帰郷客、荷造り・店じまい、冬の淡い日差し。積雪・祭礼は未承認。",
       "approval": "pending",
@@ -205,30 +275,42 @@
       "title": "HOME 地下への降下",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "in-review",
       "task": "E01-08A-A03",
       "trigger": "実際に昇降機に乗った時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "world/02_マナ・魔石・迷宮と社会.md",
         "world/underground/README.md",
         "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md",
         "notes/maps/ruosuen-regional-map-20261122-v1.webp",
         "world/underground/terminal-geography.md",
-        "dm/episode-01/terminal-art-handoff.md"
+        "dm/episode-01/terminal-art-handoff.md",
+        "dm/episode-01/stills/references/UG-P01-r02.webp",
+        "dm/episode-01/stills/references/UG-P01b-r01.webp",
+        "dm/episode-01/stills/references/JOB-01-r01.webp",
+        "dm/episode-01/stills/references/JOB-08-r01.webp"
       ],
       "brief": "VIEW-02前半：HOME下降中。手前に手すり・人・荷、近い不規則な岩壁と視界の限られた昇降路を歩行者の目線で描く。明かりや足場の一端は視野に入ってよい。巨大空洞と船の往来の初開示は023に留保する。駆動詳細は未決。",
       "approval": "pending",
-      "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "original": "E01-ST-003-r01.png",
+      "projection": "projection/E01-ST-003-r01.webp",
+      "sha256": "55f09bcfc0349c986b596591019e533ce78bb9a53a63d8dc6280755d427fefa3",
+      "revision": 1,
       "location_id": "LOC-05",
       "prop_ids": [
         "PR-02",
         "PR-09",
         "PR-10",
         "PR-11"
-      ]
+      ],
+      "original_sha256": "872b7416866ae6cfd44bf121a7a30f3591a67bce8e84b218c604dceebc752282",
+      "original_bytes": 2740441,
+      "original_storage": "local archive outside repository",
+      "projection_bytes": 310110,
+      "projection_reduction_pct": 88.68,
+      "sha256_target": "projection WebP",
+      "review": "reviews/E01-ST-003-review.md"
     },
     {
       "id": "E01-ST-023",
@@ -236,10 +318,11 @@
       "title": "ファーストライト大空洞",
       "priority": "P0",
       "mode": "new",
-      "status": "candidate",
+      "status": "in-review",
       "task": "E01-08A-A03",
       "trigger": "HOME下降終盤〜広場到着で大空洞を視認した時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "assets/ruosuen-walk-labyrinth-panorama-20261117.webp",
         "world/underground/README.md",
         "DESIGN.md",
@@ -248,21 +331,39 @@
         "notes/maps/ruosuen-regional-map-20261122-v1.webp",
         "world/underground/terminal-geography.md",
         "dm/episode-01/terminal-art-handoff.md",
-        "dm/episode-01/stills/references/E01-ST-023-draft.webp"
+        "dm/episode-01/stills/references/E01-ST-023-draft.webp",
+        "dm/episode-01/stills/references/UG-01-r01.webp",
+        "dm/episode-01/stills/references/UG-P02-r02.webp",
+        "dm/episode-01/stills/references/UG-PORT-04-r01.webp",
+        "dm/episode-01/stills/references/UG-TERMINAL-01-r01.webp",
+        "dm/episode-01/stills/references/UG-P04-A-base-r02.webp",
+        "dm/episode-01/stills/references/UG-P04-A-r01.webp",
+        "dm/episode-01/stills/references/UG-P04-B01-r05.webp",
+        "dm/episode-01/stills/references/UG-P04-B02-r01.webp",
+        "dm/episode-01/stills/references/UG-P04-C01-r01.webp",
+        "dm/episode-01/stills/references/UG-P04-C02-r01.webp",
+        "dm/episode-01/stills/references/UG-P04-C03-r01.webp"
       ],
       "brief": "VIEW-02/03間：下降終盤または広場到着直前の全景。局所空洞最大幅約500m・南北約900m、TREEと部分結合の広場、下層PORT桟橋・係留船・開放空域を視野内で描く。上方の浮羽、自然光と人工灯。AREA1全体を局所空洞と同一視しない。地上船・湖の光柱なし。",
       "approval": "pending",
-      "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "original": "E01-ST-023-r01.png",
+      "projection": "projection/E01-ST-023-r01.webp",
+      "sha256": "410757c974d3c2abab137575f1b36a5daefd163ed96a7202346fa70f9422a9de",
+      "revision": 1,
       "location_id": "LOC-05",
       "prop_ids": [
         "PR-02",
         "PR-09",
         "PR-10",
         "PR-11"
-      ]
+      ],
+      "original_sha256": "f86663b7fdf06233d682f918902c5915c88b2871c88cc458b84941a138a7ca4c",
+      "original_bytes": 2655375,
+      "original_storage": "local archive outside repository",
+      "projection_bytes": 264838,
+      "projection_reduction_pct": 90.03,
+      "sha256_target": "projection WebP",
+      "review": "reviews/E01-ST-023-review.md"
     },
     {
       "id": "E01-ST-024",
@@ -270,17 +371,24 @@
       "title": "ターミナル 活動圏",
       "priority": "P1",
       "mode": "new",
-      "status": "candidate",
+      "status": "planned",
       "task": "E01-08A-A03",
       "trigger": "広場層に降車して中央広場を視認した時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "world/02_マナ・魔石・迷宮と社会.md",
         "assets/ruosuen-walk-labyrinth-panorama-20261117.webp",
         "world/underground/terminal-geography.md",
         "dm/episode-01/terminal-art-handoff.md",
-        "dm/episode-01/stills/references/E01-ST-024-draft.webp"
+        "dm/episode-01/stills/references/E01-ST-024-draft.webp",
+        "dm/episode-01/stills/references/UG-P02-r02.webp",
+        "dm/episode-01/stills/references/UG-PORT-04-r01.webp",
+        "dm/episode-01/stills/references/UG-TERMINAL-01-r01.webp",
+        "dm/episode-01/stills/references/JOB-01-r01.webp",
+        "dm/episode-01/stills/references/JOB-08-r01.webp",
+        "dm/episode-01/stills/references/JOB-09-r01.webp"
       ],
-      "brief": "VIEW-03：広場層-150mの歩行者目線。中央最大結合部とROUTE ZERO記念碑。待ち合わせ、乗換、積荷整理、帰郷客・船員。岩壁側の補給店・食堂・酒場、開放側の通路。現代駅・観光市場・一般住宅にしない。刻字が見える場合だけ正確にROUTE ZERO（物理的刻字のみ）。PORTは遠景のみ、立寄り不要。",
+      "brief": "VIEW-03：広場層-150mの歩行者目線。中央最大結合部とROUTE ZERO記念碑。待ち合わせ、乗換、積荷整理、帰郷客・船員。岩壁側の補給店・食堂・酒場、開放側の通路。現代駅・観光市場・一般住宅にしない。刻字が見える場合だけ正確にROUTE ZERO（物理的刻字のみ）。PORTは遠景のみ、立寄り不要。\n【2026-12-01改訂】E01-ST-024-draft.webpは構図・配置リファレンス専用に降格。右下水面・帆船、左奥金属ロッカー、奥の浮羽翼数を除外し、FF9風単一ラインで再生成する。",
       "approval": "pending",
       "original": null,
       "projection": null,
@@ -300,30 +408,41 @@
       "title": "GATE 探索の出入口",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "in-review",
       "task": "E01-08A-A03",
       "trigger": "GATE層から別の下行昇降機でNODE:GATEに到着した時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "world/underground/README.md",
         "world/02_マナ・魔石・迷宮と社会.md",
         "dm/episode-01/e01-04-town-preparation-v01.md",
         "world/underground/terminal-geography.md",
         "dm/episode-01/terminal-art-handoff.md",
-        "dm/episode-01/stills/references/A03-GATE-01-r01.webp"
+        "dm/episode-01/stills/references/A03-GATE-01-r01.webp",
+        "dm/episode-01/stills/references/UG-TERMINAL-01-r01.webp",
+        "dm/episode-01/stills/references/JOB-06-r01.webp",
+        "dm/episode-01/stills/references/JOB-08-r01.webp"
       ],
       "brief": "VIEW-05：GATE層-265mの待機場から別の下行昇降機で80m下のNODE:GATE -345mへ。画の主視点は下側NODE:GATE、R3/R7共通端点と徒歩の閾。上側待機場は見える範囲のみ。巨大封印扉、新通行資格、番号文字なし。 青白いランタンの局所光と淡い青緑の光苔を併用し、上方からの光は弱い反射光に抑える。R3/R7の歩行面はどちらも明瞭にし、R7側の鉱山軌道（FACILITY:10）は奥の岩壁寄りで歩行面と分離する。",
       "approval": "pending",
-      "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "original": "E01-ST-004-r01.png",
+      "projection": "projection/E01-ST-004-r01.webp",
+      "sha256": "399ae53ce11fc23e8940cd6da6112845c92dc7377ffaab11ca3566473667427c",
+      "revision": 1,
       "location_id": "LOC-05",
       "prop_ids": [
         "PR-02",
         "PR-09",
         "PR-10",
         "PR-11"
-      ]
+      ],
+      "original_sha256": "c6bd44c3b079490e5e35e34c8f8995ee28c1262062dcef2ca17a0d75f38036c1",
+      "original_bytes": 2597103,
+      "original_storage": "local archive outside repository",
+      "projection_bytes": 241350,
+      "projection_reduction_pct": 90.71,
+      "sha256_target": "projection WebP",
+      "review": "reviews/E01-ST-004-review.md"
     },
     {
       "id": "E01-ST-005",
@@ -331,27 +450,36 @@
       "title": "アルデン大街道 R3",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "in-review",
       "task": "E01-08A-A04",
       "trigger": "R3を歩き始めた時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/road-encounters.md",
         "world/05_ルオスエンの主要組織.md",
         "world/underground/atlas.json",
-        "dm/episode-01/stills/references/A04-R3-r01.webp"
+        "dm/episode-01/stills/references/A04-R3-r01.webp",
+        "dm/episode-01/stills/references/JOB-06-r01.webp"
       ],
       "brief": "広い歩行路、灯守が整えた路肩の光苔・光草、分岐や橋の補助灯、遠くの往来。地面から見た自然と施工の対比。NODE:GATEからN103までのR3・S2逆方向に軌道は描かない。 GATE寄りの採用見本では、締め固めた路面に部分的な敷石補修、石の際に茶褐色の低い苔と短い枯れ草を置く。湿った継ぎ目の少量の光苔はほのかに光り、青白い補助灯は必要箇所の足元だけを照らす。灯色は街道全域に一律適用しない。",
       "approval": "pending",
-      "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "original": "E01-ST-005-r01.png",
+      "projection": "projection/E01-ST-005-r01.webp",
+      "sha256": "83483978c867130246197419c6aa8fa11bc1dd990ab25469a20610c02b99d250",
+      "revision": 1,
       "location_id": "LOC-06",
       "prop_ids": [
         "PR-02",
         "PR-10",
         "PR-12"
-      ]
+      ],
+      "original_sha256": "67bb43b4e08ebcc5898730c3dad271d0fba66f0f755e485184c01a51f9699ccc",
+      "original_bytes": 2820976,
+      "original_storage": "local archive outside repository",
+      "projection_bytes": 285592,
+      "projection_reduction_pct": 89.88,
+      "sha256_target": "projection WebP",
+      "review": "reviews/E01-ST-005-review.md"
     },
     {
       "id": "E01-ST-006",
@@ -359,25 +487,35 @@
       "title": "R65 前半 人通りの減少",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "in-review",
       "task": "E01-08A-A04",
       "trigger": "R65 S11に進んだ時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/road-encounters.md",
-        "world/underground/atlas.json"
+        "world/underground/atlas.json",
+        "dm/episode-01/stills/references/A04-R3-r01.webp",
+        "dm/episode-01/stills/references/JOB-06-r01.webp"
       ],
       "brief": "整備された路面を維持しつつ人影・灯具を減らす。自然岩壁が近づく。R3と同じ道路素材・灯火の形。無人未踏路にしない。",
       "approval": "pending",
-      "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "original": "E01-ST-006-r01.png",
+      "projection": "projection/E01-ST-006-r01.webp",
+      "sha256": "c626ea5adda0026c760831fdaf66d45f1cc575cd8dc2d58fbbf6dc94df8b24de",
+      "revision": 1,
       "location_id": "LOC-06",
       "prop_ids": [
         "PR-02",
         "PR-10",
         "PR-12"
-      ]
+      ],
+      "original_sha256": "bf3cf315cf91ac635e5859a48d0d5ebfe783dcf898bf4556e99ce944abe2b31f",
+      "original_bytes": 2487513,
+      "original_storage": "local archive outside repository",
+      "projection_bytes": 216614,
+      "projection_reduction_pct": 91.29,
+      "sha256_target": "projection WebP",
+      "review": "reviews/E01-ST-006-review.md"
     },
     {
       "id": "E01-ST-025",
@@ -389,8 +527,11 @@
       "task": "E01-08A-A04",
       "trigger": "R65 S12を進んだ時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/road-encounters.md",
-        "world/underground/atlas.json"
+        "world/underground/atlas.json",
+        "dm/episode-01/stills/references/A04-R3-r01.webp",
+        "dm/episode-01/stills/references/JOB-06-r01.webp"
       ],
       "brief": "整備は続くが下りと岩壁が強まり人影は少ない。遠景の人工灯は点在。S34への分岐を絵だけで正解に誘導しない。地形の詳細は台帳以上に固定しない。",
       "approval": "pending",
@@ -415,6 +556,7 @@
       "task": "E01-08A-A05",
       "trigger": "S34候補の先で実際に開口を確認",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/cave-dungeon-v01.md",
         "dm/episode-01/road-encounters.md"
       ],
@@ -435,22 +577,30 @@
       "title": "洞窟内の狭い接近通路",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "in-review",
       "task": "E01-08A-A05",
       "trigger": "Bで痕跡を認識できる時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/cave-dungeon-v01.md"
       ],
       "brief": "低い目線の狭い通路、天井3〜4m、毛や骨は認識条件に従い控えめに。狼本体は描かない。携行光は実際のPCの光源条件に従い、暗部を完全黒にしない。",
       "approval": "pending",
-      "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "original": "E01-ST-008-r01.png",
+      "projection": "projection/E01-ST-008-r01.webp",
+      "sha256": "e4625627fd8d2fa924435313fe6e16564f082aefb369986ce17090b414ce9d22",
+      "revision": 1,
       "location_id": "LOC-07",
       "prop_ids": [
         "PR-13"
-      ]
+      ],
+      "original_sha256": "04236ba092bea053292635095a2a68a680a18f60b8a5908382e2860759b42c31",
+      "original_bytes": 2393589,
+      "original_storage": "local archive outside repository",
+      "projection_bytes": 204778,
+      "projection_reduction_pct": 91.44,
+      "sha256_target": "projection WebP",
+      "review": "reviews/E01-ST-008-review.md"
     },
     {
       "id": "E01-ST-009",
@@ -462,6 +612,7 @@
       "task": "E01-08A-A05",
       "trigger": "C広間を視認／戦闘に入った時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/cave-dungeon-v01.md",
         "dm/episode-01/cave-battle-player-v02.svg"
       ],
@@ -486,6 +637,7 @@
       "task": "E01-08A-A06",
       "trigger": "湖岸に出て視認できた時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/lake-exploration-v01.md",
         "dm/episode-01/ending/current/README.md",
         "dm/episode-01/ending/flower.md",
@@ -513,6 +665,7 @@
       "task": "E01-08A-A06",
       "trigger": "Aを探索し開花株を発見",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/lake-exploration-v01.md",
         "dm/episode-01/ending/flower.md",
         "dm/episode-01/ending/production/flower/v09/README.md"
@@ -539,6 +692,7 @@
       "task": "E01-08A-A06",
       "trigger": "Bを観察し閉蕾が見える時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/lake-exploration-v01.md",
         "dm/episode-01/ending/flower.md",
         "dm/episode-01/ending/production/flower/v09/README.md"
@@ -565,6 +719,7 @@
       "task": "E01-08A-A06",
       "trigger": "開花時刻後にBを再視認した時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/lake-exploration-v01.md",
         "dm/episode-01/ending/flower.md",
         "dm/episode-01/ending/production/flower/v09/README.md"
@@ -591,6 +746,7 @@
       "task": "E01-08A-A06",
       "trigger": "Cで実際に照射前を観察",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/lake-exploration-v01.md",
         "dm/episode-01/ending/flower.md",
         "dm/episode-01/ending/production/flower/v09/README.md"
@@ -617,6 +773,7 @@
       "task": "E01-08A-A06",
       "trigger": "C照射後、開花を視認した時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/lake-exploration-v01.md",
         "dm/episode-01/ending/flower.md",
         "dm/episode-01/ending/production/flower/v09/README.md"
@@ -643,6 +800,7 @@
       "task": "E01-08A-A06",
       "trigger": "今日の鯨の退場を実際に経験し、余韻を描写する時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/return-journey-v01.md",
         "dm/episode-01/e01-06-whale-rulings-v01.md",
         "dm/episode-01/ending/current/README.md",
@@ -671,6 +829,7 @@
       "task": "E01-08A-A01",
       "trigger": "地上に戻った時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "assets/ruosuen-street-night-oil.webp",
         "assets/reuna-turn-10.webp",
         "dm/episode-01/return-journey-v01.md",
@@ -678,7 +837,10 @@
         "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md",
         "notes/maps/ruosuen-regional-map-20261122-v1.webp",
         "world/underground/terminal-geography.md",
-        "dm/episode-01/terminal-art-handoff.md"
+        "dm/episode-01/terminal-art-handoff.md",
+        "dm/episode-01/stills/references/LOC-01-r04.webp",
+        "dm/episode-01/stills/references/JOB-03-r01.webp",
+        "dm/episode-01/stills/references/JOB-07-r01.webp"
       ],
       "brief": "既存の同一視点の昼夜対を都市形状の参考にして新規制作。001と建築配置を揃える。帰還時刻が未確定なら時間帯を断定せず、必要に応じ同母版の光差分を別途作者承認。時刻が合わない場合は002へ直行して省略。 001/016の基準構図は西岸の旧市街側から東岸へ斜めに望む案を優先。石造アーチ橋は両岸に接続し、遠景には東岸の摩天楼を識別可能なシルエットで置く案。塔の正確な高さ・様式・位置は未決。滝と河港は同じ地理に属するが実際の視野に入る場合のみ。広域図を一枚の風景に詰め込まない。 海を市街の直下に描かない。川の全量を断裂へ落とさない。地上の日常的な魔導船飛行、地上河港と地下PORTの同高度化、伽藍の塔を地上の高塔とする描写を禁止。地図の正確な縮尺・橋数・街区境界・塔の詳細・地下水系を確定しない。 地表の裂け目幅約150m、東西各一基のHOME（地上乗降場）を基本配置。滝は主要街区北側寄り、昇降路・船の航行空間から離す。正確な座標・外形・機構は未決。 冬の帰還。実際の時間で点灯を調整、001とHOME外形・位置を維持。",
       "approval": "pending",
@@ -701,26 +863,36 @@
       "title": "ラウルの製本工房兼自宅",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "in-review",
       "task": "E01-08A-A07",
       "trigger": "訪問して入室した時",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/epilogue-v01.md",
-        "assets/ruosuen-walk-mole-inn-20261117.webp"
+        "assets/ruosuen-walk-mole-inn-20261117.webp",
+        "dm/episode-01/stills/references/JOB-03-r01.webp",
+        "dm/episode-01/stills/references/RACE-07-r01.webp"
       ],
       "brief": "こぢんまりした暖かな工房。製本プレス・紙・糸・本、古い背嚢と手紙、机に三通の封筒。魔石工房の流用禁止。ラウルは別の人物演技で、背景に固定しない。",
       "approval": "pending",
-      "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "original": "E01-ST-017-r01.png",
+      "projection": "projection/E01-ST-017-r01.webp",
+      "sha256": "71597153f4254a17f4a914f235b4621c0ddff32a2bee8ce9a8296a10fc95ba79",
+      "revision": 1,
       "location_id": "LOC-09",
       "prop_ids": [
         "PR-02",
         "PR-15",
         "PR-16",
         "PR-17"
-      ]
+      ],
+      "original_sha256": "2056b3bf3a092006f185b650d30d86b081436f22dd8f3f636b3c9c0bc7424c62",
+      "original_bytes": 2679540,
+      "original_storage": "local archive outside repository",
+      "projection_bytes": 295808,
+      "projection_reduction_pct": 88.96,
+      "sha256_target": "projection WebP",
+      "review": "reviews/E01-ST-017-review.md"
     },
     {
       "id": "E01-ST-018",
@@ -732,6 +904,7 @@
       "task": "E01-08A-A07",
       "trigger": "実際に便りを準備する場面だけ",
       "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
         "dm/episode-01/epilogue-v01.md"
       ],
       "brief": "017と同じ机・三通の封筒・道具の位置。花は受け取った事実と量に合う場合のみ、基本は花なしの机。実物カード配布を優先し不要なら017を保持。",
