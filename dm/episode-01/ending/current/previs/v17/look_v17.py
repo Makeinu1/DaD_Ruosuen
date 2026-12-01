@@ -54,13 +54,14 @@ MOMENTS = {
                 near_col=9, mist=1.0,
                 look=dict(beam_haze_r=(4.0, 7.5), beam_haze=0.012, vol_density=0.00005, air_streak=0.2, bounce=0.0,
                           shaft_r=7.5, whale_reach=14.0, near_k=0.0, near_fill=0.0)),
-    'C10': dict(cut='C10', u=1.6, fstop=0.0, halo=0.12, halo_col=(1.0, 0.93, 0.84), lamp_k=0.3,
+    'C10': dict(cut='C10', u=2.8, fstop=0.0, halo=0.12, halo_col=(1.0, 0.93, 0.84), lamp_k=0.3,
                 # director, C10 v1 -> v2: against the moon the whale is backlit - no light on its belly (the rock's
                 # stand-in excluded, the core's outside lamp off), the body dark, the moon only at its edges and through
                 # the thin fins; the core warm white from inside, no pink rim on the body, the dots faint; it goes away
                 # from the lens towards the moon, leaning across the disc so the long body, fins and flukes read
-                tilt=(60.0, 0.0, 60.0),
-                look=dict(beam_haze=0.0, vol_density=0.00004, bounce=0.0, core_light=0.0, rim_emit=0.0, dot_k=0.08)),
+                tilt=(55.0, 90.0, 125.0),          # up-left over the disc, its back to us, rolled on its side
+                look=dict(beam_haze=0.0, vol_density=0.00004, bounce=0.0, core_light=0.0, rim_emit=0.0, dot_k=0.08,
+                          core_emit=3.5)),
 }
 LOOK = dict(rv.LOOK)
 LOOK.update(WHALE_LOOK)
