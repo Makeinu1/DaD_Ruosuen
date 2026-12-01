@@ -159,11 +159,17 @@ def state(cut, u):
     if cut == 'C1':                       # the shape glides under the road, right -> left (~4.7 m/s)
         W['p'] = (-36.0 - 4.7 * u, -45.0, -2.4)
 
-    elif cut == 'C2':                     # the spout, the back's arc, then the flukes go up and it dives (4 s)
-        k = u / 4.0; p0 = np.asarray(P['C2']['whale']['p'], float)
-        W['p'] = tuple(p0 + hd(45) * (-3.0 + 5.0 * k) + np.array([0, 0, 0.2 - 7.0 * sm(k) ** 1.6]))
-        # it turns away from us as it goes down, so the flukes come up broad to the lens, not edge-on
-        W['f'] = hd(45 - 85 * sm((k - 0.35) / 0.65), 8 - 70 * sm(k) ** 1.3)
+    elif cut == 'C2':                     # the spout, the back's arc; it dives turning its head to us (4 s)
+        # v5c (author, C2->C3 read as the camera jumping): it keeps right -> left through the spout, then goes under
+        # turning its head toward the shore (the flukes go down side-on, never their underside to us); in the last
+        # ~1.3 s its dark back comes at us just under the surface, pushing the water up, growing - C3 takes that head
+        p0 = np.asarray(P['C2']['whale']['p'], float); c2 = np.asarray(s['cam'], float)
+        tc = c2 - p0; tc[2] = 0.0; tc = unit(tc); g = hd(45); z = np.array([0.0, 0.0, 1.0])
+        K2 = [(0.0, p0 + g * -3.0 + z * 0.2), (1.6, p0 + g * -0.6 + z * 0.15), (2.5, p0 + g * 1.4 - z * 0.9),
+              (3.0, p0 + g * 1.8 + tc * 1.5 - z * 1.3), (4.0, p0 + g * 1.8 + tc * 8.5 - z * 1.3)]
+        p = np.asarray(keys(K2, u), float); v = np.asarray(keys(K2, u + 0.1), float) - np.asarray(keys(K2, u - 0.1), float)
+        vh = v.copy(); vh[2] = 0.0
+        W['p'] = tuple(p); W['f'] = tuple(unit(unit(vh) + np.array([0.0, 0.0, 1.0]) * float(np.clip(v[2] / 0.2, -0.5, 0.2))))
         s['spout_k'] = float(np.clip(1.0 - (u - 1.0) / 1.6, 0.0, 1.0))
         s['spout_p'] = tuple(p0 + hd(45) * -3.0 + np.array([0, 0, 0.2]))
         if s['spout_k'] <= 0.02:
@@ -171,12 +177,14 @@ def state(cut, u):
 
     elif cut == 'C3':                     # one handheld take: it comes, passes over, the look back, it goes left
         u = u + 2.0                       # (v2: starts once it is a quarter of the frame wide)
-        K = [(0, (-62.5, -40.0, 2.6)), (3.0, (-61.5, -63.0, 4.6)), (5.0, (-57.5, -84.0, 12.5)), (7.0, (-51.0, -101.0, 15.0)),
-             (10.0, (-37.0, -121.0, 15.5))]
+        # v5c: it opens on C2's last image - the dark head coming at us low on the water, ~18 m off - then it rises
+        # out of the lake and over us
+        K = [(0, (-62.5, -50.0, -1.2)), (2.0, (-62.0, -64.0, -0.9)), (3.2, (-60.5, -73.0, 5.5)), (5.0, (-57.5, -84.0, 12.5)),
+             (7.0, (-51.0, -101.0, 15.0)), (10.0, (-37.0, -121.0, 15.5))]
         p = keys(K, u); d = unit(keys(K, u + 0.05) - keys(K, u - 0.05))
         W['p'] = tuple(p); W['f'] = d; W['bank'] = -25.0 * sm((u - 6.0) / 2.0)
         Y = [(0, 92.0), (2.5, 92.0), (4.0, 93.0), (5.0, 95.0), (6.5, 20.0), (8.0, -52.0), (10.0, -50.0)]
-        Pp = [(0, 5.0), (2.5, 8.0), (4.0, 35.0), (5.0, 72.0), (6.5, 55.0), (8.0, 18.0), (10.0, 14.0)]
+        Pp = [(0, -2.0), (2.4, -2.0), (4.0, 35.0), (5.0, 72.0), (6.5, 55.0), (8.0, 18.0), (10.0, 14.0)]
         hy, hp = hand(u, 0.35 if u < 4 else 0.6)
         s['f'] = hd(float(keys(Y, u)) + hy, float(keys(Pp, u)) + hp)
         s['drop'] = False          # (the drop on the lens is a post effect: as a disc it read as a ball)

@@ -39,13 +39,14 @@ def st(cut, u, dt=1.0 / 24):
     F = unit(v) if sp > 1e-6 else unit(W['f'])
     out.update(P=P, v=v, uv=a, on=a is not None and -0.1 <= a[0] <= 1.1 and -0.1 <= a[1] <= 1.1, dist=dist,
                sx=None if (a is None or b is None) else (b[0] - a[0]) / dt, sp=sp,
+               appr=float(-(v @ los) / sp) if sp > 1e-6 else 0.0,
                side=float(np.sign(np.cross(F, c - P)[2])), neutral=lat < 0.35 * sp or abs(f[2]) > 0.87,
                size=math.degrees(2 * math.atan(11.5 / dist)) / (2 * math.degrees(math.atan(18.0 / lens))))
     return out
 
 
 def main(argv):
-    cuts = argv[argv.index('--cuts') + 1].split(',') if '--cuts' in argv else ['C5', 'C6', 'C7', 'C8a', 'C8b', 'C9']
+    cuts = argv[argv.index('--cuts') + 1].split(',') if '--cuts' in argv else ['C2', 'C3', 'C5', 'C6', 'C7', 'C8a', 'C8b', 'C9']
     for c in cuts:
         s0, s1 = av.CUTS[c]; us = np.arange(0, s1 - s0, 0.25); S = [st(c, u) for u in us]
         on = [x for x in S if x['on']]
@@ -83,6 +84,13 @@ def main(argv):
                 OUT.append(('WARN', wh, f'{k} jumps {r:.1f}x ({x[k]:.2f} -> {y[k]:.2f})'))
         print(f'{wh}: size {x["size"]:.2f} -> {y["size"]:.2f}, screen x-speed {x["sx"]} -> {y["sx"]}, side '
               f'{x["side"]:+.0f}/{y["side"]:+.0f} neutral {x["neutral"]}/{y["neutral"]}', flush=True)
+    # C2 -> C3 (author, v5c): it is coming at us on both sides of the cut (C2 hands over 'something coming this way')
+    if 'C2' in cuts and 'C3' in cuts:
+        x = st('C2', av.CUTS['C2'][1] - av.CUTS['C2'][0] - 1.0 / 24); y = st('C3', 0.0)
+        print(f"C2->C3: coming at the lens {x.get('appr', 0):+.2f} -> {y.get('appr', 0):+.2f}, uv {x.get('uv')} -> {y.get('uv')}",
+              flush=True)
+        if not (x.get('appr', 0) > 0.5 and y.get('appr', 0) > 0.5):
+            OUT.append(('FAIL', 'C2->C3', 'the whale is not coming at the lens on both sides of the cut'))
     # C8a -> C8b (director, v5): a clear pull back (the whale ~0.6 of C8a's end, a same-size cut reads as a jump),
     # and the stroke's whole ring wave inside C8b's frame
     if 'C8a' in cuts and 'C8b' in cuts:
