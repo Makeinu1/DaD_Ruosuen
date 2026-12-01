@@ -69,7 +69,9 @@ CUT_LOOK = {          # per cut (every cut has an entry, even an empty one - che
                       # smears over the frame; exp_ramp (path t0, t1, stops): gate D, once the whale's light has gone the
                       # bare flower sank to black - the eye opens to it as the shot holds
     'S8': dict(fstop=2.8), 'S9': dict(fstop=2.8),
-    'S10': dict(fstop=2.0),   # gate D: at f/4 the far snow up the tunnel was pin-sharp points on black - stars
+    'S10': dict(fstop=2.0, petal_floor_px=3.5),   # gate D: at f/4 the far snow up the tunnel was pin-sharp points on
+                      # black - stars; d2s: at f/2 the far plumes still were (a sub-pixel petal drawn at 1.6 px is a
+                      # point): drawn wider and fainter, the same light spreads into the haze far snow is
     'S11': dict(fstop=2.8),
     'S12': dict(fstop=2.8),  # the whale far up the beam, the moon at infinity: both inside the 85 mm's depth
     'S13': dict(fstop=2.8, focus=7.0),       # the near snow soft, so it reads as snow and not as stars
@@ -148,6 +150,42 @@ class Petals:
         from petals_v16 import PetalSim
         import petal_mesh_v16 as pm
         self.pm = pm; self.sim = PetalSim(); self.ob = None; self.rings = None; self.lk = lk; self.res = 1280
+        self.cache = None; self.loaded = False
+
+    # checkpoints: the simulation runs from t 80 in every process (S10 waited ~30 min for it); its state every 10 s
+    # of path time is kept under the renders' _petal_cache/<hash of the code it depends on>/ and a later process
+    # starts from the nearest one. Any change to that code is a new hash - a stale state cannot be picked up.
+    def set_cache(self, root):
+        import hashlib
+        fs = [HERE / f for f in ('petals_v16.py', 'colony_v16.py', 'v16_route.py', 'world_v16.py')] + \
+             [HERE.parent / 'v15-script' / 'v15_route.py', HERE.parent / 'v14-director-rebuild' / 'v14_world.py']
+        key = hashlib.sha1(b''.join(f.read_bytes() for f in fs if f.exists())).hexdigest()[:12]
+        self.cache = Path(root) / '_petal_cache' / key; self.cache.mkdir(parents=True, exist_ok=True)
+
+    def _advance(self, t):
+        import pickle, os
+        if self.cache is None:
+            self.sim.advance_to(t, log=True); return
+        if not self.loaded:
+            self.loaded = True
+            ck = sorted((float(f.stem), f) for f in self.cache.glob('*.pkl') if float(f.stem) <= t)
+            if ck and ck[-1][0] > self.sim.t:
+                with open(ck[-1][1], 'rb') as fh:
+                    self.sim = pickle.load(fh)
+                print(f'  petals: from checkpoint t={self.sim.t:.2f}', flush=True)
+        while self.sim.t < t - 1e-9:
+            nxt = min(t, (math.floor(self.sim.t / 10.0 + 1e-6) + 1) * 10.0)
+            self.sim.advance_to(nxt, log=True)
+            if nxt % 10.0 == 0 and not (self.cache / f'{nxt:.1f}.pkl').exists():
+                tmp = self.cache / f'{nxt:.1f}.{os.getpid()}.tmp'
+                try:
+                    with open(tmp, 'wb') as fh:
+                        pickle.dump(self.sim, fh, protocol=pickle.HIGHEST_PROTOCOL)
+                    os.replace(tmp, self.cache / f'{nxt:.1f}.pkl')
+                except Exception as ex:                 # a checkpoint is a saving, never a reason to stop
+                    print('  petals: no checkpoint -', ex, flush=True); self.cache = None; break
+        if self.sim.t < t - 1e-9:
+            self.sim.advance_to(t, log=True)
 
     def update(self, t, cam_p, cam_f, lens, g):
         if t is None or t < 80.0:
@@ -155,7 +193,7 @@ class Petals:
                 if o is not None:
                     o.hide_render = True
             return
-        self.sim.advance_to(t, log=True)
+        self._advance(t)
         S = self.sim; i = np.nonzero(S.alive)[0]
         D = S.pos[i] - cam_p; fz = D @ cam_f; r_ = unit(np.cross(cam_f, UP)); u_ = np.cross(r_, cam_f)
         keep = (fz > 0.05) & (fz < 400.0) & (np.abs(D @ r_) < fz * 18.0 / lens * 1.1 + 0.2) & (np.abs(D @ u_) < fz * 10.2 / lens * 1.1 + 0.2)
@@ -208,7 +246,7 @@ def main(argv):
             bpy.data.objects[nm].hide_render = True
     petals = None if a.no_petals else Petals(lk)
     if petals is not None:
-        petals.res = a.res
+        petals.res = a.res; petals.set_cache(a.out.parent)
     cd = bpy.data.cameras.new('Cam'); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36.0; cd.clip_start = 0.02; cd.clip_end = 5000
     cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
     flowers = None; hero = None; wake = None; wake_ob = None; drip_ob = None; spray = None
@@ -220,6 +258,8 @@ def main(argv):
         clk = dict(lk); clk.update(CUT_LOOK.get(name, {}))
         sc.view_settings.exposure = float(clk.get("exposure", wv.LOOK_W["exposure"] if hasattr(wv, "LOOK_W") else 0.35))   # a cut may open up (a night shot's stop)
         mb.set(float(clk.get('mblur', lk['mblur'])))
+        if petals is not None:
+            petals.lk = clk                         # a cut's petal look (S10: the far snow's pixel floor)
         gl = bpy.data.objects.get('LakeGlint')
         if gl is not None:
             gl.data.energy = wv.LOOK_W.get('lake_glint', 0.0) * float(clk.get('glint', 0.0)); gl.hide_render = gl.data.energy <= 0
