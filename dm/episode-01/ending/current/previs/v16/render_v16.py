@@ -73,7 +73,7 @@ CUT_LOOK = {          # per cut (every cut has an entry, even an empty one - che
                       # point): drawn wider and fainter, the same light spreads into the haze far snow is
     'S11': dict(fstop=2.8),
     'S12': dict(fstop=2.8),  # the whale far up the beam, the moon at infinity: both inside the 85 mm's depth
-    'S13': dict(fstop=2.8, focus=7.0),       # the near snow soft, so it reads as snow and not as stars
+    'S13': dict(fstop=2.8, focus=7.0, petal_floor_px=3.0),   # gate D2: the far snow over the lake sparkled like stars       # the near snow soft, so it reads as snow and not as stars
 }
 
 

@@ -24,7 +24,7 @@ OPEN_F = (1, 45)        # asset frames: the opening
 OPEN_DUR = 3.2          # s the opening takes in the film
 TB = 84.6               # path time the whale's light opens it (its wave reaches (44, -47) at ~84.2-84.8)
 REL0, HANG = vc.HERO_REL0, vc.HERO_HANG   # the first petal lets go, s it hangs before it climbs (and the others go)
-HERO_KEY = 40.0         # W: the whale's light at the flying petal (_petal_light)
+HERO_KEY = 110.0        # W: the whale's light at the flying petal (_petal_light); gate D2: at 40 W, seen from its far side the climbing petal was a dark dry leaf
 
 
 def _smooth(u):

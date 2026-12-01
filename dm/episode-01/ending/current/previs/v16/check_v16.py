@@ -111,6 +111,10 @@ def check_cuts():
             ts = np.linspace(ta, tb, 60); hs = [heading(t) for t in ts]
             turn = sum(abs(vc.wrap(math.radians(hs[i + 1][0] - hs[i][0]))) for i in range(len(hs) - 1))
             climb = max(h[1] for h in hs) - min(h[1] for h in hs)
+            # under the dark water (its centre 2.5 m down from the shot's end to the next shot's start) its attitude is
+            # on no screen: a dive between two shots of a submerged whale is not a jump (gate D2: S2 -> S3)
+            if max(float(vr.frame(t)[0][2]) for t in ts) < -2.5:
+                climb = 0.0
             # an unseen turn is elided motion only when it is the turn both shots show (the film turns left only,
             # the whale visibly turning left at the out and at the in) and the attitude does not change
             same_left = (heading(ta + 0.5)[0] - heading(ta - 0.5)[0]) % 360 < 180 and \

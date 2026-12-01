@@ -160,7 +160,7 @@ def cam_s1(t):
 _s2 = None
 
 
-@cut('S2', 6.0, 15.0, 23.0, 'beat 1: the back breaks the surface as it turns towards them')
+@cut('S2', 6.0, 12.5, 23.0, 'beat 1: the back breaks the surface as it turns towards them')
 def cam_s2(t):
     global _s2
     pos = np.array([-42.0, -31.0, 0.9])
@@ -173,7 +173,7 @@ def cam_s2(t):
 
 # S3 10-24 one handheld take from the adventurers (author: C2 + C3 one take): the water bulges, the head breaks it
 #          coming at them, rises, passes over, and the look-back - a head that turns after the whale, level first
-S3_T0 = 33.0
+S3_T0 = 34.5
 _s3 = None
 
 
@@ -185,7 +185,7 @@ def _s3f():
     return _s3
 
 
-@cut('S3', 15.0, 31.5, S3_T0, 'beat 2: a boss? it passes over')
+@cut('S3', 12.5, 27.5, S3_T0, 'beat 2: a boss? it passes over')
 def cam_s3(t):
     F = _s3f(); f = F.aim(t)
     y, p = yaw_pitch(f); hy, hp = hand(t, 0.35 if t < 44 else 0.55)
@@ -200,7 +200,7 @@ def cam_s3(t):
 _s4 = None
 
 
-@cut('S4', 31.5, 36.5, 51.0, 'beat 3: it heads for the light')
+@cut('S4', 27.5, 32.5, 51.0, 'beat 3: it heads for the light')
 def cam_s4(t):
     global _s4
     if _s4 is None:
@@ -214,7 +214,7 @@ def cam_s4(t):
 _s5 = None
 
 
-@cut('S5', 36.5, 48.5, 58.0, 'beat 3: moonlight touches it, it glows')
+@cut('S5', 32.5, 42.5, 58.0, 'beat 3: moonlight touches it, it glows')
 def cam_s5(t):
     global _s5
     # on the adventurers' shore, west of the beam: its edge stands as a curtain left of frame, the whale glides
@@ -228,7 +228,7 @@ def cam_s5(t):
 
 # S6 39-45 among the buds, the light comes: the glowing whale low over the field in the distance, its light
 #          crossing the ground toward the lens; the nearest buds catch it
-@cut('S6', 48.5, 60.5, 74.5, 'beat 4: its light reaches the flowers')
+@cut('S6', 42.5, 54.5, 74.5, 'beat 4: its light reaches the flowers')
 def cam_s6(t):
     # in the colony, low among the buds, facing the whale as it comes: it glides in overhead and out of the top of
     # the frame, and the waves of light it sends with each stroke run over the carpet towards us, opening it
@@ -271,7 +271,7 @@ def hero_petal(t):
             + _hero_dir() * (1.4 * s) + side * (0.05 * math.sin(1.3 * a) + 0.3 * s))
 
 
-@cut('S7', 60.5, 69.5, 85.0, 'beat 4: bud, bloom, one petal flies')
+@cut('S7', 54.5, 63.5, 85.0, 'beat 4: bud, bloom, one petal flies')
 def cam_s7(t):
     # low at the flower, the whale off to the right: it opens in the whale's light (lit from the side); one petal
     # lets go and hangs; as it climbs the camera swings round behind it, a little low and to one side, so it hangs
@@ -310,7 +310,7 @@ C8 = np.array([19.0, 42.0, 30.0])          # in the cave's air at the whale's he
 _s8 = None
 
 
-@cut('S8', 69.5, 82.5, 100.0, 'beat 5: the glowing whale and the dancing snow')
+@cut('S8', 63.5, 76.5, 100.0, 'beat 5: the glowing whale and the dancing snow')
 def cam_s8(t):
     global _s8
     if _s8 is None:
@@ -325,7 +325,7 @@ C9 = np.array([-38.0, -38.0, 1.2])
 _s9 = None
 
 
-@cut('S9', 82.5, 88.5, 131.0, 'beat 6: it turns for home')
+@cut('S9', 76.5, 82.5, 131.0, 'beat 6: it turns for home')
 def cam_s9(t):
     # locked off: it crosses the frame right to left as it comes round (gate D's rule: a whale held still in frame
     # with nothing fixed behind it hovers)
@@ -350,7 +350,7 @@ C10 = ground(-12.0, -42.0, 1.6)          # inside the loop, in the pool of moonl
 _s10 = None
 
 
-@cut('S10', 88.5, 98.5, 147.0, 'beat 6: over them, into the light')
+@cut('S10', 82.5, 92.5, 147.0, 'beat 6: over them, into the light')
 def cam_s10(t):
     global _s10
     if _s10 is None:
@@ -365,7 +365,7 @@ def cam_s10(t):
 C11 = ground(-18.0, -92.0, 1.6)
 
 
-@cut('S11', 98.5, 107.5, 157.5, 'beat 6: it turns up into the light')
+@cut('S11', 92.5, 101.5, 157.5, 'beat 6: it turns up into the light')
 def cam_s11(t):
     a = unit(whale_pt(t, 2.0) - C11); u = float(smooth((t - 159.0) / 6.0))
     return C11, unit((1 - u) * a + u * MOON_DIR), 35.0
@@ -378,7 +378,7 @@ def cam_s11(t):
 C12 = C11
 
 
-@cut('S12', 107.5, 121.5, 170.0, 'beat 6: it goes home to the moon')
+@cut('S12', 101.5, 115.5, 170.0, 'beat 6: it goes home to the moon')
 def cam_s12(t):
     return C12, MOON_DIR, 85.0
 
@@ -389,7 +389,7 @@ def cam_s12(t):
 S13_T0 = 209.0          # the snow's air died at 176-184 (petals_v16 lift_end): 25 s of falling, as gate D's S12 saw
 
 
-@cut('S13', 121.5, 130.5, S13_T0, 'release: the snow that stays')
+@cut('S13', 115.5, 124.5, S13_T0, 'release: the snow that stays')
 def cam_s13(t):
     p = hermite([(S13_T0, ground(-40.0, -80.0, 1.6)), (S13_T0 + 9.0, ground(-39.4, -79.0, 1.6))], t)
     a = hermite([(S13_T0, (-8.0, -70.0, 0.6)), (S13_T0 + 9.0, (-8.0, -70.0, 1.4))], t)
