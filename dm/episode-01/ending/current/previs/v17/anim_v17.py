@@ -92,12 +92,15 @@ def petals8(t, wp):
     if t > SYNC:
         q = t - SYNC; inn = np.clip((12.0 - r) / 4.0, 0.0, 1.0)            # the whole column answers
         a = a + inn * (3.2 * (1.0 - np.exp(-q / 0.8)) + 0.25 * q) * _V8     # the swirl round the axis (with the whale)
+        a = a + inn * 0.22 * (h - float(wp[2])) * (1.0 - np.exp(-q / 0.8))  # wound into a spiral round its way up
         h = h + inn * (22.0 * (1.0 - np.exp(-q / 0.7)) - 1.6 * max(q - 2.0, 0.0)) * _V8   # thrown up, then coming down
         r = r * (1.0 + inn * 0.9 * (1.0 - np.exp(-q / 0.35)) * np.exp(-q / 3.0))         # the burst, settling
     base = bb.FOOT[None, :] + (h / MOON_DIR[2])[:, None] * MOON_DIR[None, :]
     P = base + (r * np.cos(a))[:, None] * _E1[None, :] + (r * np.sin(a))[:, None] * _E2[None, :] + _J8
-    lit = r < 9.5
-    return P[lit], P[~lit][::3]
+    # lit: in the moon's column, or near enough to the whale for its own light (no dark petals drawn: outside the
+    # column is C5's dark, and in clay they read as dirt on the light)
+    lit = (r < 9.5) | (np.linalg.norm(P - np.asarray(wp, float)[None, :], axis=1) < 16.0)
+    return P[lit], P[:0]
 
 
 _GN = np.random.default_rng(83); _NN = 260
