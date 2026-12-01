@@ -33,7 +33,8 @@ import petal_mesh_v16 as pm           # noqa: E402
 
 # the moment of each look frame in its cut (s), and its own look
 MOMENTS = {
-    'C5': dict(u=4.0, fstop=0.0),                      # the light half way from the head to the tail
+    'C5': dict(u=4.0, fstop=0.0,                       # the light half way from the head to the tail
+               world=dict(beam_haze_r=(8.0, 18.0), beam_haze=0.004)),   # the moon's curtain as a band it is in
     'C8a': dict(u=4.0, fstop=2.0, n_far=60000),        # the key frame: mid-crossing, snow round it, near bokeh
     'C10': dict(u=2.2, fstop=0.0),                     # (the fixed composition: in the rock opening)
 }
@@ -142,6 +143,10 @@ def main(argv):
             lk[k] = json.loads(v)
         except ValueError:
             lk[k] = v
+    cuts = a.cuts.split(',')
+    if len(cuts) == 1:                      # a cut's own world look (built once, so one cut a process)
+        for k, v in MOMENTS[cuts[0]].get('world', {}).items():
+            lk.setdefault(k, v) if k in [kv.split('=')[0] for kv in a.set] else lk.__setitem__(k, v)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     wv.setup_eevee(a.samples, a.res); wv.build(lk); rv.add_glare(sc, lk['glare'])
@@ -154,7 +159,7 @@ def main(argv):
     cd = bpy.data.cameras.new('Cam'); cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = 36.0; cd.clip_start = 0.02; cd.clip_end = 5000
     cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
     pet = None
-    for name in a.cuts.split(','):
+    for name in cuts:
         m = MOMENTS[name]; s = av.state(name, float(lk.get('u_' + name, m['u'])))
         c = np.asarray(s['cam'], float); f = unit(s['f']); r = unit(np.cross(f, UP)); u = np.cross(r, f)
         # the camera on the real ground where the clay's ground was its stand-in
