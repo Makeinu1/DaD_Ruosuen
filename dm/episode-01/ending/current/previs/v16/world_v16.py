@@ -493,7 +493,22 @@ def build_canopy(lk, step=3.0):
 
 def build_water():
     e = WALL_R + 20
-    return _mesh('Water', [(-e, -e, 0.02), (e, -e, 0.02), (e, e, 0.02), (-e, e, 0.02)], [(0, 1, 2, 3)], water_material(), smooth=False)
+    ob = _mesh('Water', [(-e, -e, 0.02), (e, -e, 0.02), (e, e, 0.02), (-e, e, 0.02)], [(0, 1, 2, 3)], water_material(), smooth=False)
+    # the mirror needs the scene mirrored: screen-space rays that leave the frame fell back to the empty world, so the
+    # lake showed a black slab with straight edges under the horizon (gate D S2, d2s S2) - a planar probe on the
+    # surface renders the cave's reflection itself
+    try:
+        pd = bpy.data.lightprobes.new('LakeMirror', 'PLANE')
+        po = bpy.data.objects.new('LakeMirror', pd); bpy.context.scene.collection.objects.link(po)
+        po.location = (0.0, 0.0, 0.02); po.scale = (e, e, 1.0)
+        for k, v in (('clip_start', 0.05), ('influence_distance', 0.5)):
+            try:
+                setattr(pd, k, v)
+            except Exception:
+                pass
+    except Exception as ex:
+        print('  lake: no planar probe -', ex)
+    return ob
 
 
 def build_sky(lk):
