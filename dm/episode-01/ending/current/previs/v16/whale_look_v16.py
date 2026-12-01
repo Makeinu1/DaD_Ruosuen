@@ -285,6 +285,10 @@ def build_material(mat, look=None, eyering=False):
         dxm = g.math('MULTIPLY', cell, lk['dot_pitch'])
         d2 = g.math('ADD', g.math('MULTIPLY', dxm, dxm), g.math('MULTIPLY', dzr, dzr))
         dot = g.math('SUBTRACT', 1.0, g.smooth(g.math('SQRT', d2), lk['dot_r'] * 0.55, lk['dot_r']))
+        if lk.get('dot_jitter', 0.0) > 0:       # (v17 look) uneven: each dot its own strength, some all but gone
+            wn = g.node('ShaderNodeTexWhiteNoise'); wn.noise_dimensions = '1D'
+            L.new(g.math('ADD', g.math('FLOOR', g.math('MULTIPLY', rx, 1.0 / lk['dot_pitch'])), 17.0 * row), wn.inputs['W'])
+            dot = g.math('MULTIPLY', dot, g.madd(g.smooth(wn.outputs['Value'], 0.2, 0.95), lk['dot_jitter'], 1.0 - lk['dot_jitter']))
         dots = dot if dots is None else g.math('MAXIMUM', dots, dot)
     dx0, dx1 = lk['dot_x']
     dwin = g.math('MULTIPLY', g.smooth(rx, dx0, dx0 + 1.0), g.math('SUBTRACT', 1.0, g.smooth(rx, dx1 - 1.0, dx1)))
