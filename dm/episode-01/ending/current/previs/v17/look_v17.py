@@ -89,7 +89,7 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p):
         return None
     off = np.asarray(pe.get('off', (0.0, 0.0, 0.0)), float)
     P = cloud(pe['c'], pe['r'] * 1.4, n_far, 11, pe.get('hole'), pe.get('flat', 1.0)) + off
-    Pn = near(c, f, int(pe['near'] * 0.6), 12, 1.5, 9.0) + off * 0.3 if pe.get('near') else np.zeros((0, 3))
+    Pn = near(c, f, int(pe['near'] * lk.get('near_k', 1.0)), 12, 1.5, 9.0) + off * 0.3 if pe.get('near') else np.zeros((0, 3))
     obs = []
     for nm, Q, seed in (('PetalsFar', P, 7), ('PetalsNear', Pn, 8)):
         if not len(Q):
@@ -150,7 +150,7 @@ def main(argv):
     cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
     pet = None
     for name in a.cuts.split(','):
-        m = MOMENTS[name]; s = av.state(name, m['u'])
+        m = MOMENTS[name]; s = av.state(name, float(lk.get('u_' + name, m['u'])))
         c = np.asarray(s['cam'], float); f = unit(s['f']); r = unit(np.cross(f, UP)); u = np.cross(r, f)
         # the camera on the real ground where the clay's ground was its stand-in
         gz = float(wv.terrain_z(c[0], c[1]))
