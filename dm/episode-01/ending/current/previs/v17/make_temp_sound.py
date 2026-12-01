@@ -3,12 +3,12 @@ spout, one beat of silence as it passes overhead, a stand-in chord for the theme
 petals go, the whale's voice B once at the stroke, the last chord, the fade.
 
   python3 make_temp_sound.py <voiceB.wav (48 kHz mono)> <out.wav>
-Times are the animatic v2 cut table (anim_v17.CUTS)."""
+Times are the animatic v3 cut table (anim_v17.CUTS)."""
 import sys, wave
 import numpy as np
 
-T = 74.0; SPOUT = 6.2; OVER = 13.0; LIGHT = 20.8; WIND = (34.0, 36.6); KEY = 36.0; STROKE = 45.5; QUIET = 50.0
-HOME = 54.0
+T = 72.0; SPOUT = 6.2; OVER = 13.0; LIGHT = 20.8; WIND = (34.0, 36.6); KEY = 36.0; STROKE = 45.5; QUIET = 50.0
+HOME = 54.0; GONE = 60.5; CUT = 62.0
 sr = 48000; t = np.arange(int(T * sr)) / sr; y = np.zeros_like(t); g = np.random.default_rng(1)
 
 
@@ -27,7 +27,9 @@ y += 0.35 * nlo * env(SPOUT, SPOUT + 1.8, 0.05, 1.2) + 0.2 * nlo * env(SPOUT + 2
 y += 0.25 * nlo * env(OVER + 1.0, OVER + 2.4, 0.1, 1.0)
 y += pad([220, 277.2, 329.6], LIGHT - 0.3, KEY, 2.5, 1.0, 0.07) + 0.18 * nlo * env(*WIND, 0.6, 0.6)
 y += pad([246.9, 311.1, 370, 493.9], KEY, QUIET, 1.5, 1.5, 0.09) + pad([220, 277.2, 329.6, 440], QUIET, HOME, 0.5, 1.5, 0.05)
-y += pad([196, 246.9, 293.7, 392, 587.3], HOME, HOME + 12, 1.0, 7.0, 0.09)
+y += pad([196, 246.9, 293.7, 392, 587.3], HOME, CUT + 0.4, 1.0, 1.6, 0.09)
+y += pad([392, 493.9, 587.3, 784], GONE - 0.2, CUT + 0.2, 0.6, 1.3, 0.06)       # the moon swells with it, and settles
+y += pad([196, 293.7], CUT, T, 2.0, 4.0, 0.035)                                 # what stays
 for j in range(int(T)):
     i = int(j * sr); n = int(0.03 * sr)
     y[i:i + n] += 0.08 * np.sin(2 * np.pi * 1800 * np.arange(n) / sr) * np.exp(-np.arange(n) / (0.006 * sr))

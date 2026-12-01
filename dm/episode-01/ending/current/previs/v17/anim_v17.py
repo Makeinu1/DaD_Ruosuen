@@ -19,7 +19,8 @@ from build_v17_board import unit, hd, beam, MOON_DIR, PC   # noqa: E402
 # name: (film start, film end)  - canon v17
 # animatic v2 (director, 2026-12-01): C2 6 -> 4 s, C3 10 -> 8 s, C7 6 -> 4 s; the 6 s saved are not spent (74 s)
 CUTS = {'C1': (0, 6), 'C2': (6, 10), 'C3': (10, 18), 'C5': (18, 26), 'C6': (26, 32), 'C7': (32, 36),
-        'C8a': (36, 44), 'C8b': (44, 50), 'C9': (50, 54), 'C10': (54, 64), 'C11': (64, 74)}
+        'C8a': (36, 44), 'C8b': (44, 50), 'C9': (50, 54), 'C10': (54, 62), 'C11': (62, 72)}
+# animatic v3 (director, 2026-12-01): C10 back inside the board's rock tunnel, cut 1.5 s after the whale is gone (72 s)
 
 
 def sm(x):
@@ -129,18 +130,20 @@ def state(cut, u):
         s['petals']['off'] = (0.0, 0.0, 0.3 * u)
 
     elif cut == 'C10':                    # up the axis into the moon; its light goes into the moon's
-        # v2: the camera is off the axis (on the ground ~11 m south of it, locked - no turning), so the whale on the
-        # axis comes up from below the disc and goes into it (the moon is at infinity on the axis)
-        foot = bb.FOOT; c10 = np.array([foot[0] - 4.0, -100.0, float(bb.w.ground_z(foot[0] - 4.0, -100.0)) + 1.6])
+        # v3: the board's frame (at the foot, in the rock tunnel that closes towards the moon, 100 mm), the camera
+        # only ~3.5 m off the axis (5 m south of the foot, locked, no turning): the whale on the axis comes up from
+        # below the disc's lower edge, goes into it and is gone at 6.5 s; the moon swells and settles, cut at 8 s
+        foot = bb.FOOT; c10 = np.array([foot[0], foot[1] - 5.0, max(float(foot[2]), float(bb.w.ground_z(foot[0], foot[1] - 5.0))) + 1.6])
         q = (c10 - foot) - ((c10 - foot) @ MOON_DIR) * MOON_DIR        # the camera's offset from the axis
-        q[0] = 0.0                                                      # (aim offset only up/down in frame)
+        q[0] = 0.0
         s['cam'] = tuple(c10)
-        s['f'] = unit(MOON_DIR - unit(q) * math.tan(math.radians(1.8)))   # the moon in the upper part of the frame
-        sx = 70.0 + 600.0 * (u / 8.5) ** 1.7
-        if u > 8.5:
+        s['f'] = unit(MOON_DIR - unit(q) * math.tan(math.radians(2.0)))   # the moon a little above the centre
+        sx = 40.0 + 560.0 * (u / 6.5) ** 1.6
+        if u > 6.5:
             s['whale'] = None
         else:
             W['p'] = tuple(foot + MOON_DIR * (sx + (c10 - foot) @ MOON_DIR)); W['glow'] = 1.0; W['light'] = 0.0
+        s['moon'] = 4.5 * (1.0 + 0.14 * sm((u - 6.3) / 0.7) * (1.0 - 0.6 * sm((u - 7.0) / 1.0)))   # the swell
         s['petals'] = None
 
     elif cut == 'C11':                    # the snow that stays: petals come down onto the road; rings
