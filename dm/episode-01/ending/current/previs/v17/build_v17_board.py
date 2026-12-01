@@ -269,6 +269,8 @@ class Stage:
         self.petals = b15.Layer('Petals', 0.9, 0.2); self.nearp = b15.Layer('PetalsNear', 0.95, 0.9)
         self.ring = b15.Layer('PetalsRing', 0.95, 0.35); self.heads = b15.Layer('FlowerHeads', 0.95, 0.25)
         self.buds = b15.Layer('Buds', 0.18, 0.0)
+        # petals out of the moonlight (C8 v4): the flow coming into the column, seen only as faint shapes
+        self.dark = b15.Layer('PetalsDark', 0.3, 0.02)
         self.fp = b15.field_points()
         self.air = next(nd for nd in bpy.data.materials['ClayAir'].node_tree.nodes if nd.type == 'PRINCIPLED_VOLUME')
         self.gb = next(nd for nd in bpy.data.materials['ClayGround'].node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
@@ -297,7 +299,11 @@ class Stage:
             self.lamp.location = tuple(lp[0])
         wd = s.get('whale')
         pe = s.get('petals')
-        if pe:
+        self.dark.set(np.asarray(pe['dark'], float) if pe and len(pe.get('dark', [])) else [], 0.26, r, u)
+        if pe and pe.get('pts') is not None:       # explicit points (C8 v4: the flow into the column and the swirl)
+            petals.set(cull_over_whale(np.asarray(pe['pts'], float), c, wd), 0.26, r, u)
+            nearp.set([], 0.1, r, u); ring.set([], 0.1, r, u)
+        elif pe:
             off = np.asarray(pe.get('off', (0.0, 0.0, 0.0)), float)
             P = cloud(pe['c'], pe['r'], pe['n'], 11, None, pe.get('flat', 1.0)) + off
             if pe.get('hole'):

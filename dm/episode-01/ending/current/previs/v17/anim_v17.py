@@ -50,6 +50,45 @@ def hand(t, deg=0.3):
 
 P = bb.panels()
 
+# ---- C8 v4 (director, 2026-12-01): the whale's way, the cameras and the flurry
+APEX = 47.0                                      # the apex beat (film time): the stroke, voice B, the theme's peak
+CAM8 = {'C8a': np.asarray(PC, float), 'C8b': np.asarray(PC, float) + np.array([8.0, 3.0, 0.0])}
+LENS8 = {'C8a': 24, 'C8b': 28}
+_K8 = [(35.0, (-1.5, -104.0, 33.0)), (38.0, (-2.5, -82.0, 35.5)), (41.0, (-3.5, -61.0, 38.0)), (44.0, (-5.0, -48.0, 39.5)),
+       (46.0, (-5.8, -43.5, 40.5)), (APEX, (-6.4, -41.5, 42.0)), (48.5, (-7.3, -35.0, 48.5)),
+       (50.0, tuple(bb.beam(60.0))), (51.0, tuple(bb.beam(60.0) + MOON_DIR * 11.0))]
+
+
+def whale8(t):
+    """the whale through C8a/C8b: in from the dark at ~7 m/s, slowing in the column, the roll, the stroke up the axis"""
+    p = keys(_K8, t); fw = unit(keys(_K8, t + 0.08) - keys(_K8, t - 0.08))
+    bank = 65.0 * sm((t - 44.3) / 2.2) * (1.0 - sm((t - APEX - 0.2) / 1.6))     # it rolls, fins out like wings
+    return p, fw, bank
+
+
+_G8 = np.random.default_rng(81); _N8 = 5200
+_H8 = _G8.uniform(8.0, 95.0, _N8); _R8 = 9.0 + _G8.uniform(0.0, 1.0, _N8) ** 0.7 * 42.0
+_A8 = _G8.uniform(0, 2 * np.pi, _N8); _V8 = _G8.uniform(0.6, 1.4, _N8); _J8 = _G8.normal(0, 0.8, (_N8, 3))
+_E1 = unit(np.cross(MOON_DIR, np.array([0.0, 0.0, 1.0]))); _E2 = np.cross(MOON_DIR, _E1)
+
+
+def petals8(t, wp):
+    """the flurry: each petal drawn in towards the column and up (an updraft, from C7's lift), then, from the apex
+    beat, swirled round the axis and thrown up near the whale. -> (points in the moonlight, points out of it)"""
+    k = t - 36.0
+    r = 7.5 + (_R8 - 7.5) * np.exp(-0.16 * k * _V8)                   # drawn in
+    h = _H8 + 1.1 * k * _V8                                             # carried up
+    a = _A8 + 0.05 * k
+    if t > APEX:
+        q = t - APEX; near = np.exp(-np.abs(_H8 + 1.1 * k * _V8 - float(wp[2])) / 14.0)
+        a = a + near * 2.6 * (1.0 - np.exp(-q / 0.9)) * _V8                # the swirl round the axis
+        h = h + near * 16.0 * (1.0 - np.exp(-q / 1.1)) * _V8               # thrown up
+        r = r * (1.0 + near * 0.6 * (1.0 - np.exp(-q / 0.5)) * np.exp(-q / 2.5))   # the burst, settling
+    base = bb.FOOT[None, :] + (h / MOON_DIR[2])[:, None] * MOON_DIR[None, :]
+    P = base + (r * np.cos(a))[:, None] * _E1[None, :] + (r * np.sin(a))[:, None] * _E2[None, :] + _J8
+    lit = r < 9.5
+    return P[lit], P[~lit][::3]
+
 
 def state(cut, u):
     """the panel state of cut at u seconds into it"""
@@ -105,24 +144,22 @@ def state(cut, u):
         c = np.asarray(P['C7']['cam'], float) + lift - np.array([0, 0, 0.06]) * sm((u - 1.8) / 2.2)   # travels with it, a little below
         s['cam'] = tuple(c); s['f'] = unit(tgt - c); s['focus'] = float(np.linalg.norm(tgt - c))
 
-    elif cut in ('C8a', 'C8b'):           # the key shot: it swims across the column through the snow; the pan follows
-        wp8 = np.asarray(P['C8a']['whale']['p'], float); fw = hd(150, 4)
-        tt = u if cut == 'C8a' else 8.0 + u
-        pos = lambda t_: wp8 + fw * 5.0 * (t_ - 4.0)
-        W['p'] = tuple(pos(tt)); W['f'] = fw
-        # v2 (gate D's 'hovering' again in v1): the pan follows at under half its speed, so it crosses the frame
-        # right -> left (in from right of centre, out left of it); the room ahead closes as the cut ends
-        mid = 4.0 if cut == 'C8a' else 11.0
-        s['f'] = unit(pos(mid) + 0.42 * (pos(tt) - pos(mid)) + fw * 3.0 - PC); s['focus'] = float(np.linalg.norm(pos(tt) - PC))
-        s['petals']['off'] = (0.0, 0.0, 0.35 * tt)
-        if cut == 'C8b':
-            s['petals']['c'] = P['C8a']['petals']['c']
-            if u >= 1.5:
-                rc_ = pos(8.0 + 1.5) - fw * 13.0      # (the stroke)
-                s['petals']['ring'] = (tuple(rc_), PC - rc_, 2.0 + 13.0 * sm((u - 1.5) / 3.0) ** 0.7)
-            else:
-                s['petals'].pop('ring', None)
-
+    elif cut in ('C8a', 'C8b'):           # v4 (director, 2026-12-01): the climax, wide from the shore, camera ~fixed
+        # C8a: the petals from C7 stream up into the column like an updraft; the whale swims in from the right (from the
+        # dark, off the axis so the moon stays off frame) and lights the flurry round it. C8b: in the column it rolls and
+        # spreads its fins; at the apex beat (47.0 s, voice B and the theme's peak) one stroke turns it up the column and
+        # the flurry swirls up round it; it goes on up into C9 (on the axis, along MOON_DIR at 11 m/s)
+        t = (36.0 if cut == 'C8a' else 44.0) + u
+        p, fw, bank = whale8(t)
+        W['p'] = tuple(p); W['f'] = tuple(fw); W['bank'] = bank; W['glow'] = 1.0; W['light'] = 0.6
+        s['cam'] = tuple(CAM8[cut]); s['lens'] = LENS8[cut]
+        if cut == 'C8a':
+            aim = np.array([-6.0, -60.0, 34.0]) + np.array([0.0, 1.2, 0.3]) * u      # a slow drift, no pan after it
+        else:
+            aim = np.array([-7.0, -44.0, 41.0]) + np.array([0.0, 2.0, 3.5]) * sm((u - 2.6) / 2.4)   # a small tilt up at the beat
+        s['f'] = unit(aim - CAM8[cut]); s['focus'] = float(np.linalg.norm(p - CAM8[cut])); s.pop('fstop', None)
+        lit, dark = petals8(t, p)
+        s['petals'] = dict(pts=lit, dark=dark)
     elif cut == 'C9':                     # up the column, belly to us, bottom -> top; the tunnel stays open behind it
         wp9 = np.asarray(P['C9']['whale']['p'], float)
         p = wp9 + MOON_DIR * 11.0 * (u - 2.0); W['p'] = tuple(p)
