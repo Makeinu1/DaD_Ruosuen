@@ -41,29 +41,31 @@ def panels():
     P = {}
     # C1 0-6  湖に何か巨大なものがいる: the shore, north, 24 mm; a moon road on the water; a black shape under it
     c1 = ground_cam(-50.0, -66.0, 1.6)
-    P['C1'] = dict(cam=c1, f=hd(90, -4), lens=24, whale=dict(p=(-50.0, -36.0, -2.6), f=hd(180), grey=0.03),
+    P['C1'] = dict(cam=c1, f=hd(90, -4), lens=24, whale=dict(p=(-50.0, -36.0, -3.4), f=hd(180), grey=0.03),
                    road=True)
     # C2 6-12 それが鯨だ: water level ~30 deg off the shore's look, 35 mm, against the beam's foot: the spout, the
     # back's arc, black
-    c2 = np.array([-52.0, -40.0, 0.6])
-    P['C2'] = dict(cam=c2, f=unit(np.array([-14.0, -78.0, 6.0]) - c2), lens=35,
-                   whale=dict(p=(-34.0, -61.0, -1.2), f=hd(40, -12), grey=0.03), spout=True)
+    # (the beam's lower column stands behind it: from the west the column rises right -> left from its foot)
+    c2 = np.array([-58.0, -54.0, 0.8])
+    P['C2'] = dict(cam=c2, f=unit(np.array([-14.0, -66.0, 13.0]) - c2), lens=35,
+                   whale=dict(p=(-30.0, -60.0, -0.7), f=hd(90, -9), grey=0.03), spout=True)
     # C3 12-22 one handheld take from the adventurers, 18 mm: a) the head coming b) the belly over c) the look back
-    P['C3a'] = dict(cam=PC, f=hd(92, 6), lens=18, whale=dict(p=(-58.5, -62.0, 4.0), f=hd(-88, -4), grey=0.05))
+    P['C3a'] = dict(cam=PC, f=hd(92, 6), lens=18, whale=dict(p=(-58.5, -65.5, 4.6), f=hd(-88, -4), grey=0.05))
     P['C3b'] = dict(cam=PC, f=hd(92, 72), lens=18, whale=dict(p=(-57.0, -82.0, 12.5), f=hd(-88, 6), grey=0.05),
                     drop=True)
-    P['C3c'] = dict(cam=PC, f=hd(-75, 16), lens=18, whale=dict(p=(-44.0, -114.0, 15.5), f=hd(-40, 2), bank=-25, grey=0.05),
+    P['C3c'] = dict(cam=PC, f=hd(-58, 16), lens=18, whale=dict(p=(-44.0, -114.0, 15.5), f=hd(-40, 2), bank=-25, grey=0.05),
                     drop=True)
     # C5 22-30 月光に触れた瞬間、鯨が光った: the shore, 50 mm, locked; it glides into the moon's curtain and the
     # light runs head -> tail (the frame: half way)
     c5 = ground_cam(-70.0, -78.0, 1.6)
     wp5 = np.array([-8.0, -72.0, 13.0])
     P['C5'] = dict(cam=c5, f=unit(wp5 + np.array([0, -6.0, 6.0]) - c5), lens=50,
-                   whale=dict(p=tuple(wp5), f=hd(92, 2), glow=1.0, lit=0.45, grey=0.05))
+                   whale=dict(p=tuple(wp5), f=hd(92, 2), glow=0.6, lit=0.45, grey=0.05), air=0.004)
     # C6 30-36 鯨の光が通った所から花が咲く: low in the field, 24 mm; the whale over, its pool of light on the carpet
-    c6 = ground_cam(40.0, -50.0, 0.35)
-    P['C6'] = dict(cam=c6, f=hd(math.degrees(math.atan2(-25.0, -4.0)), 14), lens=24,
-                   whale=dict(p=(41.0, -61.0, 12.5), f=hd(74, -10), glow=1.0), field=81.0)
+    # (from the field's south edge looking north: open flowers near, where it has passed; buds ahead of it)
+    c6 = ground_cam(44.0, -62.0, 0.5)
+    P['C6'] = dict(cam=c6, f=hd(90, 10), lens=24,
+                   whale=dict(p=(45.0, -44.0, 7.5), f=hd(72, -2), glow=1.0, light=0.25), field=83.5)
     # C7 36-42 花弁が離れ、舞い上がる: one flower, 50 mm: a petal let go, hanging; the glowing whale far behind
     fl = np.array([44.0, -47.0, w.ground_z(44, -47) + 0.40]); c7 = fl + np.array([-0.22, -0.20, 0.02])
     P['C7'] = dict(cam=c7, f=unit(fl + np.array([0, 0, 0.02]) - c7), lens=50, fstop=2.8, focus=0.3, flower=fl,
@@ -81,11 +83,12 @@ def panels():
                     focus=float(np.linalg.norm(wp8b - PC)),
                     whale=dict(p=tuple(wp8b), f=hd(150, 4), bank=8, glow=1.0, tail_up=12),
                     petals=dict(c=tuple(wp8b + np.array([4, -2, -6])), r=48, n=6500, near=140,
-                                ring=(tuple(wp8b - hd(150, 4) * 14.0), hd(150, 4), 13.0)))
+                                ring=(tuple(wp8b - hd(150, 4) * 14.0), wp8b - PC, 13.0)))
     # C9 56-60 鯨が上へ抜けていく: inside the snow looking straight up, 24 mm; the belly, bottom -> top; its tunnel
     wp9 = np.array([-8.0, -20.0, 78.0])
-    c9 = wp9 + np.array([0.0, -14.0, -24.0])
-    P['C9'] = dict(cam=c9, f=hd(90, 76), lens=24, whale=dict(p=tuple(wp9), f=MOON_DIR, glow=1.0),
+    bu = np.array([0.0, -MOON_DIR[2], MOON_DIR[1]])            # the whale's belly-to-back axis
+    c9 = wp9 - bu * 28.0 + MOON_DIR * 7.0                        # under its belly, a little ahead: it comes in low
+    P['C9'] = dict(cam=c9, f=bu, lens=24, whale=dict(p=tuple(wp9), f=MOON_DIR, glow=1.0),
                    petals=dict(c=tuple(wp9 + np.array([0, -4, -6])), r=36, n=7000, near=120,
                                hole=(tuple(wp9 - MOON_DIR * 40), tuple(wp9 + MOON_DIR * 30), 7.0)))
     # C10 60-70 鯨が月へ帰った: in the beam at its foot, up the axis, 100 mm; the moon big and fine; the whale small
@@ -125,7 +128,7 @@ class Whale(b15.Whale):
         lit = d.get('lit', 1.0); edge = self.x1 - lit * (self.x1 - self.x0)
         self.mr.inputs['From Min'].default_value = edge - 1.5; self.mr.inputs['From Max'].default_value = edge + 1.5
         self.mul.inputs[1].default_value = 3.0 * d.get('glow', 0.0)
-        self.light.data.energy = 6.0e4 * d.get('glow', 0.0) * lit
+        self.light.data.energy = 6.0e4 * d.get('glow', 0.0) * lit * d.get('light', 1.0)
 
 
 _TMP = []
@@ -156,7 +159,7 @@ def moon_road(cam):
     g = np.random.default_rng(7)
     for i in range(900):
         y = g.uniform(cam[1] + 6, 160.0); d = y - cam[1]
-        x = cam[0] + g.normal(0, 0.035 * d + 0.8); s = 0.25 + 0.012 * d; z = -4.0
+        x = cam[0] + g.normal(0, 0.16 * d + 0.8); s = 0.25 + 0.012 * d; z = -6.0
         k = len(V); V += [(x - 2.2 * s, y, z), (x, y - 0.4 * s, z), (x + 2.2 * s, y, z), (x, y + 0.4 * s, z)]
         F.append((k, k + 1, k + 2, k + 3))
     tmp(rc.mesh_obj('MoonRoad', V, F, m))
@@ -165,9 +168,10 @@ def moon_road(cam):
 def spout(p, fw, up):
     m = clay('SpoutMat', 0.95, emit=0.6, alpha=0.55)
     g = np.random.default_rng(3); base = np.asarray(p) + fw * 7.0 + up * 2.0
-    for i in range(40):
-        h = g.uniform(0, 7.0); q = base + up * h + g.normal(0, 0.25 + 0.22 * h, 3) * np.array([1, 1, 0.4])
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.35 + 0.12 * h, location=tuple(q))
+    m.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value = 0.3
+    for i in range(240):
+        h = g.uniform(0, 7.0) ** 1.0; q = base + up * h + g.normal(0, 0.12 + 0.16 * h, 3) * np.array([1, 1, 0.3])
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.10 + 0.05 * h, location=tuple(q))
         o = bpy.context.active_object; o.data.materials.append(m); tmp(o)
 
 
@@ -207,6 +211,7 @@ def main(argv):
     petals = b15.Layer('Petals', 0.9, 0.0); nearp = b15.Layer('PetalsNear', 0.9, 0.0)
     ring = b15.Layer('PetalsRing', 0.95, 0.0); heads = b15.Layer('FlowerHeads', 0.9, 0.0); buds = b15.Layer('Buds', 0.18, 0.0)
     fp = b15.field_points()
+    air = next(nd for nd in bpy.data.materials['ClayAir'].node_tree.nodes if nd.type == 'PRINCIPLED_VOLUME')
     gb = next(nd for nd in bpy.data.materials['ClayGround'].node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
     for name, s in panels().items():
         if a.only and name not in a.only.split(','):
@@ -217,6 +222,7 @@ def main(argv):
         cd.lens = s['lens']
         rc.try_set(cd.dof, use_dof='fstop' in s, aperture_fstop=s.get('fstop', 8), focus_distance=s.get('focus', 10))
         whale.place(s.get('whale'))
+        air.inputs['Density'].default_value = s.get('air', 0.0012)
         wd = s.get('whale')
         pe = s.get('petals')
         if pe:
