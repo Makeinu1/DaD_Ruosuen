@@ -151,20 +151,13 @@ def halo(whale, k, col=(1.0, 0.80, 0.60)):
     ob.data.materials[0].node_tree.nodes['HaloK'].inputs[1].default_value = k * whale.g
 
 
-def in_moonlight(P, step=1):
-    """which points the moon's light reaches (a ray toward the moon from each, through the cave's rock): the snow
-    shows only there (director: lit in the column, gone outside it). Run before any volume / petal mesh exists"""
-    global _DG
-    sc = bpy.context.scene
-    if _DG is None:
-        _DG = bpy.context.evaluated_depsgraph_get()
-    d = Vector(tuple(MOON_DIR)); ok = np.zeros(len(P), bool); rc_ = sc.ray_cast
-    for i, p in enumerate(P):
-        ok[i] = not rc_(_DG, Vector(tuple(p)), d, distance=800.0)[0]
-    return ok
-
-
-_DG = None
+def in_moonlight(P):
+    """which points the moon's light reaches: followed up the beam to the canopy's rim, is it inside the opening
+    (v14_world's fissure, the one world_v16's canopy is cut from)? The snow shows only there (director: lit in the
+    column, gone outside it)"""
+    P = np.atleast_2d(np.asarray(P, float)); w = av.bb.w
+    k = (w.RIM_Z - P[:, 2]) / MOON_DIR[2]; Q = P + k[:, None] * MOON_DIR[None]
+    return w._inside_rim(Q[:, 0], Q[:, 1], 1.0)[0] & (P[:, 2] < w.RIM_Z)
 
 
 def mist(p, k, r=24.0):
