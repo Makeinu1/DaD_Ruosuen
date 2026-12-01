@@ -125,15 +125,18 @@ def bake_rest_attrs(me):
         a = me.attributes.get(name) or me.attributes.new(name, typ, 'POINT')
         a.data.foreach_set('vector' if typ == 'FLOAT_VECTOR' else 'value', np.asarray(vals, np.float32).ravel())
     put('pv_rest', 'FLOAT_VECTOR', V); put('pv_thin', 'FLOAT', thin); put('pv_edge', 'FLOAT', edge)
-    put('pv_belly', 'FLOAT', belly)
+    put('pv_belly', 'FLOAT', belly); put('pv_alpha', 'FLOAT', np.ones(n))     # pv_alpha: the body going into the moon's light
     for nm in ('pv_glow', 'pv_hue'):
         if me.attributes.get(nm) is None:
             me.attributes.new(nm, 'FLOAT', 'POINT')
     return dict(V=V, thin=thin, edge=edge, belly=belly)
 
 
-def set_glow(me, glow, hue=None):
+def set_glow(me, glow, hue=None, alpha=None):
+    """glow, hue, alpha: one number or one per vertex (the light travels over the body: render_v16.glow_at)"""
     n = len(me.vertices)
+    if alpha is not None:
+        me.attributes['pv_alpha'].data.foreach_set('value', np.broadcast_to(np.asarray(alpha, np.float32), (n,)).copy())
     g = np.broadcast_to(np.asarray(glow, np.float32), (n,)).copy()
     me.attributes['pv_glow'].data.foreach_set('value', g)
     h = np.zeros(n, np.float32) if hue is None else np.broadcast_to(np.asarray(hue, np.float32), (n,)).copy()
@@ -294,4 +297,5 @@ def build_material(mat, look=None, eyering=False):
     k = g.math('MULTIPLY', glow, g.attr('pv_eyering')) if eyering else glow     # only if pv_eyering is baked
     L.new(em, b.inputs['Emission Color'])
     L.new(k, b.inputs['Emission Strength'])
+    L.new(g.attr('pv_alpha'), b.inputs['Alpha'])        # 1 until it goes home into the moon (render_v16 Whale.update)
     return mat

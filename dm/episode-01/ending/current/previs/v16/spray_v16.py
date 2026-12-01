@@ -86,7 +86,8 @@ class Spray:
         m = bpy.data.materials.new('SprayDrop'); m.use_nodes = True
         nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
         b.inputs['Base Color'].default_value = (0.6, 0.66, 0.75, 1); b.inputs['Roughness'].default_value = 0.08
-        b.inputs['Emission Color'].default_value = (0.70, 0.78, 1.0, 1); b.inputs['Emission Strength'].default_value = 0.25
+        # water does not glow (gate D note 1: at 23-25 s the spray was the frame's only points of light): the drops
+        # are lit - the beam's light and the sky in a clear drop, a glint where they face it
         ng = bpy.data.node_groups.new('SprayInst', 'GeometryNodeTree')
         ng.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')
         ng.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')

@@ -15,7 +15,7 @@ sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent / 'v15-script'
 import v16_cuts as vc                 # noqa: E402
 import whale_look_v16 as wl           # noqa: E402
 from whale_rig_v16 import SpineRig    # noqa: E402
-from v15_route import PATH            # noqa: E402
+from v16_route import PATH            # noqa: E402  (the one route)
 
 GLB = HERE.parent.parent.parent / 'video-pipeline' / 'v7_blender_cycles' / 'assets' / 'wh01_v21_hero.glb'
 UP = np.array([0, 0, 1.0])

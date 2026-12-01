@@ -46,15 +46,18 @@ def _rev():
 
 REV = _rev()
 CONTACT = 60.5
-PULSES = fx.stroke_pulses(55.0, 162.0)
+PULSES = fx.stroke_pulses(55.0, float(PATH.tau_end))      # it swims all the way home
 
 LOOK = dict(
     mblur=0.5,                 # shutter (share of a frame; 0 = off) - mblur_v16
     core_light=1.2e4, petal_size=0.035, petal_floor_px=1.6, fstop=0.0, glare=0.6,
     gold_w=2.6, gold_dur=1.8,
+    home=(172.0, 9.0),        # path t, s: going home - through the opening into the moon's disc, head first, the body
+    home_glow=2.5,             # brightens to the moon's light (x home_glow) and goes into it (pv_alpha -> 0)
 )
-CUT_LOOK = {          # per cut: depth of field (the lens and the subject distance decide it); focus: a fixed focus
+CUT_LOOK = {          # per cut (every cut has an entry, even an empty one - check_v16: a key lost in a comment shows): depth of field (the lens and the subject distance decide it); focus: a fixed focus
                       # distance in m where the subject is not the whale (S6: the flowers the light reaches)
+    'S1': dict(), 'S4': dict(), 'S5': dict(),
     'S2': dict(exposure=1.25, glint=0.35), 'S3': dict(exposure=1.25, glint=1.0),   # gate C2 16-s3b: the approach was black;
                       # glint: the lake's band of far light (world_v16 LakeGlint) the dark whale reads against - 16-glint: at
                       # full strength it blew S2 white, so it is a share per cut and off where the lake is not the stage;
@@ -67,15 +70,33 @@ CUT_LOOK = {          # per cut: depth of field (the lens and the subject distan
                       # bare flower sank to black - the eye opens to it as the shot holds
     'S8': dict(fstop=2.8), 'S9': dict(fstop=2.8),
     'S10': dict(fstop=2.0),   # gate D: at f/4 the far snow up the tunnel was pin-sharp points on black - stars
+    'S11': dict(fstop=2.8),  # the whale far up the beam, the moon at infinity: both inside the 85 mm's depth
     'S12': dict(fstop=2.8, focus=7.0),       # the near snow soft, so it reads as snow and not as stars
 }
 
 
-def glow_at(t):
-    g = float(vc.smooth((t - CONTACT) / 4.0))
-    if t > 150.0:
-        g *= 1.0 - float(vc.smooth((t - 154.0) / 4.0))
-    return g
+def _lag(t, x):
+    """s after the head that the light reaches rest x: the body slides into it at the whale's own speed"""
+    return (11.0 - np.asarray(x, float)) / max(float(np.linalg.norm(PATH.vel(t))), 1.0)
+
+
+def glow_at(t, x=None, lk=LOOK):
+    """the whale's light, per vertex (x: rest x, head +11 .. flukes -12; None = the head). The moon's light touches
+    the head at CONTACT and runs back over the body at the whale's speed - it swims into it; going home it
+    brightens to the moon's light the same way, head first. It never fades: it goes into the moon (check_v16)."""
+    x = 11.0 if x is None else np.asarray(x, float)
+    lag = _lag(t, x)
+    g = np.clip((t - CONTACT - lag) / 3.0, 0.0, 1.0); g = g * g * (3 - 2 * g)
+    h0, hd = lk['home']; u = np.clip((t - h0 - lag) / hd, 0.0, 1.0); u = u * u * (3 - 2 * u)
+    g = g * (1.0 + (lk['home_glow'] - 1.0) * u)
+    return float(g) if np.ndim(g) == 0 else g
+
+
+def home_alpha(t, x, lk=LOOK):
+    """the body going into the moon's light: head first, in the second half of the brightening"""
+    h0, hd = lk['home']; lag = _lag(t, x)
+    u = np.clip((t - h0 - 0.5 * hd - lag) / (0.5 * hd), 0.0, 1.0)
+    return 1.0 - u * u * (3 - 2 * u)
 
 
 def gold_at(x, t, lk):
@@ -97,6 +118,8 @@ class Whale:
             b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
             if 'Eye' in m.name:
                 b.inputs['Emission Strength'].default_value = 0.0
+                at = m.node_tree.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'pv_alpha'
+                m.node_tree.links.new(at.outputs['Fac'], b.inputs['Alpha'])
             else:
                 wl.build_material(m, lk)
         self.rig = SpineRig(PATH, self.rest['V'])
@@ -105,12 +128,14 @@ class Whale:
         self.lk = lk
 
     def update(self, t):
-        if t is None or t > 158.0:
+        x = self.rest['V'][:, 0]
+        if t is None or t > PATH.tau_end or (t > self.lk['home'][0] and home_alpha(t, x, self.lk).max() <= 0.0):
             self.ob.hide_render = True; self.light.data.energy = 0.0; return 0.0
         self.ob.hide_render = False
         W = self.rig.pose(t, amp=1.0); self.me.vertices.foreach_set('co', W.ravel()); self.W = W
-        g = glow_at(t)
-        wl.set_glow(self.me, g, gold_at(self.rest['V'][:, 0], t, self.lk) * g)
+        gv = glow_at(t, x, self.lk); av = home_alpha(t, x, self.lk)
+        wl.set_glow(self.me, gv, gold_at(x, t, self.lk) * np.minimum(gv, 1.0), av)
+        g = float(np.mean(np.minimum(gv, 1.0) * av))        # how much of the body is lit (its light on the petals, the air)
         self.me.update()
         p, fw, lf, upv = PATH.frame(t)
         self.light.location = Vector(tuple(p - 3.0 * upv)); self.light.data.energy = self.lk['core_light'] * g
@@ -175,6 +200,11 @@ def main(argv):
     import mblur_v16
     mb = mblur_v16.MotionBlur(sc, float(lk['mblur']))
     whale = Whale(lk)
+    import moon_v16                    # the one moon, at infinity on the beam (gate D root 3): the old disc goes
+    moon = moon_v16.Moon(lk)
+    for nm in ('MoonDisc', 'MoonHalo'):
+        if bpy.data.objects.get(nm) is not None:
+            bpy.data.objects[nm].hide_render = True
     petals = None if a.no_petals else Petals(lk)
     if petals is not None:
         petals.res = a.res
@@ -210,6 +240,7 @@ def main(argv):
             r = unit(np.cross(f, UP)); u = np.cross(r, f)
             cam.matrix_world = Matrix(((r[0], u[0], -f[0], c[0]), (r[1], u[1], -f[1], c[1]), (r[2], u[2], -f[2], c[2]), (0, 0, 0, 1)))
             cd.lens = lens
+            moon.place(c)
             g = whale.update(t)
             if flowers is None and not a.no_flowers:
                 import flowers_v16
@@ -228,7 +259,7 @@ def main(argv):
                 hero.update(t)
             elif hero is not None:
                 hero.coll.hide_render = True
-            if clk.get('fstop', 0) > 0 and t is not None and (t < 158.0 or clk.get('focus')):
+            if clk.get('fstop', 0) > 0 and t is not None and (not whale.ob.hide_render or clk.get('focus')):
                 cd.dof.use_dof = True; cd.dof.aperture_fstop = clk['fstop']
                 fd_w = float(np.linalg.norm(PATH.pos(t) - c))
                 if clk.get('focus') == 'hero':      # S7: the flower, the petal it follows, then the whale

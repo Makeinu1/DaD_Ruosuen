@@ -102,6 +102,8 @@ def check_cuts():
     for A, B in zip(cs, cs[1:]):
         if t_in(A) is None or t_in(B) is None:
             continue
+        if t_in(B) > vr.PATH.tau_end:          # the whale has gone home (into the moon): nothing of it to carry over
+            continue
         ta, tb = t_out(A), t_in(B); x, y = state(A, ta), state(B, tb); wh = f'{A}->{B}'
         # gap: what turned while no camera saw it
         gap = tb - ta
@@ -171,9 +173,9 @@ def glow_at_src():
     src = (HERE / 'render_v16.py').read_text(encoding='utf-8')
     tree = ast.parse(src); ns = {'vc': vc, 'np': np, 'math': math}
     for node in tree.body:
-        if isinstance(node, ast.Assign) and any(getattr(t, 'id', '') == 'CONTACT' for t in node.targets):
+        if isinstance(node, ast.Assign) and any(getattr(t, 'id', '') in ('CONTACT', 'LOOK', 'PATH') for t in node.targets):
             exec(compile(ast.Module([node], []), 'render_v16', 'exec'), ns)
-        if isinstance(node, ast.FunctionDef) and node.name == 'glow_at':
+        if isinstance(node, ast.FunctionDef) and node.name in ('glow_at', '_lag'):
             exec(compile(ast.Module([node], []), 'render_v16', 'exec'), ns)
     return ns['glow_at'], tree
 
@@ -218,6 +220,17 @@ def check_emission():
             say('FAIL', f'{fn}:{i}', 'emits light but is not the whale, the fruit, the moon or the sky: ' + ln.strip()[:90])
 
 
+def check_route():
+    """one route: every module that moves something by the whale takes v16_route (gate D review: the petals' wake
+    still followed v15's route after the film's whale had left it)"""
+    for f in sorted(HERE.glob('*.py')):
+        if f.name in ('v16_route.py', 'map_v16.py', 'check_v16.py'):     # map_v16 draws the old route for comparison
+            continue
+        for i, ln in enumerate(f.read_text(encoding='utf-8').splitlines(), 1):
+            if re.search(r'^\s*(import v15_route|from v15_route import)', ln):
+                say('FAIL', f'{f.name}:{i}', 'moves by the old route (v15_route) - the film\'s whale is v16_route\'s')
+
+
 def check_looks():
     src = (HERE / 'render_v16.py').read_text(encoding='utf-8'); tree = ast.parse(src)
     keys = None
@@ -250,7 +263,7 @@ def check_stamps(root):
 
 
 def main(argv):
-    check_cuts(); check_inside(); check_light_and_moon(); check_emission(); check_looks()
+    check_cuts(); check_inside(); check_light_and_moon(); check_emission(); check_route(); check_looks()
     if '--frames' in argv:
         check_stamps(argv[argv.index('--frames') + 1])
     for lv, wh, msg in OUT:

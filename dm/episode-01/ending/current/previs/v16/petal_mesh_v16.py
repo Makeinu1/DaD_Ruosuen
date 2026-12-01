@@ -68,15 +68,16 @@ def petal_material(name='PetalV16', look=None):
         mx_ = N.new('ShaderNodeMix'); mx_.data_type = 'RGBA'; L.new(f, mx_.inputs['Factor'])
         mx_.inputs[6].default_value = (*c0, 1); mx_.inputs[7].default_value = (*c1, 1); return mx_.outputs[2]
     fr = attr('pv_fruit')
-    # emission: the petal only its borrowed light, the fruit its own glow (pv_fglow: 0 before release .. 1, fading)
-    e_pet = math_('MULTIPLY', math_('MULTIPLY', attr('pv_lit'), lk['lit_k']), math_('SUBTRACT', 1.0, fr))
+    # emission: the fruit's own glow only (pv_fglow: 0 before release .. 1, fading). The petal is lit, not lighting:
+    # gate D review - its borrowed light was emission (pv_lit), so far petals were points of light: stars. Now the
+    # whale's light reaches it as light (render_v16 WhaleCore), from the whale's side, through it when it is between
     e_fru = math_('MULTIPLY', math_('MULTIPLY', attr('pv_fglow'), lk['fruit_emit']), fr)
     L.new(mixc(fr, lk['base'], (0.9, 0.78, 0.5)), bs.inputs['Base Color'])
     al = N.new('ShaderNodeAttribute'); al.attribute_name = 'pv_alpha'
     tl = N.new('ShaderNodeBsdfTranslucent'); L.new(mixc(fr, lk['base'], (0.9, 0.78, 0.5)), tl.inputs['Color'])
     ms = N.new('ShaderNodeMixShader'); ms.inputs['Fac'].default_value = lk['transl']
     L.new(bs.outputs[0], ms.inputs[1]); L.new(tl.outputs[0], ms.inputs[2])
-    em = N.new('ShaderNodeEmission'); L.new(math_('ADD', e_pet, e_fru), em.inputs['Strength'])
+    em = N.new('ShaderNodeEmission'); L.new(e_fru, em.inputs['Strength'])
     L.new(mixc(fr, lk['lit'], lk['fruit']), em.inputs['Color'])
     ad = N.new('ShaderNodeAddShader'); L.new(ms.outputs[0], ad.inputs[0]); L.new(em.outputs[0], ad.inputs[1])
     tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
@@ -139,7 +140,7 @@ def pixel_floor(size, depth, lens, res, floor_px=1.6, sensor=36.0):
     return size * k, np.clip(1.0 / k ** 2, 0.01, 1.0)
 
 
-def fruit_glow(t_rel, t, hold=18.0, fade=14.0, end=(152.0, 6.0)):
+def fruit_glow(t_rel, t, hold=18.0, fade=14.0, end=(176.0, 6.0)):
     """the fruit's glow: on at release, held a while, fading; all out after the whale has gone (flower.md)"""
     a = t - np.asarray(t_rel, float)
     g = np.clip(a / 0.4, 0.0, 1.0) * np.clip(1.0 - (a - hold) / fade, 0.0, 1.0)

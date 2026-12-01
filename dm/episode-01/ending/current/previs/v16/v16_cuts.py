@@ -367,7 +367,7 @@ def cam_s10(t):
 C11 = ground(-18.0, -92.0, 1.6)
 
 
-@cut('S11', 103.5, 115.5, 163.0, 'beat 6: it goes home to the moon')
+@cut('S11', 103.5, 116.5, 170.0, 'beat 6: it goes home to the moon')
 def cam_s11(t):
     return C11, MOON_DIR, 85.0
 
@@ -375,10 +375,10 @@ def cam_s11(t):
 # S12 111.5-120.5 the snow that stays: the whale has gone home, its warm air dies and the petals it carried up the
 #           cave come down - at the adventurers' height on the shore, over the lake, the beam at the right; they settle
 #           on the water and float, each sets off a small ring (rings_v16)
-S12_T0 = 183.0
+S12_T0 = 209.0          # the snow's air died at 176-184 (petals_v16 lift_end): 25 s of falling, as gate D's S12 saw
 
 
-@cut('S12', 115.5, 124.5, S12_T0, 'release: the snow that stays')
+@cut('S12', 116.5, 125.5, S12_T0, 'release: the snow that stays')
 def cam_s12(t):
     p = hermite([(S12_T0, ground(-40.0, -80.0, 1.6)), (S12_T0 + 9.0, ground(-39.4, -79.0, 1.6))], t)
     a = hermite([(S12_T0, (-8.0, -70.0, 0.6)), (S12_T0 + 9.0, (-8.0, -70.0, 1.4))], t)

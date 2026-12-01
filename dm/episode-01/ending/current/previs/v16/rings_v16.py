@@ -42,12 +42,14 @@ def _material(emit=EMIT, name='LakeRing'):
     nt = m.node_tree; N, L = nt.nodes, nt.links; N.clear()
     out = N.new('ShaderNodeOutputMaterial')
     at = N.new('ShaderNodeAttribute'); at.attribute_name = 'ring_a'; at.attribute_type = 'GEOMETRY'
-    em = N.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (0.70, 0.78, 1.0, 1.0)
-    mul = N.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = emit
-    L.new(at.outputs['Fac'], mul.inputs[0]); L.new(mul.outputs[0], em.inputs['Strength'])
-    tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeAddShader')
-    L.new(em.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1])
-    L.new(mx.outputs[0], out.inputs['Surface'])
+    # a ripple does not glow (gate D review): it is water at another slope - it shows the sky, the beam and the
+    # whale's light as a rougher, tilted mirror (a glint where it faces them). emit (the old light level) is kept as
+    # the ring's strength: its coverage over the still water
+    bs = N.new('ShaderNodeBsdfPrincipled'); bs.inputs['Base Color'].default_value = (0.0, 0.0, 0.0, 1.0)
+    bs.inputs['Roughness'].default_value = 0.22; bs.inputs['IOR'].default_value = 1.33
+    mul = N.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = emit / 0.45; mul.use_clamp = True
+    L.new(at.outputs['Fac'], mul.inputs[0]); L.new(mul.outputs[0], bs.inputs['Alpha'])
+    L.new(bs.outputs[0], out.inputs['Surface'])
     try:
         m.surface_render_method = 'BLENDED'
     except (AttributeError, TypeError):

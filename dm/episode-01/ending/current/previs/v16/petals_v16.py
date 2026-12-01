@@ -29,19 +29,19 @@ HERE = Path(__file__).resolve().parent
 for p_ in (HERE.parent / 'v15-script', HERE.parent / 'v14-director-rebuild', HERE.parent.parent / 'production-v15' / 'bridge'):
     if str(p_) not in sys.path:
         sys.path.insert(0, str(p_))
-import v15_route as vr      # noqa: E402
+import v16_route as vr      # noqa: E402  (the one route: the wake follows the whale the film shows)
 import v15_fx as fx         # noqa: E402
 import colony_v16           # noqa: E402
 
 PATH = vr.PATH
 UP = np.array([0.0, 0.0, 1.0])
 SNOW_T0 = 95.0
-CLIMB_T = (134.0, 157.0)    # path times of the climb through the slot
+CLIMB_T = (158.0, 178.0)    # path times of the climb up the beam's axis to the opening
 RING = dict(t=103.16, speed=11.0, width=1.8, life=4.5, push=2.2, glint=2.4, dz=5.0)
 # S8 (author's addition): one tail stroke (the pulse at 103.16) sends a ring wave out through the snow - the
 # petals it passes are pushed out a little and catch the light (ring_shell; petal_mesh glint)
 WATER_Z = 0.02              # world_v16.build_water: the lake's surface
-FALL_T = 140.0              # C: the snow that stays is up in the cave's air from here (none of S1-S10 sees there)
+FALL_T = 166.0              # C: the snow that stays is up in the cave's air from here (10 s before its air dies)
 FALL_BOX = (-75.0, 15.0, -115.0, -30.0, 3.0, 70.0)     # over the shore and the lake (S11, S12)
 FALL_NEAR = (-24.0, -72.0, 16.0, 0.5, 28.0)            # denser round S12's view: centre x, y, half-size, z0, z1
 T_START = 80.0
@@ -70,7 +70,7 @@ AIR = dict(
                                 # cave's lift alone the released petals stayed within 2 m of the ground)
     bloom_lift_h=12.0,          # m above the ground over which that rise fades
     bloom_lift_delay=(4.0, 3.0),  # s after the bloom before it starts, s to come in
-    lift_end=(150.0, 8.0),      # the whale goes home (S11): its warm air dies over these s - the lift and the colony's
+    lift_end=(176.0, 8.0),      # the whale goes home (S11: through the opening at ~176): its warm air dies over these s - the lift and the colony's
                                 # rise go, the turbulence calms - and the snow comes down (S12)
 )
 
