@@ -190,9 +190,9 @@ def moon_road(cam):
         k = len(V); V += [(x - 2.2 * s, y, z), (x, y - 0.4 * s, z), (x + 2.2 * s, y, z), (x, y + 0.4 * s, z)]
         F.append((k, k + 1, k + 2, k + 3))
     tmp(rc.mesh_obj('MoonRoad', V, F, m))
-    for k, (a_, b_, e_, z_) in enumerate(((0.55, 2.0, 1.6, -4.9), (0.16, 1.0, 4.0, -4.8))):   # wide and dim, narrow and bright
+    for k, (a_, b_, e_, z_) in enumerate(((0.45, 2.0, 0.45, -4.9), (0.14, 1.0, 1.5, -4.8))):   # wide and dim, narrow and bright
         V = []
-        for y in np.linspace(cam[1] + 4, 160.0, 40):
+        for y in np.linspace(cam[1] + 4, 300.0, 40):
             d = y - cam[1]; h = a_ * d + b_; V += [(cam[0] - h, y, z_), (cam[0] + h, y, z_)]
         F = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(39)]
         tmp(rc.mesh_obj('MoonRoadBand%d' % k, V, F, clay('RoadBandMat%d' % k, 1.0, emit=e_)))
