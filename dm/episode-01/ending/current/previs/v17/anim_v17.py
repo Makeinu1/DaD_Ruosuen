@@ -138,11 +138,12 @@ def state(cut, u):
         q[0] = 0.0
         s['cam'] = tuple(c10)
         s['f'] = unit(MOON_DIR - unit(q) * math.tan(math.radians(2.0)))   # the moon a little above the centre
-        sx = 40.0 + 560.0 * (u / 6.5) ** 1.6
+        sx = 60.0 + 540.0 * (u / 6.5) ** 1.6
         if u > 6.5:
             s['whale'] = None
         else:
-            W['p'] = tuple(foot + MOON_DIR * (sx + (c10 - foot) @ MOON_DIR)); W['glow'] = 1.0; W['light'] = 0.0
+            W['p'] = tuple(foot + MOON_DIR * (sx + (c10 - foot) @ MOON_DIR)); W['glow'] = 1.0
+            # its own light (as on the board) is what shows the rock walls of the opening closing towards the moon
         s['moon'] = 4.5 * (1.0 + 0.14 * sm((u - 6.3) / 0.7) * (1.0 - 0.6 * sm((u - 7.0) / 1.0)))   # the swell
         s['petals'] = None
 
