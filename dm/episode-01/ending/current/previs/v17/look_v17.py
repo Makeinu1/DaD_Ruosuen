@@ -35,7 +35,7 @@ import petal_mesh_v16 as pm           # noqa: E402
 MOMENTS = {
     'C5': dict(u=4.0, fstop=0.0,                       # the light half way from the head to the tail
                world=dict(beam_haze_r=(8.0, 18.0), beam_haze=0.004)),   # the moon's curtain as a band it is in
-    'C8a': dict(u=4.0, fstop=2.0, n_far=90000,         # the key frame: mid-crossing, snow round it, near bokeh
+    'C8a': dict(u=2.5, fstop=2.0, n_far=90000,         # the key frame: mid-crossing, snow round it, near bokeh
                 world=dict(beam_haze_r=(8.0, 18.0), beam_haze=0.003)),  # the column behind it
     'C10': dict(u=2.2, fstop=0.0),                     # (the fixed composition: in the rock opening)
 }
@@ -72,9 +72,9 @@ class Whale(rv.Whale):
         W = self.rig.pose(tau, amp=1.0); self.me.vertices.foreach_set('co', W.ravel()); self.W = W
         x = self.rest['V'][:, 0]
         glow, lit = float(d.get('glow', 0.0)), float(d.get('lit', 1.0))
-        # lit: the share of the body (from the head, x +11 .. -12) the moon's light has reached; a soft 6 m edge
+        # lit: the share of the body (from the head, x +11 .. -12) the moon's light has reached; a soft 8 m edge
         edge = 11.0 - lit * 23.0
-        gv = glow * np.clip((x - edge) / 6.0 + 0.5, 0.0, 1.0) ** 1.5
+        gv = glow * np.clip((x - edge) / 8.0 + 0.5, 0.0, 1.0) ** 2.5   # (the glow saturates fast: a long, low toe)
         wl.set_glow(self.me, gv, np.zeros_like(gv), np.ones_like(gv))
         self.me.update()
         p, fw, lf, upv = path.frame(tau)
@@ -128,6 +128,10 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
             keep &= ((dax < lk.get('shaft_r', 14.0)) & (dwh < 45.0)) | (dwh < lk.get('whale_reach', 26.0))
         Q, N, T, fz = Q[keep], N[keep], T[keep], fz[keep]
         size = lk['petal_size'] * g.uniform(0.8, 1.25, len(Q))
+        # gate D2's plan: far snow ends where a petal is under a pixel - past that it is the haze, not points
+        px = size * lens / 36.0 * res / np.maximum(fz, 1e-3)
+        if nm == 'PetalsFar':
+            k_ = px >= lk.get('far_min_px', 1.0); Q, N, T, fz, size, px = Q[k_], N[k_], T[k_], fz[k_], size[k_], px[k_]
         size, alpha = pm.pixel_floor(size, fz, lens, res, lk['petal_floor_px'])
         fg = np.full(len(Q), 0.35)          # let go a while ago: the fruit's faint glow, fading (flower.md)
         obs.append(pm.build_petals(nm, Q, N, T, size, np.zeros(len(Q)), alpha=alpha, fglow=fg))
