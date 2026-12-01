@@ -55,6 +55,7 @@ P = bb.panels()
 # ---- v5: the joins (canon v17, "つなぎとカットの中の変化")
 STROKE = 45.5                   # C8b: the tail's one stroke (the ring, voice B); ~1 s of stillness before it
 PAUSE = 44.5
+LENS8B = 40                     # C8b's pull back (C8a is 70 mm from the same shore)
 AX8 = bb.beam(52.0); FW8 = hd(150, 4)                                          # v3's way across the column
 
 
@@ -73,7 +74,7 @@ def whale5(t):
     p = np.asarray(keys(_K5, t), float); v = np.asarray(keys(_K5, t + 0.1), float) - np.asarray(keys(_K5, t - 0.1), float)
     fw = unit(v) if np.linalg.norm(v) > 0.15 else FW8
     if t < STROKE + 0.3:                 # the tail lifted before the stroke (head a little down)
-        fw = unit(fw - np.array([0.0, 0.0, 0.22]) * sm((t - 43.0) / 1.2))
+        fw = unit(fw - np.array([0.0, 0.0, 0.22]) * sm((t - 43.4) / 1.2))   # mid-lift at the C8a/C8b cut (44.0)
     return p, fw
 
 
@@ -223,19 +224,20 @@ def state(cut, u):
             k_ = sm((u - 0.5) / 2.5); aim = A0 + (A1 - A0) * k_ + np.array([0.0, 0.0, 0.25]) * max(u - 3.0, 0.0)
             c = np.asarray(PC, float); s['lens'] = 70
             s['f'] = unit(aim - c)
-            f0 = unit(A0 - c); hero = c + f0 * 1.4 + np.array([0.0, 0.0, 0.25 * u + 0.30 * u * u])
+            f0 = unit(A0 - c); hero = c + f0 * 0.55 + np.array([0.0, 0.0, 0.10 * u + 0.12 * u * u])   # C7's size on screen
             pe['hero'] = [hero] if u < 2.6 else []
             pe['dark'] = stream5(t); s['field'] = 86.0          # the field in bloom (where the whale's light went)
             nr = near5(c, unit(s['f']), s['lens'], 0.8 * u)
             pe['near_pts'] = nr[: int(len(nr) * sm((u - 1.2) / 1.5))]
             s['fstop'] = 2.8
-            s['focus'] = float(1.4 + (np.linalg.norm(p - c) - 1.4) * sm((u - 0.6) / 1.2))
+            s['focus'] = float(0.55 + (np.linalg.norm(p - c) - 0.55) * sm((u - 0.6) / 1.2))
             pe['pts'] = column5(t)
         else:
             # same whale, same way, v3's wider frame; it all but stops (the pause, ~1 s), the stroke: a ring wave
             # through the flurry, the near petals turn and catch the light, voice B; then it turns up the column
-            c = np.asarray(PC, float); s['lens'] = 55
-            q = t - STROKE; base = _P8(5.0) + FW8 * 2.0
+            # a clear pull back from C8a (whale ~0.6 of C8a's end), framed on the ring so the whole wave stays in
+            c = np.asarray(PC, float); s['lens'] = LENS8B
+            q = t - STROKE; base = _P8(7.0) - FW8 * 4.0
             s['f'] = unit(base + 0.25 * (p - _P8(7.0)) * sm((t - 46.5) / 2.0) - c)
             s['fstop'] = 2.8; s['focus'] = float(np.linalg.norm(p - c))
             ring = None

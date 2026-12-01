@@ -83,6 +83,27 @@ def main(argv):
                 OUT.append(('WARN', wh, f'{k} jumps {r:.1f}x ({x[k]:.2f} -> {y[k]:.2f})'))
         print(f'{wh}: size {x["size"]:.2f} -> {y["size"]:.2f}, screen x-speed {x["sx"]} -> {y["sx"]}, side '
               f'{x["side"]:+.0f}/{y["side"]:+.0f} neutral {x["neutral"]}/{y["neutral"]}', flush=True)
+    # C8a -> C8b (director, v5): a clear pull back (the whale ~0.6 of C8a's end, a same-size cut reads as a jump),
+    # and the stroke's whole ring wave inside C8b's frame
+    if 'C8a' in cuts and 'C8b' in cuts:
+        x = st('C8a', av.CUTS['C8a'][1] - av.CUTS['C8a'][0] - 1.0 / 24); y = st('C8b', 0.0); r = y['size'] / x['size']
+        print(f'C8a->C8b: the whale x{r:.2f} of C8a\'s end', flush=True)
+        if not 0.45 <= r <= 0.7:
+            OUT.append(('FAIL', 'C8a->C8b', f'not a clear pull back: the whale x{r:.2f} (aim ~0.6)'))
+        worst = 0.0
+        for u in np.arange(av.STROKE - av.CUTS['C8b'][0], av.CUTS['C8b'][1] - av.CUTS['C8b'][0], 0.25):
+            s_ = av.state('C8b', u); rg = s_['petals'].get('ring_pts')
+            if not rg:
+                continue
+            c_ = np.asarray(s_['cam'], float); f_ = unit(s_['f']); rc_ = np.asarray(rg[0], float); ax = unit(c_ - rc_)
+            e1 = unit(np.cross(ax, UP)); e2 = np.cross(ax, e1)
+            for t_ in np.linspace(0, 2 * np.pi, 48, endpoint=False):
+                m = proj(c_, f_, s_['lens'], rc_ + rg[1] * (np.cos(t_) * e1 + np.sin(t_) * e2))
+                out_ = 1.0 if m is None else max(-m[0], m[0] - 1, -m[1], m[1] - 1, 0.0)
+                worst = max(worst, out_)
+        print(f'C8b: the ring wave at most {worst:.2f} of the frame outside', flush=True)
+        if worst > 0.0:
+            OUT.append(('FAIL', 'C8b', f'the ring wave leaves the frame by {worst:.2f}'))
     # the place (v5): C6's camera and C7's flower are in the flower field, and C8a opens looking over that field
     # (it stands across the water from the column's foot)
     if hasattr(av, 'FIELD_C'):
