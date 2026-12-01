@@ -1,0 +1,24 @@
+Image 1: Approved E01-ST-012 (EDIT BASEPLATE — preserve 100% of camera angle, flat rock shape, waterline, root position, and serrated leaves; edit ONLY the moonlight illumination on the plant and the opened flower/buds).
+
+[1. SCENE & GOAL]
+16:9 full-bleed tabletop projection background illustration for a fantasy RPG.
+Exact fixed-camera edit of Image 1 (E01-ST-012) showing the same flat lakeside rock after natural moonlight reaches the plant, causing the previously closed brown bud to lift its stem and open into a milky-white double-star Kuusetsuka flower.
+Emotional read: Quiet "aha!" moment as the world visibly changes in a previously checked spot.
+
+[2. EDIT DELTA (CHANGE ONLY THIS)]
+- Cast a soft edge of pale silver-white natural moonlight onto the right edge of the flat rock and the Kuusetsuka plant.
+- The drooping dark-brown main bud in Image 1 has lifted its stem and opened into a crisp milky-white to pearl-white pointed double-star blossom (FL-01 v0.9: 5 outer pointed sepals + 5 inner pointed petals + dense golden granular center, non-luminous).
+- The dark-brown side buds and juvenile bud clusters beside it have opened their dark outer husks to reveal pearly oval inner buds and frosted-white tiny clusters.
+- The broad deep-green serrated leaves catch subtle moonlight sheen while staying in their exact original positions.
+
+[3. PRESERVE UNCHANGED (STRICT LOCK)]
+Keep the exact camera angle, framing, flat rock silhouette, stone textures outside the moonlit edge, waterline, root base, surrounding shore, and matte gouache brushwork 100% identical to Image 1. Restrict changes to the approved edit mask around the editable stem and buds and the local moonlight patch. Keep every pixel outside that mask identical to Image 1. Preserve at least 35% quiet shadowed rock and calm dark water.
+
+[4. MEDIUM, BRUSHWORK & STYLE LOCK (VERBATIM)]
+Classical hand-painted fantasy environment illustration inspired by nostalgic storybook gouache and restrained ink brushwork, designed so 2D backgrounds and stylized 3D/CG elements blend seamlessly. Strict spatial truth with believable perspective, grounded footing, coherent architectural support, and human-scale eye-level staging unless the shot requires otherwise. Warm weathered stone, timber, brass, and fabric; selective detail, atmospheric depth with clear foreground, middle ground, and distant masses. Muted earth and slate tones with warm amber practical lights against cool natural shadows; readable midtones, no crushed blacks. Painted with matte opaque gouache on heavy paper, dry-brush texture on select foreground edges, soft brown ink contours limited to focal subjects, and simplified flat color shapes in the distance.
+
+[5. CONSTRAINTS (HARD LOCKS)]
+MEDIUM: Exact matte gouache match to Image 1; zero glossy CGI or self-luminous HDR glow.
+LIGHTING: Soft natural moonlight patch hitting the plant only; petals reflect moonlight and do NOT self-glow.
+ABSENT: Zero camera shift, zero redesigned rocks or leaves, zero detaching petals or flower-snow, zero ribbon, zero whale, zero text. Across the frame, omit readable text, logos, watermarks, UI, borders, unapproved flags, crests or religious symbols, and modern manufactured fixtures. Keep all depicted architecture, furniture and figures coherently supported, with no floating light particles, gratuitous oversized crystals, or lens flares. No depiction of the whale, flower-snow, or strong pink or pale-gold glow.
+CONTINUITY: Pixel-aligned delta of E01-ST-012; verify non-masked regions show zero unintended drift.
