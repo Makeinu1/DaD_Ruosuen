@@ -192,8 +192,8 @@ def state(cut, u):
         else:                # the valley, the stroke, the apex held: the whole whale and the column, looking up
             c = CAM8[cut]; s['lens'] = 24
             # the tilt answers the stroke but only part of the climb: the whale rises through the frame (no hover)
-            look0 = np.array([-5.0, -50.0, 38.0]); look1 = np.array([-6.0, -42.0, 50.0])
-            s['f'] = unit(look0 + (look1 - look0) * (0.6 * sm((t - SYNC) / 0.6) + 0.4 * sm((t - SYNC - 0.6) / 5.4)) - c)
+            look0 = np.array([-5.0, -50.0, 45.0]); look1 = np.array([-5.5, -46.0, 51.0])
+            s['f'] = unit(look0 + (look1 - look0) * sm((t - SYNC) / 0.6) - c)      # one quick look up, then held
             s['beam'] = 1.4 + 0.8 * sm((t - SYNC) / 0.3)          # the brightest time of the film
             nsp = 0.15 if t < SYNC else 1.6
         s['cam'] = tuple(c); s['focus'] = float(np.linalg.norm(p - c))
