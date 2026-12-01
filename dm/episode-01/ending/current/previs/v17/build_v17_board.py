@@ -172,7 +172,8 @@ def beam_proxy(k):
     m = cmat('BeamMat%.2f' % k, 1.0, emit=0.5 * k, alpha=0.12)
     a = FOOT; b = beam(235.0); ax = unit(b - a); e1 = unit(np.cross(ax, UP)); e2 = np.cross(ax, e1); n = 48; R = 9.0
     V = [tuple(p + R * (math.cos(t) * e1 + math.sin(t) * e2)) for p in (a, b) for t in np.linspace(0, 2 * np.pi, n, endpoint=False)]
-    F = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    F = [(n + i, n + (i + 1) % n, (i + 1) % n, i) for i in range(n)]     # normals inwards: with back faces culled
+    m.use_backface_culling = True                                       # only the far wall draws, behind the whale
     tmp(rc.mesh_obj('BeamProxy', V, F, m))
 
 

@@ -78,7 +78,7 @@ def state(cut, u):
         Pp = [(0, 5.0), (2.5, 8.0), (4.0, 35.0), (5.0, 72.0), (6.5, 55.0), (8.0, 18.0), (10.0, 14.0)]
         hy, hp = hand(u, 0.35 if u < 4 else 0.6)
         s['f'] = hd(float(keys(Y, u)) + hy, float(keys(Pp, u)) + hp)
-        s['drop'] = u > 4.6
+        s['drop'] = False          # (the drop on the lens is a post effect: as a disc it read as a ball)
 
     elif cut == 'C5':                     # it stops stroking, glides into the curtain; the light runs head -> tail in 2 s
         W['p'] = (-8.0, -84.0 + 2.25 * u, 12.5 + 0.12 * u)
