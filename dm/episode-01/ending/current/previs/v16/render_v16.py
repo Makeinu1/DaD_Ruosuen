@@ -32,6 +32,19 @@ from lookdev_whale_v16 import add_glare, GLB, unit, UP   # noqa: E402
 import v15_fx as fx                   # noqa: E402
 
 PATH = vc.vr.PATH
+
+
+def _rev():
+    import subprocess
+    try:
+        r = subprocess.run(['git', '-C', str(HERE), 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
+        d = subprocess.run(['git', '-C', str(HERE), 'status', '--porcelain', '--', '.'], capture_output=True, text=True).stdout.strip()
+        return r + ('+dirty' if d else '')
+    except OSError:
+        return 'unknown'
+
+
+REV = _rev()
 CONTACT = 60.5
 PULSES = fx.stroke_pulses(55.0, 162.0)
 
@@ -255,6 +268,8 @@ def main(argv):
             sc.render.filepath = str(od / f'{k:04d}.png')
             t1 = time.time()
             bpy.ops.render.render(write_still=True)
+            with open(od / '_stamps.jsonl', 'a', encoding='utf-8') as fh:     # check_v16 / assemble_v16: one version a cut
+                fh.write(json.dumps(dict(k=k, rev=REV, res=a.res, samples=a.samples, set=a.set)) + '\n')
             print(f'{name} {k} t={t} {time.time() - t1:.1f}s', flush=True)
 
 

@@ -26,10 +26,17 @@ def main(argv):
     ap.add_argument('--voice', default='B')   # author 2026-12-01: B (lower, longer, more body)
     ap.add_argument('--voice-at', type=float, default=VOICE_AT)
     ap.add_argument('--music', default=''); ap.add_argument('--ffmpeg', default='ffmpeg')
-    ap.add_argument('--no-sfx', action='store_true')
+    ap.add_argument('--no-sfx', action='store_true'); ap.add_argument('--allow-mixed', action='store_true')
     a = ap.parse_args(argv)
     src = Path(a.src); out = Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
     cuts = sorted(vc.CUTS, key=lambda c: vc.CUTS[c][0])
+    import check_v16                       # gate D: frames of two versions in one cut (S6's seam) - refuse them
+    check_v16.check_stamps(src)
+    bad = [o for o in check_v16.OUT if o[0] == 'FAIL']
+    for o in check_v16.OUT:
+        print(*o, flush=True)
+    if bad and not a.allow_mixed:
+        raise SystemExit('mixed versions in a cut (see above) - render the cut again in one pass, or --allow-mixed')
     lst = out.with_suffix('.txt'); lines = []; last = None; film = 0.0
     for c in cuts:
         s0, s1 = vc.CUTS[c][:2]
