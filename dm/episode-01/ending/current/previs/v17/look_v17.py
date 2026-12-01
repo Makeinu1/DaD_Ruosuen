@@ -347,6 +347,8 @@ def main(argv):
         a_, b_ = m['tilt']; side = unit(np.cross(np.asarray(wd['f'], float), UP))
         wd['f'] = tuple(unit(np.asarray(wd['f'], float) * math.cos(math.radians(a_)) + side * math.sin(math.radians(a_))))
         wd['bank'] = b_
+    if wd is not None and m.get('glow_k'):
+        wd['glow'] = float(wd.get('glow', 1.0)) * m['glow_k']
     whale.place(wd)
     if wd is not None:
         Wp, Wn = whale.poses(); mb.mesh(whale.ob, Wp, whale.W, Wn)
