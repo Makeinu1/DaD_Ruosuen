@@ -131,10 +131,11 @@ def state(cut, u):
     elif cut == 'C10':                    # up the axis into the moon; its light goes into the moon's
         # v2: the camera is off the axis (on the ground ~11 m south of it, locked - no turning), so the whale on the
         # axis comes up from below the disc and goes into it (the moon is at infinity on the axis)
-        foot = bb.FOOT; c10 = np.array([foot[0], -100.0, float(bb.w.ground_z(foot[0], -100.0)) + 1.6])
+        foot = bb.FOOT; c10 = np.array([foot[0] - 4.0, -100.0, float(bb.w.ground_z(foot[0] - 4.0, -100.0)) + 1.6])
         q = (c10 - foot) - ((c10 - foot) @ MOON_DIR) * MOON_DIR        # the camera's offset from the axis
+        q[0] = 0.0                                                      # (aim offset only up/down in frame)
         s['cam'] = tuple(c10)
-        s['f'] = unit(MOON_DIR - unit(q) * math.tan(math.radians(3.0)))   # the moon in the upper part of the frame
+        s['f'] = unit(MOON_DIR - unit(q) * math.tan(math.radians(1.8)))   # the moon in the upper part of the frame
         sx = 70.0 + 600.0 * (u / 8.5) ** 1.7
         if u > 8.5:
             s['whale'] = None
