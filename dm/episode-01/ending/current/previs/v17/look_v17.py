@@ -38,7 +38,8 @@ MOMENTS = {
     'C8a': dict(u=2.5, fstop=2.0, n_far=90000,         # the key frame: mid-crossing, snow round it, near bokeh
                 world=dict(beam_haze_r=(8.0, 18.0), beam_haze=0.003)),  # the column behind it
     'C10': dict(u=1.6, fstop=0.0,                      # in the rock opening, the whale at the disc's lower edge;
-                tilt=(22.0, 75.0)),                    # director: end-on from below it read as a turtle - it rolls
+                tilt=(14.0, 40.0), lamp_k=0.3,
+                world=dict(beam_haze=0.0, vol_density=0.00018)),   # looking up the beam, its haze washed it grey                    # director: end-on from below it read as a turtle - it rolls
                                                        # and leans off the axis, so its back's arc shows
 }
 LOOK = dict(rv.LOOK)
@@ -205,7 +206,7 @@ def main(argv):
             if lo_ is None:
                 lo_ = bpy.data.objects.new('ShaftLampL', bpy.data.lights.new('ShaftLampL', 'POINT')); sc.collection.objects.link(lo_)
                 lo_.data.shadow_soft_size = 6.0; lo_.data.color = lk.get('moon_color', (0.70, 0.80, 1.0))
-            lo_.location = tuple(lp[0]); lo_.data.energy = float(lp[1]) * lk.get('lamp_k', 1.0)
+            lo_.location = tuple(lp[0]); lo_.data.energy = float(lp[1]) * m.get('lamp_k', 1.0)
         elif lo_ is not None:
             lo_.data.energy = 0.0
         for o in (pet or []):
