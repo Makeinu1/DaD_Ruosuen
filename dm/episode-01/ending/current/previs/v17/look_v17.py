@@ -154,11 +154,17 @@ def halo(whale, k, col=(1.0, 0.80, 0.60)):
 def in_moonlight(P, step=1):
     """which points the moon's light reaches (a ray toward the moon from each, through the cave's rock): the snow
     shows only there (director: lit in the column, gone outside it). Run before any volume / petal mesh exists"""
-    sc = bpy.context.scene; dg = bpy.context.evaluated_depsgraph_get(); d = Vector(tuple(MOON_DIR)); ok = np.zeros(len(P), bool)
+    global _DG
+    sc = bpy.context.scene
+    if _DG is None:
+        _DG = bpy.context.evaluated_depsgraph_get()
+    d = Vector(tuple(MOON_DIR)); ok = np.zeros(len(P), bool); rc_ = sc.ray_cast
     for i, p in enumerate(P):
-        hit = sc.ray_cast(dg, Vector(tuple(p)), d, distance=800.0)[0]
-        ok[i] = not hit
+        ok[i] = not rc_(_DG, Vector(tuple(p)), d, distance=800.0)[0]
     return ok
+
+
+_DG = None
 
 
 def mist(p, k, r=24.0):
@@ -196,14 +202,12 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
         P = np.vstack([P, A + MOON_DIR * gc.uniform(s0_, s1_, n_)[:, None] + (rr * np.cos(th))[:, None] * e1 + (rr * np.sin(th))[:, None] * e2])
     if lk.get('near_col'):              # a few big petals in the column's light close to the lens (C8a): points in
         gc = np.random.default_rng(23); A = np.asarray(av.bb.FOOT, float)   # the frame 3-14 m out, inside the column
-        r_ = unit(np.cross(f, UP)); u_ = np.cross(r_, f); Qn = []
-        for _ in range(200000):
-            d_ = gc.uniform(3.0, 14.0); q = c + f * d_ + r_ * gc.uniform(-0.42, 0.42) * d_ * 18.0 / lens * 2 \
-                + u_ * gc.uniform(-0.42, 0.42) * d_ * 10.1 / lens * 2
-            if np.linalg.norm(np.cross(q - A, MOON_DIR)) < lk.get('shaft_r', 6.5) * 1.6 and in_moonlight([q])[0]:
-                Qn.append(q)
-                if len(Qn) >= int(lk['near_col']):
-                    break
+        r_ = unit(np.cross(f, UP)); u_ = np.cross(r_, f); n_ = 6000
+        d_ = gc.uniform(3.0, 14.0, n_)
+        Qc = c + f * d_[:, None] + r_ * (gc.uniform(-0.84, 0.84, n_) * d_ * 18.0 / lens)[:, None] \
+            + u_ * (gc.uniform(-0.84, 0.84, n_) * d_ * 10.1 / lens)[:, None]
+        Qc = Qc[np.linalg.norm(np.cross(Qc - A, MOON_DIR), axis=1) < lk.get('shaft_r', 6.5) * 1.6][:1500]
+        Qn = list(Qc[in_moonlight(Qc)][:int(lk['near_col'])])
         nearcol = np.array(Qn) if Qn else np.zeros((0, 3))
         print('  near column petals', len(Qn), [(round(float(np.linalg.norm(q - c)), 1), round(float((q - c) @ r_ / ((q - c) @ f)), 2),
               round(float((q - c) @ u_ / ((q - c) @ f)), 2)) for q in Qn], flush=True)
