@@ -184,16 +184,18 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
         A = np.asarray(av.bb.FOOT, float); e1 = unit(np.cross(MOON_DIR, UP)); e2 = np.cross(e1, MOON_DIR)
         rr = lk.get('shaft_r', 9.0) * np.sqrt(gc.random(n_)); th = gc.uniform(0, 2 * np.pi, n_)
         P = np.vstack([P, A + MOON_DIR * gc.uniform(s0_, s1_, n_)[:, None] + (rr * np.cos(th))[:, None] * e1 + (rr * np.sin(th))[:, None] * e2])
-    if lk.get('near_col'):              # a few big petals in the column's light close to the lens (C8a)
-        gc = np.random.default_rng(23); A = np.asarray(av.bb.FOOT, float)
-        e1 = unit(np.cross(MOON_DIR, UP)); e2 = np.cross(e1, MOON_DIR); Qn = []
-        while len(Qn) < int(lk['near_col']):
-            rr = lk.get('shaft_r', 6.5) * 0.9 * math.sqrt(gc.random()); th = gc.uniform(0, 2 * np.pi)
-            q = A + MOON_DIR * gc.uniform(0.0, 20.0) + rr * math.cos(th) * e1 + rr * math.sin(th) * e2
-            dq = q - c; dd = float(np.linalg.norm(dq))
-            if 2.5 < dd < 9.0 and (dq @ f) / dd > 0.80:
+    if lk.get('near_col'):              # a few big petals in the column's light close to the lens (C8a): points in
+        gc = np.random.default_rng(23); A = np.asarray(av.bb.FOOT, float)   # the frame 3-14 m out, inside the column
+        r_ = unit(np.cross(f, UP)); u_ = np.cross(r_, f); Qn = []
+        for _ in range(200000):
+            d_ = gc.uniform(3.0, 14.0); q = c + f * d_ + r_ * gc.uniform(-0.42, 0.42) * d_ * 18.0 / lens * 2 \
+                + u_ * gc.uniform(-0.42, 0.42) * d_ * 10.1 / lens * 2
+            if np.linalg.norm(np.cross(q - A, MOON_DIR)) < lk.get('shaft_r', 6.5) * 0.95:
                 Qn.append(q)
-        nearcol = np.array(Qn)
+                if len(Qn) >= int(lk['near_col']):
+                    break
+        nearcol = np.array(Qn) if Qn else np.zeros((0, 3))
+        print('  near column petals', len(Qn), flush=True)
     else:
         nearcol = np.zeros((0, 3))
     nn = int(pe.get('near', 0) * lk.get('near_k', 1.0))
