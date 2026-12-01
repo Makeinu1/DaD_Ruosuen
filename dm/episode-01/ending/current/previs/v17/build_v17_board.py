@@ -121,7 +121,22 @@ class Whale(b15.Whale):
         nt.links.new(tc.outputs['Object'], sx.inputs[0]); nt.links.new(sx.outputs['X'], self.mr.inputs['Value'])
         self.mr.inputs['To Min'].default_value = 0.0; self.mr.inputs['To Max'].default_value = 1.0
         self.mr.clamp = True
-        nt.links.new(self.mr.outputs['Result'], self.mul.inputs[0])
+        # a core (C8 v4: the look's dark body with the chest's core): the glow times a bump round x = core_x
+        def mth(op, a=None, b=None):
+            n = nt.nodes.new('ShaderNodeMath'); n.operation = op
+            for i, v in enumerate((a, b)):
+                if v is None:
+                    continue
+                if isinstance(v, (int, float)):
+                    n.inputs[i].default_value = v
+                else:
+                    nt.links.new(v, n.inputs[i])
+            return n
+        self.core_sub = mth('SUBTRACT', sx.outputs['X'], 0.0); ab = mth('ABSOLUTE', self.core_sub.outputs[0])
+        self.core_div = mth('DIVIDE', ab.outputs[0], 1.0e4); bump = mth('SUBTRACT', 1.0, self.core_div.outputs[0])
+        bump.use_clamp = True
+        mb = mth('MULTIPLY', self.mr.outputs['Result'], bump.outputs[0])
+        nt.links.new(mb.outputs[0], self.mul.inputs[0])
         nt.links.new(self.mul.outputs['Value'], b.inputs['Emission Strength'])
 
     def place(self, d):
@@ -133,6 +148,9 @@ class Whale(b15.Whale):
         lit = d.get('lit', 1.0); edge = self.x1 - lit * (self.x1 - self.x0)
         self.mr.inputs['From Min'].default_value = edge - 1.5; self.mr.inputs['From Max'].default_value = edge + 1.5
         self.mul.inputs[1].default_value = 3.0 * d.get('glow', 0.0)
+        core = d.get('core')                     # (x from the head, width m): only the chest glows
+        self.core_sub.inputs[1].default_value = (self.x1 - core[0]) if core else 0.0
+        self.core_div.inputs[1].default_value = core[1] if core else 1.0e4
         self.light.data.energy = 6.0e4 * d.get('glow', 0.0) * lit * d.get('light', 1.0)
 
 
@@ -169,7 +187,7 @@ def disc(name, c, n_vec, r, mat, k=32):
 def beam_proxy(k):
     """the moon's column as a picture (clay stand-in for the lit air in the beam): a soft glowing cylinder on the
     beam's axis from its foot up to the opening"""
-    m = cmat('BeamMat%.2f' % k, 1.0, emit=0.5 * k, alpha=0.12)
+    m = cmat('BeamMat%.2f' % k, 1.0, emit=0.5 * k, alpha=min(0.12 * max(k, 1.0) ** 1.5, 0.5))
     a = FOOT; b = beam(235.0); ax = unit(b - a); e1 = unit(np.cross(ax, UP)); e2 = np.cross(ax, e1); n = 48; R = 9.0
     V = [tuple(p + R * (math.cos(t) * e1 + math.sin(t) * e2)) for p in (a, b) for t in np.linspace(0, 2 * np.pi, n, endpoint=False)]
     F = [(n + i, n + (i + 1) % n, (i + 1) % n, i) for i in range(n)]     # normals inwards: with back faces culled
@@ -301,10 +319,14 @@ class Stage:
         pe = s.get('petals')
         self.dark.set(cull_over_whale(np.asarray(pe['dark'], float), c, wd) if pe and len(pe.get('dark', [])) else [],
                       pe.get('size', 0.26) if pe else 0.26, r, u)
+        pm_ = petals.me.materials[0] if petals.me.materials else None
+        if pm_ is not None:                      # the column's petals catching the light at the stroke (C8 v4)
+            pb_ = next(nd for nd in pm_.node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
+            pb_.inputs['Emission Strength'].default_value = float(pe.get('emit', 0.2)) if pe else 0.2
         if pe and pe.get('pts') is not None:       # explicit points (C8 v4: the flow into the column and the swirl)
             petals.set(cull_over_whale(np.asarray(pe['pts'], float), c, wd), pe.get('size', 0.26), r, u)
             nearp.set(cull_over_whale(np.asarray(pe['near_pts'], float), c, wd) if pe.get('near_pts') is not None else [],
-                      0.05, r, u)
+                      pe.get('near_size', 0.05), r, u)
             ring.set([], 0.1, r, u)
         elif pe:
             off = np.asarray(pe.get('off', (0.0, 0.0, 0.0)), float)
