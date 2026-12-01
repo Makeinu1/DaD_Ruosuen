@@ -17,8 +17,9 @@ import build_v17_board as bb     # noqa: E402
 from build_v17_board import unit, hd, beam, MOON_DIR, PC   # noqa: E402
 
 # name: (film start, film end)  - canon v17
-CUTS = {'C1': (0, 6), 'C2': (6, 12), 'C3': (12, 22), 'C5': (22, 30), 'C6': (30, 36), 'C7': (36, 42),
-        'C8a': (42, 50), 'C8b': (50, 56), 'C9': (56, 60), 'C10': (60, 70), 'C11': (70, 80)}
+# animatic v2 (director, 2026-12-01): C2 6 -> 4 s, C3 10 -> 8 s, C7 6 -> 4 s; the 6 s saved are not spent (74 s)
+CUTS = {'C1': (0, 6), 'C2': (6, 10), 'C3': (10, 18), 'C5': (18, 26), 'C6': (26, 32), 'C7': (32, 36),
+        'C8a': (36, 44), 'C8b': (44, 50), 'C9': (50, 54), 'C10': (54, 64), 'C11': (64, 74)}
 
 
 def sm(x):
@@ -60,16 +61,17 @@ def state(cut, u):
     if cut == 'C1':                       # the shape glides under the road, right -> left (~4.7 m/s)
         W['p'] = (-36.0 - 4.7 * u, -45.0, -2.4)
 
-    elif cut == 'C2':                     # the spout, then the back rolls over and it goes down
-        k = u / 6.0; p0 = np.asarray(P['C2']['whale']['p'], float)
-        W['p'] = tuple(p0 + hd(45) * (-5.0 + 10.0 * k) + np.array([0, 0, 0.2 - 0.9 * sm(k)]))
-        W['f'] = hd(45, 8 - 32 * sm(k))
-        s['spout_k'] = float(np.clip(1.0 - (u - 1.4) / 2.6, 0.0, 1.0))
-        s['spout_p'] = tuple(p0 + hd(45) * -5.0 + np.array([0, 0, 0.2]))
+    elif cut == 'C2':                     # the spout, the back's arc, then the flukes go up and it dives (4 s)
+        k = u / 4.0; p0 = np.asarray(P['C2']['whale']['p'], float)
+        W['p'] = tuple(p0 + hd(45) * (-3.0 + 5.0 * k) + np.array([0, 0, 0.2 - 7.0 * sm(k) ** 1.6]))
+        W['f'] = hd(45, 8 - 70 * sm(k) ** 1.3)
+        s['spout_k'] = float(np.clip(1.0 - (u - 1.0) / 1.6, 0.0, 1.0))
+        s['spout_p'] = tuple(p0 + hd(45) * -3.0 + np.array([0, 0, 0.2]))
         if s['spout_k'] <= 0.02:
             s.pop('spout')
 
     elif cut == 'C3':                     # one handheld take: it comes, passes over, the look back, it goes left
+        u = u + 2.0                       # (v2: starts once it is a quarter of the frame wide)
         K = [(0, (-62.5, -40.0, 2.6)), (3.0, (-61.5, -63.0, 4.6)), (5.0, (-57.5, -84.0, 12.5)), (7.0, (-51.0, -101.0, 15.0)),
              (10.0, (-37.0, -121.0, 15.5))]
         p = keys(K, u); d = unit(keys(K, u + 0.05) - keys(K, u - 0.05))
@@ -89,16 +91,16 @@ def state(cut, u):
 
     elif cut == 'C6':                     # its light passes over the carpet: the edge of the bloom runs away from us
         W['p'] = tuple(np.array([48.0, -24.0, 15.5]) + hd(72) * 5.0 * (u - 3.0))
-        s['field'] = 81.0 + 2.6 * u / 6.0
+        s['field'] = 80.6 + 4.6 * u / 6.0          # the edge of the bloom runs from the lens to the far side
         s['cam'] = tuple(np.asarray(s['cam'], float) + np.array([0, 0.25 * u, 0]))
 
     elif cut == 'C7':                     # a bud open, one petal lets go and hangs (a beat), then the air takes it up
         fl = np.asarray(s['flower'], float)
-        s['flower_state'] = 'in' if u < 1.5 else 'mid'
-        lift = np.array([0.15, 0.1, 1.0]) * 1.6 * sm((u - 2.6) / 3.4) ** 1.3
+        s['flower_state'] = 'in' if u < 1.0 else 'mid'          # (v2: 4 s - lets go at 1.0, hangs, rises from 1.8)
+        lift = np.array([0.15, 0.1, 1.0]) * 1.2 * sm((u - 1.8) / 2.2) ** 1.3
         s['pet_lift'] = tuple(lift)
         tgt = fl + np.array([0.0, 0.0, 0.035]) + lift
-        c = np.asarray(P['C7']['cam'], float) + lift - np.array([0, 0, 0.06]) * sm((u - 2.6) / 3.4)   # travels with it, a little below
+        c = np.asarray(P['C7']['cam'], float) + lift - np.array([0, 0, 0.06]) * sm((u - 1.8) / 2.2)   # travels with it, a little below
         s['cam'] = tuple(c); s['f'] = unit(tgt - c); s['focus'] = float(np.linalg.norm(tgt - c))
 
     elif cut in ('C8a', 'C8b'):           # the key shot: it swims across the column through the snow; the pan follows
@@ -106,13 +108,15 @@ def state(cut, u):
         tt = u if cut == 'C8a' else 8.0 + u
         pos = lambda t_: wp8 + fw * 5.0 * (t_ - 4.0)
         W['p'] = tuple(pos(tt)); W['f'] = fw
-        lag = pos(tt - 0.5) + fw * 4.0
-        s['f'] = unit(lag - PC); s['focus'] = float(np.linalg.norm(pos(tt) - PC))
+        # v2 (gate D's 'hovering' again in v1): the pan follows at under half its speed, so it crosses the frame
+        # right -> left (in from right of centre, out left of it); the room ahead closes as the cut ends
+        mid = 4.0 if cut == 'C8a' else 11.0
+        s['f'] = unit(pos(mid) + 0.42 * (pos(tt) - pos(mid)) + fw * 3.0 - PC); s['focus'] = float(np.linalg.norm(pos(tt) - PC))
         s['petals']['off'] = (0.0, 0.0, 0.35 * tt)
         if cut == 'C8b':
             s['petals']['c'] = P['C8a']['petals']['c']
             if u >= 1.5:
-                rc_ = pos(8.0 + 1.5) - fw * 13.0
+                rc_ = pos(8.0 + 1.5) - fw * 13.0      # (the stroke)
                 s['petals']['ring'] = (tuple(rc_), PC - rc_, 2.0 + 13.0 * sm((u - 1.5) / 3.0) ** 0.7)
             else:
                 s['petals'].pop('ring', None)
@@ -124,11 +128,18 @@ def state(cut, u):
         s['petals']['off'] = (0.0, 0.0, 0.3 * u)
 
     elif cut == 'C10':                    # up the axis into the moon; its light goes into the moon's
-        c10 = np.asarray(s['cam'], float); sx = 150.0 + 380.0 * (u / 8.0) ** 1.5
-        if u > 8.0:
+        # v2: the camera is off the axis (on the ground ~11 m south of it, locked - no turning), so the whale on the
+        # axis comes up from below the disc and goes into it (the moon is at infinity on the axis)
+        foot = bb.FOOT; c10 = np.array([foot[0], -100.0, float(bb.w.ground_z(foot[0], -100.0)) + 1.6])
+        q = (c10 - foot) - ((c10 - foot) @ MOON_DIR) * MOON_DIR        # the camera's offset from the axis
+        s['cam'] = tuple(c10)
+        s['f'] = unit(MOON_DIR - unit(q) * math.tan(math.radians(3.0)))   # the moon in the upper part of the frame
+        sx = 70.0 + 600.0 * (u / 8.5) ** 1.7
+        if u > 8.5:
             s['whale'] = None
         else:
-            W['p'] = tuple(c10 + MOON_DIR * sx); W['glow'] = 1.0
+            W['p'] = tuple(foot + MOON_DIR * (sx + (c10 - foot) @ MOON_DIR)); W['glow'] = 1.0; W['light'] = 0.0
+        s['petals'] = None
 
     elif cut == 'C11':                    # the snow that stays: petals come down onto the road; rings
         s['petals']['off'] = (0.0, 0.0, -0.55 * u)
