@@ -86,6 +86,10 @@ def fixed_in_frame(cam, far=400.0):
                 q = p + d * s
                 if q[2] < max(float(wv.terrain_z(q[0], q[1])), 0.0):
                     return 1
+                if q[2] > w.RIM_Z:                     # the canopy's rock round the opening, against the light
+                    if not w._inside_rim(np.array([q[0]]), np.array([q[1]]), 1.0)[0][0]:
+                        return 1
+                    break
     return 0
 
 
@@ -105,7 +109,13 @@ def check_cuts():
             ts = np.linspace(ta, tb, 60); hs = [heading(t) for t in ts]
             turn = sum(abs(vc.wrap(math.radians(hs[i + 1][0] - hs[i][0]))) for i in range(len(hs) - 1))
             climb = max(h[1] for h in hs) - min(h[1] for h in hs)
-            if math.degrees(turn) > 30 or climb > 10:
+            # an unseen turn is elided motion only when it is the turn both shots show (the film turns left only,
+            # the whale visibly turning left at the out and at the in) and the attitude does not change
+            same_left = (heading(ta + 0.5)[0] - heading(ta - 0.5)[0]) % 360 < 180 and \
+                (heading(tb + 0.5)[0] - heading(tb - 0.5)[0]) % 360 < 180 and \
+                abs(vc.wrap(math.radians(heading(ta + 0.5)[0] - heading(ta - 0.5)[0]))) > math.radians(1.5) and \
+                abs(vc.wrap(math.radians(heading(tb + 0.5)[0] - heading(tb - 0.5)[0]))) > math.radians(1.5)
+            if (math.degrees(turn) > (90 if same_left else 30)) or climb > 10:
                 say('FAIL', wh, f'path time skips {gap:.1f}s and the whale turns {math.degrees(turn):.0f} deg / '
                     f'climbs {climb:.0f} deg off screen (heading {hs[0][0]:.0f} -> {hs[-1][0]:.0f}, '
                     f'pitch {hs[0][1]:.0f} -> {hs[-1][1]:.0f})')
@@ -131,6 +141,10 @@ def check_inside():
             continue
         ts = np.arange(t0, t0 + (s1 - s0), 0.25); st = [state(c, t) for t in ts]
         on = [s for s in st if s['on'] and s['uv'] is not None]
+        right = [s for s in on if s['side'] < 0 and not s['neutral']]
+        if on and len(right) > 0.5 * len(on):
+            say('FAIL', c, 'the camera is on the whale\'s right (outside the film\'s one left loop): it crosses the '
+                'screen left to right, against the film\'s direction')
         if len(on) > 0.6 * len(st):
             u = np.array([s['uv'][0] for s in on]); v_ = np.array([s['uv'][1] for s in on])
             moving = np.mean([s['speed'] for s in on]); along = np.mean([abs(s['radial']) / max(s['speed'], 1e-6) for s in on])
@@ -175,16 +189,9 @@ def check_light_and_moon():
     if re.search(r'set_glow\(self\.me,\s*g\s*,', src):
         say('FAIL', 'whale', 'the glow is one number for the whole body (set_glow(me, g, ...)): the moonlight touches '
             'the head and the tail lights at the same instant - the light does not travel')
-    md = vc.unit(np.asarray(w.MOON_DIR, float)); worst = (0, '')
-    for c in order():
-        s0, s1, t0 = vc.CUTS[c][:3]
-        if t0 is None:
-            continue
-        p = vc.CUTS[c][4](t0)[0]; a = math.degrees(math.acos(np.clip(vc.unit(vc.MOON_P - p) @ md, -1, 1)))
-        worst = max(worst, (a, c))
-    if worst[0] > 0.5:
-        say('FAIL', 'moon', f'the moon disc is {np.linalg.norm(vc.MOON_P - vc.PC):.0f} m away, not where its light comes '
-            f'from: up to {worst[0]:.1f} deg off the beam ({worst[1]}), and it shifts as the camera moves')
+    if 'moon_v16' not in src or '.place(' not in src:
+        say('FAIL', 'moon', 'the film still draws the old moon (a disc 255 m up at the end of the route, not where its '
+            'light comes from): render_v16 must place moon_v16 at infinity on the beam every frame')
 
 
 EMIT_OK = [        # (file, regex on the line, what) - the canon's emitters

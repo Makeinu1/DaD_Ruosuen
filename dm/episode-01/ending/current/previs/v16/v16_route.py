@@ -44,7 +44,7 @@ def _start(k=1.0):
     out = []
     for u, z, v in ((0.0, -1.9, 4.0), (0.22, -2.2, 4.0), (0.45, -3.2, 3.9), (0.7, -3.0, 3.7), (0.88, -2.3, 3.5)):
         q = p0 + (p1 - p0) * u; out.append((float(q[0]), float(q[1]), z, v * k))
-    out += [(x, y, z, v * k) for x, y, z, v in w._arc(ARC_C[0], ARC_C[1], ARC_R, 63, 180, -1.9, -2.2, 3.4, 3.3, step=6.0)]
+    out += [(x, y, z, v * k) for x, y, z, v in w._arc(ARC_C[0], ARC_C[1], ARC_R, 63, 180, -1.9, -3.3, 3.4, 3.3, step=6.0)]
     return out
 
 
@@ -52,7 +52,7 @@ def _start(k=1.0):
 # (pitch eased 0 -> the beam's 43 deg) and meets the beam's axis tangentially at JOIN_Z, then climbs the axis
 LOOP_R = 42.0
 RAMP = 42.0
-JOIN_Z = 74.0
+JOIN_Z = 88.0
 
 
 def _ramp():
@@ -69,23 +69,30 @@ RAMP0 = JOIN - _R[-1]                            # where the pull-up starts (lev
 LOOP_C = (RAMP0[0] - LOOP_R, RAMP0[1])           # the loop's east point is the start of the pull-up
 
 
-def _tangent_angle(P, C, R):
-    """the angle on the circle (C, R) where a left (counter-clockwise) turn takes over from a straight line out of P"""
-    best = None
-    for a in np.radians(np.arange(0, 360, 0.25)):
-        q = np.array([C[0] + R * math.cos(a), C[1] + R * math.sin(a)])
-        h = np.array([-math.sin(a), math.cos(a)])            # the CCW tangent
-        d = q - np.asarray(P[:2], float); d /= np.linalg.norm(d)
-        e = 1 - d @ h
-        if best is None or e < best[0]:
-            best = (e, math.degrees(a))
-    return best[1]
+def _bend(P, h, C, R):
+    """the gentle left arc out of P (heading h) that meets the loop (C, R) tangentially from outside it: the key
+    shot's left turn eases into the loop's, so the film's one turn never straightens (an unseen straight between
+    two turns is what made the climb at gate D's 76 s look sudden). Returns (its centre, radius, start and end
+    angles on it, the loop angle where it joins)"""
+    P = np.asarray(P[:2], float); C = np.asarray(C, float)
+    n = np.array([-h[1], h[0]]); d = P - C
+    r = (R * R - d @ d) / (2 * (n @ d + R))                      # |P + r n - C| = r - R: internally tangent
+    C1 = P + r * n; T = C + R * (C - C1) / np.linalg.norm(C - C1)
+    ang = lambda q, c: math.degrees(math.atan2(q[1] - c[1], q[0] - c[0]))
+    a0, a1 = ang(P, C1), ang(T, C1)
+    return C1, r, a0, a0 + (a1 - a0) % 360, ang(T, C)
 
 
 def _end():
-    P = WP0[I_OLD_END - 1]                        # the key shot's turn ends here, heading south-west
-    a0 = _tangent_angle(P, LOOP_C, LOOP_R)
-    out = w._arc(LOOP_C[0], LOOP_C[1], LOOP_R, a0, 350, 53.0, RAMP0[2], 8.4, 9.0, step=9.0)
+    P, Q = WP0[I_OLD_END - 1], WP0[I_OLD_END - 2]          # the key shot's turn ends here, heading south-west
+    h = np.array(P[:2]) - np.array(Q[:2]); h /= np.linalg.norm(h)
+    C1, r, b0, b1, a0 = _bend(P, h, LOOP_C, LOOP_R)
+    out, n = [], max(2, int(math.radians(b1 - b0) * r / 9.0))
+    for k in range(1, n + 1):                                # the climb eases out from the key shot's into the loop's
+        u = k / n; a = math.radians(b0 + (b1 - b0) * u)
+        out.append((C1[0] + r * math.cos(a), C1[1] + r * math.sin(a), P[2] + (66.0 - P[2]) * (1 - (1 - u) ** 2),
+                    P[3] + (8.4 - P[3]) * u))
+    out += w._arc(LOOP_C[0], LOOP_C[1], LOOP_R, a0, 350, 66.0, RAMP0[2], 8.4, 9.0, step=9.0)[1:]   # still climbing gently
     for k in range(2, len(_R), 2):
         q = RAMP0 + _R[k]; out.append((float(q[0]), float(q[1]), float(q[2]), 9.2 + 0.8 * k / len(_R)))
     s0 = beam_s_at_z(JOIN_Z)

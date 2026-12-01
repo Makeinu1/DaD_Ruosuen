@@ -22,11 +22,13 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'v15-script')); sys.path.insert(0, str(HERE.parent / 'v14-director-rebuild'))
 import v14_world as w            # noqa: E402
-import v15_route as vr           # noqa: E402
+import v16_route as vr           # noqa: E402  (gate D review: the straight crossing, the loop, home up the beam)
 
 UP = np.array([0.0, 0.0, 1.0])
 PC = w.PC_EYE                    # the adventurers' eyes (-58, -84, 4.1)
-MOON_P = np.array([-4.8, 212.6, 255.0])     # v15 C10 moon disc (the whale's exit line)
+MOON_DIR = vr.MOON_DIR           # the moon is at infinity along the beam (moon_v16)
+MOON_P = PC + MOON_DIR * 1800.0  # (the frame check's stand-in point for it)
+BEAM_FOOT = vr.BEAM_FOOT
 
 
 def unit(v):
@@ -142,27 +144,36 @@ def cut(name, s0, s1, t0, beat):
 # S1  0-6  geography from behind the adventurers: the dark lake, the beam falling through the opening, the moon's
 #          light in the opening above; a slow creep in. The whale passes under the water (rings, a dark shape) - the
 #          anticipation of beat 1
-S1_KEYS = [(3.0, (-36.0, -104.0, 6.2)), (9.0, (-35.2, -102.4, 6.3))]
-S1_AIM = [(3.0, (-36.0, -104.0, 6.2) + 100 * from_yp_deg(60, 13)), (9.0, (-35.2, -102.4, 6.3) + 100 * from_yp_deg(61, 12))]
+S1_KEYS = [(9.0, (-36.0, -104.0, 6.2)), (15.0, (-35.2, -102.4, 6.3))]
+S1_AIM = [(9.0, (-36.0, -104.0, 6.2) + 100 * from_yp_deg(60, 13)), (15.0, (-35.2, -102.4, 6.3) + 100 * from_yp_deg(61, 12))]
 
 
-@cut('S1', 0.0, 6.0, 3.0, 'beat 1: something under the lake')
+@cut('S1', 0.0, 6.0, 9.0, 'beat 1: something under the lake')
 def cam_s1(t):
     p = hermite(S1_KEYS, t); a = hermite(S1_AIM, t)
     return p, unit(a - p), 16.0
 
 
-# S2  6-10 the water at eye level: the back slides under the moonlit surface and breaks it (the shape, the scale)
-@cut('S2', 6.0, 10.0, 9.0, 'beat 1: the back breaks the surface')
+# S2  6-12 the water at eye level, inside the turn: the back breaks the surface as the whale turns towards the
+#          adventurers (gate D: v15 turned 157 deg in the 21 s no camera saw); it moves right to left, then its head
+#          comes round towards the shore - it is coming
+_s2 = None
+
+
+@cut('S2', 6.0, 15.0, 23.0, 'beat 1: the back breaks the surface as it turns towards them')
 def cam_s2(t):
-    p = np.array([-26.0, -50.0, 0.7])
-    a = hermite([(9.0, whale_pt(9.5, 4.0)), (13.0, whale_pt(12.5, 4.0))], t); a[2] = 0.2
-    return p, unit(a - p), 35.0
+    global _s2
+    pos = np.array([-42.0, -31.0, 0.9])
+    if _s2 is None:
+        _s2 = Follow(lambda tt: whale_pt(tt, 4.0), 22.0, 33.0, w_yaw=1.4, w_pitch=1.6, max_rate=math.radians(14),
+                     pitch_max=math.radians(20), level_k=0.0, pos=lambda tt: pos)
+    f = _s2.aim(t); y, p_ = yaw_pitch(f)
+    return pos, from_yp(y, min(p_, math.radians(4.0))), 28.0
 
 
 # S3 10-24 one handheld take from the adventurers (author: C2 + C3 one take): the water bulges, the head breaks it
 #          coming at them, rises, passes over, and the look-back - a head that turns after the whale, level first
-S3_T0 = 34.0
+S3_T0 = 33.0
 _s3 = None
 
 
@@ -174,7 +185,7 @@ def _s3f():
     return _s3
 
 
-@cut('S3', 10.0, 25.5, S3_T0, 'beat 2: a boss? it passes over')
+@cut('S3', 15.0, 31.5, S3_T0, 'beat 2: a boss? it passes over')
 def cam_s3(t):
     F = _s3f(); f = F.aim(t)
     y, p = yaw_pitch(f); hy, hp = hand(t, 0.35 if t < 44 else 0.55)
@@ -183,36 +194,41 @@ def cam_s3(t):
     return pos, from_yp(y + hy, p + hp), 18.0
 
 
-# S4 24-29 the geography wide from the shore, south: the dark whale turning toward the curtain of moonlight
-@cut('S4', 25.5, 30.5, 51.0, 'beat 3: it heads for the light')
+# S4 27.5-32.5 the adventurers watch it go (their eyes, the film's viewpoint): it banks away left, south, towards
+#          the moon's light on the ground (gate D: from the far shore it crossed the screen left to right, the one
+#          shot outside the film's loop)
+_s4 = None
+
+
+@cut('S4', 31.5, 36.5, 51.0, 'beat 3: it heads for the light')
 def cam_s4(t):
-    # from the shore west of its way: the dark whale crosses in front of the moon's column and heads into it -
-    # a shadow against the silver (colour script S4)
-    p = hermite([(51.0, (-84.0, -117.0, 6.0)), (56.0, (-84.5, -119.0, 6.0))], t)
-    a = hermite([(51.0, whale_pt(52.0) * 0.55 + np.array([-8.0, -128.0, 34.0]) * 0.45),
-                 (56.0, whale_pt(57.0) * 0.6 + np.array([-8.0, -130.0, 30.0]) * 0.4)], t)
-    return p, unit(a - p), 24.0
+    global _s4
+    if _s4 is None:
+        _s4 = Follow(lambda tt: whale_pt(tt, 2.0), 50.0, 57.0, w_yaw=1.6, w_pitch=1.8, max_rate=math.radians(20),
+                     pitch_max=math.radians(30), level_k=0.0)
+    f = _s4.aim(t); y, p_ = yaw_pitch(f); hy, hp = hand(t + 7.0, 0.3)
+    return PC, from_yp(y + hy, p_ + hp), 24.0
 
 
 # S5 29-39 the touch: low by the beam's foot, the head enters the light, a beat, the light kindles and spreads
 _s5 = None
 
 
-@cut('S5', 30.5, 40.5, 58.0, 'beat 3: moonlight touches it, it glows')
+@cut('S5', 36.5, 48.5, 58.0, 'beat 3: moonlight touches it, it glows')
 def cam_s5(t):
     global _s5
     # on the adventurers' shore, west of the beam: its edge stands as a curtain left of frame, the whale glides
     # from the dark into it (3/4 from behind-left), the camera turns after it
     pos = ground(-52.0, -102.0, 4.5)
     if _s5 is None:
-        _s5 = Follow(lambda tt: whale_pt(tt, 4.0), 57.0, 69.0, w_yaw=1.0, w_pitch=1.2, max_rate=math.radians(12),
+        _s5 = Follow(lambda tt: whale_pt(tt, 4.0), 57.0, 71.0, w_yaw=1.0, w_pitch=1.2, max_rate=math.radians(12),
                      pitch_max=math.radians(40), level_k=0.0, pos=lambda tt: pos)
     return pos, _s5.aim(t), 35.0
 
 
 # S6 39-45 among the buds, the light comes: the glowing whale low over the field in the distance, its light
 #          crossing the ground toward the lens; the nearest buds catch it
-@cut('S6', 40.5, 47.5, 79.5, 'beat 4: its light reaches the flowers')
+@cut('S6', 48.5, 60.5, 74.5, 'beat 4: its light reaches the flowers')
 def cam_s6(t):
     # in the colony, low among the buds, facing the whale as it comes: it glides in overhead and out of the top of
     # the frame, and the waves of light it sends with each stroke run over the carpet towards us, opening it
@@ -255,7 +271,7 @@ def hero_petal(t):
             + _hero_dir() * (1.4 * s) + side * (0.05 * math.sin(1.3 * a) + 0.3 * s))
 
 
-@cut('S7', 47.5, 56.5, 85.0, 'beat 4: bud, bloom, one petal flies')
+@cut('S7', 60.5, 69.5, 85.0, 'beat 4: bud, bloom, one petal flies')
 def cam_s7(t):
     # low at the flower, the whale off to the right: it opens in the whale's light (lit from the side); one petal
     # lets go and hangs; as it climbs the camera swings round behind it, a little low and to one side, so it hangs
@@ -289,69 +305,83 @@ def focus_s7(t, c):
     return fp * (1 - k) + fw * k
 
 
-# S8 55-68 the key shot (author: 85 mm, a slow follow pan, 0.5 s behind): the call, the ring wave, the voice once
-# on the shore, in the colony there (colony_v16): the whale passed over it at path ~90, its light opened it, and in
-# this shot its petals let go and rise all round the camera (render 16-r3: with only the field's petals, the air
-# here held only far snow)
-C8 = ground(60.0, -10.0, 1.2)
+# S8 62.5-75.5 the key shot (author: 85 mm, a slow follow pan, 0.5 s behind): the call, the ring wave, the voice.
+#          Gate D: from the colony on the shore the whale swam away from the lens (97% of its speed along the axis) and
+#          the pan held it still against black - it hovered. Now the camera is inside its climbing left turn, low over
+#          the lake: the whale goes round it broadside, right to left, the pan sweeps the snow and the lake past
+C8 = np.array([19.0, 42.0, 30.0])          # in the cave's air at the whale's height: the shore and lake slide past below it
 _s8 = None
 
 
-@cut('S8', 56.5, 69.5, 100.0, 'beat 5: the glowing whale and the dancing snow')
+@cut('S8', 69.5, 82.5, 100.0, 'beat 5: the glowing whale and the dancing snow')
 def cam_s8(t):
     global _s8
     if _s8 is None:
-        _s8 = Follow(lambda tt: whale_pt(tt - 0.5, -3.0), 99.0, 114.0, w_yaw=1.6, w_pitch=1.8,
-                     max_rate=math.radians(6), pitch_max=math.radians(60), level_k=0.0, pos=lambda tt: C8)
+        _s8 = Follow(lambda tt: whale_pt(tt - 0.5, -2.0), 99.0, 114.0, w_yaw=1.6, w_pitch=1.8,
+                     max_rate=math.radians(9), pitch_max=math.radians(60), level_k=0.0, pos=lambda tt: C8)
     return C8, _s8.aim(t), 85.0
 
 
-# S9 68-74 from the shore again: the whale starts its climb, the snow streams up after it, the opening and the
-#          moon's light above (the title: snow falling into the sky)
-@cut('S9', 69.5, 75.5, 125.0, 'beat 6: it starts to climb')
+# S9 75.5-81.5 the way home begins: far over the west shore it comes round - the loop's start - towards the
+#          adventurers again (inside the loop, from the lake: right to left)
+C9 = np.array([-38.0, -38.0, 1.2])
+_s9 = None
+
+
+@cut('S9', 82.5, 88.5, 131.0, 'beat 6: it turns for home')
 def cam_s9(t):
-    # up in the cave's air, below and beside the whale as it banks and turns for the sky: it comes past ~40 m off
-    # through its snow and turns away up, the opening and the moon coming into the frame beyond it (gate C1: from
-    # the shore at 170 m it was a speck in a flat blue wedge, and the next two shots look from the shore too)
-    p = np.array([-68.3, 59.2, 38.6]) + np.array([0.0, 0.0, 2.2]) * smooth((t - 125.0) / 6.0)
-    w_ = whale_pt(t - 0.45)                 # the operator is a little behind it
-    look = unit(unit(w_ - p) * 0.75 + unit(MOON_P - p) * 0.25)
-    return p, look, 35.0
+    # locked off: it crosses the frame right to left as it comes round (gate D's rule: a whale held still in frame
+    # with nothing fixed behind it hovers)
+    aim = vc_aim_s9()
+    return C9, aim, 28.0
 
 
-# S10 74-79 under the tunnel (author: from below, the whale rises up the frame) - with the opening's rim and the
-#           moon's light in frame so "up" reads
-AZ_E = math.degrees(math.atan2(vr.EXIT[1], vr.EXIT[0]))
-C9 = vr.PATH.pos(147.0) + np.array([0, 0, -25.0]) + np.array([math.cos(math.radians(AZ_E)), math.sin(math.radians(AZ_E)), 0]) * 5.0
+_S9A = None
 
 
-@cut('S10', 75.5, 80.5, 143.0, 'beat 6: up the tunnel')
+def vc_aim_s9():
+    global _S9A
+    if _S9A is None:
+        a, b = whale_pt(131.5), whale_pt(136.5)
+        _S9A = unit((a + b) / 2 - C9)
+    return _S9A
+
+
+# S10 85.5-99.5 one take from the moonlit shore at the beam's foot: it passes high over the adventurers, comes
+#           round, pulls up into the moon's column - the head follows it up the light, and the moon is in the opening
+C10 = ground(-12.0, -42.0, 1.6)          # inside the loop, in the pool of moonlight (it sees the moon up the beam)
+_s10 = None
+
+
+@cut('S10', 88.5, 103.5, 147.0, 'beat 6: over them, into the light')
 def cam_s10(t):
-    # looking almost straight up the slot: the whale enters from the bottom edge (~1 s in), crosses the frame
-    # overhead and the opening's rim and the sky beyond are at the top; a slow tilt after it
-    pitch = hermite([(143.0, 72.0), (148.0, 80.0)], t)
-    return C9, from_yp(math.radians(237.0), math.radians(float(pitch))), 22.0
+    global _s10
+    if _s10 is None:
+        _s10 = Follow(lambda tt: whale_pt(tt - 0.3, 3.0), 146.0, 163.0, w_yaw=1.5, w_pitch=1.7,
+                      max_rate=math.radians(25), pitch_max=math.radians(70), level_k=0.3, pos=lambda tt: C10)
+    return C10, _s10.aim(t), 24.0
 
 
-# S11 79-87 into the moon (100 mm from the shore): the whale swims into the disc and gives its light back
-@cut('S11', 80.5, 88.5, 150.0, 'beat 6: it goes home to the moon')
+# S11 99.5-111.5 home: locked off in the pool of moonlight, looking up the beam at the moon in the opening; the whale
+#           climbs the column from the bottom of the frame into the moon's disc and is gone into its light
+C11 = ground(-18.0, -92.0, 1.6)
+
+
+@cut('S11', 103.5, 115.5, 163.0, 'beat 6: it goes home to the moon')
 def cam_s11(t):
-    p = np.array([-55.5, -85.0, 4.1])
-    a = hermite([(150.0, whale_pt(152.0) * 0.5 + MOON_P * 0.5), (158.0, MOON_P)], t)
-    return p, unit(a - p), 100.0
+    return C11, MOON_DIR, 85.0
 
 
-# S12 87-96 the snow that stays: the whale has gone home, its warm air dies and the petals it carried up the cave
-#          come down (petals_v16 source C) - at the adventurers' height on the shore, over the lake, the beam at the
-#          right; they fall through the beam, settle on the water and float, each one sets off a small ring
-#          (rings_v16). Path time 160+: the whale is gone (render: hidden after 158), the fruit has gone dark
-#          (flower.md: its glow is gone by the end) - only white petals in the moonlight (gate C1: with no time
-#          the shot had no petals, a black void and the beam)
-@cut('S12', 88.5, 97.5, 160.0, 'release: the snow that stays')
+# S12 111.5-120.5 the snow that stays: the whale has gone home, its warm air dies and the petals it carried up the
+#           cave come down - at the adventurers' height on the shore, over the lake, the beam at the right; they settle
+#           on the water and float, each sets off a small ring (rings_v16)
+S12_T0 = 183.0
+
+
+@cut('S12', 115.5, 124.5, S12_T0, 'release: the snow that stays')
 def cam_s12(t):
-    p = hermite([(160.0, ground(-40.0, -80.0, 1.6)), (169.0, ground(-39.4, -79.0, 1.6))], t)
-    # (render 16-s12a: aimed at 5 m the frame was two thirds empty sky; lower, the lake and its rings fill it)
-    a = hermite([(160.0, (-8.0, -70.0, 0.6)), (169.0, (-8.0, -70.0, 1.4))], t)
+    p = hermite([(S12_T0, ground(-40.0, -80.0, 1.6)), (S12_T0 + 9.0, ground(-39.4, -79.0, 1.6))], t)
+    a = hermite([(S12_T0, (-8.0, -70.0, 0.6)), (S12_T0 + 9.0, (-8.0, -70.0, 1.4))], t)
     return p, unit(a - p), 30.0
 
 
