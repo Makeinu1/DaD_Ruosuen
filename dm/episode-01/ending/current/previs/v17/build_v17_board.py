@@ -190,7 +190,7 @@ def moon_road(cam):
         k = len(V); V += [(x - 2.2 * s, y, z), (x, y - 0.4 * s, z), (x + 2.2 * s, y, z), (x, y + 0.4 * s, z)]
         F.append((k, k + 1, k + 2, k + 3))
     tmp(rc.mesh_obj('MoonRoad', V, F, m))
-    for k, (a_, b_, e_, z_) in enumerate(((0.45, 2.0, 0.45, -4.9), (0.14, 1.0, 1.5, -4.8))):   # wide and dim, narrow and bright
+    for k, (a_, b_, e_, z_) in enumerate([(w_, 0.3 + 3 * w_, e_, -4.95 + 0.02 * i) for i, (w_, e_) in enumerate(((0.45, 0.12), (0.36, 0.2), (0.27, 0.32), (0.19, 0.5), (0.12, 0.75), (0.06, 1.1)))]):   # wide and dim, narrow and bright
         V = []
         for y in np.linspace(cam[1] + 4, 300.0, 40):
             d = y - cam[1]; h = a_ * d + b_; V += [(cam[0] - h, y, z_), (cam[0] + h, y, z_)]
