@@ -184,7 +184,7 @@ def state(cut, u):
         p = keys(K, u); d = unit(keys(K, u + 0.05) - keys(K, u - 0.05))
         W['p'] = tuple(p); W['f'] = d; W['bank'] = -25.0 * sm((u - 6.0) / 2.0)
         Y = [(0, 92.0), (2.5, 92.0), (4.0, 93.0), (5.0, 95.0), (6.5, 20.0), (8.0, -52.0), (10.0, -50.0)]
-        Pp = [(0, -2.0), (2.4, -2.0), (4.0, 35.0), (5.0, 72.0), (6.5, 55.0), (8.0, 18.0), (10.0, 14.0)]
+        Pp = [(0, 5.5), (2.4, 5.5), (4.0, 35.0), (5.0, 72.0), (6.5, 55.0), (8.0, 18.0), (10.0, 14.0)]
         hy, hp = hand(u, 0.35 if u < 4 else 0.6)
         s['f'] = hd(float(keys(Y, u)) + hy, float(keys(Pp, u)) + hp)
         s['drop'] = False          # (the drop on the lens is a post effect: as a disc it read as a ball)
