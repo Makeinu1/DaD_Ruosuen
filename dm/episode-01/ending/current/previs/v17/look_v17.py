@@ -37,7 +37,9 @@ MOMENTS = {
                world=dict(beam_haze_r=(8.0, 18.0), beam_haze=0.004)),   # the moon's curtain as a band it is in
     'C8a': dict(u=2.5, fstop=2.0, n_far=90000,         # the key frame: mid-crossing, snow round it, near bokeh
                 world=dict(beam_haze_r=(8.0, 18.0), beam_haze=0.003)),  # the column behind it
-    'C10': dict(u=2.2, fstop=0.0),                     # (the fixed composition: in the rock opening)
+    'C10': dict(u=1.6, fstop=0.0,                      # in the rock opening, the whale at the disc's lower edge;
+                tilt=(22.0, 75.0)),                    # director: end-on from below it read as a turtle - it rolls
+                                                       # and leans off the axis, so its back's arc shows
 }
 LOOK = dict(rv.LOOK)
 LOOK.update(petal_size=0.040, petal_floor_px=1.6, mblur=0.0, near_fill=20000.0, near_k=3.0)
@@ -192,7 +194,20 @@ def main(argv):
         cam.matrix_world = Matrix(((r[0], u[0], -f[0], c[0]), (r[1], u[1], -f[1], c[1]), (r[2], u[2], -f[2], c[2]), (0, 0, 0, 1)))
         cd.lens = s['lens']
         moon.place(c)
-        wd = s.get('whale'); whale.place(wd)
+        wd = s.get('whale')
+        if wd is not None and m.get('tilt'):
+            a_, b_ = m['tilt']; side = unit(np.cross(np.asarray(wd['f'], float), UP))
+            wd['f'] = tuple(unit(np.asarray(wd['f'], float) * math.cos(math.radians(a_)) + side * math.sin(math.radians(a_))))
+            wd['bank'] = b_
+        whale.place(wd)
+        lp = s.get('lamp'); lo_ = bpy.data.objects.get('ShaftLampL')
+        if lp:
+            if lo_ is None:
+                lo_ = bpy.data.objects.new('ShaftLampL', bpy.data.lights.new('ShaftLampL', 'POINT')); sc.collection.objects.link(lo_)
+                lo_.data.shadow_soft_size = 6.0; lo_.data.color = lk.get('moon_color', (0.70, 0.80, 1.0))
+            lo_.location = tuple(lp[0]); lo_.data.energy = float(lp[1]) * lk.get('lamp_k', 1.0)
+        elif lo_ is not None:
+            lo_.data.energy = 0.0
         for o in (pet or []):
             bpy.data.objects.remove(o, do_unlink=True)
         lk['fstop_now'] = m.get('fstop', 0.0) or 8.0
