@@ -128,7 +128,8 @@ def nclock(cut, t):
 def near8(c, f, lens, d):
     """big soft petals close to the lens (0.9-5 m), carried d metres up and across: on screen the nearer go faster
     (the parallax); wrapped so the frame stays filled"""
-    r = unit(np.cross(f, np.array([0.0, 0.0, 1.0]))); u = np.cross(r, f); z = _NP[:, 2]
+    r = unit(np.cross(f, np.array([0.0, 0.0, 1.0]))); u = np.cross(r, f); z = _NP[:, 2] * lens / 24.0   # same size on screen
+    d = d * lens / 24.0
     hw = z * 18.0 / lens * 1.15; hh = z * 10.125 / lens * 1.15
     x = (_NP[:, 0] * hw - 0.35 * d * _NV + hw) % (2 * hw) - hw
     y = (_NP[:, 1] * hh + 1.0 * d * _NV + hh) % (2 * hh) - hh
@@ -201,7 +202,7 @@ def state(cut, u):
         p, fw, bank = whale8(t)
         # (fix 3a) the whale as the look has it (C5 v2): the body dark, only the chest's core glowing
         W['p'] = tuple(p); W['f'] = tuple(fw); W['bank'] = bank; W['glow'] = 1.0; W['light'] = 0.35
-        W['grey'] = 0.10; W['core'] = (7.0, 6.0)
+        W['grey'] = 0.10; W['core'] = (8.0, 4.5)
         s.pop('fstop', None); s['beam'] = 1.0; pe_emit = 0.2
         if cut == 'C8a':     # + petals: looking up into the column, stepping forward at a walk; the whale not yet seen
             c = CAM8[cut] + np.array([1.0, 0.25, 0.0]) * u; s['lens'] = 24
@@ -215,7 +216,7 @@ def state(cut, u):
             p0 = keys(_K8, SYNC); look0 = p0 + np.array([0.0, 0.0, 2.0])
             # (fix 1) the camera looks up after it a beat late and only part way: the whale moves on the screen
             lag = keys(_K8, max(t - 0.7, SYNC)) - p0
-            s['f'] = unit(look0 + 0.5 * lag - c)
+            s['f'] = unit(look0 + 0.22 * lag - c)
             # (fix 3b) at the stroke the column's light swells (the air itself), every petal in it catching it
             sw = sm((t - SYNC) / 0.25) * (1.0 - 0.35 * sm((t - SYNC - 1.5) / 3.0))
             s['beam'] = 1.4 + 2.6 * sw; pe_emit = 0.2 + 1.3 * sw
@@ -224,7 +225,7 @@ def state(cut, u):
             s['whale'] = None
         lit, _ = petals8(t, p)
         s['petals'] = dict(pts=lit, near_pts=near8(c, unit(s['f']), s['lens'], nclock(cut, t)), emit=pe_emit,
-                           size={'C8a': 0.5, 'C8b': 0.3, 'C8c': 0.45}[cut], near_size=0.09)
+                           size={'C8a': 0.5, 'C8b': 0.3, 'C8c': 0.45}[cut], near_size=0.05)
     elif cut == 'C9':                     # up the column, belly to us, bottom -> top; the tunnel stays open behind it
         wp9 = np.asarray(P['C9']['whale']['p'], float)
         # v4 draft: the whole shot moved up the axis to take the whale where C8c leaves it (it climbs faster now)

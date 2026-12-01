@@ -49,7 +49,8 @@ def main(argv):
     for c in cuts:
         s0, s1 = av.CUTS[c]; us = np.arange(0, s1 - s0, 0.25); S = [st(c, u) for u in us]
         on = [x for x in S if x['on']]
-        print(f'{c}: whale on screen {len(on)}/{len(S)}, u {[round(x["uv"][0], 2) for x in on][::4]}', flush=True)
+        print(f'{c}: whale on screen {len(on)}/{len(S)}, uv {[(round(x["uv"][0], 2), round(x["uv"][1], 2)) for x in on][::4]}'
+              f' last {None if S[-1].get("uv") is None else tuple(round(v, 2) for v in S[-1]["uv"])}', flush=True)
         if c in ('C8a', 'C8b', 'C8c'):
             for u, x in zip(us, S):
                 m = proj(x['c'], x['f'], x['lens'], x['c'] + MOON_DIR * 1e4)
