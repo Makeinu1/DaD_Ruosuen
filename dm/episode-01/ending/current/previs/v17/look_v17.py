@@ -38,7 +38,7 @@ MOMENTS = {
     'C10': dict(u=2.2, fstop=0.0),                     # (the fixed composition: in the rock opening)
 }
 LOOK = dict(rv.LOOK)
-LOOK.update(petal_size=0.040, petal_floor_px=1.6, mblur=0.0)
+LOOK.update(petal_size=0.040, petal_floor_px=1.6, mblur=0.0, near_fill=1500.0)
 
 
 class StraightPath:
@@ -89,24 +89,40 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p):
         return None
     off = np.asarray(pe.get('off', (0.0, 0.0, 0.0)), float)
     P = cloud(pe['c'], pe['r'] * 1.4, n_far, 11, pe.get('hole'), pe.get('flat', 1.0)) + off
-    if pe.get('near'):
-        P = np.vstack([P, near(c, f, int(pe['near'] * 0.6), 12, 1.5, 9.0) + off * 0.3])
-    g = np.random.default_rng(7)
-    N = g.normal(size=(len(P), 3)); N /= np.linalg.norm(N, axis=1, keepdims=True)
-    T = np.cross(N, g.normal(size=(len(P), 3))); T /= np.linalg.norm(T, axis=1, keepdims=True)
-    D = P - c; fz = D @ f
-    r_ = unit(np.cross(f, UP)); u_ = np.cross(r_, f)
-    keep = (fz > 0.3) & (np.abs(D @ r_) < fz * 18.0 / lens * 1.15 + 0.3) & (np.abs(D @ u_) < fz * 10.2 / lens * 1.15 + 0.3)
-    # none over the whale's body in front of it (the board's rule: near petals never sit on the whale)
-    if whale_p is not None:
-        dw = np.asarray(whale_p, float) - c; dwn = np.linalg.norm(dw)
-        ang = np.degrees(np.arccos(np.clip((D @ dw) / (np.linalg.norm(D, axis=1) * dwn + 1e-9), -1, 1)))
-        keep &= ~((ang < np.degrees(np.arctan2(9.0, dwn))) & (np.linalg.norm(D, axis=1) < dwn - 12.0) & (fz < 30.0))
-    P, N, T, fz = P[keep], N[keep], T[keep], fz[keep]
-    size = lk['petal_size'] * g.uniform(0.8, 1.25, len(P))
-    size, alpha = pm.pixel_floor(size, fz, lens, res, lk['petal_floor_px'])
-    fg = np.full(len(P), 0.35)          # let go a while ago: the fruit's faint glow, fading (flower.md)
-    return pm.build_petals('PetalsV17', P, N, T, size, np.zeros(len(P)), alpha=alpha, fglow=fg)
+    Pn = near(c, f, int(pe['near'] * 0.6), 12, 1.5, 9.0) + off * 0.3 if pe.get('near') else np.zeros((0, 3))
+    obs = []
+    for nm, Q, seed in (('PetalsFar', P, 7), ('PetalsNear', Pn, 8)):
+        if not len(Q):
+            obs.append(None); continue
+        g = np.random.default_rng(seed)
+        N = g.normal(size=(len(Q), 3)); N /= np.linalg.norm(N, axis=1, keepdims=True)
+        T = np.cross(N, g.normal(size=(len(Q), 3))); T /= np.linalg.norm(T, axis=1, keepdims=True)
+        D = Q - c; fz = D @ f
+        r_ = unit(np.cross(f, UP)); u_ = np.cross(r_, f)
+        keep = (fz > 0.3) & (np.abs(D @ r_) < fz * 18.0 / lens * 1.15 + 0.3) & (np.abs(D @ u_) < fz * 10.2 / lens * 1.15 + 0.3)
+        # none over the whale's body in front of it (the board's rule: near petals never sit on the whale)
+        if whale_p is not None:
+            dw = np.asarray(whale_p, float) - c; dwn = np.linalg.norm(dw)
+            ang = np.degrees(np.arccos(np.clip((D @ dw) / (np.linalg.norm(D, axis=1) * dwn + 1e-9), -1, 1)))
+            keep &= ~((ang < np.degrees(np.arctan2(9.0, dwn))) & (np.linalg.norm(D, axis=1) < dwn - 12.0))
+        Q, N, T, fz = Q[keep], N[keep], T[keep], fz[keep]
+        size = lk['petal_size'] * g.uniform(0.8, 1.25, len(Q))
+        size, alpha = pm.pixel_floor(size, fz, lens, res, lk['petal_floor_px'])
+        fg = np.full(len(Q), 0.35)          # let go a while ago: the fruit's faint glow, fading (flower.md)
+        obs.append(pm.build_petals(nm, Q, N, T, size, np.zeros(len(Q)), alpha=alpha, fglow=fg))
+    # the near petals are between the lens and the lit column: the column's bright air lights them from behind
+    # (EEVEE's volumes light nothing), so an area light behind them, facing the lens, stands in for it - linked
+    # to the near petals only (like world_v16's BeamBounce / LakeGlint stand-ins)
+    if obs[1] is not None and lk.get('near_fill', 0) > 0:
+        ld = bpy.data.lights.new('NearFill', 'AREA'); ld.shape = 'DISK'; ld.size = 14.0; ld.energy = lk['near_fill']
+        ld.color = lk.get('moon_color', (0.70, 0.80, 1.0))
+        lo = bpy.data.objects.new('NearFill', ld); bpy.context.scene.collection.objects.link(lo)
+        lo.location = tuple(c + f * 14.0); lo.rotation_mode = 'QUATERNION'
+        lo.rotation_quaternion = Vector(tuple(-f)).to_track_quat('-Z', 'Z')
+        rc_ = bpy.data.collections.new('NearFillRecv'); rc_.objects.link(obs[1])
+        lo.light_linking.receiver_collection = rc_
+        obs.append(lo)
+    return [o for o in obs if o is not None]
 
 
 def main(argv):
@@ -144,8 +160,8 @@ def main(argv):
         cd.lens = s['lens']
         moon.place(c)
         wd = s.get('whale'); whale.place(wd)
-        if pet is not None:
-            bpy.data.objects.remove(pet, do_unlink=True); pet = None
+        for o in (pet or []):
+            bpy.data.objects.remove(o, do_unlink=True)
         pet = petals_for(s, c, f, s['lens'], a.res, lk, m.get('n_far', 30000), wd['p'] if wd else None)
         fs = m.get('fstop', 0.0)
         cd.dof.use_dof = fs > 0
