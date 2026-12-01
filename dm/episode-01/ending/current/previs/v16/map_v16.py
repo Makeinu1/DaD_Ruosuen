@@ -19,7 +19,7 @@ for f in ('/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf',):
         fm.fontManager.addfont(f); plt.rcParams['font.family'] = fm.FontProperties(fname=f).get_name()
 
 COL = {'S1': '#4c72b0', 'S2': '#4c72b0', 'S3': '#dd8452', 'S4': '#55a868', 'S5': '#55a868', 'S6': '#c44e52',
-       'S7': '#c44e52', 'S8': '#8172b3', 'S9': '#937860', 'S10': '#da8bc3', 'S11': '#da8bc3', 'S12': '#8c8c8c'}
+       'S7': '#c44e52', 'S8': '#8172b3', 'S9': '#937860', 'S10': '#da8bc3', 'S11': '#da8bc3', 'S12': '#da8bc3', 'S13': '#8c8c8c'}
 
 
 def main(out):

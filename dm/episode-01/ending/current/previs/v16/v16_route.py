@@ -96,7 +96,10 @@ def _end():
     for k in range(2, len(_R), 2):
         q = RAMP0 + _R[k]; out.append((float(q[0]), float(q[1]), float(q[2]), 9.2 + 0.8 * k / len(_R)))
     s0 = beam_s_at_z(JOIN_Z)
-    for s, v in ((s0 + 25, 10.8), (s0 + 55, 11.5), (240.0, 13.0), (300.0, 14.5), (380.0, 16.0), (480.0, 18.0), (620.0, 20.0)):
+    # up the axis it runs home - faster and faster, so it goes small into the moon's disc (gate D: 89 s, it read
+    # as leaving the cave; here it is a shape inside the moon when its light goes into the moon's)
+    for s, v in ((s0 + 25, 11.5), (s0 + 55, 13.5), (240.0, 17.0), (300.0, 21.0), (380.0, 25.0), (480.0, 29.0), (620.0, 32.0),
+                 (800.0, 34.0), (1000.0, 35.0)):
         q = beam_axis(s); out.append((float(q[0]), float(q[1]), float(q[2]), v))
     return out
 
