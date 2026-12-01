@@ -262,6 +262,9 @@ class Stage:
         self.gb = next(nd for nd in bpy.data.materials['ClayGround'].node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
         self.sun = bpy.data.objects['Moon'].data; self.sun_e = self.sun.energy
         self._flower_key = None
+        # a stand-in for the moonlight in the opening's rock walls (C10): a point light on the axis, off unless asked
+        ld = bpy.data.lights.new('ShaftLamp', 'POINT'); ld.energy = 0.0; ld.shadow_soft_size = 6.0
+        self.lamp = bpy.data.objects.new('ShaftLamp', ld); sc.collection.objects.link(self.lamp)
 
     def draw(self, s, path):
         sc, cd, whale = self.sc, self.cd, self.whale
@@ -274,6 +277,9 @@ class Stage:
         whale.place(s.get('whale'))
         self.air.inputs['Density'].default_value = s.get('air', 0.0012)
         self.sun.energy = self.sun_e * s.get('sun', 1.0)
+        lp = s.get('lamp'); self.lamp.data.energy = float(lp[1]) if lp else 0.0
+        if lp:
+            self.lamp.location = tuple(lp[0])
         wd = s.get('whale')
         pe = s.get('petals')
         if pe:
