@@ -81,8 +81,8 @@ def state(cut, u):
         s['drop'] = False          # (the drop on the lens is a post effect: as a disc it read as a ball)
 
     elif cut == 'C5':                     # it stops stroking, glides into the curtain; the light runs head -> tail in 2 s
-        W['p'] = (-8.0, -84.0 + 2.25 * u, 12.5 + 0.12 * u)
-        W['lit'] = sm((u - 2.5) / 2.0); W['glow'] = 1.0 if u > 2.5 else 0.0
+        W['p'] = (-8.0, -100.0 + 3.4 * u - 0.12 * u * u, 12.5 + 0.12 * u)     # from the dark, slowing (no strokes)
+        W['lit'] = sm((u - 3.2) / 2.0); W['glow'] = 1.0 if u > 3.2 else 0.0
         W['grey'] = 0.02; W['light'] = 0.3
         s['sun'] = 0.25; s['beam'] = 0.45
         c5 = np.asarray(s['cam'], float); s['f'] = unit(np.array([-8.0, -78.0, 17.0]) - c5)
