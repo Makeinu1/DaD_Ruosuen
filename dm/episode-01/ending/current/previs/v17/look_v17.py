@@ -253,7 +253,11 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
             k_ = px >= lk.get('far_min_px', 1.0); Q, N, T, fz, size = Q[k_], N[k_], T[k_], fz[k_], size[k_]
         size, alpha = pm.pixel_floor(size, fz, lens, res, lk['petal_floor_px'])
         fg = np.full(len(Q), 0.35)          # let go a while ago: the fruit's faint glow, fading (flower.md)
-        ob = pm.build_petals(nm, Q, N, T, size, np.zeros(len(Q)), alpha=alpha, fglow=fg)
+        if bpy.data.materials.get('PetalV16') is None:
+            # seen from below against the moon, a petal shows the light through it: thin, paper-like - more of it
+            # comes through than v16's 0.40 let (director: lit, its edges letting the light through)
+            pm.petal_material('PetalV16', dict(transl=lk.get('petal_transl', 0.75)))
+        ob = pm.build_petals(nm, Q, N, T, size, np.zeros(len(Q)), mat=bpy.data.materials['PetalV16'], alpha=alpha, fglow=fg)
         # its motion over the shutter: drifting up and sideways in the air the whale stirs, each its own way, and
         # turning over (flutter about its long axis) - the turn shows its thin edge in the blur
         v = np.array([-0.4, 0.2, 0.35]) + g.normal(0, 0.7, (len(Q), 3))
