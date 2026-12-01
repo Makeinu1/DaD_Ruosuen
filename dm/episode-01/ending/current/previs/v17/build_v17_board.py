@@ -255,7 +255,7 @@ class Stage:
         # petals do not glow of themselves (flower.md): lit only by the whale's or the moon's light. In clay the light
         # coming through them (backlit by the beam or the whale) is stood in for by a little emission, so none reads black
         self.petals = b15.Layer('Petals', 0.9, 0.2); self.nearp = b15.Layer('PetalsNear', 0.95, 0.9)
-        self.ring = b15.Layer('PetalsRing', 0.95, 0.0); self.heads = b15.Layer('FlowerHeads', 0.95, 0.25)
+        self.ring = b15.Layer('PetalsRing', 0.95, 0.35); self.heads = b15.Layer('FlowerHeads', 0.95, 0.25)
         self.buds = b15.Layer('Buds', 0.18, 0.0)
         self.fp = b15.field_points()
         self.air = next(nd for nd in bpy.data.materials['ClayAir'].node_tree.nodes if nd.type == 'PRINCIPLED_VOLUME')
