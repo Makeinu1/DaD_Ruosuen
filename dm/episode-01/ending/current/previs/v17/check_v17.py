@@ -83,6 +83,19 @@ def main(argv):
                 OUT.append(('WARN', wh, f'{k} jumps {r:.1f}x ({x[k]:.2f} -> {y[k]:.2f})'))
         print(f'{wh}: size {x["size"]:.2f} -> {y["size"]:.2f}, screen x-speed {x["sx"]} -> {y["sx"]}, side '
               f'{x["side"]:+.0f}/{y["side"]:+.0f} neutral {x["neutral"]}/{y["neutral"]}', flush=True)
+    # the place (director, draft 3): C6, C7 and C8a are the one flower field, and the column stands beyond it
+    if hasattr(av, 'FIELD'):
+        x0, x1, y0, y1 = av.FIELD
+        for c_ in ('C6', 'C7', 'C8a', 'C8b', 'C8c'):
+            cc = np.asarray(av.state(c_, 0.0)['cam'], float)
+            inside = x0 - 3 <= cc[0] <= x1 + 3 and y0 - 3 <= cc[1] <= y1 + 3
+            print(f'place {c_}: camera ({cc[0]:.0f}, {cc[1]:.0f}, {cc[2]:.1f}) {"in" if inside else "OUTSIDE"} the field', flush=True)
+            if not inside and c_ in ('C6', 'C7', 'C8a'):
+                OUT.append(('FAIL', c_, 'the camera is not in the flower field (C6/C7/C8a must be one place)'))
+    # the edges the whale leaves C8c by and comes into C9 by
+    for c_, u_ in (('C8c', av.CUTS['C8c'][1] - av.CUTS['C8c'][0] - 0.3), ('C9', 0.0), ('C9', 0.5), ('C9', 1.0), ('C9', 1.5)):
+        x = st(c_, u_)
+        print(f'edge {c_} @{u_:.1f}s: whale uv {None if x.get("uv") is None else tuple(round(v, 2) for v in x["uv"])}', flush=True)
     for o in OUT:
         print(*o, flush=True)
     print('check ok' if not [o for o in OUT if o[0] == 'FAIL'] else 'check FAILED', flush=True)

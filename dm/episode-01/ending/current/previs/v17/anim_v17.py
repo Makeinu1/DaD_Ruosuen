@@ -60,8 +60,11 @@ def _ax(z, off=(0.0, 0.0, 0.0)):
 
 
 # (fix 1, director: after the stroke it speeds clearly up the column, ~6 -> 12 m/s, and leaves the top of C8c)
-_K8 = [(36.0, (2.0, -96.0, 36.0)), (38.0, (0.0, -78.0, 37.0)), (40.0, (-2.4, -60.0, 38.5)), (41.5, (-4.0, -51.5, 39.5)),
-       (VALLEY, (-4.9, -47.6, 40.0)), (43.4, (-5.3, -46.4, 40.3)), (SYNC, (-5.6, -45.6, 40.8)), (45.0, _ax(45.5, (1.8, -1.5, 0.0))),
+# draft 3 (director: the joins): after C6/C7 (over the field, heading north-east) it has turned left, out of shot,
+# and comes back south-west over the field's far edge into the column: from the field (the cameras on its west
+# side looking west) it crosses right -> left; at the stroke it turns up the column (north and up: left -> right, up)
+_K8 = [(36.0, (24.0, -14.0, 37.0)), (38.0, (12.0, -26.0, 38.5)), (40.0, (2.5, -36.0, 39.5)), (41.5, (-2.0, -41.5, 40.0)),
+       (VALLEY, (-4.2, -43.8, 40.3)), (43.4, (-5.2, -44.9, 40.5)), (SYNC, (-5.6, -45.4, 40.8)), (45.0, _ax(45.5, (1.8, -1.5, 0.0))),
        (46.5, _ax(54.0, (0.8, -0.6, 0.0))), (48.2, _ax(67.5)), (50.0, _ax(83.0)), (51.0, _ax(83.0 + 12.0 * MOON_DIR[2]))]
 C9_START = np.asarray(_ax(83.0), float)          # C9 takes it over where C8c leaves it
 
@@ -136,9 +139,34 @@ def near8(c, f, lens, d):
     return c[None, :] + f[None, :] * z[:, None] + r[None, :] * x[:, None] + u[None, :] * y[:, None]
 
 
-CAM8 = {'C8a': np.asarray(PC, float), 'C8b': np.asarray(PC, float) + np.array([6.0, 2.0, 0.0]),
-        # C8c: further up the shore to the north, so looking up after the whale the moon stays out of the top
-        'C8c': np.array([-55.0, -62.0, max(0.0, float(bb.w.ground_z(-55.0, -62.0))) + 1.6])}
+def _gc(x, y, h=1.6):
+    return np.array([x, y, max(0.0, float(bb.w.ground_z(x, y))) + h])
+
+
+# draft 3: the adventurers' eye in the flower field (C6/C7's place, x 22-70, y -62..-18), on its west side,
+# looking west over the flowers to the moon's column (the moon is north: off the right of every frame)
+CAM8 = {'C8a': _gc(36.0, -44.0), 'C8b': _gc(30.0, -47.0), 'C8c': _gc(40.0, -50.0)}
+FIELD = (22.0, 70.0, -62.0, -18.0)
+
+
+# the stream: petals let go over the field (C6/C7's flowers), drawn up and west into the column
+_GS = np.random.default_rng(85); _NS = 3200
+_S0 = np.column_stack([_GS.uniform(24.0, 52.0, _NS), _GS.uniform(-58.0, -30.0, _NS), np.zeros(_NS)])
+_S0[:, 2] = np.maximum(0.0, np.asarray(bb.w.ground_z(_S0[:, 0], _S0[:, 1]), float)) + 0.4
+_SH = _GS.uniform(12.0, 70.0, _NS); _SK = _GS.uniform(-2.0, 9.0, _NS); _SV = _GS.uniform(0.6, 1.4, _NS)
+_SA = _GS.uniform(0, 2 * np.pi, _NS); _SJ = _GS.normal(0, 1.2, (_NS, 3))
+
+
+def stream8(t):
+    """the flow from the field to the column (only the part still outside the column: inside it, petals8 has them)"""
+    k = np.clip(tau8(t) + _SK, 0.0, None)
+    sgo = 1.0 - np.exp(-0.16 * k * _SV)                               # how far along to the column
+    tgt = bb.FOOT[None, :] + (_SH / MOON_DIR[2])[:, None] * MOON_DIR[None, :] \
+        + 6.0 * (np.cos(_SA)[:, None] * _E1[None, :] + np.sin(_SA)[:, None] * _E2[None, :])
+    P = _S0 * (1 - sgo[:, None]) + tgt * sgo[:, None] + _SJ * sgo[:, None]
+    P[:, 2] += 6.0 * np.sin(np.pi * sgo) * (k > 0)                    # a lift as they go
+    on = (k > 0) & (sgo < 0.93)
+    return P[on]
 
 
 def state(cut, u):
@@ -204,17 +232,22 @@ def state(cut, u):
         W['p'] = tuple(p); W['f'] = tuple(fw); W['bank'] = bank; W['glow'] = 1.0; W['light'] = 0.35
         W['grey'] = 0.10; W['core'] = (8.0, 4.5)
         s.pop('fstop', None); s['beam'] = 1.0; pe_emit = 0.2
-        if cut == 'C8a':     # + petals: looking up into the column, stepping forward at a walk; the whale not yet seen
-            c = CAM8[cut] + np.array([1.0, 0.25, 0.0]) * u; s['lens'] = 24
-            s['f'] = unit(np.array([-6.0, -58.0, 30.0]) + np.array([0.0, 0.0, 1.0]) * u - c)
-        elif cut == 'C8b':   # + the whale and the light: close on the long lens, head to the fins, slow across
+        if cut == 'C8a':     # (draft 3) takes C7's one petal at the frame's centre going up, then looks up with
+            # it: the field at the bottom, the flow of petals rising from it, the column beyond; in the last 1.5 s the
+            # glowing whale, small and high, comes into the column from the right
+            c = CAM8[cut]; s['lens'] = 24
+            a0 = np.array([12.0, -46.0, 2.0]); a1 = np.array([-4.0, -42.0, 30.0])
+            s['f'] = unit(a0 + (a1 - a0) * sm(u / 3.4) - c)
+            s['field'] = 86.0
+        elif cut == 'C8b':   # + the whale and the light: the same whale, close on the long lens, head to the fins
             c = CAM8[cut]; s['lens'] = 85
-            s['f'] = unit(keys(_K8, 41.25) + np.array([0.0, -2.0, 0.0]) + np.array([0.0, 0.8, 0.1]) * u - c)
+            s['f'] = unit(keys(_K8, 41.25) + np.array([0.0, 1.5, 0.0]) + np.array([0.0, -0.8, 0.1]) * u - c)
             s['beam'] = 1.0 + 0.4 * sm(u / 2.5)
         else:                # the valley, the stroke, the apex held: the whale about half the frame at the stroke
-            c = CAM8[cut]; s['lens'] = 50
+            c = CAM8[cut]; s['lens'] = 55
             p0 = keys(_K8, SYNC); look0 = p0 + np.array([0.0, 0.0, 2.0])
-            # (fix 1) the camera looks up after it a beat late and only part way: the whale moves on the screen
+            # (fix 1) the camera looks up after it a beat late and only part way: the whale moves on the screen and
+            # leaves by the top edge (C9 takes it from the bottom)
             lag = keys(_K8, max(t - 0.7, SYNC)) - p0
             s['f'] = unit(look0 + 0.22 * lag - c)
             # (fix 3b) at the stroke the column's light swells (the air itself), every petal in it catching it
@@ -225,10 +258,22 @@ def state(cut, u):
         s['cam'] = tuple(c); s['fstop'] = 2.0
         s['focus'] = float(np.linalg.norm((p if cut != 'C8a' else bb.beam(32.0)) - c))
         if cut == 'C8a':
+            s['fstop'] = 2.0 + 6.0 * sm(u / 1.5)       # the one petal and the field both read as the look goes up
+        if cut == 'C8a' and u < 2.5:
             s['whale'] = None
         lit, _ = petals8(t, p)
-        s['petals'] = dict(pts=lit, near_pts=near8(c, unit(s['f']), s['lens'], nclock(cut, t)), emit=pe_emit,
-                           size={'C8a': 0.5, 'C8b': 0.3, 'C8c': 0.45}[cut], near_size=0.07)
+        nr = near8(c, unit(s['f']), s['lens'], nclock(cut, t))
+        pe = dict(pts=lit, near_pts=nr, emit=pe_emit, size={'C8a': 0.5, 'C8b': 0.3, 'C8c': 0.45}[cut], near_size=0.07)
+        if cut == 'C8a':
+            # the one petal from C7: at the frame's centre, going up faster than the camera tilts, then out at the top
+            f0 = unit(np.array([12.0, -46.0, 2.0]) - c)
+            pe['hero'] = [c + f0 * 1.1 + np.array([0.0, 0.0, 0.42 * u + 0.12 * u * u])]
+            pe['dark'] = stream8(t)
+            pe['near_pts'] = nr[: int(len(nr) * sm((u - 1.0) / 2.0))]       # no bokeh to bury the one petal at first
+            pe['focus_hero'] = u < 0.8
+        s['petals'] = pe
+        if pe.get('focus_hero'):
+            s['focus'] = 1.1
     elif cut == 'C9':                     # up the column, belly to us, bottom -> top; the tunnel stays open behind it
         wp9 = np.asarray(P['C9']['whale']['p'], float)
         # v4 draft: the whole shot moved up the axis to take the whale where C8c leaves it (it climbs faster now)

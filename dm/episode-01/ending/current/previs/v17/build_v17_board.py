@@ -288,7 +288,7 @@ class Stage:
         self.ring = b15.Layer('PetalsRing', 0.95, 0.35); self.heads = b15.Layer('FlowerHeads', 0.95, 0.25)
         self.buds = b15.Layer('Buds', 0.18, 0.0)
         # petals out of the moonlight (C8 v4): the flow coming into the column, seen only as faint shapes
-        self.dark = b15.Layer('PetalsDark', 0.06, 0.0)
+        self.dark = b15.Layer('PetalsDark', 0.55, 0.12)   # (draft 3: the flow from the field, dim)
         self.fp = b15.field_points()
         self.air = next(nd for nd in bpy.data.materials['ClayAir'].node_tree.nodes if nd.type == 'PRINCIPLED_VOLUME')
         self.gb = next(nd for nd in bpy.data.materials['ClayGround'].node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
@@ -318,7 +318,7 @@ class Stage:
         wd = s.get('whale')
         pe = s.get('petals')
         self.dark.set(cull_over_whale(np.asarray(pe['dark'], float), c, wd) if pe and len(pe.get('dark', [])) else [],
-                      pe.get('size', 0.26) if pe else 0.26, r, u)
+                      0.3, r, u)
         pm_ = petals.me.materials[0] if petals.me.materials else None
         if pm_ is not None:                      # the column's petals catching the light at the stroke (C8 v4)
             pb_ = next(nd for nd in pm_.node_tree.nodes if nd.type == 'BSDF_PRINCIPLED')
@@ -327,7 +327,7 @@ class Stage:
             petals.set(cull_over_whale(np.asarray(pe['pts'], float), c, wd), pe.get('size', 0.26), r, u)
             nearp.set(cull_over_whale(np.asarray(pe['near_pts'], float), c, wd) if pe.get('near_pts') is not None else [],
                       pe.get('near_size', 0.05), r, u)
-            ring.set([], 0.1, r, u)
+            ring.set(np.asarray(pe['hero'], float) if pe.get('hero') else [], 0.045, r, u)   # C7's one petal
         elif pe:
             off = np.asarray(pe.get('off', (0.0, 0.0, 0.0)), float)
             P = cloud(pe['c'], pe['r'], pe['n'], 11, None, pe.get('flat', 1.0)) + off
