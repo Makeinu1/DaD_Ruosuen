@@ -195,7 +195,8 @@ def petals_for(s, c, f, lens, res, lk, n_far, whale_p, whale_W=None):
                 if len(Qn) >= int(lk['near_col']):
                     break
         nearcol = np.array(Qn) if Qn else np.zeros((0, 3))
-        print('  near column petals', len(Qn), flush=True)
+        print('  near column petals', len(Qn), [(round(float(np.linalg.norm(q - c)), 1), round(float((q - c) @ r_ / ((q - c) @ f)), 2),
+              round(float((q - c) @ u_ / ((q - c) @ f)), 2)) for q in Qn], flush=True)
     else:
         nearcol = np.zeros((0, 3))
     nn = int(pe.get('near', 0) * lk.get('near_k', 1.0))
