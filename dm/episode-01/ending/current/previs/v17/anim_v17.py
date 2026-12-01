@@ -116,7 +116,8 @@ def near8(c, f, lens, t, speed):
 
 
 CAM8 = {'C8a': np.asarray(PC, float), 'C8b': np.asarray(PC, float) + np.array([6.0, 2.0, 0.0]),
-        'C8c': np.asarray(PC, float) + np.array([14.0, 4.0, 0.0])}
+        # C8c: further up the shore to the north, so looking up after the whale the moon stays out of the top
+        'C8c': np.array([-55.0, -62.0, max(0.0, float(bb.w.ground_z(-55.0, -62.0))) + 1.6])}
 
 
 def state(cut, u):
@@ -190,8 +191,9 @@ def state(cut, u):
             s['beam'] = 1.0 + 0.4 * sm(u / 2.5); nsp = 0.6
         else:                # the valley, the stroke, the apex held: the whole whale and the column, looking up
             c = CAM8[cut]; s['lens'] = 24
-            look0 = np.array([-6.0, -46.0, 42.0]); look1 = np.array([-7.5, -30.0, 62.0])
-            s['f'] = unit(look0 + (look1 - look0) * (0.55 * sm((t - SYNC) / 0.6) + 0.45 * sm((t - SYNC - 0.6) / 5.4)) - c)
+            # the tilt answers the stroke but only part of the climb: the whale rises through the frame (no hover)
+            look0 = np.array([-5.0, -50.0, 38.0]); look1 = np.array([-6.0, -42.0, 50.0])
+            s['f'] = unit(look0 + (look1 - look0) * (0.6 * sm((t - SYNC) / 0.6) + 0.4 * sm((t - SYNC - 0.6) / 5.4)) - c)
             s['beam'] = 1.4 + 0.8 * sm((t - SYNC) / 0.3)          # the brightest time of the film
             nsp = 0.15 if t < SYNC else 1.6
         s['cam'] = tuple(c); s['focus'] = float(np.linalg.norm(p - c))
