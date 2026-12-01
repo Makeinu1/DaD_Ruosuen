@@ -40,8 +40,9 @@ def hd(deg, pitch=0.0):
 def panels():
     P = {}
     # C1 0-6  湖に何か巨大なものがいる: the shore, north, 24 mm; a moon road on the water; a black shape under it
-    c1 = ground_cam(-50.0, -66.0, 1.6)
-    P['C1'] = dict(cam=c1, f=hd(90, -4), lens=24, whale=dict(p=(-50.0, -36.0, -3.4), f=hd(180), grey=0.03),
+    # (from the rocks of the shore, ~3 m over the water, so the shape under it is seen from above enough to read)
+    c1 = ground_cam(-50.0, -66.0, 3.0)
+    P['C1'] = dict(cam=c1, f=hd(90, -11), lens=24, whale=dict(p=(-50.0, -45.0, -2.8), f=hd(180), grey=0.03),
                    road=True)
     # C2 6-12 それが鯨だ: water level ~30 deg off the shore's look, 35 mm, against the beam's foot: the spout, the
     # back's arc, black
@@ -98,7 +99,7 @@ def panels():
                     moon=4.5, petals=dict(c=tuple(c10 + MOON_DIR * 120), r=30, n=1800, near=0,
                                           hole=(tuple(c10 + MOON_DIR * 40), tuple(c10 + MOON_DIR * 260), 5.0)))
     # C11 70-80 鯨はいない。花と雪だけが残った: C1's frame, the road, the petals coming down onto the water
-    P['C11'] = dict(cam=c1, f=hd(90, -4), lens=24, whale=None, road=True, rings=True,
+    P['C11'] = dict(cam=c1, f=hd(90, -11), lens=24, whale=None, road=True, rings=True,
                     petals=dict(c=(-50.0, -30.0, 10.0), r=26, n=2600, near=90, flat=0.6))
     return P
 
@@ -163,6 +164,11 @@ def moon_road(cam):
         k = len(V); V += [(x - 2.2 * s, y, z), (x, y - 0.4 * s, z), (x + 2.2 * s, y, z), (x, y + 0.4 * s, z)]
         F.append((k, k + 1, k + 2, k + 3))
     tmp(rc.mesh_obj('MoonRoad', V, F, m))
+    V = []
+    for y in np.linspace(cam[1] + 4, 160.0, 40):
+        d = y - cam[1]; h = 0.10 * d + 1.0; V += [(cam[0] - h, y, -6.5), (cam[0] + h, y, -6.5)]
+    F = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(39)]
+    tmp(rc.mesh_obj('MoonRoadBand', V, F, clay('RoadBandMat', 1.0, emit=0.7)))
 
 
 def spout(p, fw, up):
