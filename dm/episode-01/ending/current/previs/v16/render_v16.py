@@ -64,10 +64,9 @@ CUT_LOOK = {          # per cut (every cut has an entry, even an empty one - che
                       # 16-glint2: a mirror shows a light at its full radiance - a hard white slab - so it is faint, and
                       # neither faint nor rough helped (16-glint3, glint4): the lake no longer sees it (world_v16)
     'S6': dict(fstop=4.0, focus=1.4),
-    'S7': dict(fstop=2.8, focus='hero', mblur=0.0, exp_ramp=(90.5, 93.0, 0.7)),
+    'S7': dict(fstop=2.8, focus='hero', mblur=0.0),
                       # S7 mblur off: gate D, the colony's petals rising past a lens 0.3 m from the flower drew vertical
-                      # smears over the frame; exp_ramp (path t0, t1, stops): gate D, once the whale's light has gone the
-                      # bare flower sank to black - the eye opens to it as the shot holds
+                      # smears over the frame (gate D's exp_ramp - opening up on the bare flower - went with the hold)
     'S8': dict(fstop=2.8), 'S9': dict(fstop=2.8),
     'S10': dict(fstop=2.0, petal_floor_px=3.5),   # gate D: at f/4 the far snow up the tunnel was pin-sharp points on
                       # black - stars; d2s: at f/2 the far plumes still were (a sub-pixel petal drawn at 1.6 px is a

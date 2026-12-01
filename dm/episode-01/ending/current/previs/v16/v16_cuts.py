@@ -280,29 +280,26 @@ def cam_s7(t):
     # to the whale (gate C1: from the whale's side, following the petal swung the camera round and lost it; from
     # the far side the flower was a silhouette; render 16-s7c: following it from the side, it was a dark blur
     # against empty dark)
-    # gate D: the swing behind the petal never read (the petal lost, the whale a blurred tail-on saucer or gone);
-    # the shot stays where the flower opened: the petal lets go and climbs out of the top of the frame, the others
-    # follow, and the shot ends on the bare flower, its fruit glowing (flower.md: only the fruit glows, after release)
+    # gate D: the swing behind the petal never read, so the shot stayed on the flower - and the author saw the head
+    # leave the flower for the petal and come back for no reason (note 5: following the petal is the natural move).
+    # gate D review (root 4: the follow had failed, so it was avoided, not solved): the swing failed because the
+    # camera pivoted round a petal it did not travel with. Now it travels with it - a crane: it rises with the
+    # petal (a beat behind, so the petal leads up the frame), drifts a little back and round (80 deg) towards its far
+    # side, and the head leans a little towards the whale, so the petal climbs against the whale's far glow and the
+    # whale's light comes through it (flower.md); the flower drops out of the bottom of the frame as it rises
     yaw = math.atan2(_hero_dir()[1], _hero_dir()[0])
-    c0 = HERO_HEAD + from_yp(yaw - math.pi / 2, math.radians(10)) * 0.30
-    look = unit(HERO_HEAD + np.array([0.0, 0.0, 0.012]) - c0)
     a = float(t) - HERO_REL0
-    if a > 0:            # the head lifts a little after the petal, and settles back on the flower
-        u = 0.28 * smooth(a / 1.6) * (1.0 - 0.6 * smooth((a - 2.2) / 2.0))
-        look = unit(look * (1 - u) + unit(hero_petal(min(float(t), HERO_REL0 + 2.0)) - c0) * u)
-    return c0, look, 50.0
-
-
-S7_HOLD = 92.6          # the camera stops following the petal; it climbs on out of the frame
-S7_RACK = (99.0, 100.0)  # (no rack: the focus stays on the petal as it goes, past the end of the shot)
+    k = float(smooth((a - HERO_HANG + 0.3) / 4.0))
+    tgt = hero_petal(float(t) - 0.08 * k)
+    c = tgt + from_yp(yaw - math.pi / 2 - math.radians(80) * k, math.radians(10 - 18 * k)) * (0.30 + 0.15 * k)
+    look = unit(hero_petal(t) - c)
+    look = unit(look * (1 - 0.35 * k) + unit(whale_pt(t) - c) * 0.35 * k)
+    return c, look, 50.0
 
 
 def focus_s7(t, c):
-    """S7 focus distance: the flower, then the petal it follows, then (once it has stopped) the whale"""
-    fp = float(np.linalg.norm(HERO_HEAD - c))          # gate D: the focus stays on the flower; the petal goes soft as it leaves
-    fw = float(np.linalg.norm(whale_pt(t) - c))
-    k = smooth((t - S7_RACK[0]) / (S7_RACK[1] - S7_RACK[0]))
-    return fp * (1 - k) + fw * k
+    """S7 focus distance: on the petal it travels with (before the release, the flower's head - the same point)"""
+    return float(np.linalg.norm(hero_petal(t) - np.asarray(c, float)))
 
 
 # S8 62.5-75.5 the key shot (author: 85 mm, a slow follow pan, 0.5 s behind): the call, the ring wave, the voice.
