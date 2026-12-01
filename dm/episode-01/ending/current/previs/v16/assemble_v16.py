@@ -15,8 +15,9 @@ sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE / 'audio'))
 import v16_cuts as vc            # noqa: E402
 
 FPS = 24
-VOICE_AT = 58.4                  # film s: S8 opens 56.5, the tail's stroke (path 103.16) is at film 59.66 - the voice
-                                 # rises through the ring and turns as the snow fills the frame
+_s8 = vc.CUTS['S8']
+VOICE_AT = _s8[0] + (103.16 - _s8[2]) - 1.26   # film s: 1.26 s before the tail's stroke (path 103.16) - the voice
+                                 # rises through the ring and turns as the snow fills the frame (gate D: 58.4 for 59.66)
 
 
 def main(argv):
