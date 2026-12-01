@@ -1,0 +1,38 @@
+"""Provisional sound for the v17 animatic (not the music): the beat (1 beat = 1 s), a low hum under the lake, the
+spout, one beat of silence as it passes overhead, a stand-in chord for the theme from the light, the wind as the
+petals go, the whale's voice B once at the stroke, the last chord, the fade.
+
+  python3 make_temp_sound.py <voiceB.wav (48 kHz mono)> <out.wav>
+Times are the animatic v2 cut table (anim_v17.CUTS)."""
+import sys, wave
+import numpy as np
+
+T = 74.0; SPOUT = 6.2; OVER = 13.0; LIGHT = 20.8; WIND = (34.0, 36.6); KEY = 36.0; STROKE = 45.5; QUIET = 50.0
+HOME = 54.0
+sr = 48000; t = np.arange(int(T * sr)) / sr; y = np.zeros_like(t); g = np.random.default_rng(1)
+
+
+def env(a, b, fi=1.0, fo=1.0):
+    return np.clip((t - a) / fi, 0, 1) * np.clip((b - t) / fo, 0, 1)
+
+
+def pad(fr, a, b, fi, fo, amp):
+    return amp * sum(np.sin(2 * np.pi * f * t + j) * 0.6 ** j for j, f in enumerate(fr)) * env(a, b, fi, fo)
+
+
+dr = 0.12 * (np.sin(2 * np.pi * 41 * t) + 0.5 * np.sin(2 * np.pi * 61.5 * t)) * env(0, LIGHT - 2, 2, 1.5)
+y += dr * (1 - 0.95 * np.clip(1 - np.abs(t - OVER) / 0.8, 0, 1))
+nlo = np.convolve(g.normal(0, 1, len(t)), np.ones(40) / 40, 'same') * 4
+y += 0.35 * nlo * env(SPOUT, SPOUT + 1.8, 0.05, 1.2) + 0.2 * nlo * env(SPOUT + 2.2, SPOUT + 3.8, 0.3, 1.0)
+y += 0.25 * nlo * env(OVER + 1.0, OVER + 2.4, 0.1, 1.0)
+y += pad([220, 277.2, 329.6], LIGHT - 0.3, KEY, 2.5, 1.0, 0.07) + 0.18 * nlo * env(*WIND, 0.6, 0.6)
+y += pad([246.9, 311.1, 370, 493.9], KEY, QUIET, 1.5, 1.5, 0.09) + pad([220, 277.2, 329.6, 440], QUIET, HOME, 0.5, 1.5, 0.05)
+y += pad([196, 246.9, 293.7, 392, 587.3], HOME, HOME + 12, 1.0, 7.0, 0.09)
+for j in range(int(T)):
+    i = int(j * sr); n = int(0.03 * sr)
+    y[i:i + n] += 0.08 * np.sin(2 * np.pi * 1800 * np.arange(n) / sr) * np.exp(-np.arange(n) / (0.006 * sr))
+w = wave.open(sys.argv[1]); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768.0
+i = int(STROKE * sr); v = v[:len(y) - i]; y[i:i + len(v)] += 0.8 * v
+y *= np.clip((T - t) / 3, 0, 1); y = y / np.abs(y).max() * 0.85
+o = wave.open(sys.argv[2], 'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(sr)
+o.writeframes((y * 32767).astype(np.int16).tobytes()); o.close()
