@@ -146,7 +146,7 @@ def state(cut, u):
         # the rock walls of the opening, closing towards the moon, lit the whole cut as on the board (where the whale's
         # own light at 240 m lit them); the whale's light kept low so near the lens it does not wash the air grey
         sw = sm((u - 6.3) / 0.7) * (1.0 - 0.6 * sm((u - 7.0) / 1.0))
-        s['lamp'] = (tuple(foot + MOON_DIR * 240.0), 6.0e4 * (1.0 + 0.5 * sw))
+        s['lamp'] = (tuple(foot + MOON_DIR * 240.0), 1.8e4 * (1.0 + 0.6 * sw))
         s['moon'] = 4.5 * (1.0 + 0.14 * sw)   # the swell
         s['petals'] = None
 
