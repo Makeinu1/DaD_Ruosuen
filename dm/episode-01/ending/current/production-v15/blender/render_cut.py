@@ -6,7 +6,8 @@ Run inside Blender 5.x (tested 5.3):
 From the VideoStudio MCP (blender_run) see ../README.md ("PCでの実行").
 
 Inputs : <cache>/cut.json + <cache>/petals/f_####.npz written by ../bridge/export_cut.py
-Assets : ../../../video-pipeline/v7_blender_cycles/assets/wh01_v20_hero.glb (WH-01 hero mesh)
+Assets : ../../../video-pipeline/v7_blender_cycles/assets/wh01_v20_hero.glb (WH-01 hero mesh; --set whale_v=21 for
+         wh01_v21_hero.glb, the 2026-11-30 brush-up with the amber eye, see WHALE_GLB)
 Output : <out>/beauty/####.png (frame index inside the cut), <out>/scene.blend with --save-blend
 
 What comes from the previs unchanged (do not re-animate by hand): camera per frame, whale body
@@ -25,6 +26,20 @@ ASSETS = HERE.parent.parent.parent / 'video-pipeline' / 'v7_blender_cycles' / 'a
 sys.path.insert(0, str(PREVIS))
 import v14_world as w           # noqa: E402  numpy only
 
+# ------------------------------------------------------------------ whale hero meshes
+# v20: gouache albedo (bright, strokes), eyes sunk ~0.1 m -> pushed out, painted dark by _add_emission.
+# v21 (2026-11-30, the Tripo wh01_h25 base rebuilt in Blender): the eye sits in thick folded lids with an
+# amber iris baked into its texture (author-approved) -> no push-out, keep the eye texture; the baked skin
+# albedo is a dark navy-to-pearl gradient, so the glow modulation reads it over a lower range (set so that
+# its median gives the same glow factor as v20's albedo, ~0.58).
+WHALE_GLB = {
+    20: dict(glb='wh01_v20_hero.glb', eye_out=None, eye_tex=False, tex_range=(0.4, 1.0)),
+    21: dict(glb='wh01_v21_hero.glb', eye_out=1.0, eye_tex=True, eye_rough=0.12, tex_range=(0.03, 0.18),
+             # R15: the small eye drowned in the glow -> dim the glow of the skin around it
+             # (inner r, outer r [m], depth) so it reads as v20's dark eye did
+             eye_ring=(0.16, 0.42, 0.9)),
+}
+
 # ------------------------------------------------------------------ look parameters (tune here)
 LOOK = {
     # neutral base for restyling (Flow / Wan) and for the painterly pass; tuned on R14 (v15a)
@@ -35,7 +50,7 @@ LOOK = {
     'guide': dict(exposure=0.35, vol_density=0.0005, vol_aniso=0.55, moon_strength=6.0,
                   moon_color=(0.70, 0.80, 1.0), whale_light_w=1.5e5, whale_light_vol=0.35, whale_emit=0.95,
                   petal_emit=2.2, fruit_emit=0.4, petal_min_px=0.8, rock=0.018, bg=(0.003, 0.005, 0.012),
-                  whale_form=0.6, whale_opal=1.0, whale_self_light=0.0, eye_out=1.08,
+                  whale_form=0.6, whale_opal=1.0, whale_self_light=0.0, eye_out=1.08, whale_v=20.0,
                   air_color=(0.6, 0.74, 1.0), filter_px=0.8,
                   whale_tex=0.7, whale_belly=0.35, whale_top=(0.8, 1.1),
                   petal_dense=3.0, dense_r=2.5,
@@ -270,13 +285,45 @@ def build_world(look):
         # faceted rock around the opening, ~(37,45,56) on the slot walls that see the sky, the canopy underside
         # much darker)
         rock_slot = simple_mat('RockSlot', (look['rock'],) * 3, 0.95)
-        _rock_glow(rock_slot, look, look['rock_emit'])
+        # sky_match: the slot walls sink toward the navy sky (the moon and its glow carry the opening)
+        _rock_glow(rock_slot, look, look['rock_emit'] * (look.get('slot_k', 0.35) if look.get('sky_match', 0.0) > 0.5 else 1.0))
         _rock_glow(rock, look, look['rock_emit'] * look.get('rock_emit_canopy', 0.2))
     # canopy: bottom rim (190 m) and the narrower top rim (230 m) -> the moon beam is their intersection
     if look.get('slab_poly', 0.0) > 0.5:
-        slab_poly('Canopy_Rim190', w.RIM_Z, rock)
-        slab_poly('Canopy_Top230', w.TOP_Z, rock)
-        slot_wall('SlotWall', rock_slot)      # the slot between the rims (previs: dark faceted rock)
+        fine = look.get('rock_fine', 0.0) > 0.5    # v15 (C10, 100 mm): finer rock, smooth-shaded, with a rough bump
+        slab_poly('Canopy_Rim190', w.RIM_Z, rock, sub=24 if fine else 8)
+        slab_poly('Canopy_Top230', w.TOP_Z, rock, sub=24 if fine else 8)
+        slot_wall('SlotWall', rock_slot, sub=24 if fine else 8, levels=24 if fine else 6)
+        if fine:
+            for nm in ('Canopy_Rim190', 'Canopy_Top230', 'SlotWall'):
+                for pl in bpy.data.objects[nm].data.polygons:
+                    pl.use_smooth = True
+            for m in {rock, rock_slot}:
+                nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+                tc = nt.nodes.new('ShaderNodeTexCoord'); nz = nt.nodes.new('ShaderNodeTexNoise')
+                nz.inputs['Scale'].default_value = 0.35; nz.inputs['Detail'].default_value = 8.0; nz.inputs['Roughness'].default_value = 0.6
+                bm = nt.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = look.get('rock_bump', 0.6)
+                bm.inputs['Distance'].default_value = 2.0
+                nt.links.new(tc.outputs['Object'], nz.inputs['Vector']); nt.links.new(nz.outputs['Fac'], bm.inputs['Height'])
+                nt.links.new(bm.outputs['Normal'], b.inputs['Normal'])
+                if m is rock_slot and m is not rock and look.get('rock_rim', 0.0) > 0 and b.inputs['Emission Strength'].is_linked:
+                    # the moon catches only the lips of the opening: a rough lit edge along the top rim
+                    # (z ramp up to TOP_Z, broken up by the same noise so it reads as rock, not a line)
+                    lk = b.inputs['Emission Strength'].links[0]; src = lk.from_socket; nt.links.remove(lk)
+                    geo = nt.nodes.new('ShaderNodeNewGeometry'); sz = nt.nodes.new('ShaderNodeSeparateXYZ')
+                    nt.links.new(geo.outputs['Position'], sz.inputs[0])
+                    rh = look.get('rock_rim_h', 9.0)
+                    mr = nt.nodes.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHERSTEP'
+                    mr.inputs['From Min'].default_value = w.TOP_Z - rh; mr.inputs['From Max'].default_value = w.TOP_Z
+                    nt.links.new(sz.outputs['Z'], mr.inputs['Value'])
+                    nm = nt.nodes.new('ShaderNodeMapRange'); nm.inputs['From Min'].default_value = 0.25; nm.inputs['From Max'].default_value = 0.75
+                    nt.links.new(nz.outputs['Fac'], nm.inputs['Value'])
+                    m1 = nt.nodes.new('ShaderNodeMath'); m1.operation = 'MULTIPLY'
+                    nt.links.new(mr.outputs['Result'], m1.inputs[0]); nt.links.new(nm.outputs['Result'], m1.inputs[1])
+                    m2 = nt.nodes.new('ShaderNodeMath'); m2.operation = 'MULTIPLY_ADD'
+                    m2.inputs[1].default_value = look['rock_rim']
+                    nt.links.new(m1.outputs[0], m2.inputs[0]); nt.links.new(src, m2.inputs[2])
+                    nt.links.new(m2.outputs[0], b.inputs['Emission Strength'])
     else:
         slab_with_hole('Canopy_Rim190', w.RIM_Z, 1.0, rock)
         slab_with_hole('Canopy_Top230', w.TOP_Z, w.TOP_NARROW, rock)
@@ -297,15 +344,45 @@ def _rock_glow(rock, look, strength):
 
 def _build_ground_water_air(sc, look, rock_soft):
     # ground height field (land) and water
-    xs = np.arange(-300, 301, 4.0); ys = np.arange(-300, 241, 4.0)
-    X, Y = np.meshgrid(xs, ys, indexing='ij')
-    Z = w.ground_z(X, Y) - np.where(w.is_land(X, Y), 0.0, 1.5)
+    if look.get('ground_v15', 0.0) > 0.5:          # v15: a continuous shore on a 2 m grid (no stairs at the waterline)
+        xs = np.arange(-300, 301, 2.0); ys = np.arange(-300, 241, 2.0)
+        X, Y = np.meshgrid(xs, ys, indexing='ij')
+        Z = w.ground_z_v15(X, Y)
+    else:
+        xs = np.arange(-300, 301, 4.0); ys = np.arange(-300, 241, 4.0)
+        X, Y = np.meshgrid(xs, ys, indexing='ij')
+        Z = w.ground_z(X, Y) - np.where(w.is_land(X, Y), 0.0, 1.5)
     V = np.column_stack([X.ravel(), Y.ravel(), Z.ravel()])
     nx, ny = len(xs), len(ys)
     ii, jj = np.meshgrid(np.arange(nx - 1), np.arange(ny - 1), indexing='ij')
     a = (ii * ny + jj).ravel()
     F = np.column_stack([a, a + ny, a + ny + 1, a + 1])
-    mesh_obj('Ground', V, F, simple_mat('Moss', (0.020, 0.024, 0.021), 0.95))
+    moss = simple_mat('Moss', (0.020, 0.024, 0.021), 0.95)
+    mesh_obj('Ground', V, F, moss)
+    if look.get('ground_tex', 0.0) > 0:
+        # v15 item 14 (C4 from 40 m up, C6/C7 among the flowers): the ground is not a flat grey under the moon -
+        # moss patches over darker soil with paler stones, at two scales, and a matching bump
+        nt = moss.node_tree; N = nt.nodes; L = nt.links; b = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
+        tc = N.new('ShaderNodeTexCoord')
+        n1 = N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 0.18; n1.inputs['Detail'].default_value = 6.0
+        n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 2.2; n2.inputs['Detail'].default_value = 4.0
+        L.new(tc.outputs['Object'], n1.inputs['Vector']); L.new(tc.outputs['Object'], n2.inputs['Vector'])
+        r1 = N.new('ShaderNodeValToRGB'); r1.color_ramp.elements[0].position = 0.42; r1.color_ramp.elements[1].position = 0.6
+        r1.color_ramp.elements[0].color = (0.010, 0.011, 0.009, 1); r1.color_ramp.elements[1].color = (0.022, 0.028, 0.021, 1)
+        L.new(n1.outputs['Fac'], r1.inputs['Fac'])
+        r2 = N.new('ShaderNodeValToRGB'); r2.color_ramp.elements[0].position = 0.62; r2.color_ramp.elements[1].position = 0.72
+        r2.color_ramp.elements[0].color = (0, 0, 0, 1); r2.color_ramp.elements[1].color = (1, 1, 1, 1)
+        L.new(n2.outputs['Fac'], r2.inputs['Fac'])
+        mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'
+        L.new(r2.outputs['Color'], mx.inputs['Factor']); L.new(r1.outputs['Color'], mx.inputs[6])
+        mx.inputs[7].default_value = (0.05, 0.05, 0.047, 1)                     # pale stones
+        mk = N.new('ShaderNodeMix'); mk.data_type = 'RGBA'; mk.inputs['Factor'].default_value = min(1.0, look['ground_tex'])
+        mk.inputs[6].default_value = (0.020, 0.024, 0.021, 1); L.new(mx.outputs[2], mk.inputs[7])
+        L.new(mk.outputs[2], b.inputs['Base Color'])
+        ad = N.new('ShaderNodeMath'); ad.operation = 'ADD'
+        L.new(n1.outputs['Fac'], ad.inputs[0]); L.new(r2.outputs['Color'], ad.inputs[1])
+        bm = N.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.5 * look['ground_tex']; bm.inputs['Distance'].default_value = 0.3
+        L.new(ad.outputs[0], bm.inputs['Height']); L.new(bm.outputs['Normal'], b.inputs['Normal'])
     water = simple_mat('Water', (0.003, 0.004, 0.006), 0.06, 0.5)
     mesh_obj('Water', [(-340, -340, 0.02), (340, -340, 0.02), (340, 340, 0.02), (-340, 340, 0.02)], [(0, 1, 2, 3)], water)
     # cave wall: a dark cylinder (r 330 m) up to the canopy
@@ -334,6 +411,20 @@ def _build_ground_water_air(sc, look, rock_soft):
     V = [(-e, -e, z0), (e, -e, z0), (e, e, z0), (-e, e, z0), (-e, -e, z1), (e, -e, z1), (e, e, z1), (-e, e, z1)]
     F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
     mesh_obj('CaveAir', V, F, air)
+    # v15 C5: dust in the beam. The camera looks away from the moon there, where the air's forward scattering
+    # (vol_aniso) shows almost nothing of the beam; an isotropic haze in a box round the crossing makes the sheet
+    # of moonlight read as a curtain (only the part the moon lights glows, so its edges are the beam's own)
+    if look.get('beam_haze', 0.0) > 0:
+        hz = bpy.data.materials.new('BeamHaze'); try_set(hz, use_nodes=True); nt2 = hz.node_tree
+        for nd in list(nt2.nodes):
+            if nd.type != 'OUTPUT_MATERIAL':
+                nt2.nodes.remove(nd)
+        vs = nt2.nodes.new('ShaderNodeVolumeScatter'); vs.inputs['Density'].default_value = look['beam_haze']
+        vs.inputs['Anisotropy'].default_value = 0.0; vs.inputs['Color'].default_value = (*look['air_color'], 1)
+        nt2.links.new(vs.outputs['Volume'], next(nd for nd in nt2.nodes if nd.type == 'OUTPUT_MATERIAL').inputs['Volume'])
+        x0, x1, y0, y1, za, zb = look.get('beam_haze_box', (-60.0, 60.0, -220.0, -60.0, -1.0, 150.0))
+        V = [(x0, y0, za), (x1, y0, za), (x1, y1, za), (x0, y1, za), (x0, y0, zb), (x1, y0, zb), (x1, y1, zb), (x0, y1, zb)]
+        mesh_obj('BeamHaze', V, F, hz)
     # moonlight
     ld = bpy.data.lights.new('Moon', 'SUN'); ld.energy = look['moon_strength']; ld.color = look['moon_color']
     try_set(ld, angle=math.radians(0.6))
@@ -372,6 +463,44 @@ def _lin(rgb255):
     return tuple((c / 255.0) ** 2.2 for c in rgb255)
 
 
+def build_ceiling_moss(look):
+    """2026-11-30 (proposal; world/02: 'the glowing moss of the ceiling can look like a starry sky'): faint
+    points of light on the underside of the canopy (z = RIM_Z), in patches and a sparse scatter, none inside
+    the fissure. Down-facing quads of a few decimetres (~1-2 px from the floor), pale blue-green to white; an
+    emitter too weak to light anything. moss_n points, moss_emit strength."""
+    g = np.random.default_rng(1902); n = int(look['moss_n']); Rc = 320.0
+    nc = max(1, n // 60)
+    cen = g.uniform(-Rc, Rc, (nc, 2)); cen = cen[np.hypot(cen[:, 0], cen[:, 1]) < Rc]
+    k_cl = int(n * look.get('moss_clump', 0.7))
+    P = np.vstack([cen[g.integers(0, len(cen), k_cl)] + g.normal(0, look.get('moss_sd', 9.0), (k_cl, 2)),
+                   g.uniform(-Rc, Rc, (n - k_cl, 2))])
+    P = P[np.hypot(P[:, 0], P[:, 1]) < Rc]
+    ins, _ = w._inside_rim(P[:, 0], P[:, 1], 1.0)
+    P = P[~ins]
+    z = w.RIM_Z - 0.4
+    h = g.uniform(0.12, 0.30, len(P))[:, None]
+    V = np.stack([np.column_stack([P + h * np.array(o), np.full(len(P), z)]) for o in ((-1, -1), (-1, 1), (1, 1), (1, -1))], 1).reshape(-1, 3)
+    F = np.arange(len(V)).reshape(-1, 4)
+    ob = mesh_obj('CeilingMoss', V, F, None)
+    m = bpy.data.materials.new('CeilingMoss'); try_set(m, use_nodes=True)
+    nt = m.node_tree; N = nt.nodes; L = nt.links
+    for nd in list(N):
+        if nd.type != 'OUTPUT_MATERIAL':
+            N.remove(nd)
+    at = N.new('ShaderNodeAttribute'); at.attribute_name = 'pv_col'
+    em = N.new('ShaderNodeEmission'); em.inputs['Strength'].default_value = look.get('moss_emit', 2.0)
+    L.new(at.outputs['Color'], em.inputs['Color'])
+    L.new(em.outputs[0], next(nd for nd in N if nd.type == 'OUTPUT_MATERIAL').inputs['Surface'])
+    ob.data.materials.append(m)
+    try_set(ob, visible_shadow=False)
+    hue = g.random(len(P))
+    base = np.where(hue[:, None] < 0.75, np.array(_lin((150, 225, 210))), np.array(_lin((225, 232, 245))))
+    col = np.repeat(base * g.uniform(0.25, 1.0, len(P))[:, None], 4, 0)
+    C = np.ones((len(col), 4), np.float32); C[:, :3] = col
+    ob.data.attributes.new('pv_col', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', C.ravel())
+    print(f'  ceiling moss: {len(P)} points')
+
+
 def build_sky(look, meta):
     """v16 (R17-R19, R01): the night sky, stars and moon seen through the opening, as the previs draws them:
     a navy sky (lighter low, darker high), its 700 stars (same seed), and the moon composed in the opening
@@ -379,6 +508,11 @@ def build_sky(look, meta):
     bright ring. All emitters outside the cave: they light nothing inside (the moonbeam is the Sun light)."""
     sc = bpy.context.scene
     cam0 = meta['frames'][0]['cam']; cp = np.array(cam0['pos']); W = 1280.0
+    if look.get('sky_match', 0.0) > 0.5:
+        # 2026-11-30 (author): the real sky in the opening continues the moss's starry ceiling - a deep navy
+        # (darker than the previs' blue so the stars and the moon carry it), many small blue-green / white stars
+        # like the moss, and a moon glow that spills over the rock rim
+        look = dict(look, sky_low=(26.0, 36.0, 64.0), sky_high=(14.0, 20.0, 42.0))
     # sky dome above the opening (emission by height: horizon (30,46,80) -> zenith (20,32,62))
     Rd = 2500.0; cz = w.TOP_Z
     nu, nv = 48, 12
@@ -410,6 +544,23 @@ def build_sky(look, meta):
     r = np.random.default_rng(7)
     el = np.radians(r.uniform(25, 89, 700)); az = r.uniform(-np.pi, np.pi, 700)
     sd = np.column_stack([np.cos(el) * np.sin(az), np.cos(el) * np.cos(az), np.sin(el)]); sb = r.uniform(0.3, 1.0, 700)
+    if look.get('milky_n', 0.0) > 0:
+        # 2026-11-30 (proposal): a faint winter Milky Way across the opening - many dim stars crowded about one
+        # great circle through the zenith (azimuth milky_az), thinning out with a Gaussian profile
+        g7 = np.random.default_rng(77); nm = int(look['milky_n']); a = math.radians(look.get('milky_az', 30.0))
+        nrm = np.array([math.cos(a), -math.sin(a), 0.0])          # normal of the band's plane (horizontal)
+        v = g7.normal(size=(nm * 6, 3)); v /= np.linalg.norm(v, axis=1, keepdims=True)
+        v = v[(v[:, 2] > math.sin(math.radians(25))) & (g7.random(len(v)) < np.exp(-((v @ nrm) / look.get('milky_w', 0.10)) ** 2))][:nm]
+        sd = np.vstack([sd, v]); sb = np.concatenate([sb, g7.uniform(0.12, 0.45, len(v)) * look.get('milky_b', 1.0)])
+    scol = np.repeat(np.array([[210.0, 220.0, 240.0]]), len(sd), 0)
+    if look.get('sky_match', 0.0) > 0.5:
+        g8 = np.random.default_rng(78); nm = int(look.get('sky_star_n', 3000))
+        el2 = np.arcsin(g8.uniform(math.sin(math.radians(25)), 1.0, nm)); az2 = g8.uniform(-np.pi, np.pi, nm)
+        v = np.column_stack([np.cos(el2) * np.sin(az2), np.cos(el2) * np.cos(az2), np.sin(el2)])
+        moss = g8.random(nm) < 0.75                                 # the moss's own mix and colours
+        c2 = np.where(moss[:, None], [[150.0, 225.0, 210.0]], [[225.0, 232.0, 245.0]])
+        sd = np.vstack([sd, v]); sb = np.concatenate([sb, g8.uniform(0.25, 1.0, nm) * look.get('sky_star_b', 0.8)])
+        scol = np.vstack([scol, c2])
     Rs = 2300.0; P = cp + sd * Rs
     s = 1.6 * (36.0 / cam0['lens_mm'] / W) * Rs
     up = np.array([0, 0, 1.0])
@@ -429,7 +580,7 @@ def build_sky(look, meta):
     L.new(em.outputs[0], next(nd for nd in N if nd.type == 'OUTPUT_MATERIAL').inputs['Surface'])
     ob.data.materials.append(sm)
     ac = ob.data.attributes.new('pv_col', 'FLOAT_COLOR', 'POINT')
-    col = np.repeat((np.array(_lin((210, 220, 240)))[None] * (sb * 0.55)[:, None]), 4, 0)
+    col = np.repeat((np.array([_lin(tuple(c)) for c in scol]) * (sb * 0.55)[:, None]), 4, 0)
     C = np.ones((len(col), 4), np.float32); C[:, :3] = col; ac.data.foreach_set('color', C.ravel())
     # the moon, composed in the opening (previs moon_layout + draw_moon)
     mo = meta.get('moon')
@@ -463,10 +614,11 @@ def build_sky(look, meta):
     ob = mesh_obj('MoonDisc', Vm, [(0, 1, 2, 3)], _emit_mat('MoonDisc', (1, 1, 1), look.get('moon_disc', 6.0), img))
     uvl = ob.data.uv_layers.new(name='UVMap'); uvl.data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1])
     # its halo (previs: a wide soft glow over the opening, (120,134,160)), added behind the disc; the rock hides it
-    n2 = 256; e2 = 4.0
+    hk = look.get('halo_k', 2.2) if look.get('sky_match', 0.0) > 0.5 else 1.0
+    n2 = 256; e2 = 4.0 * hk
     yy, xx = (np.mgrid[0:n2, 0:n2] + 0.5) / n2 * 2 * e2 - e2
     dd = np.sqrt(xx ** 2 + yy ** 2)
-    gl = np.exp(-((dd - 1.0).clip(0) / 0.7) ** 2) * 0.26 + np.exp(-(dd / 3.0) ** 2) * 0.10
+    gl = np.exp(-((dd - 1.0).clip(0) / (0.7 * hk)) ** 2) * 0.26 + np.exp(-(dd / (3.0 * hk)) ** 2) * 0.10
     gl = gl * np.clip((e2 - dd) / 0.8, 0, 1)                # fade out before the quad's edge
     im2 = bpy.data.images.new('MoonHalo', n2, n2, alpha=True)
     px = np.zeros((n2, n2, 4), np.float32); px[..., :3] = gl[..., None]; px[..., 3] = 1.0
@@ -488,6 +640,17 @@ def build_sky(look, meta):
     Vh = [tuple(Qh - hq * ex - hq * ey), tuple(Qh + hq * ex - hq * ey), tuple(Qh + hq * ex + hq * ey), tuple(Qh - hq * ex + hq * ey)]
     ob = mesh_obj('MoonHalo', Vh, [(0, 1, 2, 3)], hm)
     uvl = ob.data.uv_layers.new(name='UVMap'); uvl.data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1])
+    hf = look.get('halo_front', 0.35) if look.get('sky_match', 0.0) > 0.5 else 0.0
+    if hf > 0:
+        # the same glow again just in front of the lens (the moonlight scattered in the air of the opening):
+        # it lies over the rim, so the rock's edge is softened by the moon instead of cutting the halo off
+        hm2 = hm.copy(); hm2.name = 'MoonHaloFront'
+        next(nd for nd in hm2.node_tree.nodes if nd.type == 'EMISSION').inputs['Strength'].default_value = look.get('moon_halo', 1.0) * hf
+        df = look.get('halo_front_d', 40.0); Qf = cp + d * df; hqf = hq * df / np.linalg.norm(Qh - cp)
+        Vf = [tuple(Qf - hqf * ex - hqf * ey), tuple(Qf + hqf * ex - hqf * ey), tuple(Qf + hqf * ex + hqf * ey), tuple(Qf - hqf * ex + hqf * ey)]
+        ob = mesh_obj('MoonHaloFront', Vf, [(0, 1, 2, 3)], hm2)
+        ob.visible_shadow = False
+        uvl = ob.data.uv_layers.new(name='UVMap'); uvl.data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1])
     print(f'  sky: moon at {dist:.0f} m, radius {rm:.1f} m ({math.degrees(mo["ang_r"]):.2f} deg), stars {len(sd)}')
 
 
@@ -508,7 +671,8 @@ def build_camera(meta):
 
 class Whale:
     def __init__(self, look, meta):
-        bpy.ops.import_scene.gltf(filepath=str(ASSETS / 'wh01_v20_hero.glb'))
+        self.spec = WHALE_GLB[int(look.get('whale_v', 20))]
+        bpy.ops.import_scene.gltf(filepath=str(ASSETS / self.spec['glb']))
         obs = [o for o in bpy.context.selected_objects if o.type == 'MESH']
         self.ob = obs[0]
         self.ob.matrix_world = Matrix.Identity(4)
@@ -521,12 +685,27 @@ class Whale:
         if eye_mi:
             mi = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', mi)
             ev = sorted({v for p_, k in zip(me.polygons, mi) if k in eye_mi for v in p_.vertices})
-            self.V0[ev, 1] *= look.get('eye_out', 1.08)
+            eye_out = self.spec['eye_out'] if self.spec['eye_out'] is not None else look.get('eye_out', 1.08)
+            self.V0[ev, 1] *= eye_out
+            if self.spec.get('eye_ring'):         # v21: a darker ring of skin around each eye (pv_eyering)
+                r0, r1, dep = self.spec['eye_ring']
+                E_ = self.V0[ev]; cs = [E_[E_[:, 1] > 0].mean(0), E_[E_[:, 1] < 0].mean(0)]
+                d_ = np.min([np.linalg.norm(self.V0 - c_, axis=1) for c_ in cs], axis=0)
+                t_ = np.clip((d_ - r0) / (r1 - r0), 0, 1); t_ = t_ * t_ * (3 - 2 * t_)
+                ring = me.attributes.new('pv_eyering', 'FLOAT', 'POINT')
+                ring.data.foreach_set('value', (1 - dep * (1 - t_)).astype(np.float32))
         # hero glb -> previs local frame: x forward (head +x), z up, y side (the body is mirror
         # symmetric, so the side sign does not change the shape; checked against BODY_V bounds)
         print('hero bounds', self.V0.min(0).round(2), self.V0.max(0).round(2), 'previs', w.BODY_V.min(0).round(2), w.BODY_V.max(0).round(2))
-        self.path = w.WhalePath()
-        if 'stroke_phase0' in meta:          # same retime as the previs (else the tail stroke is out of phase)
+        if meta.get('route') == 'v15':        # v15 script: the one continuous route (previs/v15-script/v15_route.py)
+            sys.path.insert(0, str(HERE.parent.parent / 'previs' / 'v15-script'))
+            import v15_route
+            self.path = v15_route.PATH
+        else:
+            self.path = w.WhalePath()
+        if meta.get('route') == 'v15':
+            pass
+        elif 'stroke_phase0' in meta:          # same retime as the previs (else the tail stroke is out of phase)
             self.path.retime(phase0=meta['stroke_phase0'], fast_tau=meta.get('fast_stroke_tau'))
         else:
             print('  [warn] cut.json has no stroke_phase0: re-export the cut (tail stroke will not match the previs)')
@@ -610,6 +789,9 @@ class Whale:
             return
         if 'Eye' in m.name:
             b.inputs['Emission Strength'].default_value = 0.0
+            if self.spec['eye_tex'] and b.inputs['Base Color'].is_linked:     # v21: the baked amber iris
+                try_set(b.inputs['Roughness'], default_value=self.spec['eye_rough'])
+                return
             b.inputs['Base Color'].default_value = (0.006, 0.008, 0.012, 1)
             try_set(b.inputs['Roughness'], default_value=0.15)
             return
@@ -649,10 +831,13 @@ class Whale:
         # v15d: paint inside the glow - the gouache albedo (strokes, ventral grooves) modulates the light,
         # the back facing the sky is brighter, the underside cooler and darker (as in the key paintings)
         tex = next((n for n in N if n.type == 'TEX_IMAGE'), None)
+        if self.spec['eye_tex']:                   # v21 also has a normal map: use the albedo (into Base Color)
+            tex = next((n for n in N if n.type == 'TEX_IMAGE' and any(l.to_socket.name == 'Base Color'
+                                                                       for l in n.outputs['Color'].links)), tex)
         if tex is not None and self.look['whale_tex'] > 0:
             bw = N.new('ShaderNodeRGBToBW'); L.new(tex.outputs['Color'], bw.inputs[0])
             mr = N.new('ShaderNodeMapRange'); mr.clamp = True
-            mr.inputs['From Min'].default_value = 0.4; mr.inputs['From Max'].default_value = 1.0
+            mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = self.spec['tex_range']
             mr.inputs['To Min'].default_value = 1.0 - self.look['whale_tex']; mr.inputs['To Max'].default_value = 1.0
             L.new(bw.outputs[0], mr.inputs['Value'])
             mt = N.new('ShaderNodeMix'); mt.data_type = 'RGBA'; mt.blend_type = 'MULTIPLY'
@@ -684,20 +869,40 @@ class Whale:
         L.new(sz.outputs['Z'], top.inputs['Value'])
         k2 = N.new('ShaderNodeMath'); k2.operation = 'MULTIPLY'
         L.new(k.outputs[0], k2.inputs[0]); L.new(top.outputs['Result'], k2.inputs[1])
+        if self.ob.data.attributes.get('pv_eyering') is not None:
+            er_ = N.new('ShaderNodeAttribute'); er_.attribute_name = 'pv_eyering'
+            k3 = N.new('ShaderNodeMath'); k3.operation = 'MULTIPLY'
+            L.new(k2.outputs[0], k3.inputs[0]); L.new(er_.outputs['Fac'], k3.inputs[1]); k2 = k3
         L.new(k2.outputs[0], b.inputs['Emission Strength'])
 
     def update(self, fr):
         wh = fr['whale']; tau = fr['tau']
-        V = w.deform(self.V0, tau, self.path, amp=wh['amp'])
-        frame = (np.array(wh['p']), np.array(wh['fwd']), np.array(wh['left']), np.array(wh['up']))
-        Wv = w.world_vertices(V, frame)
+        self.ob.hide_render = bool(wh.get('hide', 0))      # v15 C11: no whale
+        if wh.get('hide', 0):
+            return
+        if self.look.get('spine_rig', 0.0) > 0:     # v16: the body follows its path and bends (previs/v16/whale_rig_v16)
+            if not hasattr(self, 'rig'):
+                sys.path.insert(0, str(HERE.parent.parent / 'previs' / 'v16'))
+                from whale_rig_v16 import SpineRig
+                self.rig = SpineRig(self.path, self.V0)
+            Wv = self.rig.pose(tau, amp=wh['amp'] / 1.9, extra_roll=wh.get('extra_roll', 0.0) or wh.get('roll', 0.0),
+                               fin_follow=self.look.get('fin_follow', 0.35))
+        else:
+            V = w.deform(self.V0, tau, self.path, amp=wh['amp'], fin_follow=self.look.get('fin_follow', 0.0),
+                         body_flex=self.look.get('body_flex', 0.0))
+            frame = (np.array(wh['p']), np.array(wh['fwd']), np.array(wh['left']), np.array(wh['up']))
+            Wv = w.world_vertices(V, frame)
         me = self.ob.data
         me.vertices.foreach_set('co', Wv.ravel())
         # glow: head->tail ignition (previs glow_level) + the light pulse after each stroke (previs pulse)
         x = self.V0[:, 0]
         dt = tau - self.contact
-        reach = (w.XMAX - x) / (w.XMAX - w.XMIN) * 4.2
-        g = w.smooth((dt - reach) / 1.4)
+        reach = (w.XMAX - x) / (w.XMAX - w.XMIN) * self.look.get('ignite_span', 4.2)
+        g = w.smooth((dt - reach) / self.look.get('ignite_ramp', 1.4))
+        # v15 C5: the front of the ignition flares as it runs head -> tail (the touch, made visible)
+        fl = self.look.get('ignite_flash', 0.0)
+        if fl > 0:
+            g = g * (1.0 + fl * np.exp(-((dt - reach - 0.35) / 0.35) ** 2))
         q = self.path.stroke_q(tau)
         u = np.mod(q - 0.42 - (w.XMAX - x) / (w.XMAX - w.XMIN) * 0.30, 1.0)
         pulse = np.exp(-(u / 0.07) ** 2) + np.exp(-((u - 1) / 0.07) ** 2)
@@ -752,6 +957,13 @@ class Petals:
         nt.links.new(vm.outputs['Value'], ramp.inputs['Value'])
         em = N.new('ShaderNodeEmission'); nt.links.new(col.outputs['Color'], em.inputs['Color'])
         nt.links.new(ramp.outputs['Result'], em.inputs['Strength'])
+        if look.get('petal_shape', 0.0) > 0.5:
+            # 2026-11-30 (author: the far stream read as powder): the soft disc becomes the petal itself - the
+            # near blizzard's petal texture, its alpha as the light, so even a far petal has an outline that turns
+            tex = N.new('ShaderNodeTexImage')
+            tex.image = bpy.data.images.load(str(ASSETS.parent / 'textures' / 'petal_rgba.png'))
+            nt.links.new(uv.outputs['UV'], tex.inputs['Vector'])
+            nt.links.new(tex.outputs['Alpha'], em.inputs['Strength'])
         tr = N.new('ShaderNodeBsdfTransparent')
         add = N.new('ShaderNodeAddShader')
         nt.links.new(tr.outputs[0], add.inputs[0]); nt.links.new(em.outputs[0], add.inputs[1])
@@ -838,6 +1050,10 @@ class Petals:
             nr = np.linalg.norm(d['p'].astype(np.float64) - cp0, axis=1) < self.look.get('petal_near_r', 5.0)
             self._update_near({k: v[nr] for k, v in d.items()})
             d = {k: v[~nr] for k, v in d.items()}
+        kp = self.look.get('petal_keep', 1.0)
+        if kp < 1.0:                                   # fewer far petals, by id: the same ones every frame
+            keep = self._h(d['idx'], 21, 0) < kp
+            d = {k: v[keep] for k, v in d.items()}
         p = d['p'].astype(np.float64); n = len(p)
         me = self.ob.data
         me.clear_geometry()
@@ -848,7 +1064,7 @@ class Petals:
         px = (36.0 / c['lens_mm']) / self.res_w            # metres per pixel at 1 m
         real = np.where(d['kind'] == 1, 0.028, 0.032)       # petal ~3 cm
         s = np.maximum(real, dist * px * self.look['petal_min_px'])
-        vis = np.clip(real / s, 0.0, 1.0) ** 0.5            # tiny far flakes: dimmer, not invisible
+        vis = np.clip(real / s, 0.0, 1.0) ** self.look.get('petal_vis_pow', 0.5)   # tiny far flakes: dimmer, not invisible
         spin = d['spin'].astype(np.float64)
         flick = 0.35 + 0.65 * np.abs(np.cos(spin))
         wdt = s * (0.45 + 0.55 * np.abs(np.cos(spin)))      # edge-on flutter for the near ones
@@ -929,7 +1145,8 @@ class NearSnow:
         # evenly in depth like the previs local_snow (so more of them near the lens than uniform air would give).
         edges = list(look.get('near_edges', (look['near_zmin'], 4.0, 9.0, look['near_zmax'])))
         self.z0, self.z1 = edges[0], edges[-1]
-        ax_, ay_ = 18.0 / self.lens, 10.125 / self.lens
+        # near_ax_k: a wider sector for a camera that pans (v15 C8: 85 mm following the whale through ~26 deg)
+        ax_, ay_ = 18.0 / self.lens * look.get('near_ax_k', 1.0), 10.125 / self.lens * look.get('near_ax_k_y', 1.0)
         per_m = look['near_n'] / (self.z1 - self.z0)
         nb_ = len(edges) - 1
         cx = [0.3 * min(edges[j] - edges[j - 1], edges[j + 1] - edges[j]) for j in range(1, nb_)]   # crossfade half-widths
@@ -1125,11 +1342,29 @@ class FlowerField:
     def __init__(self, look, cache):
         d = np.load(cache / 'flowers.npz')
         self.p = d['p'].astype(np.float64); self.det = d['det'].astype(np.float64)
+        # v15 (2026-11-30): the flowers also open - closed / opening / open / partial / spent, from the time the
+        # whale's light reaches each one (tb) and its petal release times (det); export_v15.py writes them
+        self.tb = d['tb'].astype(np.float64) if 'tb' in d.files else None
         n = len(self.p)
         g = np.random.default_rng(1313)
         rot = g.uniform(0, 2 * np.pi, n).astype(np.float32)
         scl = (look.get('flower_scale', 0.1) * g.uniform(0.85, 1.15, n)).astype(np.float32)
-        coll = self._variants(look)
+        if look.get('flower_hero_d', 0.0) > 0 and self.tb is None:
+            look = dict(look, _hero_path=str(cache.parent / 'flower' / look.get('flower_hero', 'FL01_Hero_V5_S1_f045.blend')))
+        states = ('closed', 'opening', 'open', 'partial', 'spent') if self.tb is not None else ('open', 'partial', 'partial', 'spent')
+        self.ns = len(states)
+        coll = self._variants(look, states)
+        # 2026-11-30: with Crowd V3, the flowers near the camera use the finer LOD (variants ns..2ns-1)
+        self.off = np.zeros(n, np.int32)
+        if look.get('flower_model', 'fl01') == 'crowd_v3' and look.get('flower_near_d', 0.0) > 0 and len(coll.objects) > self.ns:
+            cp = np.array(json.loads((cache / 'cut.json').read_text(encoding='utf-8'))['frames'][0]['cam']['pos'])
+            dist = np.linalg.norm(self.p - cp, axis=1)
+            self.off[dist < look['flower_near_d']] = self.ns
+            if '_hero_path' in look and len(coll.objects) > 8:
+                # the nearest ones: the Hero V5 model (FL-01 v0.9 close-up asset, static, open) - variant 8
+                self.off[dist < look['flower_hero_d']] = 8
+                print(f'  flowers: {int((dist < look["flower_hero_d"]).sum())} within {look["flower_hero_d"]:.1f} m use Hero V5')
+            print(f'  flowers: {int((self.off > 0).sum())} within {look["flower_near_d"]:.0f} m use LOD{int(look.get("flower_near_lod", 1))}')
         me = bpy.data.meshes.new('FlowerPoints'); me.from_pydata(self.p.tolist(), [], [])
         me.attributes.new('variant', 'INT', 'POINT')
         me.attributes.new('rot', 'FLOAT', 'POINT').data.foreach_set('value', rot)
@@ -1138,7 +1373,9 @@ class FlowerField:
         md = self.ob.modifiers.new('FlowerInst', 'NODES'); md.node_group = self._tree(coll)
         print(f'  flowers: {n} instanced')
 
-    def _variants(self, look):
+    def _variants(self, look, states=('open', 'partial', 'partial', 'spent')):
+        if look.get('flower_model', 'fl01') == 'crowd_v3' or len(states) != 4:
+            return self._variants_v09(look, states)
         bpy.ops.import_scene.gltf(filepath=str(ASSETS / 'fl01_open.glb'))
         obs = {o.name.split('.')[0]: o for o in bpy.context.selected_objects if o.type == 'MESH'}
         def arr(o):
@@ -1188,6 +1425,58 @@ class FlowerField:
         return coll
 
     @staticmethod
+    def _variants_v09(look, states=('open', 'partial', 'partial', 'spent')):
+        """2026-11-30: FL-01 v0.9 Crowd V3 (S1 mature flower, static LOD meshes, ../../../production/flower/v09/
+        crowd-v3) instead of the v7 fl01_open.glb. The four variants keep the previs meaning (0-3 petals gone):
+        open, partial, partial, spent; the released petals are still the Petals layer. Scaled so the plant is
+        as tall as the old variant (0.75 before flower_scale, i.e. 7.5 cm at 0.1); no flower_sxy narrowing (the
+        v0.9 proportions are the art reference). Light: the petals only take a faint emission (flower_emit, as
+        before, so the floor of R13 stays readable), the attached fruit a faint gold glow, nothing else glows."""
+        src = HERE.parent.parent.parent / 'production' / 'flower' / 'v09' / 'crowd-v3' / 'FL01_Crowd_V3_S1.blend'
+        lod = int(look.get('flower_lod', 2))
+        names = [f'FL01_S1_{st}_LOD{lod}' for st in states]
+        if look.get('flower_near_d', 0.0) > 0:          # variants 4-7: the same states at the near LOD
+            names += [f'FL01_S1_{st}_LOD{int(look.get("flower_near_lod", 1))}' for st in states]
+        with bpy.data.libraries.load(str(src), link=False) as (src_d, dst_d):
+            dst_d.objects = sorted(set(names))
+        obs = {o.name: o for o in dst_d.objects if o is not None}
+        coll = bpy.data.collections.new('FlowerVariants')          # not linked to the scene: instanced only
+        h = max(o.dimensions.z for o in obs.values() if o.name.endswith(f'LOD{lod}'))
+        k = 0.75 / h
+        for m_ in {m for o in obs.values() for m in o.data.materials if m is not None}:
+            b = next((n for n in m_.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+            if b is None:
+                continue
+            if 'Petal' in m_.name or 'Pearl' in m_.name:
+                b.inputs['Emission Color'].default_value = (*_lin((236, 231, 214)), 1)
+                b.inputs['Emission Strength'].default_value = look.get('flower_emit', 0.12)
+            elif 'Fruit' in m_.name:
+                b.inputs['Emission Color'].default_value = (*_lin((214, 180, 104)), 1)
+                b.inputs['Emission Strength'].default_value = 0.15
+            else:
+                b.inputs['Emission Strength'].default_value = 0.0
+        for r, nm in enumerate(names):
+            me = obs[nm].data.copy(); me.transform(Matrix.Scale(k, 4))
+            coll.objects.link(bpy.data.objects.new(f'FlowerV{r}', me))
+        if look.get('_hero_path') and len(names) == 8 and len(states) == 4 and Path(look['_hero_path']).exists():
+            with bpy.data.libraries.load(look['_hero_path'], link=False) as (src_d, dst_d):
+                dst_d.objects = list(src_d.objects)
+            ho = dst_d.objects[0]
+            me = ho.data.copy(); me.transform(Matrix.Scale(0.75 / ho.dimensions.z, 4))
+            for m_ in me.materials:                 # the same light rule as the crowd: faint petals, faint gold fruit
+                b = next((n for n in m_.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if m_ and m_.node_tree else None
+                if b is not None and ('Petal' in m_.name or 'Pearl' in m_.name):
+                    b.inputs['Emission Color'].default_value = (*_lin((236, 231, 214)), 1)
+                    b.inputs['Emission Strength'].default_value = look.get('flower_emit', 0.12)
+            coll.objects.link(bpy.data.objects.new('FlowerV8', me))
+            bpy.data.objects.remove(ho, do_unlink=True)
+            print(f'  flowers: Hero V5 (static) as variant 8, {len(me.polygons)} faces')
+        for o in obs.values():
+            bpy.data.objects.remove(o, do_unlink=True)
+        print(f'  flowers: v0.9 Crowd V3 S1 LOD{lod}, scale {k:.2f} to the old variant height')
+        return coll
+
+    @staticmethod
     def _tree(coll):
         ng = bpy.data.node_groups.new('FlowerInst', 'GeometryNodeTree')
         ng.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')
@@ -1213,9 +1502,174 @@ class FlowerField:
         return ng
 
     def update(self, fr):
+        if self.tb is not None:
+            t = fr['tau']; gone = (self.det <= t).sum(1)
+            st = np.where(t < self.tb, 0, np.where(t < self.tb + 0.8, 1, 2))
+            st = np.where(gone >= 5, 4, np.where(gone >= 1, 3, st)).astype(np.int32)
+            self.ob.data.attributes['variant'].data.foreach_set('value', st + self.off)
+            self.ob.data.update()
+            return
         gone = np.round((self.det <= fr['tau']).sum(1) * 0.8).astype(np.int32).clip(0, 3)
-        self.ob.data.attributes['variant'].data.foreach_set('value', gone)
+        v = gone + self.off
+        v[self.off == 8] = 8                       # the hero model has no petal-loss states
+        self.ob.data.attributes['variant'].data.foreach_set('value', v)
         self.ob.data.update()
+
+
+class HeroFlower:
+    """v15 C7 (2026-11-30): one flower of the colony close up - the FL-01 v0.9 Hero V5 S1 model with its own
+    animation (open -> the five petals and their fruit let go), placed on the field (cut.json hero_flower: p,
+    head, f0..f1 = its frames over the cut), turned so its review-camera front faces our camera. Its frames are
+    driven by the scene frame; the cut's camera is fixed, so the camera keys do not care."""
+    def __init__(self, look, meta, cache):
+        hf = meta['hero_flower']
+        src = HERE.parent.parent.parent / 'production' / 'flower' / 'v09' / 'hero-v5' / 'FL01_v09_Hero_V5_S1.blend'
+        with bpy.data.libraries.load(str(src), link=False) as (src_d, dst_d):
+            dst_d.objects = list(src_d.objects)
+        obs = [o for o in dst_d.objects if o is not None]
+        sc = bpy.context.scene
+        coll = bpy.data.collections.new('HeroFlower'); sc.collection.children.link(coll)
+        root = rev = None
+        for o in obs:
+            if o.type in ('CAMERA', 'LIGHT'):
+                if o.type == 'CAMERA' and o.name.startswith('FL01_Review_Camera'):
+                    rev = o.matrix_world.translation.copy()
+                continue
+            coll.objects.link(o)
+            if o.parent is None and o.name.startswith('FL01_ROOT'):
+                root = o
+        if root is None:
+            raise RuntimeError('Hero V5: FL01_ROOT not found')
+        p = Vector(hf['p']); cam = Vector(meta['frames'][0]['cam']['pos'])
+        a_cam = math.atan2(cam.y - p.y, cam.x - p.x)
+        # turn the plant so the open flower (its head hinge's +Z at the cut's first frame) faces the camera
+        hinge = next((o for o in coll.objects if o.name.startswith('Flower_Head_Hinge')), None)
+        sc.frame_set(int(hf['f0']))
+        if hinge is not None:
+            hz = hinge.matrix_world.col[2]; a_face = math.atan2(hz[1], hz[0])
+        else:
+            r0 = root.matrix_world.translation
+            a_face = math.atan2(rev.y - r0.y, rev.x - r0.x) if rev is not None else -math.pi / 2
+        root.rotation_mode = 'XYZ'
+        root.rotation_euler = (0.0, 0.0, root.rotation_euler.z + a_cam - a_face)
+        root.location = p
+        for m_ in {m for o in coll.objects for m in getattr(o.data, 'materials', []) if m is not None}:
+            b = next((n for n in m_.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if m_.node_tree else None
+            if b is not None and ('Petal' in m_.name or 'Pearl' in m_.name):
+                b.inputs['Emission Color'].default_value = (*_lin((236, 231, 214)), 1)
+                b.inputs['Emission Strength'].default_value = look.get('flower_emit', 0.12)
+        self.f0, self.f1, self.n = hf['f0'], hf['f1'], meta['n_frames']
+        self.root = root; self.rz = root.rotation_euler.z; self.look = look
+        # v15 item 12 (2026-11-30): the release is ours, not the asset's (its petals drift ~10 cm and stop):
+        # the flower is held open (asset frame f_rest), sways as the whale's air arrives, one petal lifts and
+        # hangs for a second, then all five (with their fruit) let go and rise out of frame toward the whale
+        self.own = look.get('hero_own', 1.0) > 0.5
+        if self.own:
+            sc.frame_set(int(look.get('hero_rest_f', 85)))
+            self.piv = sorted([o for o in coll.objects if o.name.startswith('Petal_0') and 'Pivot' in o.name], key=lambda o: o.name)
+            self.M0 = [o.matrix_world.copy() for o in self.piv]
+            for o in self.piv:                            # the render re-evaluates actions: the pivots are ours now
+                mb = o.matrix_basis.copy(); o.animation_data_clear(); o.matrix_basis = mb
+            self.B0 = [o.matrix_basis.copy() for o in self.piv]
+            cp = Vector(meta['frames'][0]['cam']['pos']); hd = Vector(hf['head'])
+            fw = (hd - cp); fw.z = 0; fw.normalize(); self.side = Vector((-fw.y, fw.x, 0.0))   # the camera's left/right
+            self.fw = fw
+        print(f'  hero flower: {len(coll.objects)} objects, frames {self.f0:.0f}-{self.f1:.0f}, own release {self.own}')
+
+    def frame(self, k):
+        if not self.own:
+            f = self.f0 + (self.f1 - self.f0) * k / max(1, self.n - 1)
+            bpy.context.scene.frame_set(int(f), subframe=f - int(f))
+            return
+        lk = self.look; t = k / 24.0
+        bpy.context.scene.frame_set(int(lk.get('hero_rest_f', 85)))
+        # sway: a gust that builds (the whale's air), the stem bending about its foot
+        g = min(1.0, t / 1.4) ** 1.5
+        amp = math.radians(0.6 + 3.4 * g)
+        sw = amp * math.sin(2 * math.pi * 0.85 * t) + 0.5 * amp * math.sin(2 * math.pi * 1.9 * t + 0.7)
+        lean = math.radians(2.5) * min(1.0, max(0.0, (t - 1.0) / 1.5))            # leaning with the rising air
+        ax = self.side
+        self.root.rotation_euler = (ax.x * (sw + lean), ax.y * (sw + lean), self.rz)
+        bpy.context.view_layer.update()
+        t1 = lk.get('hero_t1', 1.1); hang = lk.get('hero_hang', 1.1)
+        rel = [t1] + [t1 + hang + 0.12 * i for i in range(4)]                     # petal 1 alone, then the rest
+        order = lk.get('hero_first', 0)
+        rel = rel[-order:] + rel[:-order] if order else rel
+        for i, o in enumerate(self.piv):
+            a = t - rel[i]
+            o.matrix_basis = self.B0[i]
+            bpy.context.view_layer.update()
+            if a <= 0:
+                continue
+            M0 = o.matrix_world.copy()                  # where it sits on the swaying head this frame
+            first = (rel[i] == min(rel))
+            if first:   # lifts ~1.5 cm, hangs turning slowly, then goes with the others
+                a2 = max(0.0, t - (t1 + hang))
+                up = 0.015 * (1 - math.exp(-a / 0.35)) + 0.004 * math.sin(2.2 * a) + 0.03 * a2 * a2 + 0.02 * a2
+                sd = 0.006 * math.sin(1.3 * a) + 0.012 * a2
+                rot = 0.35 * math.sin(1.1 * a) + 1.6 * a2
+            else:
+                up = 0.03 * a * a + 0.025 * a
+                sd = (0.018 * a + 0.004 * a * a) * (1 if i % 2 else -1)
+                rot = (1.8 + 0.4 * i) * a
+            P0 = M0.translation
+            fly = Vector((0, 0, up)) + self.side * sd + self.fw * (0.01 * a)
+            R = (Matrix.Rotation(rot, 4, (self.side + Vector((0, 0, 0.4))).normalized()))
+            M = Matrix.Translation(P0 + fly) @ R @ Matrix.Translation(-P0) @ M0
+            o.matrix_world = M
+
+
+class Ruins:
+    """2026-11-30 (author): the sunken sanctuary of the Seiro (star-road) church, RU-01 "star canopy" (D1):
+    the drum colonnade of the v7 sanctuary rotunda (build_sunken_sanctuary_city) standing in the lake, its
+    shell fallen to a low band, the bare ribs of the dome rising out of the water (some broken), a star-map
+    stone just breaking the surface, small star lamps on the cornice. Something made, beside the whale, that
+    the eye reads as a place. One fixed spot in the world for every cut (ruins_x, ruins_y), its broken side
+    turned to the PCs' shore; lit like the rest (the moon beam, the whale's light). Off unless --set ruins=1.
+    Asset: ../../../production/ruins/RU01_D1_v01.blend (collection RU01, local +X = the front, waterline z=0).
+    Flowers: the FL-01 v0.9 Crowd V3 plants (as FlowerField) in patches on the ledges, ruins_flower_n per
+    stored point (RU01_flower_pts), mostly open."""
+    def __init__(self, look):
+        src = HERE.parent.parent.parent / 'production' / 'ruins' / 'RU01_D1_v01.blend'
+        with bpy.data.libraries.load(str(src), link=False) as (src_d, dst_d):
+            dst_d.collections = ['RU01']
+        coll = dst_d.collections[0]
+        x, y = look.get('ruins_x', 60.0), look.get('ruins_y', 100.0)
+        face = math.atan2(w.PC[1] - y, w.PC[0] - x) if look.get('ruins_face') is None else math.radians(look['ruins_face'])
+        self.ob = bpy.data.objects.new('Ruins', None)
+        self.ob.instance_type = 'COLLECTION'; self.ob.instance_collection = coll
+        self.ob.location = (x, y, 0.0); self.ob.rotation_euler = (0.0, 0.0, face)
+        self.ob.scale = (look.get('ruins_k', 1.0),) * 3
+        bpy.context.scene.collection.objects.link(self.ob)
+        st = bpy.data.materials.get('StarPt')
+        if st is not None:
+            em = next((n for n in st.node_tree.nodes if n.type == 'EMISSION'), None)
+            if em is not None:
+                em.inputs[1].default_value = look.get('ruins_lamp', 12.0)
+        stone = bpy.data.materials.get('RU01_Stone')      # how much light the stone gives back (it must not outshine the whale)
+        if stone is not None and look.get('ruins_albedo', 0.5) != 1.0:
+            for n in stone.node_tree.nodes:
+                if n.type == 'VALTORGB':
+                    for e in n.color_ramp.elements:
+                        e.color = (*[c * look.get('ruins_albedo', 0.5) for c in e.color[:3]], 1.0)
+        pts = coll.objects.get('RU01_flower_pts')
+        if pts is not None and look.get('ruins_flower_n', 20.0) > 0:
+            self._flowers(look, pts, self.ob.matrix_world.copy())
+        print(f'  ruins: RU01 at ({x:.0f}, {y:.0f}), facing {math.degrees(face):.0f} deg')
+
+    def _flowers(self, look, pts, M):
+        n_per = int(look.get('ruins_flower_n', 20.0))
+        P = np.array([tuple(M @ v.co) for v in pts.data.vertices])
+        g = np.random.default_rng(1301)
+        P = np.repeat(P, n_per, 0) + np.column_stack([g.normal(0, 0.45, (len(P) * n_per, 2)), np.zeros(len(P) * n_per)])
+        n = len(P)
+        me = bpy.data.meshes.new('RuinFlowerPoints'); me.from_pydata(P.tolist(), [], [])
+        me.attributes.new('variant', 'INT', 'POINT').data.foreach_set('value', g.choice(4, n, p=(0.6, 0.2, 0.1, 0.1)).astype(np.int32))
+        me.attributes.new('rot', 'FLOAT', 'POINT').data.foreach_set('value', g.uniform(0, 2 * np.pi, n).astype(np.float32))
+        me.attributes.new('scl', 'FLOAT', 'POINT').data.foreach_set('value', (look.get('ruins_flower_scale', 0.1) * g.uniform(0.85, 1.15, n)).astype(np.float32))
+        ob = bpy.data.objects.new('RuinFlowers', me); bpy.context.scene.collection.objects.link(ob)
+        md = ob.modifiers.new('FlowerInst', 'NODES'); md.node_group = FlowerField._tree(FlowerField._variants_v09(look))
+        print(f'  ruins: {n} flowers')
 
 
 class Party:
@@ -1277,6 +1731,158 @@ class Party:
         b.inputs['Emission Color'].default_value = (*_lin((62, 76, 96)), 1)
         L.new(k.outputs[0], b.inputs['Emission Strength'])
         return m
+
+
+class Lake:
+    """v15 C1 (2026-11-30): the lake reads - the moon's path on the water (the specular of one tall, far area light
+    in line with the whale's crossing: diffuse 0, so it lights nothing, it only glitters on the rippled water and
+    on the wet back), the whale's back parting it, and the V of its wake (a local water patch, displaced per frame:
+    the Kelvin arms at 19.5 deg with their feathered crests, the transverse waves inside, the swell over the back).
+    meta['lake'] = {'light': [x, y, z], 'aim': [x, y, z], 'size': [w, h], 'patch': [x0, x1, y0, y1]}."""
+    def __init__(self, look, meta):
+        self.look = look; L = meta['lake']
+        self.rings = L.get('rings', [])
+        m = bpy.data.materials.get('Water')
+        self.mat = m
+        if m is not None:                       # ripples: a moving noise bump (the glitter of the moon's path)
+            nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+            b.inputs['Roughness'].default_value = look.get('lake_rough', 0.09)
+            tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping')
+            mp.inputs['Scale'].default_value = (1.0, 2.2, 1.0)
+            nz = nt.nodes.new('ShaderNodeTexNoise'); nz.noise_dimensions = '4D'
+            nz.inputs['Scale'].default_value = look.get('lake_ripple_scale', 2.5); nz.inputs['Detail'].default_value = 6.0
+            bm = nt.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = look.get('lake_ripple', 1.0)
+            bm.inputs['Distance'].default_value = look.get('lake_ripple_d', 0.3)
+            nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], nz.inputs['Vector'])
+            nt.links.new(nz.outputs['Fac'], bm.inputs['Height']); nt.links.new(bm.outputs['Normal'], b.inputs['Normal'])
+            self.noise = nz
+        ld = bpy.data.lights.new('MoonPath', 'AREA'); ld.shape = 'RECTANGLE'
+        ld.size, ld.size_y = L['size']; ld.energy = look.get('lake_path_w', 1.2e6)
+        ld.color = pal(look).get('light', (0.8, 0.88, 1.0))
+        try_set(ld, diffuse_factor=0.0, specular_factor=1.0, volume_factor=0.0, use_shadow=False)
+        ob = bpy.data.objects.new('MoonPath', ld); bpy.context.scene.collection.objects.link(ob)
+        ob.location = L['light']
+        self.light = ob
+        ob.rotation_euler = (Vector(L['light']) - Vector(L['aim'])).to_track_quat('Z', 'Y').to_euler()
+        # the wake patch (same water material, a little above the lake plane)
+        x0, x1, y0, y1 = L['patch']; st = look.get('lake_res', 0.3)
+        xs = np.arange(x0, x1 + 1e-6, st); ys = np.arange(y0, y1 + 1e-6, st)
+        X, Y = np.meshgrid(xs, ys, indexing='ij'); self.X, self.Y = X.ravel(), Y.ravel()
+        nx, ny = len(xs), len(ys)
+        ii, jj = np.meshgrid(np.arange(nx - 1), np.arange(ny - 1), indexing='ij')
+        a = (ii * ny + jj).ravel()
+        F = np.column_stack([a, a + ny, a + ny + 1, a + 1])
+        self.z0 = 0.06
+        self.ob = mesh_obj('Wake', np.column_stack([self.X, self.Y, np.full(len(self.X), self.z0)]), F, m)
+        for pl in self.ob.data.polygons:
+            pl.use_smooth = True
+        self.ob.data.update()
+        # only the water (and the whale's wet back) see it: no grey sheen on the moss
+        try:
+            coll = bpy.data.collections.new('MoonPathReceivers')
+            for nm in ('Water', 'Wake'):
+                coll.objects.link(bpy.data.objects[nm])
+            for o in bpy.data.objects:
+                if o.name.startswith('WH01'):
+                    coll.objects.link(o)
+            ob.light_linking.receiver_collection = coll
+        except Exception as e:
+            print('  [skip] moon path light linking:', e)
+        print(f'  lake: moon path light, wake patch {len(self.X)} verts')
+
+    def update(self, fr):
+        wh = fr['whale']; p = np.array(wh['p']); f = np.array(wh['fwd'], float)
+        fh = np.array([f[0], f[1], 0.0]); fh /= np.linalg.norm(fh); lh = np.array([-fh[1], fh[0], 0.0])
+        if getattr(self, 'noise', None) is not None:
+            self.noise.inputs['W'].default_value = fr['tau'] * 0.35
+        dx = self.X - p[0]; dy = self.Y - p[1]
+        s = dx * fh[0] + dy * fh[1]; lat = np.abs(dx * lh[0] + dy * lh[1])
+        nose = 11.0; tail = -12.0
+        depth = max(0.0, -p[2] - 1.2)                         # deeper: a weaker wake
+        contact = float(w.smooth((3.4 - p[2]) / 1.5))          # the body leaves the water (C3): its wake stays behind
+        A = self.look.get('lake_wake', 0.30) / (1.0 + depth) * contact
+        xb = np.maximum(nose - s, 0.0)                          # distance behind the nose
+        arm = 0.354 * xb + 2.0                                  # the Kelvin arms (start at the back's width)
+        wid = 0.6 + 0.04 * xb
+        feather = 0.55 + 0.45 * np.cos(2 * np.pi * xb / 3.2 - 0.3 * lat)
+        z = A * np.exp(-((lat - arm) / wid) ** 2) * feather * np.exp(-xb / 38.0) * (xb > 0)
+        z += 0.5 * A * np.cos(2 * np.pi * (xb - 4.0) / 5.5) * np.exp(-(lat / (0.25 * xb + 1.5)) ** 2) * np.exp(-xb / 22.0) * (s < tail + 6)
+        # the swell over the back and the bow wave
+        z += 1.4 * A * np.exp(-(lat / 2.6) ** 2) * np.exp(-((s - 1.0) / 9.0) ** 2)
+        z += 0.9 * A * np.exp(-((lat) / 3.0) ** 2) * np.exp(-((s - nose) / 1.6) ** 2)
+        # rings from where the body broke the surface (meta lake.rings: x, y, t0, amp)
+        for rx, ry, t0, ra in self.rings:
+            age = fr['tau'] - t0
+            if age <= 0:
+                continue
+            r = np.hypot(self.X - rx, self.Y - ry); front = 2.6 * age
+            env = np.exp(-((r - front) / (1.2 + 0.25 * age)) ** 2) * np.exp(-age / 4.0) / (1.0 + 0.08 * r)
+            z += ra * env * np.cos(2 * np.pi * (r - front) / 1.6)
+            z += 0.6 * ra * np.exp(-(r / 3.0) ** 2) * np.exp(-((age - 0.3) / 0.5) ** 2)     # the swell as it breaks
+        V = np.column_stack([self.X, self.Y, self.z0 + z])
+        self.ob.data.vertices.foreach_set('co', V.ravel().astype(np.float32))
+        self.ob.data.update()
+
+
+class Spray:
+    """v15 C3 (2026-11-30): the water the whale brings up as it surfaces - drops and sheets shed from the body at
+    the waterline, falling back; small camera-facing quads stretched along their motion over half a frame
+    (1/48 s), faintly self-lit (the cave's night) so they read against the dark lake. Per frame from the cache:
+    spray/f_####.npz (p, v)."""
+    def __init__(self, look, cache):
+        self.look = look; self.dir = cache / 'spray'
+        m = bpy.data.materials.new('Spray'); try_set(m, use_nodes=True)
+        try_set(m, surface_render_method='BLENDED', use_backface_culling=False)
+        nt = m.node_tree
+        for n in list(nt.nodes):
+            if n.type != 'OUTPUT_MATERIAL':
+                nt.nodes.remove(n)
+        em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (0.72, 0.84, 1.0, 1)
+        em.inputs['Strength'].default_value = look.get('spray_emit', 1.2)
+        tr = nt.nodes.new('ShaderNodeBsdfTransparent')
+        at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'pv_a'
+        mx = nt.nodes.new('ShaderNodeMixShader')
+        nt.links.new(at.outputs['Fac'], mx.inputs['Fac']); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2])
+        nt.links.new(mx.outputs[0], next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL').inputs['Surface'])
+        me = bpy.data.meshes.new('Spray'); self.ob = bpy.data.objects.new('Spray', me)
+        bpy.context.scene.collection.objects.link(self.ob); me.materials.append(m)
+
+    def update(self, fr):
+        f = self.dir / f"f_{fr['k']:04d}.npz"
+        me = self.ob.data
+        me.clear_geometry()
+        if not f.exists():
+            return
+        d = np.load(f); p = d['p'].astype(np.float64); v = d['v'].astype(np.float64); a = d['a'].astype(np.float64)
+        n = len(p)
+        if n == 0:
+            return
+        cam = fr['cam']; cp = np.array(cam['pos']); fwd = np.array(cam['f'])
+        to = p - cp; dist = np.linalg.norm(to, axis=1, keepdims=True); to /= dist
+        sz = np.maximum(d['s'].astype(np.float64)[:, None], dist * 0.0012)            # >= ~1 px at 960
+        st = v / 48.0                                                                  # half a frame of motion
+        st = st - to * np.sum(st * to, 1, keepdims=True)
+        L = np.linalg.norm(st, axis=1, keepdims=True)
+        ax = np.where(L > 1e-6, st / np.maximum(L, 1e-9), np.cross(to, np.array([0.0, 0.0, 1.0])))
+        ax /= np.maximum(np.linalg.norm(ax, axis=1, keepdims=True), 1e-9)
+        side = np.cross(to, ax); side /= np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 1e-9)
+        hl = 0.5 * np.maximum(L, sz); hw = 0.5 * sz
+        V = np.empty((n, 4, 3))
+        V[:, 0] = p - ax * hl - side * hw; V[:, 1] = p + ax * hl - side * hw
+        V[:, 2] = p + ax * hl + side * hw; V[:, 3] = p - ax * hl + side * hw
+        me.vertices.add(n * 4); me.vertices.foreach_set('co', V.ravel())
+        me.loops.add(n * 4); me.loops.foreach_set('vertex_index', np.arange(n * 4, dtype=np.int32))
+        me.polygons.add(n); me.polygons.foreach_set('loop_start', np.arange(0, n * 4, 4, dtype=np.int32))
+        try:
+            me.polygons.foreach_set('loop_total', np.full(n, 4, np.int32))
+        except Exception:
+            pass
+        me.update(calc_edges=True)
+        # thinner when stretched (the same water over a longer streak)
+        alpha = np.clip(a * (sz[:, 0] / np.maximum(2 * hl[:, 0], 1e-6)) ** 0.5, 0, 1)
+        at = me.attributes.get('pv_a') or me.attributes.new('pv_a', 'FLOAT', 'POINT')
+        at.data.foreach_set('value', np.repeat(alpha, 4).astype(np.float32))
+        me.update()
 
 
 class WhaleLight:
@@ -1502,6 +2108,8 @@ def main(argv):
     build_world(look)
     if look.get('sky', 0.0) > 0.5:
         build_sky(look, meta)
+    if look.get('moss_n', 0.0) > 0:
+        build_ceiling_moss(look)
     cam = build_camera(meta)
     setup_render(a, meta, look)
     whale = Whale(look, meta); wl = WhaleLight(look); pet = Petals(look, a.res)
@@ -1509,6 +2117,28 @@ def main(argv):
     if look.get('party', 0.0) > 0.5 and meta.get('party'):
         Party(look, meta)
     flowers = FlowerField(look, a.cache) if look.get('flowers', 0.0) > 0.5 and (a.cache / 'flowers.npz').exists() else None
+    if look.get('ruins', 0.0) > 0.5:
+        Ruins(look)
+    hero = HeroFlower(look, meta, a.cache) if meta.get('hero_flower') else None
+    lake = Lake(look, meta) if meta.get('lake') else None
+    if look.get('whale_skyrim', 0.0) > 0:
+        # v15 item 14 (C4, from 40 m up): the dark whale reads by a faint cool rim along its back - the cave's
+        # night sky light from beyond it, not the moonbeam (that first touches it in C5); it lights only the whale
+        c0 = meta['frames'][0]['cam']; fh = Vector(c0['f']); fh.z = 0; fh.normalize()
+        dl = (-fh * 0.55 + Vector((0, 0, -0.85))).normalized()           # travels from beyond the whale toward us
+        ld = bpy.data.lights.new('WhaleSkyRim', 'SUN'); ld.energy = look['whale_skyrim']; ld.color = (0.62, 0.72, 1.0)
+        try_set(ld, angle=math.radians(12.0), diffuse_factor=0.6, specular_factor=1.6, volume_factor=0.0, use_shadow=False)   # under the canopy: no shadow from it
+        ob = bpy.data.objects.new('WhaleSkyRim', ld); bpy.context.scene.collection.objects.link(ob)
+        ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = (-dl).to_track_quat('Z', 'Y')
+        try:
+            coll = bpy.data.collections.new('WhaleSkyRimRecv')
+            for o_ in bpy.data.objects:
+                if o_.name.startswith('WH01'):
+                    coll.objects.link(o_)
+            ob.light_linking.receiver_collection = coll
+        except Exception as ex:
+            print('  [skip] whale sky rim linking:', ex)
+    spray = Spray(look, a.cache) if (a.cache / 'spray').exists() else None
     if look.get('petal_near_r', 0.0) > 0:
         pet.add_near(look)
     if look['fstop'] > 0:                          # focus on the whale: the near petals go soft
@@ -1517,6 +2147,8 @@ def main(argv):
         wl.exclude(whale.ob)
         if look.get('whale_light_ground', 1.0) < 0.5:
             wl.exclude_more(('Ground', 'Water'))
+        if look.get('beam_haze', 0.0) > 0:          # the beam's dust shows the moon, not the whale (it washed C5 out)
+            wl.exclude_more(('BeamHaze',))
     if a.control in ('depth', 'depth_petals', 'petals', 'whale_matte'):
         hide_near()
     if a.control in ('depth', 'depth_petals'):
@@ -1531,7 +2163,10 @@ def main(argv):
         to_whale_matte()
     out = a.out / (f'control_{a.control}' if a.control else 'beauty'); out.mkdir(parents=True, exist_ok=True)
     ks = sorted(frames)
-    if a.frames:
+    if a.frames and ',' in a.frames:                  # a list of frames (spot checks)
+        want = {int(x) for x in a.frames.split(',')}
+        ks = [k for k in ks if k in want]
+    elif a.frames:
         f0, f1 = (int(x) for x in a.frames.split(':'))
         ks = [k for k in ks if f0 <= k < f1]
     ks = ks[::a.step]
@@ -1541,7 +2176,17 @@ def main(argv):
     for i, k in enumerate(ks):
         fr = frames[k]
         sc.frame_set(k)
+        if hero is not None:
+            hero.frame(k)
         whale.update(fr); wl.update(fr)
+        if lake is not None:
+            lake.update(fr)
+        if spray is not None:
+            spray.update(fr)
+        if look.get('beam_haze', 0.0) > 0:            # the dust settles as the whale's own light takes over
+            hz = bpy.data.materials.get('BeamHaze')
+            vs = next(n for n in hz.node_tree.nodes if n.type == 'SCATTER' or n.bl_idname == 'ShaderNodeVolumeScatter')
+            vs.inputs['Density'].default_value = look['beam_haze'] * (1.0 - fr['whale_light']['I']) ** 3
         if flowers is not None:
             flowers.update(fr)
         # finish.py tints the near petals by this; R15's slow moment adds its gold glint (previs local_snow fk)
@@ -1549,7 +2194,7 @@ def main(argv):
         if near is not None:
             near.update(fr, k / meta['fps'])
         if look['fstop'] > 0:
-            cam.data.dof.focus_distance = float(np.linalg.norm(np.array(fr['whale']['p']) - np.array(fr['cam']['pos'])))
+            cam.data.dof.focus_distance = float(np.linalg.norm(np.array(meta.get('focus_p') or fr['whale']['p']) - np.array(fr['cam']['pos'])))
         npz = a.cache / 'petals' / f'f_{k:04d}.npz'
         if npz.exists():
             pet.update(fr, npz)

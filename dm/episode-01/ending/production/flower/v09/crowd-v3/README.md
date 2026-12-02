@@ -34,3 +34,9 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 - 480株、15種類の共有メッシュ、展開356,541三角面のEEVEE静止画を生成済み。現実の分布や本番カメラ・照明・性能を保証する試験ではない。
 - V5入力2点のSHA-256はPR #72の原本と一致。既存Hero V5、設定、Pages、旧GLB・FlowerFieldは変更しない。
 - 連続開花・散布体の専用軽量モデル・動的LOD・自然な岩棚配置・本編6,777株負荷試験・映像差し替えは未実装。群生試験で花の向きや分布を仮定している。現時点で本編統合済みとはしない。
+
+## 本編への組み込み試験（2026-11-30）
+
+`render_cut.py` に `--set flower_model=crowd_v3`（任意で `--set flower_lod=1|2|3`、既定2）を付けると、R13 の花畑（`FlowerField`、6,777株）が旧 `fl01_open.glb` の代わりに本資産の S1 成熟花を使う。散った花弁の数に応じて open／partial／partial／spent を出し分け、株の高さは旧モデルにそろえる（7.5 cm）。花弁はこれまでどおり弱く光り（`flower_emit`）、付いている果実だけ淡い金に光る。標準は旧モデルのまま。
+
+R13 の比較：`R13_0036_fl01_vs_crowdv3.png`（左が旧、右が Crowd V3 LOD2）。葉と株の量が増えて、花畑が植物の群生として読める。描画時間はほぼ変わらない（PC、EEVEE、960×540）。

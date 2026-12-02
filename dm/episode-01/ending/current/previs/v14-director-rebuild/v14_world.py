@@ -103,6 +103,13 @@ def ground_z(x, y):
     d = shore_y(x) - np.asarray(y, float)
     return np.where(d > 0, 2.5 * smooth(d / 35.0), 0.0)
 
+def ground_z_v15(x, y):
+    """v15 production ground (2026-11-30): one continuous surface through the shore - a low bank (0.25 m over the
+    first 3 m) on the land rise, and a lake bed sloping down 1.5 m over 6 m - so the waterline is a smooth contour
+    (ground_z with a 1.5 m step at the shore drew it as stairs on a 4 m mesh)"""
+    d = shore_y(x) - np.asarray(y, float)
+    return np.where(d > 0, 0.25 * smooth(d / 3.0) + 2.5 * smooth(d / 35.0), -1.5 * smooth(-d / 6.0))
+
 def is_land(x, y):
     return shore_y(x) - np.asarray(y, float) > 0
 
@@ -322,13 +329,19 @@ def tail_wave(q, lag):
     glide = 0.10 * np.sin(2 * np.pi * g) * (qq >= POWER_FRAC)
     return power + glide
 
-def deform(V, tau, path, amp=1.9, fin_amp=0.35):
-    """Dorsoventral stroke (tail only), fluke angle, slow pectoral adjustment."""
+def deform(V, tau, path, amp=1.9, fin_amp=0.35, fin_follow=0.0, body_flex=0.0):
+    """Dorsoventral stroke (tail only), fluke angle, slow pectoral adjustment.
+    v15 (2026-11-30, optional, 0 = as before): body_flex - the stroke runs as a travelling wave from behind the
+    head (the whole body bends, small at the front); fin_follow - the pectoral blades trail the body's heave
+    (overlapping action: tip later and further than root)."""
     x, y, z = V[:, 0], V[:, 1], V[:, 2]
     q = path.stroke_q(tau)
     boost = 1.0 + 0.6 * float(path.fast_gain(tau))
     tail = clamp((5.0 - x) / (5.0 - XMIN)) ** 1.9
     lag = 0.10 * (1 - (x - XMIN) / (XMAX - XMIN))
+    if body_flex > 0:
+        tail = tail + body_flex * clamp((8.0 - x) / (8.0 - XMIN)) ** 1.2 * (1 - tail)
+        lag = 0.16 * (1 - (x - XMIN) / (XMAX - XMIN))
     cz = amp * boost * tail * tail_wave(q, lag)
     # head counter-motion (very small)
     cz -= 0.10 * amp * clamp((x - 6.0) / 6.0) * tail_wave(q, 0.0)
@@ -348,6 +361,8 @@ def deform(V, tau, path, amp=1.9, fin_amp=0.35):
     fin = (np.abs(y) > 2.7) & (x > -6.5) & (x < 6.0)
     blade = clamp((np.abs(y) - 2.7) / 4.4)
     out[:, 2] += np.where(fin, blade * fin_amp * np.sin(2 * np.pi * (tau / 7.5) + np.sign(y) * 0.5), 0)
+    if fin_follow > 0:                     # the blade lags the stroke and swings opposite the body's heave
+        out[:, 2] -= np.where(fin, fin_follow * amp * blade ** 1.4 * tail_wave(q, 0.12 + 0.10 * blade), 0)
     return out
 
 def world_vertices(Vloc, frame):
