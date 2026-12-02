@@ -1,0 +1,2695 @@
+# 投影美術：構造化台帳のMarkdown展開
+
+> JSON正本の参照用派生。基準 `c403f49a558f46e04247674e18b2901e98a98387`。キー・値・配列順・承認状態を維持する。新規設定は含まない。空値は未設定のまま。参照パスは各原本の所在を基準とする。
+
+---
+
+## dm/episode-01/stills/asset-register.json
+
+[JSON正本](https://github.com/Makeinu1/DaD_Ruosuen/blob/c403f49a558f46e04247674e18b2901e98a98387/dm/episode-01/stills/asset-register.json)
+
+- **schema_version**: "1.0"
+- **base_commit**: "434b17847b78c953703fcd175d9d853f5efa307a"
+- **style_version**: "0.5"
+- **entries**
+  - 項目 1
+    - **id**: "E01-ST-001"
+    - **order**: 10
+    - **title**: "年の瀬のルオスエン"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "draft-unregistered"
+    - **task**: "E01-08A-A01"
+    - **trigger**: "開始前〜導入"
+    - **references**
+      - "DESIGN.md"
+      - "assets/reuna-turn-10.webp"
+      - "assets/ruosuen-first-adventure-b.webp"
+      - "world/02_マナ・魔石・迷宮と社会.md"
+      - "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md"
+      - "notes/maps/ruosuen-regional-map-20261122-v1.webp"
+      - "world/underground/terminal-geography.md"
+      - "dm/episode-01/terminal-art-handoff.md"
+    - **brief**: "生活の終わりと旅の始まり。既存の都市昼夜対と同じ建物・橋の配置を優先。目線高の街路、手前に荷造りと店じまい、中景に橋、遠景に断裂両岸の家。冬の日中。屋外の街灯は消灯し、必要な室内・日陰の作業灯のみ。厚手の外套、帰郷客、荷造り・店じまい、冬の淡い日差し。積雪・祭礼は未承認。試作WebPはreferencesに収録。投影採用は未決。 001/016の基準構図は西岸の旧市街側から東岸へ斜めに望む案を優先。石造アーチ橋は両岸に接続し、遠景には東岸の摩天楼を識別可能なシルエットで置く案。塔の正確な高さ・様式・位置は未決。滝と河港は同じ地理に属するが実際の視野に入る場合のみ。広域図を一枚の風景に詰め込まない。 海を市街の直下に描かない。川の全量を断裂へ落とさない。地上の日常的な魔導船飛行、地上河港と地下PORTの同高度化、伽藍の塔を地上の高塔とする描写を禁止。地図の正確な縮尺・橋数・街区境界・塔の詳細・地下水系を確定しない。 地表の裂け目幅約150m、東西各一基のHOME（地上乗降場）を基本配置。滝は主要街区北側寄り、昇降路・船の航行空間から離す。正確な座標・外形・機構は未決。 VIEW-01。西HOMEを中景候補、対岸HOMEは視野内のみ。地下全貌は温存。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-01"
+    - **prop_ids**
+      - "PR-01"
+      - "PR-02"
+      - "PR-03"
+      - "PR-04"
+      - "PR-09"
+  - 項目 2
+    - **id**: "E01-ST-002"
+    - **order**: 20
+    - **title**: "モグラの寝床 内観"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A01"
+    - **trigger**: "PCが店内で開始／ベルとの会話"
+    - **references**
+      - "assets/ruosuen-walk-mole-inn-20261117.webp"
+      - "dm/episode-01/e01-04-town-preparation-v01.md"
+    - **brief**: "木梁・石壁・暖炉・食卓、帰省支度。既存画の空間と生活感を参照し、今回の美術ラインで新規制作。掲示板は文字なし、ベル・タッカーは別素材。会話を邪魔しない焦点と明度。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-02"
+    - **prop_ids**
+      - "PR-02"
+      - "PR-05"
+      - "PR-06"
+  - 項目 3
+    - **id**: "E01-ST-019"
+    - **order**: 30
+    - **title**: "王立地図院 内部全景"
+    - **priority**: "P1"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A02"
+    - **trigger**: "訪問した場合、入室時"
+    - **references**
+      - "world/05_ルオスエンの主要組織.md"
+      - "assets/ruosuen-walk-maps-20261117.webp"
+    - **brief**: "受付から見える広い作業室、石造アーチ、収納棚、測量道具。公共性・地道な仕事を見せ、豪華宮殿や新紋章にしない。020と同じ建物キット。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-03"
+    - **prop_ids**
+      - "PR-02"
+      - "PR-07"
+  - 項目 4
+    - **id**: "E01-ST-020"
+    - **order**: 31
+    - **title**: "地図院 閲覧・作業空間"
+    - **priority**: "P1"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A02"
+    - **trigger**: "資料を実際に閲覧する時"
+    - **references**
+      - "assets/ruosuen-walk-maps-20261117.webp"
+      - "dm/episode-01/e01-04-town-preparation-v01.md"
+    - **brief**: "既存画の机・地図・職員・測量器具を形状と生活感の参照として新規制作。紙地図の正本を置き換えず、読める偽地図や文字を手掛かりにしない。019と同じ建築・器具。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-03"
+    - **prop_ids**
+      - "PR-02"
+      - "PR-07"
+  - 項目 5
+    - **id**: "E01-ST-021"
+    - **order**: 40
+    - **title**: "伽藍の塔 導入景"
+    - **priority**: "P1"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A02"
+    - **trigger**: "塔に立ち寄った場合"
+    - **references**
+      - "assets/ruosuen-walk-tower-20261117.webp"
+      - "world/05_ルオスエンの主要組織.md"
+      - "world/02_マナ・魔石・迷宮と社会.md"
+      - "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md"
+      - "notes/maps/ruosuen-regional-map-20261122-v1.webp"
+    - **brief**: "既存画の巨大な下方へ延びる研究施設、橋・棚・骨格標本などを空間参照とし、新規制作。眺望位置と現行設定を照合。022と建築キットを共有。 地上の摩天楼（東岸・上へ）と伽藍の塔（地下・下へ）を混同しない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-04"
+    - **prop_ids**
+      - "PR-02"
+      - "PR-08"
+  - 項目 6
+    - **id**: "E01-ST-022"
+    - **order**: 41
+    - **title**: "伽藍の塔 研究・閲覧室"
+    - **priority**: "P1"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A02"
+    - **trigger**: "閲覧契約・調査時"
+    - **references**
+      - "dm/episode-01/e01-04-town-preparation-v01.md"
+      - "assets/ruosuen-walk-tower-20261117.webp"
+    - **brief**: "書棚・標本棚・研究机、暖灯と地下の冷光。職業的な研究の場。空雪花の閉蕾・月光の答え・鯨を先に見せない。標本は具体的な情報開示に従う。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-04"
+    - **prop_ids**
+      - "PR-02"
+      - "PR-08"
+  - 項目 7
+    - **id**: "E01-ST-027"
+    - **order**: 50
+    - **title**: "年末市場"
+    - **priority**: "P2"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A02"
+    - **trigger**: "買物希望時のみ"
+    - **references**
+      - "assets/ruosuen-street-market-gouache.webp"
+      - "dm/episode-01/e01-04-town-preparation-v01.md"
+      - "world/02_マナ・魔石・迷宮と社会.md"
+      - "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md"
+      - "notes/maps/ruosuen-regional-map-20261122-v1.webp"
+      - "world/underground/terminal-geography.md"
+      - "dm/episode-01/terminal-art-handoff.md"
+    - **brief**: "既存市場画の店・荷車・生活物資を参照し年末の荷造り・店じまいの新規画を制作。月視薬完成品の存在を示さない。未承認の祭礼・降雪を描かない。 西岸旧市街・河港と東岸工房街の位置関係を参照し、地上に海や飛行魔導船を描かない。市場の厳密な場所は未決。 冬の日中。屋外の街灯は消灯し、必要な室内・日陰の作業灯のみ。厚手の外套、帰郷客、荷造り・店じまい、冬の淡い日差し。積雪・祭礼は未承認。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-01"
+    - **prop_ids**
+      - "PR-01"
+      - "PR-02"
+      - "PR-03"
+      - "PR-04"
+      - "PR-09"
+  - 項目 8
+    - **id**: "E01-ST-003"
+    - **order**: 60
+    - **title**: "HOME 地下への降下"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A03"
+    - **trigger**: "実際に昇降機に乗った時"
+    - **references**
+      - "world/02_マナ・魔石・迷宮と社会.md"
+      - "world/underground/README.md"
+      - "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md"
+      - "notes/maps/ruosuen-regional-map-20261122-v1.webp"
+      - "world/underground/terminal-geography.md"
+      - "dm/episode-01/terminal-art-handoff.md"
+    - **brief**: "VIEW-02前半：HOME下降中。手前に手すり・人・荷、近い不規則な岩壁と視界の限られた昇降路を歩行者の目線で描く。明かりや足場の一端は視野に入ってよい。巨大空洞と船の往来の初開示は023に留保する。駆動詳細は未決。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-05"
+    - **prop_ids**
+      - "PR-02"
+      - "PR-09"
+      - "PR-10"
+      - "PR-11"
+  - 項目 9
+    - **id**: "E01-ST-023"
+    - **order**: 65
+    - **title**: "ファーストライト大空洞"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "candidate"
+    - **task**: "E01-08A-A03"
+    - **trigger**: "HOME下降終盤〜広場到着で大空洞を視認した時"
+    - **references**
+      - "assets/ruosuen-walk-labyrinth-panorama-20261117.webp"
+      - "world/underground/README.md"
+      - "DESIGN.md"
+      - "world/02_マナ・魔石・迷宮と社会.md"
+      - "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md"
+      - "notes/maps/ruosuen-regional-map-20261122-v1.webp"
+      - "world/underground/terminal-geography.md"
+      - "dm/episode-01/terminal-art-handoff.md"
+      - "dm/episode-01/stills/references/E01-ST-023-draft.webp"
+    - **brief**: "VIEW-02/03間：下降終盤または広場到着直前の全景。局所空洞最大幅約500m・南北約900m、TREEと部分結合の広場、下層PORT桟橋・係留船・開放空域を視野内で描く。上方の浮羽、自然光と人工灯。AREA1全体を局所空洞と同一視しない。地上船・湖の光柱なし。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-05"
+    - **prop_ids**
+      - "PR-02"
+      - "PR-09"
+      - "PR-10"
+      - "PR-11"
+  - 項目 10
+    - **id**: "E01-ST-024"
+    - **order**: 70
+    - **title**: "ターミナル 活動圏"
+    - **priority**: "P1"
+    - **mode**: "new"
+    - **status**: "candidate"
+    - **task**: "E01-08A-A03"
+    - **trigger**: "広場層に降車して中央広場を視認した時"
+    - **references**
+      - "world/02_マナ・魔石・迷宮と社会.md"
+      - "assets/ruosuen-walk-labyrinth-panorama-20261117.webp"
+      - "world/underground/terminal-geography.md"
+      - "dm/episode-01/terminal-art-handoff.md"
+      - "dm/episode-01/stills/references/E01-ST-024-draft.webp"
+    - **brief**: "VIEW-03：広場層-150mの歩行者目線。中央最大結合部とROUTE ZERO記念碑。待ち合わせ、乗換、積荷整理、帰郷客・船員。岩壁側の補給店・食堂・酒場、開放側の通路。現代駅・観光市場・一般住宅にしない。刻字が見える場合だけ正確にROUTE ZERO（物理的刻字のみ）。PORTは遠景のみ、立寄り不要。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-05"
+    - **prop_ids**
+      - "PR-02"
+      - "PR-09"
+      - "PR-10"
+      - "PR-11"
+  - 項目 11
+    - **id**: "E01-ST-004"
+    - **order**: 80
+    - **title**: "GATE 探索の出入口"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A03"
+    - **trigger**: "GATE層から別の下行昇降機でNODE:GATEに到着した時"
+    - **references**
+      - "world/underground/README.md"
+      - "world/02_マナ・魔石・迷宮と社会.md"
+      - "dm/episode-01/e01-04-town-preparation-v01.md"
+      - "world/underground/terminal-geography.md"
+      - "dm/episode-01/terminal-art-handoff.md"
+      - "dm/episode-01/stills/references/A03-GATE-01-r01.webp"
+    - **brief**: "VIEW-05：GATE層-265mの待機場から別の下行昇降機で80m下のNODE:GATE -345mへ。画の主視点は下側NODE:GATE、R3/R7共通端点と徒歩の閾。上側待機場は見える範囲のみ。巨大封印扉、新通行資格、番号文字なし。 青白いランタンの局所光と淡い青緑の光苔を併用し、上方からの光は弱い反射光に抑える。R3/R7の歩行面はどちらも明瞭にし、R7側の鉱山軌道（FACILITY:10）は奥の岩壁寄りで歩行面と分離する。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-05"
+    - **prop_ids**
+      - "PR-02"
+      - "PR-09"
+      - "PR-10"
+      - "PR-11"
+  - 項目 12
+    - **id**: "E01-ST-005"
+    - **order**: 100
+    - **title**: "アルデン大街道 R3"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A04"
+    - **trigger**: "R3を歩き始めた時"
+    - **references**
+      - "dm/episode-01/road-encounters.md"
+      - "world/05_ルオスエンの主要組織.md"
+      - "world/underground/atlas.json"
+      - "dm/episode-01/stills/references/A04-R3-r01.webp"
+    - **brief**: "広い歩行路、灯守が整えた路肩の光苔・光草、分岐や橋の補助灯、遠くの往来。地面から見た自然と施工の対比。NODE:GATEからN103までのR3・S2逆方向に軌道は描かない。 GATE寄りの採用見本では、締め固めた路面に部分的な敷石補修、石の際に茶褐色の低い苔と短い枯れ草を置く。湿った継ぎ目の少量の光苔はほのかに光り、青白い補助灯は必要箇所の足元だけを照らす。灯色は街道全域に一律適用しない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-06"
+    - **prop_ids**
+      - "PR-02"
+      - "PR-10"
+      - "PR-12"
+  - 項目 13
+    - **id**: "E01-ST-006"
+    - **order**: 110
+    - **title**: "R65 前半 人通りの減少"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A04"
+    - **trigger**: "R65 S11に進んだ時"
+    - **references**
+      - "dm/episode-01/road-encounters.md"
+      - "world/underground/atlas.json"
+    - **brief**: "整備された路面を維持しつつ人影・灯具を減らす。自然岩壁が近づく。R3と同じ道路素材・灯火の形。無人未踏路にしない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-06"
+    - **prop_ids**
+      - "PR-02"
+      - "PR-10"
+      - "PR-12"
+  - 項目 14
+    - **id**: "E01-ST-025"
+    - **order**: 120
+    - **title**: "R65 後半 文明の外縁"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A04"
+    - **trigger**: "R65 S12を進んだ時"
+    - **references**
+      - "dm/episode-01/road-encounters.md"
+      - "world/underground/atlas.json"
+    - **brief**: "整備は続くが下りと岩壁が強まり人影は少ない。遠景の人工灯は点在。S34への分岐を絵だけで正解に誘導しない。地形の詳細は台帳以上に固定しない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-06"
+    - **prop_ids**
+      - "PR-02"
+      - "PR-10"
+      - "PR-12"
+  - 項目 15
+    - **id**: "E01-ST-007"
+    - **order**: 130
+    - **title**: "未整備横道の先の洞窟入口"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A05"
+    - **trigger**: "S34候補の先で実際に開口を確認"
+    - **references**
+      - "dm/episode-01/cave-dungeon-v01.md"
+      - "dm/episode-01/road-encounters.md"
+    - **brief**: "整備の終わった岩の道と自然開口、天井2〜3mのAを想定。歩いて入れる幅・緩い下り。接続は候補のため周囲の固有地形を断定しない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-07"
+    - **prop_ids**
+      - "PR-13"
+  - 項目 16
+    - **id**: "E01-ST-008"
+    - **order**: 140
+    - **title**: "洞窟内の狭い接近通路"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A05"
+    - **trigger**: "Bで痕跡を認識できる時"
+    - **references**
+      - "dm/episode-01/cave-dungeon-v01.md"
+    - **brief**: "低い目線の狭い通路、天井3〜4m、毛や骨は認識条件に従い控えめに。狼本体は描かない。携行光は実際のPCの光源条件に従い、暗部を完全黒にしない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-07"
+    - **prop_ids**
+      - "PR-13"
+  - 項目 17
+    - **id**: "E01-ST-009"
+    - **order**: 150
+    - **title**: "はぐれ狼の棲む広間"
+    - **priority**: "P1"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A05"
+    - **trigger**: "C広間を視認／戦闘に入った時"
+    - **references**
+      - "dm/episode-01/cave-dungeon-v01.md"
+      - "dm/episode-01/cave-battle-player-v02.svg"
+    - **brief**: "約80×70ft・天井6〜9m、岩柱・瓦礫・出口の位置関係はE01-01を参照。固定狼・魔石・PCを描かない環境背景。戦闘位置を静止画で裁定しない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-07"
+    - **prop_ids**
+      - "PR-13"
+  - 項目 18
+    - **id**: "E01-ST-010"
+    - **order**: 160
+    - **title**: "地底湖 到着時全景"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "blocked"
+    - **task**: "E01-08A-A06"
+    - **trigger**: "湖岸に出て視認できた時"
+    - **references**
+      - "dm/episode-01/lake-exploration-v01.md"
+      - "dm/episode-01/ending/current/README.md"
+      - "dm/episode-01/ending/flower.md"
+      - "dm/episode-01/ending/production/flower/v09/README.md"
+    - **brief**: "閉塞から解放。入口から見える岸と水面、暗い奥行き、閉花株を自然に配置。最終映画と同じ地形を参照。白花の大群落や鯨は見せない。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-08"
+    - **prop_ids**
+      - "PR-13"
+      - "PR-14"
+  - 項目 19
+    - **id**: "E01-ST-011"
+    - **order**: 170
+    - **title**: "A 最初の一輪"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "blocked"
+    - **task**: "E01-08A-A06"
+    - **trigger**: "Aを探索し開花株を発見"
+    - **references**
+      - "dm/episode-01/lake-exploration-v01.md"
+      - "dm/episode-01/ending/flower.md"
+      - "dm/episode-01/ending/production/flower/v09/README.md"
+    - **brief**: "若齢の乳白色の二重星形（外萼5＋内花弁5）・金色粒状中心、幅広い深緑の鋸歯葉と岩。接写だが葉と周囲を覚えられる構図。花は自発光しない。早着・遅着は実際の状態優先。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-08"
+    - **prop_ids**
+      - "PR-13"
+      - "PR-14"
+  - 項目 20
+    - **id**: "E01-ST-012"
+    - **order**: 180
+    - **title**: "B 閉じた蕾"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "blocked"
+    - **task**: "E01-08A-A06"
+    - **trigger**: "Bを観察し閉蕾が見える時"
+    - **references**
+      - "dm/episode-01/lake-exploration-v01.md"
+      - "dm/episode-01/ending/flower.md"
+      - "dm/episode-01/ending/production/flower/v09/README.md"
+    - **brief**: "平たい岩を目印、灰褐色のうつむく蕾とAに似た葉。岩の形・株数・固定カメラ・地形を013に固定。白い蕾や矢印なし。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-08"
+    - **prop_ids**
+      - "PR-13"
+      - "PR-14"
+  - 項目 21
+    - **id**: "E01-ST-013"
+    - **order**: 190
+    - **title**: "B 同構図の開花後"
+    - **priority**: "P0"
+    - **mode**: "delta"
+    - **status**: "blocked"
+    - **task**: "E01-08A-A06"
+    - **trigger**: "開花時刻後にBを再視認した時"
+    - **references**
+      - "dm/episode-01/lake-exploration-v01.md"
+      - "dm/episode-01/ending/flower.md"
+      - "dm/episode-01/ending/production/flower/v09/README.md"
+    - **brief**: "012の母版から該当若齢花の茎・萼・花弁と物理的な照明変化だけ編集。岩・背景・株の根元・画角を維持。未観察なら『さっきと違う』と強制しない。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-08"
+    - **prop_ids**
+      - "PR-13"
+      - "PR-14"
+  - 項目 22
+    - **id**: "E01-ST-014"
+    - **order**: 200
+    - **title**: "C 月光が届く直前"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "blocked"
+    - **task**: "E01-08A-A06"
+    - **trigger**: "Cで実際に照射前を観察"
+    - **references**
+      - "dm/episode-01/lake-exploration-v01.md"
+      - "dm/episode-01/ending/flower.md"
+      - "dm/episode-01/ending/production/flower/v09/README.md"
+    - **brief**: "影の移動、月光の縁と閉蕾。原因を説明する記号なし。026との固定母版。S1成熟群落の開花を描かない。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-08"
+    - **prop_ids**
+      - "PR-13"
+      - "PR-14"
+  - 項目 23
+    - **id**: "E01-ST-026"
+    - **order**: 210
+    - **title**: "C 月光で開いた若齢花"
+    - **priority**: "P0"
+    - **mode**: "delta"
+    - **status**: "blocked"
+    - **task**: "E01-08A-A06"
+    - **trigger**: "C照射後、開花を視認した時"
+    - **references**
+      - "dm/episode-01/lake-exploration-v01.md"
+      - "dm/episode-01/ending/flower.md"
+      - "dm/episode-01/ending/production/flower/v09/README.md"
+    - **brief**: "014の同構図で自然開花を示す。変えるのは実際に照射された株と光・影のみ。粒子・発光・広範囲一斉開花なし。採集量を絵で固定しない。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-08"
+    - **prop_ids**
+      - "PR-13"
+      - "PR-14"
+  - 項目 24
+    - **id**: "E01-ST-015"
+    - **order**: 220
+    - **title**: "鯨が去った後の湖"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "blocked"
+    - **task**: "E01-08A-A06"
+    - **trigger**: "今日の鯨の退場を実際に経験し、余韻を描写する時"
+    - **references**
+      - "dm/episode-01/return-journey-v01.md"
+      - "dm/episode-01/e01-06-whale-rulings-v01.md"
+      - "dm/episode-01/ending/current/README.md"
+      - "dm/episode-01/ending/flower.md"
+      - "dm/episode-01/ending/production/flower/v09/README.md"
+    - **brief**: "最終映像の静かな終端フレームを空間・光・状態の参照とし、今回の静止画の筆致で新規制作。花の残存は実際の結果に従い、今日の現象不成立の場合は010等を使用。過去上映C/Dを現在の現象と混同しない。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-08"
+    - **prop_ids**
+      - "PR-13"
+      - "PR-14"
+  - 項目 25
+    - **id**: "E01-ST-016"
+    - **order**: 230
+    - **title**: "地上への帰還"
+    - **priority**: "P1"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A01"
+    - **trigger**: "地上に戻った時"
+    - **references**
+      - "assets/ruosuen-street-night-oil.webp"
+      - "assets/reuna-turn-10.webp"
+      - "dm/episode-01/return-journey-v01.md"
+      - "world/02_マナ・魔石・迷宮と社会.md"
+      - "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md"
+      - "notes/maps/ruosuen-regional-map-20261122-v1.webp"
+      - "world/underground/terminal-geography.md"
+      - "dm/episode-01/terminal-art-handoff.md"
+    - **brief**: "既存の同一視点の昼夜対を都市形状の参考にして新規制作。001と建築配置を揃える。帰還時刻が未確定なら時間帯を断定せず、必要に応じ同母版の光差分を別途作者承認。時刻が合わない場合は002へ直行して省略。 001/016の基準構図は西岸の旧市街側から東岸へ斜めに望む案を優先。石造アーチ橋は両岸に接続し、遠景には東岸の摩天楼を識別可能なシルエットで置く案。塔の正確な高さ・様式・位置は未決。滝と河港は同じ地理に属するが実際の視野に入る場合のみ。広域図を一枚の風景に詰め込まない。 海を市街の直下に描かない。川の全量を断裂へ落とさない。地上の日常的な魔導船飛行、地上河港と地下PORTの同高度化、伽藍の塔を地上の高塔とする描写を禁止。地図の正確な縮尺・橋数・街区境界・塔の詳細・地下水系を確定しない。 地表の裂け目幅約150m、東西各一基のHOME（地上乗降場）を基本配置。滝は主要街区北側寄り、昇降路・船の航行空間から離す。正確な座標・外形・機構は未決。 冬の帰還。実際の時間で点灯を調整、001とHOME外形・位置を維持。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-01"
+    - **prop_ids**
+      - "PR-01"
+      - "PR-02"
+      - "PR-03"
+      - "PR-04"
+      - "PR-09"
+  - 項目 26
+    - **id**: "E01-ST-017"
+    - **order**: 240
+    - **title**: "ラウルの製本工房兼自宅"
+    - **priority**: "P0"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A07"
+    - **trigger**: "訪問して入室した時"
+    - **references**
+      - "dm/episode-01/epilogue-v01.md"
+      - "assets/ruosuen-walk-mole-inn-20261117.webp"
+    - **brief**: "こぢんまりした暖かな工房。製本プレス・紙・糸・本、古い背嚢と手紙、机に三通の封筒。魔石工房の流用禁止。ラウルは別の人物演技で、背景に固定しない。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-09"
+    - **prop_ids**
+      - "PR-02"
+      - "PR-15"
+      - "PR-16"
+      - "PR-17"
+  - 項目 27
+    - **id**: "E01-ST-018"
+    - **order**: 250
+    - **title**: "花便りの作業机"
+    - **priority**: "P2"
+    - **mode**: "new"
+    - **status**: "planned"
+    - **task**: "E01-08A-A07"
+    - **trigger**: "実際に便りを準備する場面だけ"
+    - **references**
+      - "dm/episode-01/epilogue-v01.md"
+    - **brief**: "017と同じ机・三通の封筒・道具の位置。花は受け取った事実と量に合う場合のみ、基本は花なしの机。実物カード配布を優先し不要なら017を保持。"
+    - **approval**: "pending"
+    - **original**: null
+    - **projection**: null
+    - **sha256**: null
+    - **revision**: 0
+    - **location_id**: "LOC-09"
+    - **prop_ids**
+      - "PR-02"
+      - "PR-15"
+      - "PR-16"
+      - "PR-17"
+- **terminal_canon_commit**: "8899462088c7d6cd2b0924567c60ab98c1f30653"
+- **flower_canon_commit**: "6174df7f6a46e1f87f3e198fbb1764c64b5787c1"
+
+---
+
+## dm/episode-01/stills/crowd-bible.json
+
+[JSON正本](https://github.com/Makeinu1/DaD_Ruosuen/blob/c403f49a558f46e04247674e18b2901e98a98387/dm/episode-01/stills/crowd-bible.json)
+
+- **version**: "0.4"
+- **scope**: "E01-08A background art only"
+- **author_direction**: "多種族の生活する都市・28外見枠と8設定画を制作する方向を了承。個々の設定画・人口・種族の出自は未確定。"
+- **source_commit**: "2e5a99119941aad0e39a38f98324fad79578c5e2"
+- **species**
+  - 項目 1
+    - **id**: "SP-01"
+    - **name**: "ヒューマン"
+    - **group**: "日常"
+    - **evidence**: "確定登場"
+    - **sheet**: "RACE-01"
+    - **anchor**: "人間的な輪郭、成人の尺度。肌・髪・年齢・体格の幅"
+    - **source**: "ラウル"
+    - **visual_status**: "planned"
+  - 項目 2
+    - **id**: "SP-02"
+    - **name**: "エルフ"
+    - **group**: "日常"
+    - **evidence**: "確定登場"
+    - **sheet**: "RACE-01"
+    - **anchor**: "尖った耳、長めの線。体格や老いの描き方は個人差"
+    - **source**: "古き森・クェンサの歴史素案"
+    - **visual_status**: "planned"
+  - 項目 3
+    - **id**: "SP-03"
+    - **name**: "ドワーフ"
+    - **group**: "日常"
+    - **evidence**: "既存配役案"
+    - **sheet**: "RACE-01"
+    - **anchor**: "小柄で厚みのある体格。髭は必須ではない"
+    - **source**: "既存街角配役・マルタ案"
+    - **visual_status**: "planned"
+  - 項目 4
+    - **id**: "SP-04"
+    - **name**: "ハーフリング"
+    - **group**: "日常"
+    - **evidence**: "既存配役案"
+    - **sheet**: "RACE-01"
+    - **anchor**: "低身長の成人、成人の顔・手・所作"
+    - **source**: "既存街角配役・マーロウ案"
+    - **visual_status**: "planned"
+  - 項目 5
+    - **id**: "SP-05"
+    - **name**: "ノーム"
+    - **group**: "日常"
+    - **evidence**: "既存配役案"
+    - **sheet**: "RACE-01"
+    - **anchor**: "小柄、耳・顔・手の個体差。ハーフリングとの造形差"
+    - **source**: "既存街角配役・ニルス案"
+    - **visual_status**: "planned"
+  - 項目 6
+    - **id**: "SP-06"
+    - **name**: "オーク"
+    - **group**: "日常"
+    - **evidence**: "既存配役案"
+    - **sheet**: "RACE-01"
+    - **anchor**: "下顎の牙、筋肉と骨格。肌色・体格・年齢に幅"
+    - **source**: "既存街角配役"
+    - **visual_status**: "planned"
+  - 項目 7
+    - **id**: "SP-07"
+    - **name**: "ドラゴンボーン"
+    - **group**: "特色"
+    - **evidence**: "既存配役案"
+    - **sheet**: "RACE-02"
+    - **anchor**: "竜の頭部、鱗。角・鱗色・顔の差。尾は自動付与しない"
+    - **source**: "竜骨亭命名の契機・ガルド案"
+    - **visual_status**: "planned"
+  - 項目 8
+    - **id**: "SP-08"
+    - **name**: "ティーフリング"
+    - **group**: "特色"
+    - **evidence**: "既存配役案"
+    - **sheet**: "RACE-02"
+    - **anchor**: "角、尾など。角形・髪・肌の幅。紫色固定不可"
+    - **source**: "既存街角配役・ヴィクトル案"
+    - **visual_status**: "planned"
+  - 項目 9
+    - **id**: "SP-09"
+    - **name**: "ゴライアス"
+    - **group**: "特色"
+    - **evidence**: "既存配役案"
+    - **sheet**: "RACE-05"
+    - **anchor**: "長身で大柄。人の尺度との比較、巨人そのものではない"
+    - **source**: "既存街角配役"
+    - **visual_status**: "planned"
+  - 項目 10
+    - **id**: "SP-10"
+    - **name**: "ゴブリン"
+    - **group**: "特色"
+    - **evidence**: "市民登場承認"
+    - **sheet**: "RACE-02"
+    - **anchor**: "小柄で大きな耳。成人の表情と衣服、戦闘的な記号を必須にしない"
+    - **source**: "ロロ案の市民登場承認注記"
+    - **visual_status**: "planned"
+  - 項目 11
+    - **id**: "SP-11"
+    - **name**: "ホブゴブリン"
+    - **group**: "特色"
+    - **evidence**: "今回の美術候補"
+    - **sheet**: "RACE-02"
+    - **anchor**: "人型の成人、特徴的な耳や顔。軍装固定不可"
+    - **source**: "追加候補"
+    - **visual_status**: "planned"
+  - 項目 12
+    - **id**: "SP-12"
+    - **name**: "コボルド"
+    - **group**: "特色"
+    - **evidence**: "今回の美術候補"
+    - **sheet**: "RACE-02"
+    - **anchor**: "小型の爬虫類的二足歩行。竜人との体格差"
+    - **source**: "追加候補、旧ポッケ不採用と別"
+    - **visual_status**: "planned"
+  - 項目 13
+    - **id**: "SP-13"
+    - **name**: "ハレンゴン（兎人）"
+    - **group**: "獣人系"
+    - **evidence**: "確定登場"
+    - **sheet**: "RACE-03"
+    - **anchor**: "兎の頭・耳・毛。ベルの顔や服を複製しない"
+    - **source**: "ベル（ハレンゴン想定）"
+    - **visual_status**: "planned"
+  - 項目 14
+    - **id**: "SP-14"
+    - **name**: "狐人"
+    - **group**: "獣人系"
+    - **evidence**: "確定登場"
+    - **sheet**: "RACE-03"
+    - **anchor**: "狐の頭・尾・毛。タッカーの服と容姿を複製しない"
+    - **source**: "タッカー。ヴァルピンは候補"
+    - **visual_status**: "planned"
+  - 項目 15
+    - **id**: "SP-15"
+    - **name**: "タバクシー（猫人）"
+    - **group**: "獣人系"
+    - **evidence**: "今回の美術候補"
+    - **sheet**: "RACE-03"
+    - **anchor**: "猫科の頭部、毛柄、尾。多様な猫科輪郭"
+    - **source**: "追加候補"
+    - **visual_status**: "planned"
+  - 項目 16
+    - **id**: "SP-16"
+    - **name**: "ケンク（烏人）"
+    - **group**: "獣人系"
+    - **evidence**: "今回の美術候補"
+    - **sheet**: "RACE-04"
+    - **anchor**: "烏様の頭・嘴・羽毛、手を使う二足歩行"
+    - **source**: "追加候補"
+    - **visual_status**: "planned"
+  - 項目 17
+    - **id**: "SP-17"
+    - **name**: "トートル（亀人）"
+    - **group**: "獣人系"
+    - **evidence**: "今回の美術候補"
+    - **sheet**: "RACE-04"
+    - **anchor**: "甲羅と爬虫類の頭、衣服・荷の取り付けを甲羅に合わせる"
+    - **source**: "追加候補"
+    - **visual_status**: "planned"
+  - 項目 18
+    - **id**: "SP-18"
+    - **name**: "リザードフォーク（蜥蜴人）"
+    - **group**: "獣人系"
+    - **evidence**: "今回の美術候補"
+    - **sheet**: "RACE-04"
+    - **anchor**: "蜥蜴様の頭と鱗、体型をドラゴンボーンと区別"
+    - **source**: "追加候補"
+    - **visual_status**: "planned"
+  - 項目 19
+    - **id**: "SP-19"
+    - **name**: "犬人・狼人"
+    - **group**: "獣人系"
+    - **evidence**: "今回の美術候補"
+    - **sheet**: "RACE-03"
+    - **anchor**: "犬科の頭・耳・毛・尾。狐人との輪郭差。狼男の変身設定ではない"
+    - **source**: "レウナ独自候補"
+    - **visual_status**: "planned"
+  - 項目 20
+    - **id**: "SP-20"
+    - **name**: "熊人"
+    - **group**: "獣人系"
+    - **evidence**: "今回の美術候補"
+    - **sheet**: "RACE-03"
+    - **anchor**: "丸い耳、大きい胴、厚みのある手足。成人として描く"
+    - **source**: "レウナ独自候補"
+    - **visual_status**: "planned"
+  - 項目 21
+    - **id**: "SP-21"
+    - **name**: "ファーボルグ"
+    - **group**: "珍しい"
+    - **evidence**: "今回の美術候補"
+    - **sheet**: "RACE-05"
+    - **anchor**: "長身、特徴的な顔・耳、服装で個性"
+    - **source**: "追加候補"
+    - **visual_status**: "planned"
+  - 項目 22
+    - **id**: "SP-22"
+    - **name**: "ミノタウロス"
+    - **group**: "珍しい"
+    - **evidence**: "今回の美術候補"
+    - **sheet**: "RACE-05"
+    - **anchor**: "牛の頭部、角、大柄な体格。角・通路幅に注意"
+    - **source**: "追加候補"
+    - **visual_status**: "planned"
+  - 項目 23
+    - **id**: "SP-23"
+    - **name**: "バグベア"
+    - **group**: "珍しい"
+    - **evidence**: "今回の美術候補"
+    - **sheet**: "RACE-05"
+    - **anchor**: "長い腕、毛深い大柄な成人。凶暴さを前提にしない"
+    - **source**: "追加候補"
+    - **visual_status**: "planned"
+  - 項目 24
+    - **id**: "SP-24"
+    - **name**: "アーラコクラ"
+    - **group**: "珍しい"
+    - **evidence**: "今回の美術候補"
+    - **sheet**: "RACE-04"
+    - **anchor**: "鳥の頭部と翼、手・腕・翼の接続は設定画で統一。飛行能力は未決"
+    - **source**: "追加候補"
+    - **visual_status**: "planned"
+  - 項目 25
+    - **id**: "SP-25"
+    - **name**: "ジェナシ"
+    - **group**: "珍しい"
+    - **evidence**: "世界整合待ち"
+    - **sheet**: "RACE-05"
+    - **anchor**: "元素を思わせる肌・髪等の控えめな表現候補。発光・浮遊を既定にしない"
+    - **source**: "宇宙観・マナと要照合"
+    - **visual_status**: "blocked"
+  - 項目 26
+    - **id**: "SP-26"
+    - **name**: "アアシマール"
+    - **group**: "珍しい"
+    - **evidence**: "世界整合待ち"
+    - **sheet**: "RACE-05"
+    - **anchor**: "人型の控えめな特徴候補。光輪・神の実在証明を描かない"
+    - **source**: "神々・創世と要照合"
+    - **visual_status**: "blocked"
+  - 項目 27
+    - **id**: "SP-27"
+    - **name**: "ハーフエルフ"
+    - **group**: "混合系譜"
+    - **evidence**: "既存配役案"
+    - **sheet**: "RACE-01"
+    - **anchor**: "人間とエルフ双方の特徴の個体差。単一の中間顔を固定しない"
+    - **source**: "シルヴァ案、2024独立種族扱いは別"
+    - **visual_status**: "planned"
+  - 項目 28
+    - **id**: "SP-28"
+    - **name**: "ハーフオーク"
+    - **group**: "混合系譜"
+    - **evidence**: "既存配役案"
+    - **sheet**: "RACE-01"
+    - **anchor**: "人間・オーク双方の特徴の個体差。牙や体格の固定なし"
+    - **source**: "バルク案、2024独立種族扱いは別"
+    - **visual_status**: "planned"
+- **sheets**
+  - 項目 1
+    - **id**: "RACE-01"
+    - **title**: "基本人型の体格比較"
+    - **scope**: "SP-01〜06、27/28は補助比較"
+    - **brief**: "同一地面・同一縮尺、成人、前向き全身、無地の背景。人間を尺度に低身長・中型・大柄を比較。混合系譜は別枠、数値身長未決。"
+    - **depends**: "基準6人の先行ラフ→必要に応じ混合系譜の補足"
+    - **status**: "reference-ready-local"
+    - **approval**: "provisional"
+    - **reference**: null
+    - **sha256**: null
+    - **working_reference**
+      - **id**: "RACE-01-r01"
+      - **decision**: "batch_accepted"
+      - **expected_path**: "references/RACE-01-r01.webp"
+      - **sha256**: "6f4df76ca90501bca1dee709786c52db08da8347548398bff4d9e896583d9078"
+      - **transfer**: "verified"
+  - 項目 2
+    - **id**: "RACE-02"
+    - **title**: "竜人・角・牙"
+    - **scope**: "SP-07/08/10/11/12"
+    - **brief**: "頭部と全身、角・鱗・耳・尾の個体差。ゴブリンとコボルドの成人、衣服を共有文化に適合。"
+    - **depends**: "01の人尺度"
+    - **status**: "reference-ready-local"
+    - **approval**: "provisional"
+    - **reference**: null
+    - **sha256**: null
+    - **working_reference**
+      - **id**: "RACE-02-r01"
+      - **decision**: "batch_accepted"
+      - **expected_path**: "references/RACE-02-r01.webp"
+      - **sha256**: "79f2fc9289d3748da980517a4e7d3ab92621257ef6bfc6b5f68a4aaa14a6810f"
+      - **transfer**: "verified"
+  - 項目 3
+    - **id**: "RACE-03"
+    - **title**: "哺乳類系獣人"
+    - **scope**: "SP-13/14/15/19/20"
+    - **brief**: "兎・狐・猫・犬科・熊の頭/耳/尾/手足と衣服。ベル・タッカーの個性を複製しない。FF9的なシルエット差を活かし背景はガッシュで統一。"
+    - **depends**: "01、ベル・タッカー採用画"
+    - **status**: "reference-ready-local"
+    - **approval**: "provisional"
+    - **reference**: null
+    - **sha256**: null
+    - **working_reference**
+      - **id**: "RACE-03-r01"
+      - **decision**: "batch_accepted"
+      - **expected_path**: "references/RACE-03-r01.webp"
+      - **sha256**: "b07df5c2738001c4808a61c1b839a04a33e10e354ef0613758e3ffc96541a1c1"
+      - **transfer**: "verified"
+  - 項目 4
+    - **id**: "RACE-04"
+    - **title**: "鳥人・爬虫類"
+    - **scope**: "SP-16/17/18/24"
+    - **brief**: "嘴・甲羅・鱗・翼と手足の構造。ケンクとアーラコクラの差、甲羅用の荷紐。翼や尾が服を貫通しない。"
+    - **depends**: "01/02の尺度"
+    - **status**: "reference-ready-local"
+    - **approval**: "provisional"
+    - **reference**: null
+    - **sha256**: null
+    - **working_reference**
+      - **id**: "RACE-04-r01"
+      - **decision**: "batch_accepted"
+      - **expected_path**: "references/RACE-04-r01.webp"
+      - **sha256**: "f792abd651cb2e6632ffe2de5dacb184af58b1d7a757d3eea896310f30a55440"
+      - **transfer**: "verified"
+  - 項目 5
+    - **id**: "RACE-05"
+    - **title**: "大型・珍しい種族"
+    - **scope**: "SP-09/21/22/23（25/26保留）"
+    - **brief**: "大柄な成人の比較。角・腕・身長差、扉と人尺度。ジェナシ/アアシマールは出自が確定するまで生成・背景採用しない。"
+    - **depends**: "01/02の尺度"
+    - **status**: "reference-ready-local"
+    - **approval**: "provisional"
+    - **reference**: null
+    - **sha256**: null
+    - **working_reference**
+      - **id**: "RACE-05-r01"
+      - **decision**: "batch_accepted"
+      - **expected_path**: "references/RACE-05-r01.webp"
+      - **sha256**: "6fc74adffcdf6abcaa310380626affce8918d89bf7d59e77c333e614b4779f57"
+      - **transfer**: "verified"
+  - 項目 6
+    - **id**: "RACE-06"
+    - **title**: "冬服"
+    - **scope**: "横断"
+    - **brief**: "同じ都市文化の外套・手袋・頭巾・靴、耳・角・尾・翼・甲羅に合わせた裁断。職業と種族を固定しない。 COST-01〜03に分解。9職業系統27パターンを各職業3例で設計し、種族対応は独立したFIT差分。"
+    - **depends**: "01〜05の必要な造形"
+    - **status**: "reference-ready-local"
+    - **approval**: "provisional"
+    - **reference**: null
+    - **sha256**: null
+    - **child_references**
+      - "COST-01"
+      - "JOB-01"
+      - "JOB-02"
+      - "JOB-03"
+      - "JOB-04"
+      - "JOB-05"
+      - "JOB-06"
+      - "JOB-07"
+      - "JOB-08"
+      - "JOB-09"
+      - "COST-03"
+  - 項目 7
+    - **id**: "RACE-07"
+    - **title**: "家具・生活道具"
+    - **scope**: "横断"
+    - **brief**: "座面・足台・食器・高さ違いのカウンター、HOMEの広い入口、尾/甲羅の余裕、荷運び。既存LOC/PRの造形と統合。"
+    - **depends**: "01〜06、LOC-01/02/05"
+    - **status**: "reference-ready-local"
+    - **approval**: "provisional"
+    - **reference**: null
+    - **sha256**: null
+    - **working_reference**
+      - **id**: "RACE-07-r01"
+      - **decision**: "batch_accepted"
+      - **expected_path**: "references/RACE-07-r01.webp"
+      - **sha256**: "7f60d895c60a15cc505c9398bfe99f6d5db971f65f04c438e00b42b491ca17ad"
+      - **transfer**: "verified"
+  - 項目 8
+    - **id**: "RACE-08"
+    - **title**: "群衆の作画見本"
+    - **scope**: "横断"
+    - **brief**: "冬の日中の街路、帰郷客、店じまい、運搬、会話。複数身長・種族・年代が同じ暮らしの一場面に自然に混在。背景で種族図鑑・冒険者全員集合にしない。 COST-04に統合し、職業服と種族の組み合わせを実景で検証。"
+    - **depends**: "01〜07の必要な見本"
+    - **status**: "reference-ready-local"
+    - **approval**: "provisional"
+    - **reference**: null
+    - **sha256**: null
+    - **child_references**
+      - "COST-04"
+- **cast_examples**
+  - 項目 1
+    - **scenes**: "001"
+    - **example**: "人間の店主、兎人の旅客、ドワーフの家族、猫人の客、ゴブリンの荷造り、遠景のオーク・狐人・ハーフリング"
+    - **rule**: "帰郷支度・街の往来。主役は都市。ベル・タッカーに似せない。"
+  - 項目 2
+    - **scenes**: "002"
+    - **example**: "オークの店員、ハーフリングの客、エルフの旅客、人間・ノームの相席、ドラゴンボーンの客"
+    - **rule**: "宿の会話空間。ベル・タッカーは別素材、固定NPCを勝手に描かない。"
+  - 項目 3
+    - **scenes**: "019/020"
+    - **example**: "ドワーフの測量士、ゴブリンの書記、エルフの閲覧者、人間の運搬係"
+    - **rule**: "閲覧・記録。二枚の同一場所は必要時だけ人物を共有。"
+  - 項目 4
+    - **scenes**: "021/022"
+    - **example**: "ティーフリングの学徒、ノームの閲覧者、オークの研究員、人間の助手"
+    - **rule**: "研究・資料。空雪花の答えは描かない。"
+  - 項目 5
+    - **scenes**: "027"
+    - **example**: "猫人の店員、人間の買物客、コボルドの客、ドワーフの運搬係、兎人の家族"
+    - **rule**: "年末の買物。希少種は無理に加えない。"
+  - 項目 6
+    - **scenes**: "003/023/024/004"
+    - **example**: "狐人の荷主、ゴライアスの旅客、ドラゴンボーンの船員、ハーフリングの係員、ゴブリンの旅客、人間・他種族"
+    - **rule**: "移動・荷捌き。場所ごとに異なる人物、同じ旅客が実際に続く場合のみ連続。"
+  - 項目 7
+    - **scenes**: "005/006/025"
+    - **example**: "人間・エルフ・オーク・獣人等の少人数の旅客、街道維持者"
+    - **rule**: "人影を順次減らす。未承認のPC外見を置かない。"
+  - 項目 8
+    - **scenes**: "016"
+    - **example**: "001と同じ市街の生活。別の帰郷客、店の閉まり具合や灯火は時刻に従う"
+    - **rule**: "同一顔の群衆をコピーしない。"
+  - 項目 9
+    - **scenes**: "017/018"
+    - **example**: "ラウルは独立NPC、背景は原則無人"
+    - **rule**: "家の余韻を群衆で壊さない。"
+- **costume**
+  - **version**: "0.3"
+  - **status**: "proposal"
+  - **principle**: "職業・生活役割と種族を独立させる。衣服は冬の共通部品＋職業機能＋体形差分＋個人差。パレットは色の目安で制服色・身分・国籍を確定しない。"
+  - **garments**
+    - 項目 1
+      - **id**: "GAR-01"
+      - **name**: "肌着・下衣"
+      - **rule**: "無染色の布、袖と裾の重なり。露出させる必要なし"
+    - 項目 2
+      - **id**: "GAR-02"
+      - **name**: "上衣・ベスト"
+      - **rule**: "長短・身幅・袖の形。屋内着の差"
+    - 項目 3
+      - **id**: "GAR-03"
+      - **name**: "ズボン・スカート"
+      - **rule**: "仕事・動き・個人の好みに応じる"
+    - 項目 4
+      - **id**: "GAR-04"
+      - **name**: "外套・ケープ・ショール"
+      - **rule**: "短丈/膝丈/長丈、防寒の厚さ。毛皮は一部に限定"
+    - 項目 5
+      - **id**: "GAR-05"
+      - **name**: "靴・脚絆"
+      - **rule**: "作業靴、旅靴、屋内靴、足の形に応じた型"
+    - 項目 6
+      - **id**: "GAR-06"
+      - **name**: "手袋・袖当て"
+      - **rule**: "手仕事の可動域と防寒を両立"
+    - 項目 7
+      - **id**: "GAR-07"
+      - **name**: "頭巾・帽子・マフラー"
+      - **rule**: "耳・角の可動域を尊重。全員に付けない"
+    - 項目 8
+      - **id**: "GAR-08"
+      - **name**: "鞄・荷紐・前掛け"
+      - **rule**: "手仕事や体格に合う固定方法、肩や翼を邪魔しない"
+  - **jobs**
+    - 項目 1
+      - **id**: "JOB-01"
+      - **name**: "物流・交通"
+      - **palette**
+        - "#686D69"
+        - "#8E8068"
+        - "#A58A62"
+        - "#535958"
+      - **scenes**
+        - "E01-ST-001"
+        - "E01-ST-003"
+        - "E01-ST-023"
+        - "E01-ST-024"
+        - "E01-ST-027"
+      - **variants**
+        - 項目 1
+          - **id**: "JOB-01-01"
+          - **role**: "荷役人"
+          - **garment**: "短めの上着、厚い手袋、丈夫なズボン、荷役用革ベルト"
+          - **props**: "荷縄・運搬具"
+        - 項目 2
+          - **id**: "JOB-01-02"
+          - **role**: "船員"
+          - **garment**: "防風襟または頭巾、肩の動きを確保"
+          - **props**: "船の仕事に合う道具"
+        - 項目 3
+          - **id**: "JOB-01-03"
+          - **role**: "運送・配達員"
+          - **garment**: "軽い外衣、手が空く鞄や荷紐"
+          - **props**: "荷物・伝票"
+      - **status**: "reference-ready-local"
+      - **approval**: "provisional"
+      - **reference**: null
+      - **sha256**: null
+      - **creative_review**
+        - **date**: "2026-11-29"
+        - **revision**: "r01"
+        - **decision**: "provisional_acceptance"
+        - **author_words**: "いいんじゃないかな。"
+        - **usage**: "荷役・船員・配達員の職業服参照。種族との組合せは固定しない。短丈・補強・防風・荷物の機能差を後続JOBへ引き継ぐ。"
+        - **source**
+          - **filename**: "JOB-01-r01.png"
+          - **bytes**: 2872833
+          - **width**: 1672
+          - **height**: 941
+          - **sha256**: "8a0331246fa2fa95ac04e71a64f5efc62c21352a54cb97c471fca646d048bebd"
+        - **transfer**: "pending: local original verified; authenticated binary transfer not available"
+      - **working_reference**
+        - **id**: "JOB-01-r01"
+        - **decision**: "batch_accepted"
+        - **expected_path**: "references/JOB-01-r01.webp"
+        - **sha256**: "e89b0ed0cb4d4489ff0ffc95291c6a2c3c78509d9202351a9793574c5f4bc0ac"
+        - **transfer**: "verified"
+    - 項目 2
+      - **id**: "JOB-02"
+      - **name**: "商業・接客"
+      - **palette**
+        - "#876A50"
+        - "#C4AC88"
+        - "#7C604D"
+        - "#788377"
+      - **scenes**
+        - "E01-ST-001"
+        - "E01-ST-002"
+        - "E01-ST-024"
+        - "E01-ST-027"
+      - **variants**
+        - 項目 1
+          - **id**: "JOB-02-01"
+          - **role**: "市場商人"
+          - **garment**: "巻き前掛け、袖をまくれる上衣"
+          - **props**: "商品・財布"
+        - 項目 2
+          - **id**: "JOB-02-02"
+          - **role**: "商館の商人"
+          - **garment**: "整ったベストと外出コート"
+          - **props**: "帳簿・鞄"
+        - 項目 3
+          - **id**: "JOB-02-03"
+          - **role**: "酒場・食堂の店員"
+          - **garment**: "洗える前掛け、腕を動かしやすい屋内着"
+          - **props**: "布巾・食器"
+      - **status**: "reference-ready-local"
+      - **approval**: "provisional"
+      - **reference**: null
+      - **sha256**: null
+      - **working_reference**
+        - **id**: "JOB-02-r01"
+        - **decision**: "batch_accepted"
+        - **expected_path**: "references/JOB-02-r01.webp"
+        - **sha256**: "8222c14965990262ef853d2f465eb24ada359643c918858b9025fab382536617"
+        - **transfer**: "verified"
+    - 項目 3
+      - **id**: "JOB-03"
+      - **name**: "工房・職人"
+      - **palette**
+        - "#655344"
+        - "#92775D"
+        - "#B7AD97"
+        - "#535451"
+      - **scenes**
+        - "E01-ST-001"
+        - "E01-ST-016"
+        - "E01-ST-017"
+        - "E01-ST-018"
+        - "E01-ST-024"
+      - **variants**
+        - 項目 1
+          - **id**: "JOB-03-01"
+          - **role**: "金属加工職人"
+          - **garment**: "短い作業上着、丈夫な革前掛け"
+          - **props**: "金属加工道具"
+        - 項目 2
+          - **id**: "JOB-03-02"
+          - **role**: "製本・裁縫職人"
+          - **garment**: "袖のまとまる上衣、厚布の前掛け"
+          - **props**: "紙・糸・裁縫道具"
+        - 項目 3
+          - **id**: "JOB-03-03"
+          - **role**: "魔石加工職人"
+          - **garment**: "粉じんに配慮した実務着・道具差し"
+          - **props**: "石粉・加工道具"
+      - **status**: "reference-ready-local"
+      - **approval**: "provisional"
+      - **reference**: null
+      - **sha256**: null
+      - **working_reference**
+        - **id**: "JOB-03-r01"
+        - **decision**: "batch_accepted"
+        - **expected_path**: "references/JOB-03-r01.webp"
+        - **sha256**: "fd51541f5bdbdb41c1a33c2e29363ba4bbd9edb64ddfde765963ea8ed2978933"
+        - **transfer**: "verified"
+    - 項目 4
+      - **id**: "JOB-04"
+      - **name**: "学問・記録"
+      - **palette**
+        - "#65717E"
+        - "#666E55"
+        - "#B7AA90"
+        - "#80665A"
+      - **scenes**
+        - "E01-ST-019"
+        - "E01-ST-020"
+        - "E01-ST-021"
+        - "E01-ST-022"
+      - **variants**
+        - 項目 1
+          - **id**: "JOB-04-01"
+          - **role**: "地図技師"
+          - **garment**: "歩行・計測できる上着、図面ケース"
+          - **props**: "図面・定規"
+        - 項目 2
+          - **id**: "JOB-04-02"
+          - **role**: "研究員"
+          - **garment**: "実務的研究着、短い肩掛け"
+          - **props**: "標本箱・ノート"
+        - 項目 3
+          - **id**: "JOB-04-03"
+          - **role**: "書記・学徒"
+          - **garment**: "細身の長衣またはベスト、筆記具"
+          - **props**: "紙束・筆記具"
+      - **status**: "reference-ready-local"
+      - **approval**: "provisional"
+      - **reference**: null
+      - **sha256**: null
+      - **working_reference**
+        - **id**: "JOB-04-r01"
+        - **decision**: "batch_accepted"
+        - **expected_path**: "references/JOB-04-r01.webp"
+        - **sha256**: "da2d121dc70eadc406391180d812ddc727c35ec05781e5f776632fc4e470b3aa"
+        - **transfer**: "verified"
+    - 項目 5
+      - **id**: "JOB-05"
+      - **name**: "旅・冒険"
+      - **palette**
+        - "#52636B"
+        - "#8B5946"
+        - "#807C61"
+        - "#B5A18A"
+      - **scenes**
+        - "E01-ST-001"
+        - "E01-ST-002"
+        - "E01-ST-003"
+        - "E01-ST-023"
+        - "E01-ST-024"
+        - "E01-ST-004"
+        - "E01-ST-005"
+        - "E01-ST-006"
+        - "E01-ST-025"
+        - "E01-ST-016"
+      - **variants**
+        - 項目 1
+          - **id**: "JOB-05-01"
+          - **role**: "帰郷する旅客"
+          - **garment**: "冬の外套、旅行鞄・包み"
+          - **props**: "土産・包み"
+        - 項目 2
+          - **id**: "JOB-05-02"
+          - **role**: "冒険者"
+          - **garment**: "実用的重ね着・背嚢、必要な装備だけ"
+          - **props**: "探索道具"
+        - 項目 3
+          - **id**: "JOB-05-03"
+          - **role**: "巡礼者"
+          - **garment**: "素朴な旅装、杖と荷、宗教紋章は未決"
+          - **props**: "旅の杖"
+      - **status**: "reference-ready-local"
+      - **approval**: "provisional"
+      - **reference**: null
+      - **sha256**: null
+      - **working_reference**
+        - **id**: "JOB-05-r01"
+        - **decision**: "batch_accepted"
+        - **expected_path**: "references/JOB-05-r01.webp"
+        - **sha256**: "b8428fb0afc81b60d752b1c563161f11c4cdcf4f3f3024be38d7b5768d028277"
+        - **transfer**: "verified"
+    - 項目 6
+      - **id**: "JOB-06"
+      - **name**: "地下開拓"
+      - **palette**
+        - "#4B514C"
+        - "#6D776B"
+        - "#91805A"
+        - "#AA9375"
+      - **scenes**
+        - "E01-ST-004"
+        - "E01-ST-005"
+        - "E01-ST-006"
+        - "E01-ST-025"
+        - "E01-ST-024"
+      - **variants**
+        - 項目 1
+          - **id**: "JOB-06-01"
+          - **role**: "灯守"
+          - **garment**: "補強衣、補助灯、保守工具"
+          - **props**: "保守工具"
+        - 項目 2
+          - **id**: "JOB-06-02"
+          - **role**: "地下作業員"
+          - **garment**: "防塵布、丈夫な靴、屈伸しやすい作業着"
+          - **props**: "作業工具"
+        - 項目 3
+          - **id**: "JOB-06-03"
+          - **role**: "測量・探索員"
+          - **garment**: "動きやすい外衣、測量具・記録具"
+          - **props**: "測量具"
+      - **status**: "reference-ready-local"
+      - **approval**: "provisional"
+      - **reference**: null
+      - **sha256**: null
+      - **working_reference**
+        - **id**: "JOB-06-r01"
+        - **decision**: "batch_accepted"
+        - **expected_path**: "references/JOB-06-r01.webp"
+        - **sha256**: "01e9264f0d0d67fd581af8a71d4abaa844401f54a92abbbb3ff61f9b2216251a"
+        - **transfer**: "verified"
+    - 項目 7
+      - **id**: "JOB-07"
+      - **name**: "一般市民"
+      - **palette**
+        - "#A77662"
+        - "#8B917C"
+        - "#C6B9A2"
+        - "#798B9B"
+      - **scenes**
+        - "E01-ST-001"
+        - "E01-ST-002"
+        - "E01-ST-016"
+        - "E01-ST-027"
+        - "E01-ST-003"
+        - "E01-ST-024"
+      - **variants**
+        - 項目 1
+          - **id**: "JOB-07-01"
+          - **role**: "日常着"
+          - **garment**: "素朴な上衣、ズボンまたはスカート"
+          - **props**: "日用品"
+        - 項目 2
+          - **id**: "JOB-07-02"
+          - **role**: "外出着"
+          - **garment**: "ショール、短い外套、買物袋"
+          - **props**: "買物袋"
+        - 項目 3
+          - **id**: "JOB-07-03"
+          - **role**: "上質なよそ行き"
+          - **garment**: "良い仕立てと生地、少量の装飾"
+          - **props**: "小さな鞄"
+      - **status**: "reference-ready-local"
+      - **approval**: "provisional"
+      - **reference**: null
+      - **sha256**: null
+      - **working_reference**
+        - **id**: "JOB-07-r01"
+        - **decision**: "batch_accepted"
+        - **expected_path**: "references/JOB-07-r01.webp"
+        - **sha256**: "39bec6ba405fa8cee6ece0668136da58fbc22148939d73732d25c00f11e2b9c5"
+        - **transfer**: "verified"
+    - 項目 8
+      - **id**: "JOB-08"
+      - **name**: "公共・施設職"
+      - **palette**
+        - "#495D65"
+        - "#817C68"
+        - "#AA9B7D"
+        - "#635A50"
+      - **scenes**
+        - "E01-ST-001"
+        - "E01-ST-003"
+        - "E01-ST-004"
+        - "E01-ST-024"
+        - "E01-ST-019"
+        - "E01-ST-020"
+      - **variants**
+        - 項目 1
+          - **id**: "JOB-08-01"
+          - **role**: "衛兵"
+          - **garment**: "機能的なベルトと実務上必要な防具、威圧的にしない"
+          - **props**: "巡回用装備（未決）"
+        - 項目 2
+          - **id**: "JOB-08-02"
+          - **role**: "交通施設係員"
+          - **garment**: "整った上着・動きやすい靴"
+          - **props**: "荷役・案内道具"
+        - 項目 3
+          - **id**: "JOB-08-03"
+          - **role**: "受付・案内係"
+          - **garment**: "屋内向けの軽い上衣・帳面"
+          - **props**: "帳簿"
+      - **status**: "reference-ready-local"
+      - **approval**: "provisional"
+      - **reference**: null
+      - **sha256**: null
+      - **working_reference**
+        - **id**: "JOB-08-r01"
+        - **decision**: "batch_accepted"
+        - **expected_path**: "references/JOB-08-r01.webp"
+        - **sha256**: "4ac431dd239ce3e5d408417f63b1ecc858484844f4c77189555b062095d65785"
+        - **transfer**: "verified"
+    - 項目 9
+      - **id**: "JOB-09"
+      - **name**: "信仰・聖職"
+      - **palette**
+        - "#394B65"
+        - "#D8D0BC"
+        - "#A0A7AF"
+        - "#817C68"
+      - **scenes**
+        - "E01-ST-001"
+        - "E01-ST-002"
+        - "E01-ST-003"
+        - "E01-ST-024"
+        - "E01-ST-027"
+      - **variants**
+        - 項目 1
+          - **id**: "JOB-09-01"
+          - **role**: "教会の聖職者（美術候補）"
+          - **garment**: "落ち着いた長衣と肩掛け、屋内向けの軽い重ね着"
+          - **props**: "書物・日常の持ち物"
+        - 項目 2
+          - **id**: "JOB-09-02"
+          - **role**: "巡礼を支える聖職者（美術候補）"
+          - **garment**: "歩行用の短めの長衣、防寒着、丈夫な靴"
+          - **props**: "旅の杖・荷物"
+        - 項目 3
+          - **id**: "JOB-09-03"
+          - **role**: "儀礼用聖職服（美術候補）"
+          - **garment**: "整った長衣と重ね布、控えめな装飾"
+          - **props**: "儀礼の具体的道具は未決"
+      - **status**: "reference-ready-local"
+      - **approval**: "provisional"
+      - **reference**: null
+      - **sha256**: null
+      - **creative_review**
+        - **date**: "2026-11-29"
+        - **revision**: "r01"
+        - **decision**: "provisional_acceptance"
+        - **author_words**: "OK素晴らしい"
+        - **usage**: "聖職服の暫定美術基準。教義・階級・紋章を確定しない。"
+        - **source**
+          - **filename**: "JOB-09-r01.png"
+          - **bytes**: 3118515
+          - **width**: 1671
+          - **height**: 941
+          - **sha256**: "7bd90816861863ceab26c1f91041061d7e71bbef75419145565b58cb299c2972"
+        - **transfer**: "pending: local original verified; authenticated binary transfer not completed"
+      - **working_reference**
+        - **id**: "JOB-09-r01"
+        - **decision**: "batch_accepted"
+        - **expected_path**: "references/JOB-09-r01.webp"
+        - **sha256**: "5c7780ac550ae69e95a22411583411ef3bb01cb9314f43ab22673eebf8faef96"
+        - **transfer**: "verified"
+  - **fits**
+    - 項目 1
+      - **id**: "FIT-01"
+      - **name**: "小型・大型体格"
+      - **rule**: "丈・身幅・袖・留め具を調整。成人の比率を保つ"
+    - 項目 2
+      - **id**: "FIT-02"
+      - **name**: "耳・角"
+      - **rule**: "開口・前開き・紐留め、角や耳を布で貫通させない"
+    - 項目 3
+      - **id**: "FIT-03"
+      - **name**: "尾"
+      - **rule**: "背面スリットまたは留め具、尾の根元と動きの余裕"
+    - 項目 4
+      - **id**: "FIT-04"
+      - **name**: "翼"
+      - **rule**: "背面開口と側面固定、翼と腕が別の場合の肩・袖を保持。飛行能力は決めない"
+    - 項目 5
+      - **id**: "FIT-05"
+      - **name**: "甲羅"
+      - **rule**: "前・側面固定、甲羅の上に無理な背嚢を付けない"
+    - 項目 6
+      - **id**: "FIT-06"
+      - **name**: "手足・毛皮・鱗"
+      - **rule**: "指・爪・足形に対応する履物や手袋、必要に応じ開口。指本数は個別正本優先"
+  - **tasks**
+    - 項目 1
+      - **id**: "COST-01"
+      - **title**: "冬の基本服"
+      - **brief**: "GAR-01〜08の部品見本。着衣済み成人・上衣/下衣/外套の重ね方、丈・厚み・修繕・装飾の差を1枚"
+      - **depends**: "RACE-01〜05試作"
+      - **parent**: "RACE-06"
+      - **status**: "reference-ready-local"
+      - **approval**: "provisional"
+      - **reference**: null
+      - **sha256**: null
+      - **creative_review**
+        - **date**: "2026-11-29"
+        - **revision**: "r01"
+        - **decision**: "provisional_acceptance"
+        - **author_words**: "うん、いいね。一旦これで行こうか"
+        - **usage**: "COST-02以降の服飾基準。職業別差分・種族対応は今後検証。"
+        - **source**
+          - **filename**: "COST-01-r01.png"
+          - **bytes**: 2858889
+          - **width**: 1672
+          - **height**: 941
+          - **sha256**: "0a6ad2535e6c443d3d64afb7aef87263ee5023d66d1401125d4d4843ebf05ec0"
+        - **transfer**: "pending: local original verified; GitHub authenticated binary transfer not available"
+      - **working_reference**
+        - **id**: "COST-01-r01"
+        - **decision**: "batch_accepted"
+        - **expected_path**: "references/COST-01-r01.webp"
+        - **sha256**: "37c31af9e6a26f813caece2881dd87488f0d2817367bde00c50d88be0f5a8544"
+        - **transfer**: "verified"
+    - 項目 2
+      - **id**: "COST-02"
+      - **title**: "職業服キット"
+      - **brief**: "JOB-01〜09、各1設定画3パターン、順次制作。各画で種族を混ぜ、同職業別種族・同種族別職業の比較を通す"
+      - **depends**: "COST-01"
+      - **parent**: "RACE-06"
+      - **status**: "reference-ready-local"
+      - **approval**: "provisional"
+      - **reference**: null
+      - **sha256**: null
+      - **child_references**
+        - "JOB-01"
+        - "JOB-02"
+        - "JOB-03"
+        - "JOB-04"
+        - "JOB-05"
+        - "JOB-06"
+        - "JOB-07"
+        - "JOB-08"
+        - "JOB-09"
+    - 項目 3
+      - **id**: "COST-03"
+      - **title**: "種族対応差分"
+      - **brief**: "FIT-01〜06を正面・側背面の必要箇所で比較。職業衣服の形状を体格に合わせる"
+      - **depends**: "COST-01/02、RACE-01〜05"
+      - **parent**: "RACE-06"
+      - **status**: "reference-ready-local"
+      - **approval**: "provisional"
+      - **reference**: null
+      - **sha256**: null
+      - **creative_review**
+        - **date**: "2026-11-29"
+        - **revision**: "r01"
+        - **decision**: "provisional_acceptance"
+        - **author_words**: "OK"
+        - **usage**: "FIT-01〜06の衣服構造を暫定参照。個別種族の身体正本優先。"
+        - **source**
+          - **filename**: "COST-03-r01.png"
+          - **bytes**: 3246082
+          - **width**: 1672
+          - **height**: 941
+          - **sha256**: "e4a3fa117115f3f71a8455fc4fce745fcbaaf66d2bc515d7c4f58dbc6c5f6b55"
+        - **transfer**: "pending: local original verified; authenticated binary transfer not completed"
+      - **working_reference**
+        - **id**: "COST-03-r01"
+        - **decision**: "batch_accepted"
+        - **expected_path**: "references/COST-03-r01.webp"
+        - **sha256**: "1c167971bacafe16dbe452d1b2801735465c9beb8f36a8a4192420568e1fa03d"
+        - **transfer**: "verified"
+    - 項目 4
+      - **id**: "COST-04"
+      - **title**: "群衆サンプル"
+      - **brief**: "5〜8人の自然な冬の街路。仕事・買物・帰郷の行為、同じ顔・服の反復なし。RACE-07家具との整合"
+      - **depends**: "COST-01〜03、RACE-07"
+      - **parent**: "RACE-08"
+      - **status**: "reference-ready-local"
+      - **approval**: "provisional"
+      - **reference**: null
+      - **sha256**: null
+      - **working_reference**
+        - **id**: "COST-04-r01"
+        - **decision**: "batch_accepted"
+        - **expected_path**: "references/COST-04-r01.webp"
+        - **sha256**: "617f4271cb583ef09190b12f110ad1d99ca8edecce987db4e414f4f2c52f839c"
+        - **transfer**: "verified"
+  - **individual_variation**
+    - "年代と体格"
+    - "丈・着重ね・素材"
+    - "仕事による汚れと修繕"
+    - "装飾・色・仕立て"
+    - "屋内外・作業中と帰宅時"
+  - **constraints**
+    - "既存NPCは個別承認済み衣装を優先"
+    - "全員に毛皮・マフラー・鞄・刺繍を付けない"
+    - "職業・性格・善悪・国籍と種族を固定しない"
+    - "未承認の制服・紋章・宗教印・法制度を作らない"
+    - "世界整合待ちSP-25/26は描かない"
+    - "屋外冬の日中は消灯"
+    - "RACE-06/08の内訳であり投影27枠は不変"
+  - **organization_visuals**
+    - **status**: "proposal"
+    - **source**: "world/05_ルオスエンの主要組織.md"
+    - **rule**: "既存JOBの機能を所属組織の理念・仕事内容に合わせて調整。色票は任意の作画目安で制服色・階級・紋章・教義・新しい権限や制度を確定しない。星路教会の信仰と神の実在を混同しない。施設ごとの原画作成前に必要な組織差分だけ検証。"
+    - **entries**
+      - 項目 1
+        - **name**: "王立地図院"
+        - **jobs**
+          - "JOB-04"
+          - "JOB-06"
+          - "JOB-08"
+        - **palette**
+          - "#596B78"
+          - "#8B806A"
+          - "#C3B59C"
+        - **visual**: "歴史・堅実・使い込まれた記録と施工道具"
+        - **status**: "proposal"
+      - 項目 2
+        - **name**: "伽藍の塔"
+        - **jobs**
+          - "JOB-04"
+          - "JOB-03"
+          - "JOB-08"
+        - **palette**
+          - "#6E7162"
+          - "#77788B"
+          - "#D0C2AA"
+        - **visual**: "研究分野別の衣服・標本・筆記具"
+        - **status**: "proposal"
+      - 項目 3
+        - **name**: "星路教会"
+        - **jobs**
+          - "JOB-05"
+          - "JOB-09"
+        - **palette**
+          - "#394B65"
+          - "#D8D0BC"
+          - "#A0A7AF"
+        - **visual**: "静謐・巡礼・素朴な衣服。教義や儀礼は未決"
+        - **status**: "proposal"
+      - 項目 4
+        - **name**: "摩天楼"
+        - **jobs**
+          - "JOB-03"
+          - "JOB-04"
+          - "JOB-02"
+        - **palette**
+          - "#41494B"
+          - "#A78B63"
+          - "#BCB7A8"
+        - **visual**: "技術・精度・機能性。魔石を通常の宝石と同一視しない"
+        - **status**: "proposal"
+      - 項目 5
+        - **name**: "竜骨亭"
+        - **jobs**
+          - "JOB-01"
+          - "JOB-03"
+          - "JOB-08"
+        - **palette**
+          - "#536970"
+          - "#8A6247"
+          - "#AFA58D"
+        - **visual**: "船大工・操縦士・船員の道具差。地上飛行なし"
+        - **status**: "proposal"
+      - 項目 6
+        - **name**: "モグラ商館"
+        - **jobs**
+          - "JOB-02"
+          - "JOB-05"
+          - "JOB-08"
+        - **palette**
+          - "#86634B"
+          - "#9B8B68"
+          - "#74816A"
+        - **visual**: "交易・契約・探索者支援。宿の従業員と商館の役割を混同しない"
+        - **status**: "proposal"
+      - 項目 7
+        - **name**: "白頭鷲商館"
+        - **jobs**
+          - "JOB-01"
+          - "JOB-02"
+        - **palette**: null
+        - **visual**: "外部交易・河川舟運。主要六組織とは別の追加商館"
+        - **status**: "proposal"
+      - 項目 8
+        - **name**: "クェンサ"
+        - **jobs**
+          - "JOB-02"
+          - "JOB-05"
+          - "JOB-07"
+        - **palette**: null
+        - **visual**: "通常の市民服を使用。悪役制服や固定の種族を創作しない"
+        - **status**: "proposal"
+- **review_batch**
+  - **date**: "2026-11-29"
+  - **author_words**: "いいね。すごい良い。一旦作成した文字をまとめるのと画像を軽くしてGithubにPR/マージしよう"
+  - **decision**: "working_reference_set_accepted_for_production"
+  - **scope**: "A11の18設定画を作業参照として採用。個別の世界設定・正式制服・身体規格・投影原画の採用ではない。過去の個別採用記録を維持。"
+  - **binary_status**: "verified"
+  - **manifest**: "reference-manifest.json"
+
+---
+
+## dm/episode-01/stills/environment-bible.json
+
+[JSON正本](https://github.com/Makeinu1/DaD_Ruosuen/blob/c403f49a558f46e04247674e18b2901e98a98387/dm/episode-01/stills/environment-bible.json)
+
+- **version**: "0.5"
+- **status**: "proposal"
+- **locations**
+  - 項目 1
+    - **id**: "LOC-01"
+    - **name**: "地上・断裂都市"
+    - **scenes**
+      - "E01-ST-001"
+      - "E01-ST-016"
+      - "E01-ST-027"
+    - **props**
+      - "PR-01"
+      - "PR-02"
+      - "PR-03"
+      - "PR-04"
+      - "PR-09"
+    - **canon**: "大断裂両岸に石造の街、複数層の橋。地上の自然光と日常の往来。 南北の大断裂、東西両岸市街と複数の石造アーチ橋、西から来る大河の南流（別の河口港・海へ）と断裂への滝、北へ続き南で閉じる断裂を世界正本に従い維持。西岸の旧市街・河港、東岸の工房街・摩天楼は作者承認の地方地図第一案。広域図の橋・塔は誇張した地図記号であり、実寸・視野・正確な配置は未決。 地表の裂け目幅約150m、東西各一基のHOME（地上乗降場）を基本配置。滝は主要街区北側寄り、昇降路・船の航行空間から離す。正確な座標・実寸・機構詳細は未決。HOMEの採用造形は地下交通美術設定参照。 冬の年末の日常。"
+    - **proposed_visual_locks**: "既存昼夜対の街路・手すり・対岸とアーチ橋の配置を基に同一のランドマークを固定。石灰色・黄土の石、鈍い赤褐色の布、木・鉄。屋根形状は既存参照に基づく。 001/016の基準構図は西岸の旧市街側から東岸へ斜めに望む案を優先。石造アーチ橋は両岸に接続し、遠景には東岸の摩天楼を識別可能なシルエットで置く案。塔の正確な高さ・様式・位置は未決。滝と河港は同じ地理に属するが実際の視野に入る場合のみ。広域図を一枚の風景に詰め込まない。 冬の日中。屋外の街灯は消灯し、必要な室内・日陰の作業灯のみ。厚手の外套、帰郷客、荷造り・店じまい、冬の淡い日差し。積雪・祭礼は未承認。 西HOME乗降場を街路の中景候補、東HOMEは視野に入る場合のみ。地上から地下全貌を見せない。"
+    - **mutable**: "時刻、影、店の営業、荷造り、通行人は可変。001と016の画角を可能なら固定、帰還時刻に応じる。027は同じ材質の別視点。"
+    - **unknown**: "地上の港の位置、積雪、実在する紋章の新設、建物の正確な寸法は決めない。 海を市街の直下に描かない。川の全量を断裂へ落とさない。地上の日常的な魔導船飛行、地上河港と地下PORTの同高度化、伽藍の塔を地上の高塔とする描写を禁止。地図の正確な縮尺・橋数・街区境界・塔の詳細・地下水系を確定しない。"
+    - **references**
+      - "assets/reuna-turn-10.webp"
+      - "assets/ruosuen-street-night-oil.webp"
+      - "assets/ruosuen-street-market-gouache.webp"
+      - "world/02_マナ・魔石・迷宮と社会.md"
+      - "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md"
+      - "notes/maps/ruosuen-regional-map-20261122-v1.webp"
+      - "world/underground/terminal-geography.md"
+      - "dm/episode-01/terminal-art-handoff.md"
+      - "dm/episode-01/stills/references/LOC-01-r04.webp"
+    - **sheet**: "街路の断面、欄干と橋、窓・屋根・石壁の材質、荷造り・通行人の尺度を確認する。LOC-01-r04の地上HOME意匠と美術方向を採用参照とし、地上HOME可視部をLOC-05と共通化する。地理座標と001/016の投影原画は別途確認する。"
+    - **status**: "reference-ready-local"
+    - **approved_reference**: null
+    - **working_reference**
+      - **id**: "LOC-01-r04"
+      - **decision**: "author_approved_visual_reference"
+      - **expected_path**: "references/LOC-01-r04.webp"
+      - **sha256**: "372771cbacbff3852d110c7ee85430de6a4d118561564a7772b0437d5392e5df"
+      - **transfer**: "verified"
+  - 項目 2
+    - **id**: "LOC-02"
+    - **name**: "モグラの寝床"
+    - **scenes**
+      - "E01-ST-002"
+    - **props**
+      - "PR-02"
+      - "PR-05"
+      - "PR-06"
+    - **canon**: "依頼の出会い、食事と帰省支度。チクタク掲示板。"
+    - **proposed_visual_locks**: "梁・石アーチ・長卓・暖炉、掲示板を同じ空間内の別領域に置く。室内は焦げ茶と黄土。人が歩く通路と会話用の余白を確保。"
+    - **mutable**: "食器・客数・荷物、掲示板の紙の枚数。NPCは別素材、前景を占有しない。"
+    - **unknown**: "客の身元や固定PC、掲示板の読める依頼内容、内部階数や宿の位置は未確定。"
+    - **references**
+      - "assets/ruosuen-walk-mole-inn-20261117.webp"
+      - "dm/episode-01/e01-04-town-preparation-v01.md"
+    - **sheet**: "室内の主要な壁・梁・炉・掲示板・机を配置した簡易レイアウト、素材の接合と照明位置。"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 3
+    - **id**: "LOC-03"
+    - **name**: "王立地図院"
+    - **scenes**
+      - "E01-ST-019"
+      - "E01-ST-020"
+    - **props**
+      - "PR-02"
+      - "PR-07"
+    - **canon**: "測量・記録・主要道の開拓。公共性と仕事の継承。"
+    - **proposed_visual_locks**: "石造・木の作業机、整然とした巻図と書棚。使い込まれた器具。受付または閲覧室への動線。豪華な王宮でなく長年使う実務機関。"
+    - **mutable**: "職員・開いている図・作業途中の道具。019は空間、020は調査の作業距離。"
+    - **unknown**: "法的権限・紋章・具体的な設置階・秘蔵図の内容を創作しない。"
+    - **references**
+      - "assets/ruosuen-walk-maps-20261117.webp"
+      - "world/05_ルオスエンの主要組織.md"
+    - **sheet**: "同じアーチ・机・棚の断面、器具の尺度、019/020の視点と接続。"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 4
+    - **id**: "LOC-04"
+    - **name**: "伽藍の塔"
+    - **scenes**
+      - "E01-ST-021"
+      - "E01-ST-022"
+    - **props**
+      - "PR-02"
+      - "PR-08"
+    - **canon**: "地下へ日々伸びる逆さの塔。魔術・生態系の研究。"
+    - **proposed_visual_locks**: "垂直方向の構造と層状のアーチ、実務の研究机、標本の保管。大景では塔の縦の伸び、内部は書棚・容器・観察道具を主役に。地図院とは縦方向・研究物で差別化。"
+    - **mutable**: "研究者・開いた書物・照明。022の可視標本は04の開示条件に従う。"
+    - **unknown**: "伸長原理・速度・高さ、立地、閉蕾と月光の答え、鯨を明示しない。"
+    - **references**
+      - "assets/ruosuen-walk-tower-20261117.webp"
+      - "world/05_ルオスエンの主要組織.md"
+    - **sheet**: "外部シルエットと内部アーチの共通要素、棚・標本容器、光源位置。"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 5
+    - **id**: "LOC-05"
+    - **name**: "HOME・ターミナル・GATE・大空洞"
+    - **scenes**
+      - "E01-ST-003"
+      - "E01-ST-024"
+      - "E01-ST-004"
+      - "E01-ST-023"
+    - **props**
+      - "PR-02"
+      - "PR-09"
+      - "PR-10"
+      - "PR-11"
+    - **canon**: "HOME=東西各一基の大昇降機。ターミナル=AREA1の地上接続部の局所活動圏。地表0m→広場層-150m→PORT層-200m→GATE層-265m→別の下行昇降機でNODE:GATE -345m。局所空洞最大幅約500m・南北約900m（AREA全体ではない）。東西TREEが岩壁から板状床版を伸ばし一部結合、中央最大結合部が広場。浮羽は床版の上、直線翼縦軸型で浮遊魔法を効率化する回転翼で推進・空力揚力ではない。全面床にしない。 中央広場にROUTE ZERO記念碑。PORTは浮いた係留船・倉庫・修理工房・横穴航路。GATE層は待機・通過階、R3/R7共通端点は下行後のNODE:GATE。"
+    - **proposed_visual_locks**: "地上HOMEはLOC-01と形状共有。岩壁側に店舗・作業場、開放側に通路・手すり。板状床版の枝、部分結合、上方の浮羽、下層の開放空域。003=下降、023=到着直前の全景、024=中央広場の歩行者目線、004=下行後の徒歩入口。自然光と作業灯、交通・物流・探索特化。現代駅意匠や観光市場にしない。 採用済みHOME/浮羽/A・B・C船型は地下交通美術設定参照。浮羽を備えたTREEは空洞側へ大胆に張り出す。023は空洞の広さと多数の船の往来の二重の驚き、近中遠の船影・空隙・人尺度を優先。 地下側NODE:GATEの採用美術（A03-GATE-01-r01、2026-11-29）。青白いランタンの局所光と淡い青緑の光苔を併用し、上方からの光は弱い反射光に抑える。R3/R7の歩行面はどちらも明瞭にし、R7側の鉱山軌道（FACILITY:10）は奥の岩壁寄りで歩行面と分離する。"
+    - **mutable**: "人流・荷役・帰郷客・出航待ち、係留船・照明。PORTは視野内の遠景でよく立寄り不要。"
+    - **unknown**: "HOME座標・機関詳細、浮羽数/速度/支持詳細、船の隙間・実寸・航行数・横穴数・地上台帳XY変換は未決。Blender実寸検証は作者指示で省略。地上河港と地下PORT、GATE層とNODE:GATEを混同しない。滝は交通設備から離す。ROUTE ZEROは記念碑で現役ROUTEや測量原点ではない。"
+    - **references**
+      - "assets/ruosuen-walk-labyrinth-panorama-20261117.webp"
+      - "world/02_マナ・魔石・迷宮と社会.md"
+      - "world/underground/README.md"
+      - "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md"
+      - "notes/maps/ruosuen-regional-map-20261122-v1.webp"
+      - "world/underground/terminal-geography.md"
+      - "dm/episode-01/terminal-art-handoff.md"
+      - "dm/episode-01/stills/underground-transport-bible.md"
+      - "dm/episode-01/stills/references/A03-GATE-01-r01.webp"
+    - **sheet**: "正本の概念断面・平面図で高さと視点確認（Blenderなし）。東西HOME、板状床版、上方の浮羽、中央広場、PORT空域、GATE層と下行機・NODE:GATEの形状と人尺度。"
+    - **status**: "planned"
+    - **approved_reference**: null
+    - **working_reference**
+      - **id**: "UG-01-r01"
+      - **decision**: "geography_reference_only"
+      - **expected_path**: "references/UG-01-r01.webp"
+      - **sha256**: "7a683f8a0c724417bd697dd303e13224d7e619d23b70aca0a985b8d05af47c12"
+      - **transfer**: "verified"
+  - 項目 6
+    - **id**: "LOC-06"
+    - **name**: "地下街道 R3/R65"
+    - **scenes**
+      - "E01-ST-005"
+      - "E01-ST-006"
+      - "E01-ST-025"
+    - **props**
+      - "PR-02"
+      - "PR-10"
+      - "PR-12"
+    - **canon**: "灯守の道づくり、R3→R65前半→後半はいずれも整備済み。光苔・光草は景観の試作方針。"
+    - **proposed_visual_locks**: "同じ石・補修痕・路肩の植物・分岐や橋の補助灯。舗装は均一な近代道路にせず地形に馴染ませる。進むごとに自然岩壁と地形が画面を占める。 R3への出だしは、地下側NODE:GATEで採用した石の路面・路肩の光苔・局所灯と連続させる。 GATE寄りの採用見本では、締め固めた路面に部分的な敷石補修、石の際に茶褐色の低い苔と短い枯れ草を置く。湿った継ぎ目の少量の光苔はほのかに光り、青白い補助灯は必要箇所の足元だけを照らす。灯色は街道全域に一律適用しない。"
+    - **mutable**: "005は人・往来、006は人がまばら、025は少数または遠景のみ。幅や明度の変化は連続的、光苔は道の縁の柔らかな光。"
+    - **unknown**: "R65を未整備・廃道にしない。R65の番号表示を絵の文字にしない。軌道は採用位置以外に描かない。S34への正解を露骨に示さない。"
+    - **references**
+      - "world/05_ルオスエンの主要組織.md"
+      - "world/underground/atlas.json"
+      - "dm/episode-01/road-encounters.md"
+      - "dm/episode-01/stills/references/A03-GATE-01-r01.webp"
+      - "dm/episode-01/stills/references/A04-R3-r01.webp"
+    - **sheet**: "路面・路肩・灯具の三面見本、3区間の明暗/人工物密度の小さな比較図。"
+    - **status**: "reference-ready-local"
+    - **approved_reference**: null
+    - **working_reference**
+      - **id**: "A04-R3-r01"
+      - **decision**: "author_approved_visual_reference"
+      - **expected_path**: "references/A04-R3-r01.webp"
+      - **sha256**: "65e3faca105e1ef5c9ebe83daebdaa662fd9b7f4a6e486ef14c1c6bd7d5046e5"
+      - **transfer**: "verified"
+      - **scope**: "R3の路面・路肩・局所灯の採用見本。光苔と光草の全域仕様および投影原画は別工程。"
+  - 項目 7
+    - **id**: "LOC-07"
+    - **name**: "洞窟 A/B/C"
+    - **scenes**
+      - "E01-ST-007"
+      - "E01-ST-008"
+      - "E01-ST-009"
+    - **props**
+      - "PR-13"
+    - **canon**: "A入口天井2〜3m、B接近3〜4m、C広間6〜9m、単一路で緩い下り。"
+    - **proposed_visual_locks**: "同じ岩質・割れ目・湿度感を保つ。Aは外縁から自然開口、Bは狭い視野、Cは広間と岩柱。視点は実際に立てる位置。"
+    - **mutable**: "PC光源による見える範囲、痕跡の開示、戦闘中の表示。光は画面全域を均一に照らさない。"
+    - **unknown**: "別ルート・旧クモ・採掘横穴なし。狼の初期位置はE01-01を参照して状況に応じ調整。討伐報酬は小粒魔石1個（画に固定表示しない）。湖への具体接続は未決。"
+    - **references**
+      - "dm/episode-01/cave-dungeon-v01.md"
+      - "dm/episode-01/cave-battle-player-v02.svg"
+    - **sheet**: "A/B/C断面と岩質の見本、広間の岩柱の配置照合。地図の新規制作は対象外。"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 8
+    - **id**: "LOC-08"
+    - **name**: "地底湖"
+    - **scenes**
+      - "E01-ST-010"
+      - "E01-ST-011"
+      - "E01-ST-012"
+      - "E01-ST-013"
+      - "E01-ST-014"
+      - "E01-ST-026"
+      - "E01-ST-015"
+    - **props**
+      - "PR-13"
+      - "PR-14"
+    - **canon**: "FL-01 v0.9、最新湖探索台本。若齢花と成熟S1を区別。E01-09→E01-02の確定後のみ実制作。"
+    - **proposed_visual_locks**: "最終映像・確定湖地形・同じ岩と葉の形を優先。B/ Cの母版はカメラと株位置を固定。青灰の水・岩・白い花。 FL-01 v0.9：乳白〜真珠色の尖った二重星形（外側の花弁状の萼5＋内側の真の花弁5）、金色粒状の花芯。閉蕾の外面は灰褐〜黒褐、葉は最新正本。若齢花は非発光・非散布。成熟S1の内花弁＋対応小果実だけが離脱し、果実だけ淡金白色微光。外萼は散布後も残る。"
+    - **mutable**: "採集、閉蕾・開花、実際の月光・影・残花。012→013、014→026の状態差は別々の対。"
+    - **unknown**: "湖の形状、座標、照射、距離をここで確定しない。鯨、花雪、発光を先に見せない。"
+    - **references**
+      - "dm/episode-01/lake-exploration-v01.md"
+      - "dm/episode-01/ending/flower.md"
+      - "dm/episode-01/ending/current/README.md"
+      - "dm/episode-01/ending/production/flower/v09/README.md"
+    - **sheet**: "依存確定後、実形状とFL-01設定画を取得、カメラ投影と変化マスクを作成。現時点では保留。"
+    - **status**: "blocked"
+    - **approved_reference**: null
+  - 項目 9
+    - **id**: "LOC-09"
+    - **name**: "ラウルの家"
+    - **scenes**
+      - "E01-ST-017"
+      - "E01-ST-018"
+    - **props**
+      - "PR-02"
+      - "PR-15"
+      - "PR-16"
+      - "PR-17"
+    - **canon**: "58歳の製本・紙製品の職人、古い背嚢、昔の仲間の手紙、三通の封筒。"
+    - **proposed_visual_locks**: "小さく整えられた仕事場。木机・紙・製本道具・本・背嚢。机に三通の封筒、同じ机を018で近くから見る。落ち着いた暖灯。"
+    - **mutable**: "紙の状態、花の有無と数、手紙を書く段階、ラウルの在室は演技に委ねる。"
+    - **unknown**: "魔石加工場ではない。仲間の名や容姿、宛名を読める文字、未取得の花を先に描かない。"
+    - **references**
+      - "dm/episode-01/epilogue-v01.md"
+      - "assets/ruosuen-walk-mole-inn-20261117.webp"
+    - **sheet**: "机と棚の簡易配置・封筒三通・製本の道具・背嚢、017/018の画面上の対応。"
+    - **status**: "planned"
+    - **approved_reference**: null
+- **props**
+  - 項目 1
+    - **id**: "PR-01"
+    - **name**: "地上の石壁・橋・欄干"
+    - **proposed_visual_locks**: "石の積み方と橋のアーチ、欄干の笠石の形"
+    - **mutable**: "汚れ・影・植物、補修跡"
+    - **locations**
+      - "LOC-01"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 2
+    - **id**: "PR-02"
+    - **name**: "木と鉄の一般照明"
+    - **proposed_visual_locks**: "可視の灯具本体・支持・光の回り方。温かい一般灯と冷光の魔石灯は別の参考形 地上屋外昼は消灯。地下は必要な作業灯。"
+    - **mutable**: "点灯・消灯、強さ。動力は断定しない"
+    - **locations**
+      - "LOC-01"
+      - "LOC-02"
+      - "LOC-03"
+      - "LOC-04"
+      - "LOC-05"
+      - "LOC-06"
+      - "LOC-09"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 3
+    - **id**: "PR-03"
+    - **name**: "地上の窓・屋根・布庇"
+    - **proposed_visual_locks**: "既存の石造と木の建具、鈍い色の布"
+    - **mutable**: "営業時間、庇の巻き上げ、影"
+    - **locations**
+      - "LOC-01"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 4
+    - **id**: "PR-04"
+    - **name**: "荷造りの小物"
+    - **proposed_visual_locks**: "木箱・布袋・紐・包みの構造と人尺度"
+    - **mutable**: "個数・位置・荷車"
+    - **locations**
+      - "LOC-01"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 5
+    - **id**: "PR-05"
+    - **name**: "宿の長卓・食器・炉"
+    - **proposed_visual_locks**: "使用感のある木、金属杯、素朴な食器、炉の位置"
+    - **mutable**: "食事・人数"
+    - **locations**
+      - "LOC-02"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 6
+    - **id**: "PR-06"
+    - **name**: "チクタク掲示板"
+    - **proposed_visual_locks**: "掲示板であることと紙を留める箇所。仕掛けの詳細は未決"
+    - **mutable**: "依頼票の残数、剥がした跡。文字なし"
+    - **locations**
+      - "LOC-02"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 7
+    - **id**: "PR-07"
+    - **name**: "地図院の測量・記録道具"
+    - **proposed_visual_locks**: "定規・コンパス様道具・巻図・平机の候補。既存画の材質"
+    - **mutable**: "紙の位置、作業状態。測量方式は未決"
+    - **locations**
+      - "LOC-03"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 8
+    - **id**: "PR-08"
+    - **name**: "塔の研究・標本道具"
+    - **proposed_visual_locks**: "棚・容器・研究机・書物の形。花の形態はFL-01のみ"
+    - **mutable**: "閲覧・保管状態、開示条件"
+    - **locations**
+      - "LOC-04"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 9
+    - **id**: "PR-09"
+    - **name**: "昇降機の可視部"
+    - **proposed_visual_locks**: "東西HOMEの共通意匠、木・金属の昇降床、案内軌条、吊索・釣合錘・固定巻上機。低純度魔石をシャベル投入する専任機関士。乗客視点では機関室が視野内にある場合のみ。下行昇降機は別設備。"
+    - **mutable**: "位置、乗客、荷"
+    - **locations**
+      - "LOC-01"
+      - "LOC-05"
+    - **status**: "reference-ready-local"
+    - **approved_reference**: null
+    - **working_reference**
+      - **id**: "UG-P01-r02"
+      - **decision**: "author_approved_visual_reference"
+      - **expected_path**: "references/UG-P01-r02.webp"
+      - **sha256**: "b7d9ae0fadfaf6b47bb199d621cb0100ff761cfd480bb43c37f41f92986bd700"
+      - **transfer**: "verified"
+  - 項目 10
+    - **id**: "PR-10"
+    - **name**: "地下の足場・道標・補助灯"
+    - **proposed_visual_locks**: "岩壁から大きく張り出す板状床版・TREE部分結合・細い連絡橋・上方の直線翼縦軸型浮羽・補助灯。浮羽は浮遊魔法の効率化、床下に付けない。"
+    - **mutable**: "配置は台帳と視野に従う"
+    - **locations**
+      - "LOC-05"
+      - "LOC-06"
+    - **status**: "reference-ready-local"
+    - **approved_reference**: null
+    - **working_reference**
+      - **id**: "UG-P02-r02"
+      - **decision**: "author_approved_visual_reference"
+      - **expected_path**: "references/UG-P02-r02.webp"
+      - **sha256**: "1716fb6de0ce5b7c705bbe1455e871526b7425fb33b8c51fa473408e9e95eb62"
+      - **transfer**: "verified"
+  - 項目 11
+    - **id**: "PR-11"
+    - **name**: "GATEの閾"
+    - **proposed_visual_locks**: "GATE層の待機場と中央下行昇降機、80m下のNODE:GATE徒歩入口を区別。R3/R7は下側。 下側NODE:GATEの青白い局所灯・淡い青緑の光苔・両側の歩行面・R7側の路外鉱山軌道を採用参照に合わせる。"
+    - **mutable**: "通行者、刻々の光、見え方。上側待機場と下行設備の詳細は未決。"
+    - **locations**
+      - "LOC-05"
+    - **status**: "reference-ready-local"
+    - **approved_reference**: null
+    - **working_reference**
+      - **id**: "A03-GATE-01-r01"
+      - **decision**: "author_approved_visual_reference"
+      - **expected_path**: "references/A03-GATE-01-r01.webp"
+      - **sha256**: "b562d6f31e10f4d4c9c3997839b256466d51c609f44ebf45d1b4a1cb75f4d8b1"
+      - **transfer**: "verified"
+      - **scope**: "地下側NODE:GATEの美術設定。上側待機場・投影原画は対象外。"
+  - 項目 12
+    - **id**: "PR-12"
+    - **name**: "街道路肩の光苔・光草"
+    - **proposed_visual_locks**: "低く地表に沿うシルエット、控えめな発光の試作案。強烈なネオンや巨大結晶は描かない。R3の採用見本では茶褐色の低い苔を主体とし、淡く光る苔は湿った石の継ぎ目に点在させる。"
+    - **mutable**: "密度、可視光。生態・照度は未確定"
+    - **locations**
+      - "LOC-06"
+    - **status**: "reference-ready-local"
+    - **approved_reference**: null
+    - **working_reference**
+      - **id**: "A04-R3-r01"
+      - **decision**: "author_approved_visual_reference"
+      - **expected_path**: "references/A04-R3-r01.webp"
+      - **sha256**: "65e3faca105e1ef5c9ebe83daebdaa662fd9b7f4a6e486ef14c1c6bd7d5046e5"
+      - **transfer**: "verified"
+      - **scope**: "R3の路面・路肩・局所灯の採用見本。光苔と光草の全域仕様および投影原画は別工程。"
+  - 項目 13
+    - **id**: "PR-13"
+    - **name**: "自然岩・岩柱"
+    - **proposed_visual_locks**: "地域ごとの岩質、割れ目・重力方向。洞窟と湖は別ロック"
+    - **mutable**: "水濡れ、影、視認。地質は確定しない"
+    - **locations**
+      - "LOC-07"
+      - "LOC-08"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 14
+    - **id**: "PR-14"
+    - **name**: "空雪花 FL-01"
+    - **proposed_visual_locks**: "FL-01 v0.9：乳白〜真珠色の尖った二重星形（外側の花弁状の萼5＋内側の真の花弁5）、金色粒状の花芯。閉蕾の外面は灰褐〜黒褐、葉は最新正本。若齢花は非発光・非散布。成熟S1の内花弁＋対応小果実だけが離脱し、果実だけ淡金白色微光。外萼は散布後も残る。"
+    - **mutable**: "閉蕾/開花/採集。成熟群落と混同不可"
+    - **locations**
+      - "LOC-08"
+    - **status**: "blocked"
+    - **approved_reference**: null
+  - 項目 15
+    - **id**: "PR-15"
+    - **name**: "製本道具"
+    - **proposed_visual_locks**: "木の圧締具・糸・針・紙束・本・へらの候補。職業が読める配置"
+    - **mutable**: "使用途中の状態"
+    - **locations**
+      - "LOC-09"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 16
+    - **id**: "PR-16"
+    - **name**: "三通の封筒と机"
+    - **proposed_visual_locks**: "三通・同じ机の位置関係、紙・木の質感。書かれた宛名は画面で判読不能"
+    - **mutable**: "開封・花の有無、実際の進行"
+    - **locations**
+      - "LOC-09"
+    - **status**: "planned"
+    - **approved_reference**: null
+  - 項目 17
+    - **id**: "PR-17"
+    - **name**: "古い背嚢と手紙"
+    - **proposed_visual_locks**: "使い込まれた革/布の背嚢、保管された手紙。仲間の姿は描かない"
+    - **mutable**: "机や壁の配置は017の承認時に固定"
+    - **locations**
+      - "LOC-09"
+    - **status**: "planned"
+    - **approved_reference**: null
+
+---
+
+## dm/episode-01/stills/reference-manifest.json
+
+[JSON正本](https://github.com/Makeinu1/DaD_Ruosuen/blob/c403f49a558f46e04247674e18b2901e98a98387/dm/episode-01/stills/reference-manifest.json)
+
+- **version**: "1.7"
+- **date**: "2026-11-29"
+- **destination**: "dm/episode-01/stills/references"
+- **format**: "WebP quality 85; original dimensions"
+- **original_total_bytes**: 119343961
+- **derived_total_bytes**: 13258802
+- **status**: "remote_verified"
+- **assets**
+  - 項目 1
+    - **id**: "LOC-01-r01"
+    - **path**: "LOC-01-r01.webp"
+    - **bytes**: 298832
+    - **sha256**: "287a89b003c08b8bae30eaa63ac45d4ec335c77007f6d1581c89aee7c7a14b21"
+    - **creative_status**: "historical_draft"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2883460
+    - **original_sha256**: "15f0503050db8fbd9d2d8cdedbf728fd21d45b4e3e14794f6781909cf8473e01"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "54b179808c0528790fb14953230e682b44339418"
+  - 項目 2
+    - **id**: "LOC-01-r02"
+    - **path**: "LOC-01-r02.webp"
+    - **bytes**: 425212
+    - **sha256**: "b30060ebf2c9cdccdacff9f2d73f83fe7f26adcfddc17c619c377106c4770e67"
+    - **creative_status**: "historical_draft"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3246174
+    - **original_sha256**: "a99153e1b22c4d91d2b4af76604256dfca57dd47e97fad0bc35644efd9bfaa1e"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "c7f46ff2fc0dcd46d1d3122697d7d7dae1bedf2c"
+  - 項目 3
+    - **id**: "LOC-01-r03"
+    - **path**: "LOC-01-r03.webp"
+    - **bytes**: 461604
+    - **sha256**: "1ce8b0708d47874c72b9526d340d8f4d418195631091e95999aef340b6bd3ad6"
+    - **creative_status**: "historical_draft"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3509470
+    - **original_sha256**: "82d233d003d5a97f5517cb6fce6b3e93eb06e044f21dcb09b8106825f7ed1e76"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "38fe8478fb786afbe0bde92518051c30359afcb7"
+  - 項目 4
+    - **id**: "LOC-01-r04"
+    - **path**: "LOC-01-r04.webp"
+    - **bytes**: 428234
+    - **sha256**: "372771cbacbff3852d110c7ee85430de6a4d118561564a7772b0437d5392e5df"
+    - **creative_status**: "approved_visual_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3346407
+    - **original_sha256**: "175d60d239e9b66b3ad529c6ed4f6ac76ae5a08c9e125df2f48e7114a5804228"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "5139c3a4ec626046150725fbf08f0a7ee20e5733"
+  - 項目 5
+    - **id**: "E01-ST-001-draft"
+    - **path**: "E01-ST-001-draft.webp"
+    - **bytes**: 397076
+    - **sha256**: "5c8d9b7283bb05361dff2b11cbdc0e29443e9b773987921fbd8a3744e5a3cff9"
+    - **creative_status**: "historical_draft"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3244158
+    - **original_sha256**: "113d03a81325e385ebb1a2de8e445e8b322a8d5dabb1763e3692877aa9414fa7"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "acab8a5ee0e894083384e5afa484b391d6f57c2c"
+  - 項目 6
+    - **id**: "RACE-01-r01"
+    - **path**: "RACE-01-r01.webp"
+    - **bytes**: 238588
+    - **sha256**: "6f4df76ca90501bca1dee709786c52db08da8347548398bff4d9e896583d9078"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2823419
+    - **original_sha256**: "c6d6f8b748a58d5bced7839ee86961f52f064f205c0e898969bef474bf7d340f"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "803e98cda7d8f5bbef0567361cbd1bef00a0ecd7"
+  - 項目 7
+    - **id**: "RACE-02-r01"
+    - **path**: "RACE-02-r01.webp"
+    - **bytes**: 229770
+    - **sha256**: "79f2fc9289d3748da980517a4e7d3ab92621257ef6bfc6b5f68a4aaa14a6810f"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2723256
+    - **original_sha256**: "4d2af76efadfc9c8091522511e57ab2bb5f6ae9910218521cf28de369af9712b"
+    - **width**: 1671
+    - **height**: 941
+    - **git_blob_sha**: "a19b023cab3732ab8ab680b0de9231f85ea8db8a"
+  - 項目 8
+    - **id**: "RACE-03-r01"
+    - **path**: "RACE-03-r01.webp"
+    - **bytes**: 218972
+    - **sha256**: "b07df5c2738001c4808a61c1b839a04a33e10e354ef0613758e3ffc96541a1c1"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2643097
+    - **original_sha256**: "518e3cf99590d73b64a1aad05bfc290cfbf58d328f86b3caf4d9781864ec3ad8"
+    - **width**: 1671
+    - **height**: 941
+    - **git_blob_sha**: "50662b8f59646326f13918a278982052972f222a"
+  - 項目 9
+    - **id**: "RACE-04-r01"
+    - **path**: "RACE-04-r01.webp"
+    - **bytes**: 224320
+    - **sha256**: "f792abd651cb2e6632ffe2de5dacb184af58b1d7a757d3eea896310f30a55440"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2637025
+    - **original_sha256**: "667755748f467dd22fc033713a61d981d906b469cd1f2904ef44b95012e647e5"
+    - **width**: 1671
+    - **height**: 941
+    - **git_blob_sha**: "f8324b2de83c62d2af11aaa6cac004444743eff8"
+  - 項目 10
+    - **id**: "RACE-05-r01"
+    - **path**: "RACE-05-r01.webp"
+    - **bytes**: 245470
+    - **sha256**: "6fc74adffcdf6abcaa310380626affce8918d89bf7d59e77c333e614b4779f57"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2709149
+    - **original_sha256**: "7607c0be304115635294c720d44ecc16b35580de0192879f88916ac93d478d6a"
+    - **width**: 1670
+    - **height**: 941
+    - **git_blob_sha**: "09483f90a55f8272911906b7630b8b278c338a06"
+  - 項目 11
+    - **id**: "COST-01-r01"
+    - **path**: "COST-01-r01.webp"
+    - **bytes**: 268764
+    - **sha256**: "37c31af9e6a26f813caece2881dd87488f0d2817367bde00c50d88be0f5a8544"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2858889
+    - **original_sha256**: "0a6ad2535e6c443d3d64afb7aef87263ee5023d66d1401125d4d4843ebf05ec0"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "a2976ee73e2c2ed6e213b6013daabc373e24ec94"
+  - 項目 12
+    - **id**: "JOB-01-r01"
+    - **path**: "JOB-01-r01.webp"
+    - **bytes**: 299096
+    - **sha256**: "e89b0ed0cb4d4489ff0ffc95291c6a2c3c78509d9202351a9793574c5f4bc0ac"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2872833
+    - **original_sha256**: "8a0331246fa2fa95ac04e71a64f5efc62c21352a54cb97c471fca646d048bebd"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "0e4532e37bd1df19bf9eaf89dce6e36932ab49c9"
+  - 項目 13
+    - **id**: "JOB-02-r01"
+    - **path**: "JOB-02-r01.webp"
+    - **bytes**: 297880
+    - **sha256**: "8222c14965990262ef853d2f465eb24ada359643c918858b9025fab382536617"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2883212
+    - **original_sha256**: "ccadd50a4e6ff73315fcf353bd9c6a0345adeb3604aa1ddc9276c44d280ae396"
+    - **width**: 1671
+    - **height**: 941
+    - **git_blob_sha**: "757bc7ab9b0f3de7e5749f7de8d76a640f64dbe3"
+  - 項目 14
+    - **id**: "JOB-03-r01"
+    - **path**: "JOB-03-r01.webp"
+    - **bytes**: 307448
+    - **sha256**: "fd51541f5bdbdb41c1a33c2e29363ba4bbd9edb64ddfde765963ea8ed2978933"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2888666
+    - **original_sha256**: "d2416d92694b41b02b5a5cc8c2bb906672bfd28d44c6070213602c340fa19324"
+    - **width**: 1671
+    - **height**: 941
+    - **git_blob_sha**: "abc33b1b2c17faeaedf32fce692b278d82fc8c98"
+  - 項目 15
+    - **id**: "JOB-04-r01"
+    - **path**: "JOB-04-r01.webp"
+    - **bytes**: 303024
+    - **sha256**: "da2d121dc70eadc406391180d812ddc727c35ec05781e5f776632fc4e470b3aa"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2870462
+    - **original_sha256**: "1c6bf80f23abe59a5ba90c80c954041ab76bd41db1717055233d409c3fcaac3b"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "cce044b9fb2a852ad9ee40d42b49f19357b272dc"
+  - 項目 16
+    - **id**: "JOB-05-r01"
+    - **path**: "JOB-05-r01.webp"
+    - **bytes**: 332932
+    - **sha256**: "b8428fb0afc81b60d752b1c563161f11c4cdcf4f3f3024be38d7b5768d028277"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3012113
+    - **original_sha256**: "a6708616cb10faec08c6ca9378b306e1898a99330822507fe517e38931562b4f"
+    - **width**: 1671
+    - **height**: 941
+    - **git_blob_sha**: "5030b85d50cb1c6fcf8420625c0351d3e982f6bf"
+  - 項目 17
+    - **id**: "JOB-06-r01"
+    - **path**: "JOB-06-r01.webp"
+    - **bytes**: 328686
+    - **sha256**: "01e9264f0d0d67fd581af8a71d4abaa844401f54a92abbbb3ff61f9b2216251a"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2959468
+    - **original_sha256**: "d2bd6f24e83007f6162e6aa34d167439d34a9b5b8b00885a113081a85c1f0882"
+    - **width**: 1670
+    - **height**: 941
+    - **git_blob_sha**: "9c277effd0e95cf6a5020734fb104a8864ae0f7d"
+  - 項目 18
+    - **id**: "JOB-07-r01"
+    - **path**: "JOB-07-r01.webp"
+    - **bytes**: 320062
+    - **sha256**: "39bec6ba405fa8cee6ece0668136da58fbc22148939d73732d25c00f11e2b9c5"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2932298
+    - **original_sha256**: "d938680b1449a50012ff9845a931ca3f872042bb70b0d0264030d68084ef01a1"
+    - **width**: 1671
+    - **height**: 941
+    - **git_blob_sha**: "fdf4360a5883ea5071f756f3dfddf0ceb6d34085"
+  - 項目 19
+    - **id**: "JOB-08-r01"
+    - **path**: "JOB-08-r01.webp"
+    - **bytes**: 345962
+    - **sha256**: "4ac431dd239ce3e5d408417f63b1ecc858484844f4c77189555b062095d65785"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2930481
+    - **original_sha256**: "a72c2b7e4113ed99aa05528ea2e0fc0827e807f06989bf3c5993283e48df2587"
+    - **width**: 1670
+    - **height**: 941
+    - **git_blob_sha**: "72bb94a43040e900974aa56570da01aa10faee78"
+  - 項目 20
+    - **id**: "JOB-09-r01"
+    - **path**: "JOB-09-r01.webp"
+    - **bytes**: 373538
+    - **sha256**: "5c7780ac550ae69e95a22411583411ef3bb01cb9314f43ab22673eebf8faef96"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3118515
+    - **original_sha256**: "7bd90816861863ceab26c1f91041061d7e71bbef75419145565b58cb299c2972"
+    - **width**: 1671
+    - **height**: 941
+    - **git_blob_sha**: "68f1eac4e4b6a32d1011cc04611d66c422330d42"
+  - 項目 21
+    - **id**: "COST-03-r01"
+    - **path**: "COST-03-r01.webp"
+    - **bytes**: 413430
+    - **sha256**: "1c167971bacafe16dbe452d1b2801735465c9beb8f36a8a4192420568e1fa03d"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3246082
+    - **original_sha256**: "e4a3fa117115f3f71a8455fc4fce745fcbaaf66d2bc515d7c4f58dbc6c5f6b55"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "9ed2a604d8df763eed8aefaedf78dcb34ba89b96"
+  - 項目 22
+    - **id**: "RACE-07-r01"
+    - **path**: "RACE-07-r01.webp"
+    - **bytes**: 449238
+    - **sha256**: "7f60d895c60a15cc505c9398bfe99f6d5db971f65f04c438e00b42b491ca17ad"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3327592
+    - **original_sha256**: "42e444fa9287500d5ec278f51a65eec56ddfb31879ca30fff7bcaadabca66ee6"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "3fa55b01094fa359cdd96f5087f55bac59f7b79c"
+  - 項目 23
+    - **id**: "COST-04-r01"
+    - **path**: "COST-04-r01.webp"
+    - **bytes**: 483298
+    - **sha256**: "617f4271cb583ef09190b12f110ad1d99ca8edecce987db4e414f4f2c52f839c"
+    - **creative_status**: "working_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3439148
+    - **original_sha256**: "63be3072c10fb3da520db67bac64c3e0d398a5dcd8f732c5f4bfe16d38dc550e"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "4586cd30e81e3c294962b61c848ebf0e36fbee88"
+  - 項目 24
+    - **id**: "UG-01-r01"
+    - **path**: "UG-01-r01.webp"
+    - **bytes**: 470094
+    - **sha256**: "7a683f8a0c724417bd697dd303e13224d7e619d23b70aca0a985b8d05af47c12"
+    - **creative_status**: "geography_reference_only"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3405853
+    - **original_sha256**: "00d19f8352d44734456fd33f963896eeb4fa623a2d69b8fefc09bf8384f55657"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "c1d3a38a2dc398c2048075579bb1f310e0f90091"
+  - 項目 25
+    - **id**: "UG-P01-r02"
+    - **path**: "UG-P01-r02.webp"
+    - **bytes**: 522734
+    - **sha256**: "b7d9ae0fadfaf6b47bb199d621cb0100ff761cfd480bb43c37f41f92986bd700"
+    - **creative_status**: "approved_visual_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3516787
+    - **original_sha256**: "fd329d20e7ed8361e16bed77b06f9659f0a612735b6b76bdb32348b1253c1b46"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "502536a97222da54a1f1bcdc8ed9083fece66f2a"
+  - 項目 26
+    - **id**: "UG-P01b-r01"
+    - **path**: "UG-P01b-r01.webp"
+    - **bytes**: 501854
+    - **sha256**: "084bd328b4c435f12617caa7b8637bd6487ed22d4fe400f8431ad04072780da3"
+    - **creative_status**: "approved_visual_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3455814
+    - **original_sha256**: "d9558ef61492b01deedabcdd21dc99d7657794ce284ceb65256c7a51e9cc3ce8"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "c0c4da6b602dc389eddc13b39c9f2aef6652eb29"
+  - 項目 27
+    - **id**: "UG-P02-r02"
+    - **path**: "UG-P02-r02.webp"
+    - **bytes**: 405436
+    - **sha256**: "1716fb6de0ce5b7c705bbe1455e871526b7425fb33b8c51fa473408e9e95eb62"
+    - **creative_status**: "approved_visual_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3085388
+    - **original_sha256**: "feed33fc2bfa0e88544cf301650e50cce304f1269d7fecc28ce6fc3c05e827fb"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "799dc0ac162b3c767c3b40fc91184137c17fbadf"
+  - 項目 28
+    - **id**: "UG-P04-A-base-r02"
+    - **path**: "UG-P04-A-base-r02.webp"
+    - **bytes**: 517820
+    - **sha256**: "ff87c3d8c7866aee3ab58fc360f0ce4f2130ab08f20ece82a5b62d1a3586d147"
+    - **creative_status**: "approved_visual_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3571650
+    - **original_sha256**: "52074f8517e618439e244d270096abbcf095cacd2f89cfb1ad24971b835c98b7"
+    - **width**: 1448
+    - **height**: 1086
+    - **git_blob_sha**: "00d7608aac0d97f4626b0e776c32ae83a197f80e"
+  - 項目 29
+    - **id**: "UG-P04-A-r01"
+    - **path**: "UG-P04-A-r01.webp"
+    - **bytes**: 476482
+    - **sha256**: "29f777edd986f9e55680a2e63179b40a72d2b4b04253567c1cfc521b636104e7"
+    - **creative_status**: "approved_visual_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3448940
+    - **original_sha256**: "def219a64ee1db01d2d478518842941b6a608a5324dd60ba7a462f4505a2a782"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "5c37b9433d21c1d8a8bfb9520e2b6a1579831a50"
+  - 項目 30
+    - **id**: "UG-P04-B01-r05"
+    - **path**: "UG-P04-B01-r05.webp"
+    - **bytes**: 381438
+    - **sha256**: "0263f0bb13adbc2255fb76d4cc1adfda62079ecdfa53f8c76635d3c8903839a7"
+    - **creative_status**: "approved_visual_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3173786
+    - **original_sha256**: "d87c9e9666858356a3dde0b7b1e4f8b2feba3a9140ec38a76ce3cbd860202177"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "ecd8353f81995aa90c5e2f37ec6a46a40e5ee9fc"
+  - 項目 31
+    - **id**: "UG-P04-C01-r01"
+    - **path**: "UG-P04-C01-r01.webp"
+    - **bytes**: 436856
+    - **sha256**: "f02ee4d412e5d078d848d5d929a1a380763ec2dfcc398d1120bc679a8a82a6ff"
+    - **creative_status**: "approved_visual_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 3295067
+    - **original_sha256**: "57dbab696b2c49328f98eb3b9e1950ebb5fad483ebf972c18ca2c68b849aa127"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "fd79af4addc445fd64b85553d23d9652ef7f2edb"
+  - 項目 32
+    - **id**: "UG-PORT-04-r01"
+    - **path**: "UG-PORT-04-r01.webp"
+    - **bytes**: 254270
+    - **sha256**: "6ec46879505368aa48b14c35ecb48a613bd26e190a79a440b29682edbd4f8f70"
+    - **creative_status**: "approved_visual_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2673994
+    - **original_sha256**: "761f731132e0c00ed95db1b209145ed4196d08301681beb55c68dfad557b99a5"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "f159e87e3fdf79ffebe96c28e9c66e60e0b3fc8a"
+  - 項目 33
+    - **id**: "A03-GATE-01-r01"
+    - **path**: "A03-GATE-01-r01.webp"
+    - **bytes**: 141206
+    - **sha256**: "b562d6f31e10f4d4c9c3997839b256466d51c609f44ebf45d1b4a1cb75f4d8b1"
+    - **creative_status**: "approved_visual_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2146687
+    - **original_sha256**: "190beda5d29c3e8d449ad509a8a38bdc21b5fe8108c85a14145dedeb07bd14b7"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "32c14ed0c85afc4d2a26734f7d27d911b11621ba"
+  - 項目 34
+    - **id**: "UG-TERMINAL-01-r01"
+    - **path**: "UG-TERMINAL-01-r01.webp"
+    - **bytes**: 150592
+    - **sha256**: "8c543bf82bf5d28bea7a7191539491a866776f8438a4aae2a403b533730d4282"
+    - **original_bytes**: 2413699
+    - **original_sha256**: "b14f0b61f75f329b21e4011c3e462c474b191a3b42dbfc3d5cdc87b8ad89e432"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "a0250b0e5ecf51b8cdbae7b0da85a7562e371f9e"
+    - **creative_status**: "current_draft"
+    - **remote_status**: "verified"
+  - 項目 35
+    - **id**: "E01-ST-023-draft"
+    - **path**: "E01-ST-023-draft.webp"
+    - **bytes**: 157140
+    - **sha256**: "4fbb214ac5b47b1bbd84d4ddbeec1e68693fa4cf12b03640df88256571e05652"
+    - **original_bytes**: 2493064
+    - **original_sha256**: "3271511f8a9c544049bfc8299ece02f097bb26b9a4a7b7294150c997a4dc9a60"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "60453b84072686f923bbba856625d01e7a383126"
+    - **creative_status**: "current_draft"
+    - **remote_status**: "verified"
+  - 項目 36
+    - **id**: "E01-ST-024-draft"
+    - **path**: "E01-ST-024-draft.webp"
+    - **bytes**: 250800
+    - **sha256**: "edbccf87330853a508eddc84f328515e2c0b2af4c9189d8692c5de9a9f52eee9"
+    - **original_bytes**: 2748126
+    - **original_sha256**: "b9783fff4b34bcf863b55fecb5e13476cfc8035509e448525508b7bfba61c14c"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "6336cf4001becac8ddda9569e8a04f8ce9db22c6"
+    - **creative_status**: "current_draft"
+    - **remote_status**: "verified"
+  - 項目 37
+    - **id**: "UG-P04-B02-r01"
+    - **path**: "UG-P04-B02-r01.webp"
+    - **bytes**: 254758
+    - **sha256**: "b0ad8abce3a806e5eea33e0e25ca6eade505a6fb7167581bb061efed5a932382"
+    - **creative_status**: "approved_visual_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2648367
+    - **original_sha256**: "4a8fd277b4aa83224031cbf09837927290915806abc7285590162fc0246c0729"
+    - **width**: 1536
+    - **height**: 1024
+    - **git_blob_sha**: "250ebe5e6d4373f4c2dc324ee4961d6a802491e2"
+  - 項目 38
+    - **id**: "UG-P04-C02-r01"
+    - **path**: "UG-P04-C02-r01.webp"
+    - **bytes**: 235520
+    - **sha256**: "c464b95b84812cb89c10e761783dcf29594a1ea04f1dd38fe175a8170b35aff3"
+    - **creative_status**: "approved_visual_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2846245
+    - **original_sha256**: "44c16a1ef4663a2b92bf93f06fe2a9f37e74befbe1fc7c43a32cf8e45554942f"
+    - **width**: 1536
+    - **height**: 1024
+    - **git_blob_sha**: "b822c088e23a38bc51f3bb9164d078c6d12a5625"
+  - 項目 39
+    - **id**: "UG-P04-C03-r01"
+    - **path**: "UG-P04-C03-r01.webp"
+    - **bytes**: 232286
+    - **sha256**: "f5918694a7afdc573bbb037c53c81040f30a0dac43c5546dc66b9910b41cc184"
+    - **creative_status**: "approved_visual_reference"
+    - **remote_status**: "verified"
+    - **original_bytes**: 2802686
+    - **original_sha256**: "5eb1aae2ab0b6cc1e717bb54a0f21df053033c25b2e27c732553322eee3b81a2"
+    - **width**: 1448
+    - **height**: 1086
+    - **git_blob_sha**: "1fe21318da783686f8283254b05f48aa4ba59ee7"
+  - 項目 40
+    - **id**: "A04-R3-r01"
+    - **path**: "A04-R3-r01.webp"
+    - **bytes**: 178080
+    - **sha256**: "65e3faca105e1ef5c9ebe83daebdaa662fd9b7f4a6e486ef14c1c6bd7d5046e5"
+    - **original_bytes**: 2512434
+    - **original_sha256**: "4422573cece8b392efad39f786274bfbd2390280e7a838aa60bddf5355470198"
+    - **width**: 1672
+    - **height**: 941
+    - **git_blob_sha**: "a288a45dcf54b63754c85fb48a18164767f940ef"
+    - **creative_status**: "approved_visual_reference"
+    - **remote_status**: "verified"
