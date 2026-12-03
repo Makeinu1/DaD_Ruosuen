@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ルオスエン第一話 DMコンソール</title>
+<link rel="stylesheet" href="/assets/console.css">
+</head>
+<body>
+<div class="shell">
+  <!-- LEFT FRAME: SITEMAP (OVERALL FLOWCHART) + CLOCK -->
+  <aside class="left-frame">
+    <div class="left-head">
+      <div class="brand-title">ルオスエン第一話 DM</div>
+      <div class="brand-sub">情報（上）× 操作（下）分離型</div>
+      <div class="proj-open-row">
+        <button class="primary" id="btnOpenProjector" type="button">プロジェクターを開く</button>
+        <span class="badge badge-muted" id="projConnBadge">未接続</span>
+      </div>
+    </div>
+
+    <nav class="sitemap" id="sitemap" aria-label="全体フローチャート"></nav>
+
+    <div class="left-foot">
+      <div class="clock-line">
+        <span style="font-size:11px;color:var(--muted);font-weight:700;">作中時計</span>
+        <span class="clock-val" id="clockDisplay">19:30</span>
+      </div>
+      <div class="clock-btns">
+        <button data-clock-add="2" type="button">+2m</button>
+        <button data-clock-add="5" type="button">+5m</button>
+        <button data-clock-add="10" type="button">+10m</button>
+        <button data-clock-set="1235" type="button" title="地底湖 標準到着">S 20:35</button>
+        <button data-clock-set="1260" type="button" title="鯨の異変">W 21:00</button>
+        <button class="ghost" id="btnResetSession" type="button" title="進行状態を初期化">初期化</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT MAIN FRAME: CLASSIC HYPERLINK / DRILL-DOWN INFO -->
+  <main class="main-frame">
+    <div class="crumb-bar">
+      <div class="crumbs" id="crumbs"></div>
+      <div style="display:flex;gap:6px;align-items:center;" id="sceneNavBtns"></div>
+    </div>
+    <div class="main-scroll" id="mainScroll"></div>
+  </main>
+
+  <!-- BOTTOM DOCK: PROJECTOR SWITCHER + AUTO-SYNCED BGM -->
+  <footer class="bottom-dock">
+    <div class="dock-onair">
+      <div class="onair-mini" id="onairMini">
+        <span class="onair-mini-tag" id="onairMiniTag">ON AIR</span>
+        <img id="onairMiniImg" alt="">
+        <div class="onair-mini-label" id="onairMiniLabel">待機中</div>
+      </div>
+      <div class="dock-onair-btns">
+        <button class="danger" id="btnBlackout" type="button" title="黒画面＋BGMフェードアウト [B]">黒画面 [B]</button>
+        <button id="btnUndoProj" type="button" title="直前の画に戻す [Z]">直前へ戻す [Z]</button>
+      </div>
+    </div>
+
+    <div class="dock-strip-wrap">
+      <div class="dock-strip-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="seg-tabs">
+            <button class="active" data-strip-mode="recommended" type="button">このシーンの推奨画</button>
+            <button data-strip-mode="all" type="button">全17種</button>
+          </div>
+          <span id="opRemoteMount"></span>
+        </div>
+        <span>切替: クリック or キー 1–4（フローチャート移動では自動切替しません）</span>
+      </div>
+      <div class="dock-strip" id="dockStrip"></div>
+    </div>
+
+    <div class="dock-bgm">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:10.5px;color:var(--muted);font-weight:700;">BGM 自動連動</span>
+        <span style="font-size:10px;color:var(--muted);" id="bgmStatusBadge">待機</span>
+      </div>
+      <div class="bgm-title" id="bgmTitle">無音（待機）</div>
+      <div class="bgm-row">
+        <input type="range" id="bgmVolume" min="0" max="1" step="0.05" value="0.65" aria-label="BGM音量">
+        <button id="btnDuck" type="button" title="読み上げ中に音量を下げる [D]">小声 [D]</button>
+        <button id="btnMute" type="button" title="ミュート（外部BGM切替用）[M]">消音 [M]</button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="/assets/dm.js"></script>
+</body>
+</html>
