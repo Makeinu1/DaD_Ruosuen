@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モグラの寝床 OP スロット（動作確認用テスト演出）</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #140f0b; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// 本番の Three.js OP (mole-inn-production/index.html) を local-assets/op-3d/ に置くまでの動作確認用テスト演出。
+// DMコンソールから postMessage({ type: "ruosuen:op-command", command: "shot", shotIndex: 0|1|2 }) で操作可能。
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+let shot = 0;
+let t = 0;
+
+const SHOTS = [
+  { bg1: "#2a1d14", bg2: "#120c08", glow: "rgba(231, 183, 119, 0.35)", label: "Shot 1 — モグラの寝床・年の瀬の暖炉" },
+  { bg1: "#2f2117", bg2: "#16100b", glow: "rgba(245, 200, 130, 0.45)", label: "Shot 2 — ベル駆け込み『待ってください！』" },
+  { bg1: "#271c15", bg2: "#110b08", glow: "rgba(220, 168, 102, 0.40)", label: "Shot 3 — タッカー＆ベル 依頼の掛け合い" }
+];
+
+function resize() {
+  canvas.width = window.innerWidth * devicePixelRatio;
+  canvas.height = window.innerHeight * devicePixelRatio;
+}
+window.addEventListener("resize", resize);
+resize();
+
+window.addEventListener("message", (ev) => {
+  const d = ev.data;
+  if (!d || d.type !== "ruosuen:op-command") return;
+  if (d.command === "shot" && typeof d.shotIndex === "number") {
+    shot = Math.max(0, Math.min(SHOTS.length - 1, d.shotIndex));
+  } else if (d.command === "reset") {
+    shot = 0;
+    t = 0;
+  }
+});
+
+function draw() {
+  t += 0.016;
+  const w = canvas.width, h = canvas.height;
+  const s = SHOTS[shot];
+  const g = ctx.createRadialGradient(w * (0.5 + Math.sin(t * 0.4) * 0.04), h * 0.45, h * 0.05, w * 0.5, h * 0.5, Math.max(w, h) * 0.65);
+  g.addColorStop(0, s.bg1);
+  g.addColorStop(1, s.bg2);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle warm lantern dust motes
+  for (let i = 0; i < 28; i++) {
+    const px = ((i * 197 + t * (12 + (i % 5) * 3)) % w);
+    const py = h * (0.2 + ((i * 89) % 60) / 100) + Math.sin(t + i) * 14 * devicePixelRatio;
+    const r = (1.5 + (i % 3)) * devicePixelRatio;
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fillStyle = s.glow;
+    ctx.fill();
+  }
+
+  // Stylized silhouettes representing Tucker (left) & Bell (right)
+  const breath = Math.sin(t * 2.1) * 4 * devicePixelRatio;
+  ctx.fillStyle = "rgba(235, 195, 138, 0.14)";
+  ctx.beginPath();
+  ctx.ellipse(w * 0.36, h * 0.58 + breath, w * 0.08, h * 0.22, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (shot >= 1) {
+    ctx.fillStyle = "rgba(248, 224, 188, 0.18)";
+    ctx.beginPath();
+    ctx.ellipse(w * 0.64, h * 0.62 - breath, w * 0.065, h * 0.18, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Subtle test indicator (disappears when real Three.js OP is placed in local-assets/op-3d/)
+  ctx.fillStyle = "rgba(235, 195, 138, 0.55)";
+  ctx.font = `${16 * devicePixelRatio}px sans-serif`;
+  ctx.textAlign = "center";
+  ctx.fillText(s.label, w * 0.5, h * 0.90);
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
