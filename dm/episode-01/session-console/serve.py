@@ -27,6 +27,7 @@ MUSIC_DIR = DM_DIR / "music"
 CACHE_DIR = CONSOLE_DIR / ".audio-cache"
 LOCAL_ASSETS_DIR = CONSOLE_DIR / "local-assets"
 LOCAL_OP3D_DIR = LOCAL_ASSETS_DIR / "op-3d"
+LOCAL_OPENING_DIR = LOCAL_ASSETS_DIR / "opening"
 
 SPLIT_BGM_SPECS = {
     "city_secrets": (
@@ -69,6 +70,16 @@ def restore_split_audio() -> None:
         BGM_FILES["m06"] = m06_candidates[0]
         print(f"[audio] ローカル検出: m06 -> {m06_candidates[0]}")
 
+    # Detect optional main_theme in local-assets/bgm/ (e.g. main_theme.mp3 / ruosuen_main_theme*.mp3)
+    bgm_local = LOCAL_ASSETS_DIR / "bgm"
+    if bgm_local.exists():
+        for pat in ("*main_theme*.mp3", "*main_theme*.wav", "*cobblestone*.mp3", "*cobblestone*.wav"):
+            found = sorted(bgm_local.glob(pat))
+            if found:
+                BGM_FILES["main_theme"] = found[0]
+                print(f"[audio] ローカル検出: main_theme -> {found[0]}")
+                break
+
 
 def scan_assets() -> dict:
     stills = {}
@@ -77,11 +88,28 @@ def scan_assets() -> dict:
             stills[p.name] = f"/media/stills/{p.name}"
     bgm = {k: f"/media/bgm/{k}" for k, v in BGM_FILES.items() if v.exists()}
     op3d_ready = (LOCAL_OP3D_DIR / "index.html").exists()
+    def pick_opening(stem: str, fallback: str) -> str:
+        if LOCAL_OPENING_DIR.exists():
+            for ext in (".webp", ".png", ".jpg", ".jpeg"):
+                cand = LOCAL_OPENING_DIR / f"{stem}{ext}"
+                if cand.exists():
+                    return f"/media/opening/{cand.name}"
+        return fallback
+
+    opening_assets = {
+        "titleBg": pick_opening("OP-00", "/media/stills/E01-ST-001-r01.webp"),
+        "innBg": pick_opening("OP-INN", "/media/stills/E01-ST-002-r01.webp"),
+        "tuckerStand": pick_opening("tucker_stand", "/assets/op-sprites/tucker_stand.webp"),
+        "tuckerBack": pick_opening("tucker_back", "/assets/op-sprites/tucker_back.webp"),
+        "bellRush": pick_opening("bell_rush", "/assets/op-sprites/bell_rush.webp"),
+    }
     return {
         "stills": stills,
         "bgm": bgm,
         "op3dLocalAvailable": op3d_ready,
         "op3dUrl": "/media/op-3d/index.html" if op3d_ready else "/threejs-op-demo.html",
+        "openingStageUrl": "/opening-stage.html",
+        "openingAssets": opening_assets,
     }
 
 
@@ -165,6 +193,15 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
                 self._serve_file(fp)
             else:
                 self.send_error(404, "BGM track not found")
+            return
+
+        if req_path.startswith("/media/opening/"):
+            rel = req_path.removeprefix("/media/opening/")
+            target = (LOCAL_OPENING_DIR / rel).resolve()
+            if str(target).startswith(str(LOCAL_OPENING_DIR.resolve())):
+                self._serve_file(target)
+            else:
+                self.send_error(403, "Forbidden")
             return
 
         if req_path.startswith("/media/op-3d/"):

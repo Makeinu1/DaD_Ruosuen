@@ -74,6 +74,14 @@
     webappFrame.contentWindow.postMessage({ type: "ruosuen:op-command", ...cmd }, "*");
   }
 
+  // Relay events from opening-stage iframe back to DM console
+  window.addEventListener("message", (ev) => {
+    const d = ev.data;
+    if (d && d.type === "ruosuen:op-event" && bc) {
+      bc.postMessage({ type: "op-event", payload: d });
+    }
+  });
+
   // BroadcastChannel primary sync
   let bc = null;
   if (typeof BroadcastChannel !== "undefined") {

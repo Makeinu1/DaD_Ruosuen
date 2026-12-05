@@ -1,12 +1,18 @@
 {
   "meta": {
     "title": "第一話『ある年の瀬、ルオスエンにて』DMコンソール",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "bgmCrossfadeSec": 2.0,
     "duckingGain": 0.25,
     "defaultClockMin": 1170
   },
   "bgmTracks": {
+    "main_theme": {
+      "id": "main_theme",
+      "name": "The Cobblestone Waltz（メインテーマ）",
+      "url": "/media/bgm/main_theme",
+      "note": "タイトル画面待機用（local-assets/bgm/ へ配置で自動再生）"
+    },
     "m06": {
       "id": "m06",
       "name": "M06 / Beyond the Ridge（モグラの寝床）",
@@ -27,6 +33,17 @@
     }
   },
   "mediaItems": [
+    {
+      "id": "E01-OP-STAGE",
+      "type": "webapp",
+      "opMode": "stage",
+      "name": "【OP】タイトル〜ベル乱入",
+      "url": "/opening-stage.html",
+      "fallbackUrl": "/opening-stage.html",
+      "tier": 1,
+      "bgm": "main_theme",
+      "note": "揺れるタイトル→モノローグ→相席4人→ベル乱入（DMリモコン対応）"
+    },
     {
       "id": "E01-ST-001",
       "type": "image",
@@ -196,6 +213,7 @@
       "branch": "任意: 地図院 / 伽藍の塔",
       "timeEst": "実時間 25分目安",
       "recMedia": [
+        "E01-OP-STAGE",
         "E01-ST-001",
         "E01-ST-002",
         "E01-OP-3D",

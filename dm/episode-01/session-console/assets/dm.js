@@ -12,7 +12,8 @@ const DEFAULT_STATE = () => ({
   subTab: {},  // { [sceneId]: "steps" | "scripts" | "qa" | "tool" }
   doneScenes: {},
   clockMin: 19 * 60 + 30,
-  liveMediaId: "E01-ST-001", // null = blackout
+  liveMediaId: "E01-OP-STAGE", // null = blackout
+  opStep: 0,
   prevMediaId: "E01-ST-001",
   stripMode: "recommended",
   qaQuery: "",
@@ -103,6 +104,9 @@ function getMediaSrc(item) {
     return ASSETS.stills[item.file] || null;
   }
   if (item.type === "webapp") {
+    if (item.opMode === "stage") {
+      return ASSETS.openingStageUrl || item.url || item.fallbackUrl;
+    }
     return ASSETS.op3dUrl || item.fallbackUrl;
   }
   return null;
@@ -125,7 +129,23 @@ function broadcastProjector(payload) {
 
 function sendOpCommand(payload) {
   if (bc) bc.postMessage({ type: "op-command", payload });
-  showToast(payload.command === "reset" ? "OP演出をリセット" : `OP演出: Shot ${payload.shotIndex + 1}`);
+  if (payload.command === "start") {
+    bgm.transitionTo("m06");
+    showToast("OP開始 ▶ 暗転モノローグ（BGM: モグラの寝床へ切替）");
+  } else if (payload.command === "step") {
+    const labels = ["タイトル", "暗転モノローグ", "相席4人", "掲示板タッカー", "ベル乱入!", "掛け合い", "接近・依頼"];
+    showToast(`OP進行: ${labels[payload.step] || payload.step}`);
+  } else if (payload.command === "pc") {
+    showToast(`OPスポットライト: PC ${payload.pcIndex + 1}`);
+  } else if (payload.command === "speaker") {
+    showToast(`OP発言フォーカス: ${payload.speaker === "tucker" ? "タッカー" : "ベル"}`);
+  } else if (payload.command === "next") {
+    showToast("OP: 次のステップへ");
+  } else if (payload.command === "reset") {
+    showToast("OP演出を最初へリセット");
+  } else if (typeof payload.shotIndex === "number") {
+    showToast(`OP演出: Shot ${payload.shotIndex + 1}`);
+  }
 }
 
 function setProjectorMedia(mediaId) {
@@ -182,6 +202,15 @@ if (bc) {
         if (src) {
           broadcastProjector(item.type === "webapp" ? { mode: "webapp", url: src } : { mode: "image", src });
         }
+      }
+    } else if (d.type === "op-event" && d.payload) {
+      if (d.payload.event === "opening-started") {
+        bgm.transitionTo("m06");
+        showToast("プロジェクター側で『はじめから』選択 → BGM切替");
+      }
+      if (typeof d.payload.step === "number") {
+        state.opStep = d.payload.step;
+        renderDock();
       }
     }
   };
@@ -898,7 +927,39 @@ function renderDock() {
     } else {
       img.style.display = "none";
     }
-    if (item && item.type === "webapp" && item.shots) {
+    if (item && item.type === "webapp" && item.opMode === "stage") {
+      const st = state.opStep || 0;
+      const cls = (n) => st === n ? ' class="primary"' : "";
+      opMount.innerHTML = `
+        <span class="op-remote" style="flex-wrap:wrap;gap:3px;">
+          <span style="font-size:10px;color:var(--accent);font-weight:800;">OP進行:</span>
+          <button${cls(0)} data-op-step="0" type="button">タイトル</button>
+          <button${cls(1)} data-op-start="1" type="button">▶はじめから</button>
+          <button${cls(2)} data-op-step="2" type="button">相席4人</button>
+          <button data-op-pc="0" type="button" title="オリバ">PC1</button>
+          <button data-op-pc="1" type="button" title="地図屋">PC2</button>
+          <button data-op-pc="2" type="button" title="旅人1">PC3</button>
+          <button data-op-pc="3" type="button" title="旅人2">PC4</button>
+          <button${cls(3)} data-op-step="3" type="button">掲示板</button>
+          <button${cls(4)} data-op-step="4" type="button">ベル乱入!</button>
+          <button${cls(5)} data-op-spk="tucker" type="button">会話:T</button>
+          <button${cls(5)} data-op-spk="bell" type="button">会話:B</button>
+          <button${cls(6)} data-op-step="6" type="button">接近・依頼</button>
+          <button data-op-next="1" type="button" title="次のステップへ [Space]">次へ</button>
+        </span>
+      `;
+      opMount.querySelector("[data-op-start]")?.addEventListener("click", () => sendOpCommand({ command: "start" }));
+      opMount.querySelectorAll("[data-op-step]").forEach(b => {
+        b.addEventListener("click", () => sendOpCommand({ command: "step", step: parseInt(b.dataset.opStep, 10) }));
+      });
+      opMount.querySelectorAll("[data-op-pc]").forEach(b => {
+        b.addEventListener("click", () => sendOpCommand({ command: "pc", pcIndex: parseInt(b.dataset.opPc, 10) }));
+      });
+      opMount.querySelectorAll("[data-op-spk]").forEach(b => {
+        b.addEventListener("click", () => sendOpCommand({ command: "speaker", speaker: b.dataset.opSpk }));
+      });
+      opMount.querySelector("[data-op-next]")?.addEventListener("click", () => sendOpCommand({ command: "next" }));
+    } else if (item && item.type === "webapp" && item.shots) {
       opMount.innerHTML = `
         <span class="op-remote">
           <span style="font-size:10px;color:var(--accent);font-weight:800;">OP操作:</span>
@@ -928,7 +989,7 @@ function renderDock() {
     btn.disabled = !src;
     const hotkey = state.stripMode === "recommended" && state.view !== "top" && src && idx < 4 ? `<span class="strip-key">${idx + 1}</span>` : "";
     const thumbInner = item.type === "webapp"
-      ? `<span style="color:var(--accent);font-weight:800;">3D OP</span>${hotkey}`
+      ? `<span style="color:var(--accent);font-weight:800;">${item.opMode === "stage" ? "OP STAGE" : "3D OP"}</span>${hotkey}`
       : (src ? `<img src="${src}" alt="${esc(item.name)}">${hotkey}` : `<span>未生成</span>`);
     btn.innerHTML = `
       <div class="strip-thumb">${thumbInner}</div>
@@ -1033,6 +1094,11 @@ async function init() {
   // Keyboard shortcuts
   document.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.key === " " && state.liveMediaId === "E01-OP-STAGE") {
+      e.preventDefault();
+      sendOpCommand({ command: "next" });
+      return;
+    }
     if (e.key === "b" || e.key === "B") setProjectorMedia(null);
     else if (e.key === "z" || e.key === "Z") setProjectorMedia(state.prevMediaId);
     else if (e.key === "d" || e.key === "D") bgm.toggleDucking();
