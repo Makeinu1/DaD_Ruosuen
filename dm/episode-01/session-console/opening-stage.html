@@ -914,7 +914,7 @@
       actorTucker.classList.remove("visible");
       actorBell.classList.remove("visible");
       setCaption("", "");
-      if (!opts.alreadyPlayedStart && prevCue === 0) {
+      if (!opts.silent && !opts.alreadyPlayedStart && prevCue === 0) {
         playStartSE();
         triggerFlash();
       }
@@ -933,7 +933,7 @@
       actorBell.classList.remove("visible");
       setCaption("", "");
       setPartyFocus(currentCue - 2);
-      if (prevCue >= 2 && prevCue <= 5) playStepTickSE();
+      if (!opts.silent && prevCue >= 2 && prevCue <= 5) playStepTickSE();
     } else if (currentCue === 6) {
       cameraEl.style.transform = "scale(1.05) translate(2.2%, -0.8%)";
       actorTuckerBack.classList.remove("visible");
@@ -943,7 +943,7 @@
       actorTucker.classList.add("visible", "speaking");
       actorBell.classList.remove("visible");
       setCaption("タッカー", "「さて。今年の仕事も、これでおしまいかな」");
-      playStepTickSE();
+      if (!opts.silent) playStepTickSE();
     } else if (currentCue === 7) {
       cameraEl.style.transform = "scale(1.03) translate(0%, 0%)";
       actorTuckerBack.classList.remove("visible");
@@ -955,9 +955,11 @@
       actorBell.style.bottom = "7%";
       actorBell.style.height = "48%";
       actorBell.classList.add("visible", "speaking", "rush-in");
-      playDoorBurstSE();
-      triggerShake(PARAMS.shakeAmpPx, PARAMS.shakeDurationMs);
-      triggerFlash();
+      if (!opts.silent) {
+        playDoorBurstSE();
+        triggerShake(PARAMS.shakeAmpPx, PARAMS.shakeDurationMs);
+        triggerFlash();
+      }
       setCaption("ベル", "「待って、待ってください！ まだ一件あるんです！」");
     } else if (currentCue === 8) {
       cameraEl.style.transform = "scale(1.04) translate(0.6%, -0.5%)";
@@ -994,7 +996,7 @@
       actorBell.style.bottom = "3%";
       actorBell.style.height = "56%";
       actorBell.classList.add("visible", "speaking");
-      playStepTickSE();
+      if (!opts.silent) playStepTickSE();
       setCaption("タッカー ＆ ベル", "「おや、あんたら。仕事を探しているのかい？ ちょっと話を聞いてみないか」");
     }
 
@@ -1012,8 +1014,8 @@
     const d = ev.data;
     if (!d || d.type !== "ruosuen:op-command") return;
     if (d.command === "cue" && typeof d.cue === "number") {
-      if (d.cue === 1 && currentCue === 0) triggerStartWithPressFeedback();
-      else goToCue(d.cue);
+      if (!d.silent && d.cue === 1 && currentCue === 0) triggerStartWithPressFeedback();
+      else goToCue(d.cue, { silent: !!d.silent });
     } else if (d.command === "start") {
       triggerStartWithPressFeedback();
     } else if (d.command === "next") {

@@ -1,14 +1,16 @@
 /**
- * スイッチャー自動連動型シンプル BGM エンジン
+ * スイッチャー自動連動型シンプル BGM エンジン（v2.0）
  * - 同じ曲が割り当てられている画同士では継続再生（頭出ししない）
  * - 別曲への切替時は 2.0 秒クロスフェード
  * - 黒画面 [B] / silent 指定時は 2.0 秒フェードアウト
- * - 読み上げ用ダッキング [D]・ミュート [M] 対応
+ * - 読み上げ用ダッキング [D]（0.4 秒滑らかフェード）・ミュート [M] 対応
+ * - 開演前の音声解禁 unlock() 対応
  */
 export class BgmEngine {
-  constructor({ crossfadeSec = 2.0, duckingGain = 0.25, onChange = () => {} } = {}) {
+  constructor({ crossfadeSec = 2.0, duckingGain = 0.28, duckRampMs = 400, onChange = () => {} } = {}) {
     this.crossfadeSec = crossfadeSec;
     this.duckingGain = duckingGain;
+    this.duckRampMs = duckRampMs;
     this.onChange = onChange;
 
     this.tracksMeta = {};
@@ -18,6 +20,9 @@ export class BgmEngine {
     this.muted = false;
     this.ducked = false;
     this.unlocked = false;
+
+    this._duckFactor = 1.0;
+    this._duckRaf = null;
 
     this.slotA = this._createSlot();
     this.slotB = this._createSlot();
@@ -39,9 +44,29 @@ export class BgmEngine {
     this._emit();
   }
 
+  unlock() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        const ctx = new AC();
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        const buf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+      }
+      this.unlocked = true;
+      this._emit();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   _targetGain() {
     if (this.muted) return 0;
-    return this.volume * (this.ducked ? this.duckingGain : 1.0);
+    return this.volume * this._duckFactor;
   }
 
   _applyInstantGains() {
@@ -67,10 +92,37 @@ export class BgmEngine {
     this._emit();
   }
 
-  toggleDucking() {
-    this.ducked = !this.ducked;
+  setMute(flag) {
+    this.muted = !!flag;
     this._applyInstantGains();
     this._emit();
+  }
+
+  toggleDucking() {
+    this.ducked = !this.ducked;
+    const target = this.ducked ? this.duckingGain : 1.0;
+    this._rampDuckFactor(target);
+    this._emit();
+  }
+
+  _rampDuckFactor(target) {
+    if (this._duckRaf) cancelAnimationFrame(this._duckRaf);
+    const startVal = this._duckFactor;
+    const startTime = performance.now();
+    const dur = Math.max(60, this.duckRampMs);
+
+    const step = (now) => {
+      const t = Math.min(1, (now - startTime) / dur);
+      this._duckFactor = startVal + (target - startVal) * t;
+      this._applyInstantGains();
+      if (t < 1) {
+        this._duckRaf = requestAnimationFrame(step);
+      } else {
+        this._duckFactor = target;
+        this._duckRaf = null;
+      }
+    };
+    this._duckRaf = requestAnimationFrame(step);
   }
 
   /**
@@ -92,7 +144,6 @@ export class BgmEngine {
 
     const url = this.availableUrls[cue];
     if (!url) {
-      // Track binary not placed locally yet — fade out previous gently and notify status
       this.currentTrackId = cue;
       this._crossfade(this.activeSlot, null);
       this._emit("missing");
@@ -169,6 +220,7 @@ export class BgmEngine {
       volume: this.volume,
       muted: this.muted,
       ducked: this.ducked,
+      unlocked: this.unlocked,
       status: status || (this.currentTrackId ? (this.availableUrls[this.currentTrackId] ? "playing" : "missing") : "silent")
     });
   }

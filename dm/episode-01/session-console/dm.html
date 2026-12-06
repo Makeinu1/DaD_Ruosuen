@@ -3,103 +3,92 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ルオスエン第一話 DM プレゼンコンソール v1.1</title>
+<title>ルオスエン第一話 DM コックピット v2.0</title>
 <link rel="stylesheet" href="/assets/console.css">
 </head>
 <body>
-<div class="presenter-shell">
-  <!-- LEFT MAIN ZONE (58%): VER BAR + ON AIR/NEXT + HUGE SCENE ADVANCE + SYNCED SCRIPT -->
-  <main class="stage-zone">
-    <header class="ver-bar">
-      <div class="ver-left">
-        <strong class="ver-title">自由迷宮都市ルオスエン 第一話 DMコンソール</strong>
-        <span class="pill pill-accent" id="consoleVerBadge">v1.1</span>
-      </div>
-      <span class="ver-hint">Space / → : 次へ　← : 戻る　B : 黒画面　D : 小声　M : 消音</span>
-    </header>
-
-    <section class="monitor-pair">
-      <div class="monitor-card onair" id="onairCard">
-        <div class="monitor-head">
-          <span class="pill pill-live" id="onairBadge">ON AIR</span>
-          <span class="monitor-step" id="onairStep">1 / 23</span>
-        </div>
-        <div class="monitor-screen" id="onairScreen">
-          <img id="onairImg" alt="">
-          <div class="monitor-fallback" id="onairFallback">待機中</div>
-        </div>
-        <div class="monitor-meta">
-          <strong id="onairTitle">読み込み中…</strong>
-          <span id="onairBgm">BGM: —</span>
-        </div>
-      </div>
-
-      <div class="monitor-card next" id="nextCard">
-        <div class="monitor-head">
-          <span class="pill pill-next">NEXT（次）</span>
-          <span class="monitor-step" id="nextStep">2 / 23</span>
-        </div>
-        <div class="monitor-screen" id="nextScreen">
-          <img id="nextImg" alt="">
-          <div class="monitor-fallback" id="nextFallback">—</div>
-        </div>
-        <div class="monitor-meta">
-          <strong id="nextTitle">—</strong>
-          <span id="nextBgm">BGM: —</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="control-bar">
-      <button class="btn-prev" id="btnPrev" type="button" title="1つ戻る [←]">
-        <span class="side-kicker">BACK</span>
-        <span>◀ 戻る</span>
-      </button>
-      <button class="btn-advance" id="btnNext" type="button" title="次のシーンへ進む [Space]">
-        <span class="adv-kicker">シーン切替（SPACE / クリック）</span>
-        <span class="adv-label" id="nextBtnLabel">▶ 次へ進む</span>
-      </button>
-      <button class="btn-blackout" id="btnBlackout" type="button" title="黒画面＋BGMフェードアウト [B]">
-        <span class="side-kicker">BLACKOUT</span>
-        <span>黒画面 [B]</span>
-      </button>
-    </section>
-
-    <section class="script-zone" id="scriptZone">
-      <div class="spoiler-strip" id="spoilerStrip" style="display:none;">
-        <span class="pill pill-danger">伏せる</span>
-        <span id="spoilerText"></span>
-      </div>
-      <div class="guide-strip" id="guideStrip"></div>
-      <div class="script-scroll" id="scriptScroll"></div>
-    </section>
-  </main>
-
-  <!-- RIGHT DRAWER ZONE (42%): ON-DEMAND TABS -->
-  <aside class="drawer-zone">
-    <nav class="drawer-tabs" role="tablist">
-      <button class="dtab active" data-drawer="qa" type="button">💬 即応・Q&amp;A</button>
-      <button class="dtab" data-drawer="combat" type="button">⚔ 戦闘・ツール</button>
-      <button class="dtab" data-drawer="cues" type="button">🗺 キュー一覧</button>
-    </nav>
-    <div class="drawer-body" id="drawerBody"></div>
-  </aside>
-
-  <!-- BOTTOM SLIM BAR (46px): PROJECTOR CONNECTION + BGM CONTROLS -->
-  <footer class="slim-bar">
-    <div class="slim-left">
-      <button class="btn-proj" id="btnOpenProjector" type="button">プロジェクターを開く</button>
+<div class="cockpit-shell" id="cockpitShell" data-mode="sequence">
+  <!-- ROW 1: FIXED TOP COCKPIT BAR -->
+  <header class="top-bar">
+    <div class="top-left">
+      <strong class="brand-title">ルオスエン第一話</strong>
+      <span class="pill pill-accent" id="consoleVerBadge">v2.0</span>
+      <span class="pill pill-mode" id="modeBadge">🎬 演出・転換</span>
+      <button class="btn-ready" id="btnReady" type="button" title="音声再生を解禁してプロジェクター接続を確認">🔊 開演準備OK</button>
+      <button class="btn-proj" id="btnOpenProjector" type="button" title="観賞専用プロジェクター画面を開く">プロジェクター</button>
       <span class="pill pill-muted" id="projConnBadge">未接続</span>
-      <span class="slim-note">プロジェクターは操作不可（観賞専用）</span>
     </div>
-    <div class="slim-right">
-      <span class="bgm-label" id="bgmTitle">BGM: 待機</span>
-      <span class="pill pill-muted" id="bgmStatusBadge">待機</span>
-      <input type="range" id="bgmVolume" min="0" max="1" step="0.05" value="0.65" aria-label="BGM音量">
-      <button id="btnDuck" type="button" title="読み上げ中に音量を下げる [D]">小声 [D]</button>
-      <button id="btnMute" type="button" title="ミュート [M]">消音 [M]</button>
+    <div class="top-right">
+      <button class="clock-chip" id="clockChip" type="button" title="現在時刻 / 経過時間（クリックで経過リセット）">--:-- ｜ 00:00</button>
+      <div class="bgm-strip" id="bgmStrip">
+        <span class="bgm-label" id="bgmTitle">BGM: 待機</span>
+        <span class="pill pill-muted" id="bgmStatusBadge">待機</span>
+        <input type="range" id="bgmVolume" min="0" max="1" step="0.05" value="0.65" aria-label="BGM音量">
+        <button id="btnDuck" type="button" title="読み上げ中に音量を滑らかに下げる [D]">小声 [D]</button>
+        <button id="btnMute" type="button" title="ミュート [M]">消音 [M]</button>
+      </div>
+      <button class="btn-blackout-top" id="btnBlackout" type="button" title="黒画面＋BGMフェードアウト [B]">黒画面 [B]</button>
+      <button class="btn-help" id="btnHelp" type="button" title="ショートカット早見表 [?]">?</button>
     </div>
+  </header>
+
+  <!-- ROW 2: MACRO HORIZON CHAPTER ROADMAP -->
+  <nav class="macro-bar" aria-label="物語全体の章ロードマップ">
+    <div class="chapter-track" id="chapterTrack"></div>
+    <button class="btn-overview" id="btnOverview" type="button" title="全シーン一覧を開いて確認・ワープ [Tab]">🗺 全体マップ [Tab]</button>
+  </nav>
+
+  <!-- ROW 3: ADAPTIVE MODE WORKSPACE (sequence / roleplay / combat) -->
+  <main class="workspace" id="workspace"></main>
+
+  <!-- ROW 4: MICRO HORIZON FOOTER DOCK -->
+  <footer class="micro-dock" id="microDock">
+    <button class="dock-prev" id="btnPrev" type="button" title="1つ前へ静かに戻る（SEなし）[←]">
+      <span class="dock-kicker">◀ 戻る（SEなし・静かに復帰）</span>
+      <span class="dock-sublabel" id="prevBtnLabel">—</span>
+    </button>
+    <button class="dock-next" id="btnNext" type="button" title="次のシーンへ進む [Space / →]">
+      <div class="dock-next-top">
+        <span class="dock-kicker" id="nextBtnKicker">▶ 次へ進む（SPACE / クリック）</span>
+        <span class="dock-badges" id="nextBtnBadges"></span>
+      </div>
+      <span class="dock-mainlabel" id="nextBtnLabel">▶ 次へ</span>
+    </button>
   </footer>
+</div>
+
+<!-- OVERLAY: FULL OVERVIEW MAP (Tab) -->
+<div class="modal-backdrop" id="overviewModal" hidden>
+  <div class="modal-panel overview-panel" role="dialog" aria-modal="true" aria-label="全体マップ">
+    <div class="modal-head">
+      <div>
+        <strong>🗺 全体マップ（全23キュー）</strong>
+        <span class="modal-sub">閲覧してもプロジェクターは変わりません。カードをクリックするとそのシーンへワープします。</span>
+      </div>
+      <button class="btn-close-modal" id="btnCloseOverview" type="button">閉じる [Esc]</button>
+    </div>
+    <div class="overview-body" id="overviewBody"></div>
+  </div>
+</div>
+
+<!-- OVERLAY: SHORTCUT HELP (?) -->
+<div class="modal-backdrop" id="helpModal" hidden>
+  <div class="modal-panel help-panel" role="dialog" aria-modal="true" aria-label="ショートカット一覧">
+    <div class="modal-head">
+      <strong>⌨ キーボードショートカット</strong>
+      <button class="btn-close-modal" id="btnCloseHelp" type="button">閉じる [Esc]</button>
+    </div>
+    <div class="help-grid">
+      <div class="help-row"><kbd>Space</kbd> / <kbd>→</kbd><span>次のシーンへ進む（0.35秒 誤連打ガード付）</span></div>
+      <div class="help-row"><kbd>←</kbd><span>1つ前へ静かに戻る（単発SEを鳴らさない）</span></div>
+      <div class="help-row"><kbd>Tab</kbd><span>全体マップ（全シーン一覧）の開閉</span></div>
+      <div class="help-row"><kbd>B</kbd><span>緊急 黒画面 ＆ BGMフェードアウト</span></div>
+      <div class="help-row"><kbd>D</kbd><span>BGM 小声ダッキング（0.4秒で30%へ）</span></div>
+      <div class="help-row"><kbd>M</kbd><span>BGM 消音（ミュート）</span></div>
+      <div class="help-row"><kbd>Esc</kbd><span>検索クリア・入力フォーカス解除・モーダル閉</span></div>
+      <div class="help-row"><kbd>?</kbd><span>この早見表を表示 / 非表示</span></div>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
