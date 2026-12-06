@@ -28,6 +28,7 @@ CACHE_DIR = CONSOLE_DIR / ".audio-cache"
 LOCAL_ASSETS_DIR = CONSOLE_DIR / "local-assets"
 LOCAL_OP3D_DIR = LOCAL_ASSETS_DIR / "op-3d"
 LOCAL_OPENING_DIR = LOCAL_ASSETS_DIR / "opening"
+LOCAL_KESHIN2D_DIR = LOCAL_ASSETS_DIR / "keshin2d"
 
 SPLIT_BGM_SPECS = {
     "city_secrets": (
@@ -103,6 +104,10 @@ def scan_assets() -> dict:
         "tuckerBack": pick_opening("tucker_back", "/assets/op-sprites/tucker_back.webp"),
         "bellRush": pick_opening("bell_rush", "/assets/op-sprites/bell_rush.webp"),
     }
+    k2d_ready = (LOCAL_KESHIN2D_DIR / "index.html").exists()
+    k2d_models_dir = LOCAL_KESHIN2D_DIR / "models"
+    k2d_tucker = "ruosuen_tucker" if (k2d_models_dir / "ruosuen_tucker" / "model.json").exists() else ""
+    k2d_bell = "ruosuen_bell" if (k2d_models_dir / "ruosuen_bell" / "model.json").exists() else ""
     return {
         "stills": stills,
         "bgm": bgm,
@@ -110,6 +115,12 @@ def scan_assets() -> dict:
         "op3dUrl": "/media/op-3d/index.html" if op3d_ready else "/threejs-op-demo.html",
         "openingStageUrl": "/opening-stage.html",
         "openingAssets": opening_assets,
+        "keshin2d": {
+            "available": k2d_ready and bool(k2d_tucker or k2d_bell),
+            "baseUrl": "/media/keshin2d" if k2d_ready else "",
+            "tuckerModel": k2d_tucker,
+            "bellModel": k2d_bell,
+        },
     }
 
 
@@ -208,6 +219,15 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             rel = req_path.removeprefix("/media/op-3d/")
             target = (LOCAL_OP3D_DIR / rel).resolve()
             if str(target).startswith(str(LOCAL_OP3D_DIR.resolve())):
+                self._serve_file(target)
+            else:
+                self.send_error(403, "Forbidden")
+            return
+
+        if req_path.startswith("/media/keshin2d/"):
+            rel = req_path.removeprefix("/media/keshin2d/")
+            target = (LOCAL_KESHIN2D_DIR / rel).resolve()
+            if str(target).startswith(str(LOCAL_KESHIN2D_DIR.resolve())):
                 self._serve_file(target)
             else:
                 self.send_error(403, "Forbidden")

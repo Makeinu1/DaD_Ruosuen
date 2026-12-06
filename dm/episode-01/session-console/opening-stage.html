@@ -105,6 +105,15 @@
       drop-shadow(-4px 8px 12px rgba(10, 6, 4, 0.60));
   }
   .actor.facing-left img { transform: scaleX(-1); }
+  .actor .k2d-frame {
+    display: block; height: 100%; aspect-ratio: 3 / 4; border: 0;
+    background: transparent; pointer-events: none;
+    filter:
+      sepia(0.12) saturate(0.96) brightness(0.96) contrast(1.03)
+      drop-shadow(4px -2px 6px rgba(242, 168, 86, 0.36))
+      drop-shadow(-6px 10px 14px rgba(14, 9, 6, 0.56));
+  }
+  .actor.k2d-active img { display: none; }
 
   @keyframes breath {
     0%, 100% { transform: scaleY(1) translateY(0); }
@@ -1000,6 +1009,7 @@
       setCaption("タッカー ＆ ベル", "「おや、あんたら。仕事を探しているのかい？ ちょっと話を聞いてみないか」");
     }
 
+    syncKeshin2DCue(currentCue);
     updateStandaloneHud();
     notifyParent("cue-changed", { cue: currentCue });
   }
@@ -1044,10 +1054,58 @@
     });
   }
 
+  const k2dState = { tuckerUrl: "", bellUrl: "" };
+
+  function mountKeshinFrame(actorEl, baseUrl, modelName) {
+    if (!actorEl || !baseUrl || !modelName) return;
+    const wrap = actorEl.querySelector(".sprite-wrap");
+    if (!wrap) return;
+    const iframe = document.createElement("iframe");
+    iframe.className = "k2d-frame";
+    iframe.setAttribute("allowtransparency", "true");
+    iframe.setAttribute("title", modelName);
+    iframe.src = `${baseUrl}/index.html?model=${encodeURIComponent(modelName)}&ui=0&bg=transparent&cue=1`;
+    iframe.addEventListener("load", () => actorEl.classList.add("k2d-active"));
+    wrap.appendChild(iframe);
+  }
+
+  function initKeshin2D(cfg) {
+    if (!cfg || !cfg.available) return;
+    if (cfg.tuckerModel && cfg.baseUrl) {
+      mountKeshinFrame(actorTucker, cfg.baseUrl, cfg.tuckerModel);
+      if (/^https?:\/\//.test(cfg.baseUrl)) k2dState.tuckerUrl = cfg.baseUrl;
+    }
+    if (cfg.bellModel && cfg.bellBaseUrl) {
+      mountKeshinFrame(actorBell, cfg.bellBaseUrl, cfg.bellModel);
+      if (/^https?:\/\//.test(cfg.bellBaseUrl)) k2dState.bellUrl = cfg.bellBaseUrl;
+    }
+  }
+
+  function sendK2DCue(baseUrl, cueStr) {
+    if (!baseUrl || !cueStr) return;
+    fetch(`${baseUrl}/cue?c=${encodeURIComponent(cueStr)}`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
+  }
+
+  function syncKeshin2DCue(cue) {
+    if (!k2dState.tuckerUrl && !k2dState.bellUrl) return;
+    const map = {
+      6:  { tucker: "expr:笑顔" },
+      7:  { tucker: "expr:びっくり", bell: "expr:びっくり" },
+      8:  { tucker: "expr:ドヤ", bell: "expr:困り" },
+      9:  { tucker: "expr:笑顔", bell: "expr:困り" },
+      10: { tucker: "expr:笑顔", bell: "expr:笑顔" }
+    };
+    const m = map[cue];
+    if (!m) return;
+    if (m.tucker && k2dState.tuckerUrl) sendK2DCue(k2dState.tuckerUrl, m.tucker);
+    if (m.bell && k2dState.bellUrl) sendK2DCue(k2dState.bellUrl, m.bell);
+  }
+
   async function boot() {
     initWebGL();
     resizeCanvas();
 
+    const qp = new URLSearchParams(window.location.search);
     let opening = {
       titleBg: "/media/stills/E01-ST-001-r01.webp",
       innBg: "/media/stills/E01-ST-002-r01.webp",
@@ -1055,21 +1113,33 @@
       tuckerBack: "/assets/op-sprites/tucker_back.webp",
       bellRush: "/assets/op-sprites/bell_rush.webp"
     };
+    let k2dCfg = { available: false, baseUrl: "", bellBaseUrl: "", tuckerModel: "", bellModel: "" };
     try {
       const res = await fetch("/api/assets");
       if (res.ok) {
         const json = await res.json();
         if (json.openingAssets) opening = { ...opening, ...json.openingAssets };
+        if (json.keshin2d) k2dCfg = { ...k2dCfg, ...json.keshin2d };
       }
     } catch (_) {}
+
+    // URL query override: ?keshin2d=http://127.0.0.1:8770[&keshin2dBell=http://127.0.0.1:8771][&tuckerModel=ruosuen_tucker][&bellModel=ruosuen_bell]
+    if (qp.get("keshin2d")) {
+      k2dCfg.available = true;
+      k2dCfg.baseUrl = qp.get("keshin2d").replace(/\/+$/, "");
+      k2dCfg.bellBaseUrl = (qp.get("keshin2dBell") || k2dCfg.baseUrl).replace(/\/+$/, "");
+      k2dCfg.tuckerModel = qp.get("tuckerModel") || "ruosuen_tucker";
+      k2dCfg.bellModel = qp.get("bellModel") || "ruosuen_bell";
+    } else if (k2dCfg.baseUrl && !k2dCfg.bellBaseUrl) {
+      k2dCfg.bellBaseUrl = k2dCfg.baseUrl;
+    }
 
     loadBgImage("title", opening.titleBg);
     loadBgImage("inn", opening.innBg);
     document.getElementById("imgTucker").src = opening.tuckerStand;
     document.getElementById("imgTuckerBack").src = opening.tuckerBack;
     document.getElementById("imgBell").src = opening.bellRush;
-
-    const qp = new URLSearchParams(window.location.search);
+    initKeshin2D(k2dCfg);
     if (!IN_PROJECTOR && !qp.has("clean")) {
       standaloneHud.classList.add("show");
     }
