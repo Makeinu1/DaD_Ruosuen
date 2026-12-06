@@ -1,0 +1,16 @@
+{
+  "_comment": "ルオスエン第一話 タッカー（狐人）Keshin2D partsgen 出発点設定。Keshin2D/partsgen/chars/_template/char.json をベースに段階 0〜8 で実測値を補完する。",
+  "_ruosuen_canon": {
+    "source_front": "prototype/vector-avator-bell-tucker:world/npcs/art/avatar-fronts/tucker-front.png",
+    "source_turnaround": "main:dm/episode-01/opening-mole-inn/npc-bell-tucker-3d/review/tucker-turnaround-reference-comparison.webp",
+    "visual_bible": "dm/episode-01/stills/VISUAL_BIBLE.md (v1.2)",
+    "locks": [
+      "完全な狐人顔（赤褐色の毛並み・生成りの口元と頬・琥珀色の切れ長な瞳・余裕のある微笑み）。人間顔化禁止",
+      "背の高い狐耳（ケモ耳物理として独立レイヤー化、人の耳は作らない）と豊かな白先尾",
+      "葡萄酒色のロングコート（裾の金糸刺繍）、茶の紋様ベスト、蝶ネクタイ／クラバット、真鍮の懐中時計、革鞄",
+      "マットな不透明ガッシュ＋控えめな茶系インク線（FF9風）"
+    ]
+  },
+  "talkDemo": "おや、あんたら。仕事を探しているのかい？ モグラの寝床の仲介役、タッカーだ。ちょっと話を聞いてみないか。",
+  "pad_top": 0.14
+}

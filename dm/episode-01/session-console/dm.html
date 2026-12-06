@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ルオスエン第一話 DM コックピット v2.2</title>
+<link rel="stylesheet" href="/assets/console.css">
+</head>
+<body>
+<div class="cockpit-shell" id="cockpitShell" data-mode="sequence">
+  <!-- ROW 1: SLIM TOP COCKPIT BAR (6 ESSENTIAL ELEMENTS + SETUP POPOVER) -->
+  <header class="top-bar">
+    <div class="top-left">
+      <strong class="brand-title">ルオスエン第一話</strong>
+      <span class="pill pill-accent" id="consoleVerBadge">v2.2</span>
+      <span class="pill pill-mode" id="modeBadge">🎬 演出・転換</span>
+      <div class="setup-anchor">
+        <button class="btn-setup" id="btnSetup" type="button" title="プロジェクター接続・音声解禁・音量設定">
+          ⚙ 設営 <span class="conn-dot" id="connDot"></span>
+        </button>
+        <div class="setup-popover" id="setupPopover" hidden>
+          <div class="pop-row">
+            <span class="pop-label">プロジェクター（観賞専用）</span>
+            <span class="pill pill-muted" id="projConnBadge">未接続</span>
+          </div>
+          <button class="btn-proj" id="btnOpenProjector" type="button" style="width:100%;">プロジェクターを開く</button>
+          <div class="pop-row" style="margin-top:6px;">
+            <span class="pop-label">ブラウザ音声解禁</span>
+            <button class="btn-ready" id="btnReady" type="button">🔊 音声OKにする</button>
+          </div>
+          <div class="pop-row" style="margin-top:6px;">
+            <span class="pop-label">BGM 音量</span>
+            <input type="range" id="bgmVolume" min="0" max="1" step="0.05" value="0.65" aria-label="BGM音量" style="width:130px;accent-color:var(--info);">
+          </div>
+          <div class="pop-row" style="margin-top:6px;">
+            <span class="pop-label">セッション経過タイマー</span>
+            <button id="btnResetClock" type="button" style="padding:3px 9px;font-size:11.5px;">00:00 に戻す</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn-party" id="btnParty" type="button" title="PC4人の受動知覚・暗視・光源早見">👥 PC早見</button>
+    </div>
+
+    <div class="top-right">
+      <span class="clock-chip" id="clockChip">--:-- ｜ 00:00</span>
+      <div class="bgm-strip" id="bgmStrip">
+        <select id="bgmSelect" class="bgm-select" aria-label="BGM手動切替" title="クリックで任意のBGMへ切替">
+          <option value="silent">BGM: 無音</option>
+        </select>
+        <span class="pill pill-muted" id="bgmStatusBadge">待機</span>
+        <button id="btnDuck" type="button" title="読み上げ中に音量を滑らかに下げる [D]">小声 [D]</button>
+        <button id="btnMute" type="button" title="ミュート [M]">消音 [M]</button>
+      </div>
+      <button class="btn-blackout-top" id="btnBlackout" type="button" title="黒画面＋BGMフェードアウト [B]">黒画面 [B]</button>
+      <button class="btn-help" id="btnHelp" type="button" title="ショートカット早見表 [?]">?</button>
+    </div>
+  </header>
+
+  <!-- ROW 2: MACRO HORIZON CHAPTER DIRECT JUMP + INDEPENDENT OVERVIEW & PENDING BUTTONS -->
+  <nav class="macro-bar" aria-label="物語全体の章直接ジャンプ">
+    <div class="chapter-track" id="chapterTrack"></div>
+    <div class="macro-actions">
+      <button class="btn-pending" id="btnPending" type="button" title="未作成アセット・準備残タスクを確認">📋 未作成・準備</button>
+      <button class="btn-overview" id="btnOverview" type="button" title="全シーン一覧を開いて確認・ワープ [Tab]">🗺 全体マップ [Tab]</button>
+    </div>
+  </nav>
+
+  <!-- ROW 3: ADAPTIVE MODE WORKSPACE (sequence / roleplay / combat) -->
+  <main class="workspace" id="workspace"></main>
+
+  <!-- ROW 4: MICRO HORIZON FOOTER DOCK -->
+  <footer class="micro-dock" id="microDock">
+    <button class="dock-prev" id="btnPrev" type="button" title="1つ前へ静かに戻る（SEなし）[←]">
+      <span class="dock-kicker">◀ 戻る（SEなし・静かに復帰）</span>
+      <span class="dock-sublabel" id="prevBtnLabel">—</span>
+    </button>
+    <button class="dock-next" id="btnNext" type="button" title="次のシーンへ進む [Space / →]">
+      <div class="dock-next-inner">
+        <div class="dock-next-thumb" id="nextBtnThumb" hidden>
+          <img id="nextBtnThumbImg" alt="">
+        </div>
+        <div class="dock-next-text">
+          <div class="dock-next-top">
+            <span class="dock-kicker" id="nextBtnKicker">▶ 次へ進む（SPACE / クリック）</span>
+            <span class="dock-badges" id="nextBtnBadges"></span>
+          </div>
+          <span class="dock-mainlabel" id="nextBtnLabel">▶ 次へ</span>
+        </div>
+      </div>
+    </button>
+  </footer>
+</div>
+
+<!-- FLOATING 1-CLICK BGM PROPOSAL CARD (ZERO LAYOUT SHIFT!) -->
+<div class="bgm-float-card" id="bgmPromptBar" hidden>
+  <div class="bgm-float-head">
+    <span class="pill pill-accent">🎵 BGM変更提案</span>
+    <span class="pill pill-danger" id="bgmPromptMissingBadge" hidden>⚠ 音源未配置</span>
+  </div>
+  <div class="bgm-float-text" id="bgmPromptText">この場面の推奨BGMがあります</div>
+  <div class="bgm-float-actions">
+    <button class="primary" id="btnApplySuggestedBgm" type="button">▶ 曲を切り替える</button>
+    <button id="btnKeepCurrentBgm" type="button">今の曲を継続</button>
+  </div>
+</div>
+
+<!-- OVERLAY: FULL OVERVIEW MAP (Tab) -->
+<div class="modal-backdrop" id="overviewModal" hidden>
+  <div class="modal-panel overview-panel" role="dialog" aria-modal="true" aria-label="全体マップ">
+    <div class="modal-head">
+      <div>
+        <strong>🗺 全体マップ（全23キュー）</strong>
+        <span class="modal-sub">閲覧してもプロジェクターは変わりません。カードをクリックするとそのシーンへワープします。</span>
+      </div>
+      <button class="btn-close-modal" id="btnCloseOverview" type="button">閉じる [Esc]</button>
+    </div>
+    <div class="overview-body" id="overviewBody"></div>
+  </div>
+</div>
+
+<!-- OVERLAY: PARTY QUICK REFERENCE (受動知覚・暗視・光源) -->
+<div class="modal-backdrop" id="partyModal" hidden>
+  <div class="modal-panel party-panel" role="dialog" aria-modal="true" aria-label="PC4人早見カード">
+    <div class="modal-head">
+      <div>
+        <strong>👥 PC 4人 早見カード（受動〈知覚〉・暗視・光源）</strong>
+        <span class="modal-sub">洞窟ルートB（受動知覚12・光の発覚条件）や地底湖（暗視の色制約）で即確認できます。入力内容は自動保存されます。</span>
+      </div>
+      <button class="btn-close-modal" id="btnCloseParty" type="button">閉じる [Esc]</button>
+    </div>
+    <div class="party-body" id="partyBody"></div>
+  </div>
+</div>
+
+<!-- OVERLAY: PENDING / UNCREATED ASSETS CHECKLIST -->
+<div class="modal-backdrop" id="pendingModal" hidden>
+  <div class="modal-panel pending-panel" role="dialog" aria-modal="true" aria-label="未作成・準備状況">
+    <div class="modal-head">
+      <div>
+        <strong>📋 未作成アセット・本番前の準備状況</strong>
+        <span class="modal-sub">第一話の正本とリポジトリ実物から自動判定した残タスク一覧です。</span>
+      </div>
+      <button class="btn-close-modal" id="btnClosePending" type="button">閉じる [Esc]</button>
+    </div>
+    <div class="pending-body" id="pendingBody"></div>
+  </div>
+</div>
+
+<!-- OVERLAY: SHORTCUT HELP (?) -->
+<div class="modal-backdrop" id="helpModal" hidden>
+  <div class="modal-panel help-panel" role="dialog" aria-modal="true" aria-label="ショートカット一覧">
+    <div class="modal-head">
+      <strong>⌨ キーボードショートカット</strong>
+      <button class="btn-close-modal" id="btnCloseHelp" type="button">閉じる [Esc]</button>
+    </div>
+    <div class="help-grid">
+      <div class="help-row"><kbd>Space</kbd> / <kbd>→</kbd><span>次のシーンへ進む（0.35秒 誤連打ガード付）</span></div>
+      <div class="help-row"><kbd>←</kbd><span>1つ前へ静かに戻る（単発SEを鳴らさない）</span></div>
+      <div class="help-row"><kbd>Tab</kbd><span>全体マップ（全シーン一覧）の開閉</span></div>
+      <div class="help-row"><kbd>B</kbd><span>緊急 黒画面 ＆ BGMフェードアウト</span></div>
+      <div class="help-row"><kbd>D</kbd><span>BGM 小声ダッキング（0.4秒で30%へ）</span></div>
+      <div class="help-row"><kbd>M</kbd><span>BGM 消音（ミュート）</span></div>
+      <div class="help-row"><kbd>Esc</kbd><span>検索クリア・入力フォーカス解除・モーダル閉</span></div>
+      <div class="help-row"><kbd>?</kbd><span>この早見表を表示 / 非表示</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="/assets/dm.js"></script>
+</body>
+</html>

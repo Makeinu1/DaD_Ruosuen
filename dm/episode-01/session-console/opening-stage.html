@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自由迷宮都市ルオスエン — オープニングステージ</title>
+<style>
+  :root {
+    --ink: #f8f1e3;
+    --gold: #e6bf73;
+    --gold-bright: #ffe2a8;
+    --amber: #d9822f;
+    --panel: rgba(16, 12, 9, 0.78);
+    --panel-border: rgba(230, 191, 115, 0.44);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #090706; color: var(--ink); overflow: hidden;
+    user-select: none;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+  }
+  /* When embedded in projector iframe, projector is 100% display-only (all controls on DM screen) */
+  body.in-projector { cursor: none; }
+  body.in-projector * { pointer-events: none !important; }
+
+  #viewport {
+    position: fixed; inset: 0; overflow: hidden; background: #090706;
+  }
+  #camera {
+    position: absolute; inset: -3%;
+    width: 106%; height: 106%;
+    transform-origin: 50% 50%;
+    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  #bgCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    display: block;
+  }
+
+  #innAtmosphere {
+    position: absolute; inset: 0; pointer-events: none;
+    opacity: 0; transition: opacity 0.9s ease;
+    background:
+      radial-gradient(circle at 83% 49%, rgba(255, 160, 72, 0.24) 0%, rgba(217, 130, 47, 0.08) 28%, transparent 56%),
+      radial-gradient(circle at 57% 15%, rgba(255, 206, 120, 0.16) 0%, transparent 32%),
+      radial-gradient(ellipse at 50% 55%, transparent 52%, rgba(8, 5, 3, 0.56) 100%);
+    mix-blend-mode: screen;
+  }
+  #innAtmosphere.on { opacity: 1; }
+
+  #charLayer {
+    position: absolute; inset: 0; pointer-events: none;
+    opacity: 0; transition: opacity 0.55s ease;
+  }
+  #charLayer.on { opacity: 1; }
+
+  .actor {
+    position: absolute;
+    bottom: 6%;
+    transform-origin: 50% 100%;
+    transition:
+      left 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+      bottom 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.45s ease,
+      filter 0.45s ease;
+    opacity: 0;
+    will-change: transform, left, opacity;
+  }
+  .actor.visible { opacity: 1; }
+  .actor .shadow {
+    position: absolute; left: 50%; bottom: -1.5%;
+    width: 68%; height: 6.5%;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(12, 7, 4, 0.72) 0%, rgba(12, 7, 4, 0.28) 55%, transparent 78%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .actor .sprite-wrap {
+    position: relative;
+    height: 100%;
+    transform-origin: 50% 100%;
+  }
+  .actor img {
+    display: block; height: 100%; width: auto;
+    filter:
+      sepia(0.16) saturate(0.95) brightness(0.94) contrast(1.03)
+      drop-shadow(4px -2px 6px rgba(242, 168, 86, 0.38))
+      drop-shadow(-6px 10px 14px rgba(14, 9, 6, 0.58));
+    transition: filter 0.35s ease;
+  }
+  .actor.speaking img {
+    filter:
+      sepia(0.10) saturate(1.03) brightness(1.04) contrast(1.04)
+      drop-shadow(5px -2px 9px rgba(255, 196, 118, 0.56))
+      drop-shadow(-6px 10px 16px rgba(14, 9, 6, 0.62));
+  }
+  .actor.dimmed img {
+    filter:
+      sepia(0.24) saturate(0.84) brightness(0.76) contrast(1.0)
+      drop-shadow(2px -1px 4px rgba(217, 130, 47, 0.22))
+      drop-shadow(-4px 8px 12px rgba(10, 6, 4, 0.60));
+  }
+  .actor.facing-left img { transform: scaleX(-1); }
+  .actor .k2d-frame {
+    display: block; height: 100%; aspect-ratio: 3 / 4; border: 0;
+    background: transparent; pointer-events: none;
+    filter:
+      sepia(0.12) saturate(0.96) brightness(0.96) contrast(1.03)
+      drop-shadow(4px -2px 6px rgba(242, 168, 86, 0.36))
+      drop-shadow(-6px 10px 14px rgba(14, 9, 6, 0.56));
+  }
+  .actor.k2d-active img { display: none; }
+
+  @keyframes breath {
+    0%, 100% { transform: scaleY(1) translateY(0); }
+    50% { transform: scaleY(1.012) translateY(-0.25%); }
+  }
+  @keyframes bellBounce {
+    0%   { transform: translateX(18vw) scale(0.92, 1.08) rotate(-4deg); }
+    42%  { transform: translateX(-1.4vw) scale(1.05, 0.94) rotate(2.2deg); }
+    70%  { transform: translateX(0.5vw) scale(0.98, 1.02) rotate(-0.8deg); }
+    100% { transform: translateX(0) scale(1, 1) rotate(0deg); }
+  }
+  @keyframes speakPop {
+    0%   { transform: translateY(0) scale(1); }
+    35%  { transform: translateY(-1.1%) scale(1.018); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  .actor.visible .sprite-wrap { animation: breath 3.8s ease-in-out infinite; }
+  .actor.rush-in .sprite-wrap { animation: bellBounce 0.52s cubic-bezier(0.2, 0.9, 0.25, 1) forwards; }
+  .actor.pop .sprite-wrap { animation: speakPop 0.28s ease-out, breath 3.8s ease-in-out 0.28s infinite; }
+
+  /* Title overlay (Cue 0) */
+  #titleOverlay {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 5.5vh 6vw 7.5vh;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.65s ease;
+    background:
+      linear-gradient(180deg, rgba(12, 16, 24, 0.42) 0%, rgba(12, 16, 24, 0.08) 38%, rgba(10, 8, 6, 0.0) 65%, rgba(10, 8, 6, 0.58) 100%);
+  }
+  #titleOverlay.on { opacity: 1; pointer-events: auto; }
+
+  .title-block {
+    align-self: flex-end;
+    text-align: right;
+    max-width: 64vw;
+    padding-top: 1.5vh;
+  }
+  .title-ep {
+    font-size: clamp(13px, 1.5vw, 20px);
+    letter-spacing: 0.28em;
+    color: var(--gold-bright);
+    text-shadow: 0 2px 10px rgba(8, 10, 16, 0.85);
+    margin-bottom: 0.8vh;
+  }
+  .title-main {
+    margin: 0;
+    font-size: clamp(32px, 4.6vw, 72px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #fffaf0;
+    text-shadow:
+      0 3px 22px rgba(10, 12, 20, 0.85),
+      0 1px 3px rgba(0, 0, 0, 0.95);
+    line-height: 1.2;
+  }
+  .title-sub {
+    margin-top: 1.2vh;
+    font-size: clamp(12px, 1.25vw, 17px);
+    letter-spacing: 0.34em;
+    color: rgba(248, 241, 227, 0.88);
+    text-shadow: 0 2px 10px rgba(8, 10, 16, 0.9);
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  .title-menu {
+    align-self: center;
+    display: flex; flex-direction: column; align-items: center; gap: 1.2vh;
+  }
+  .start-btn {
+    position: relative;
+    background: linear-gradient(180deg, rgba(24, 18, 13, 0.84), rgba(14, 10, 8, 0.92));
+    color: var(--gold-bright);
+    border: 1px solid rgba(230, 191, 115, 0.72);
+    border-radius: 6px;
+    padding: 1.5vh 4.2vw;
+    font-family: inherit;
+    font-size: clamp(18px, 2.1vw, 30px);
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    cursor: pointer;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.62), inset 0 0 18px rgba(230, 191, 115, 0.14);
+    transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .start-btn:hover, .start-btn.pressed {
+    outline: none;
+    transform: scale(1.06);
+    background: linear-gradient(180deg, rgba(72, 50, 24, 0.96), rgba(34, 22, 12, 0.98));
+    border-color: #fff3d1;
+    box-shadow: 0 0 38px rgba(255, 226, 168, 0.72), inset 0 0 28px rgba(255, 240, 200, 0.42);
+  }
+  .start-cursor {
+    display: inline-block;
+    margin-right: 0.45em;
+    animation: cursorPulse 1.3s ease-in-out infinite;
+  }
+  @keyframes cursorPulse {
+    0%, 100% { opacity: 1; transform: translateX(0); }
+    50% { opacity: 0.45; transform: translateX(4px); }
+  }
+  .title-credit {
+    font-size: clamp(11px, 1.05vw, 14px);
+    letter-spacing: 0.22em;
+    color: rgba(248, 241, 227, 0.74);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+  }
+
+  /* Blackout Monologue Overlay (Cue 1) */
+  #monologueOverlay {
+    position: fixed; inset: 0; z-index: 30;
+    background: #060505;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8vh 10vw;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  #monologueOverlay.on { opacity: 1; pointer-events: auto; }
+  .mono-lines {
+    max-width: 780px; width: 100%;
+    display: flex; flex-direction: column; gap: 2.6vh;
+    text-align: center;
+  }
+  .mono-line {
+    font-size: clamp(20px, 2.35vw, 34px);
+    line-height: 1.75;
+    letter-spacing: 0.12em;
+    color: #f4ebd9;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.85s ease, transform 0.85s ease;
+  }
+  .mono-line.show { opacity: 1; transform: translateY(0); }
+
+  /* Party Intro Overlay (Cues 2-5) */
+  #partyOverlay {
+    position: fixed; inset: 0; z-index: 22;
+    pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 4vh 4.5vw 4.2vh;
+    opacity: 0; transition: opacity 0.55s ease;
+  }
+  #partyOverlay.on { opacity: 1; }
+
+  .scene-banner {
+    align-self: flex-start;
+    background: var(--panel);
+    border-left: 3px solid var(--gold);
+    padding: 1.1vh 1.8vw;
+    border-radius: 0 6px 6px 0;
+    backdrop-filter: blur(4px);
+  }
+  .scene-banner .sb-kicker {
+    font-size: clamp(10px, 0.95vw, 13px);
+    letter-spacing: 0.24em;
+    color: var(--gold);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+  }
+  .scene-banner .sb-title {
+    font-size: clamp(18px, 1.9vw, 28px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    margin-top: 2px;
+  }
+
+  .pc-spotlight {
+    align-self: flex-end;
+    margin-right: 1vw;
+    width: min(36vw, 460px);
+    background: rgba(15, 11, 8, 0.82);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 2vh 2vw;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .pc-spotlight.show { opacity: 1; transform: translateY(0); }
+  .pc-spot-role {
+    font-size: clamp(11px, 1vw, 14px);
+    letter-spacing: 0.16em;
+    color: var(--gold);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+  }
+  .pc-spot-name {
+    font-size: clamp(22px, 2.2vw, 32px);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin: 0.6vh 0 1vh;
+    color: #fff9ee;
+  }
+  .pc-spot-desc {
+    font-size: clamp(13px, 1.2vw, 17px);
+    line-height: 1.65;
+    color: rgba(248, 241, 227, 0.9);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+  }
+
+  .party-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2vw;
+    width: 100%;
+  }
+  .pc-card {
+    background: rgba(16, 12, 9, 0.74);
+    border: 1px solid rgba(230, 191, 115, 0.28);
+    border-radius: 8px;
+    padding: 1.3vh 1.3vw;
+    transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    backdrop-filter: blur(4px);
+  }
+  .pc-card.active {
+    background: rgba(38, 26, 16, 0.88);
+    border-color: var(--gold-bright);
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(230, 191, 115, 0.26);
+  }
+  .pc-card-num {
+    font-size: clamp(10px, 0.9vw, 12px);
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+  }
+  .pc-card-name {
+    font-size: clamp(14px, 1.35vw, 20px);
+    font-weight: 700;
+    margin-top: 0.3vh;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pc-card-sub {
+    font-size: clamp(11px, 0.95vw, 13px);
+    color: rgba(248, 241, 227, 0.76);
+    margin-top: 0.3vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+  }
+
+  /* Prologue Dialogue Caption (Cues 6-10) */
+  #prologueCaption {
+    position: fixed; left: 50%; bottom: 4.5vh; z-index: 25;
+    transform: translateX(-50%) translateY(12px);
+    width: min(76vw, 980px);
+    background: rgba(14, 10, 8, 0.82);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 1.8vh 2.4vw;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(5px);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.32s ease, transform 0.32s ease;
+  }
+  #prologueCaption.on {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .cap-speaker {
+    display: inline-block;
+    font-size: clamp(12px, 1.1vw, 16px);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--gold-bright);
+    margin-bottom: 0.5vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+  }
+  .cap-line {
+    font-size: clamp(17px, 1.8vw, 27px);
+    line-height: 1.55;
+    letter-spacing: 0.06em;
+    color: #fff8eb;
+  }
+
+  #flashLayer {
+    position: fixed; inset: 0; z-index: 40;
+    pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 244, 214, 0.92), rgba(242, 196, 118, 0.45));
+  }
+  @keyframes flashBurst {
+    0% { opacity: 0.78; }
+    100% { opacity: 0; }
+  }
+  #flashLayer.burst { animation: flashBurst 0.34s ease-out forwards; }
+
+  /* Standalone preview HUD (only visible when opened directly outside projector iframe) */
+  #standaloneHud {
+    position: fixed; left: 16px; right: 16px; top: 14px; z-index: 60;
+    display: none; justify-content: space-between; align-items: center; gap: 10px;
+    background: rgba(12, 16, 24, 0.84);
+    border: 1px solid rgba(230, 191, 115, 0.42);
+    border-radius: 8px; padding: 8px 12px;
+    font-size: 12px; color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+  }
+  #standaloneHud.show { display: flex; }
+  #standaloneHud button {
+    background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+    border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  #standaloneHud button.primary {
+    background: #f0b44c; color: #111; border-color: #f0b44c;
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="camera">
+    <canvas id="bgCanvas"></canvas>
+    <div id="innAtmosphere"></div>
+    <div id="charLayer">
+      <div class="actor" id="actorTuckerBack" style="height:36%; left:18%; bottom:24%;">
+        <div class="shadow"></div>
+        <div class="sprite-wrap"><img id="imgTuckerBack" alt="タッカー（作業中）"></div>
+      </div>
+      <div class="actor" id="actorTucker" style="height:68%; left:22%; bottom:6%;">
+        <div class="shadow"></div>
+        <div class="sprite-wrap"><img id="imgTucker" alt="タッカー"></div>
+      </div>
+      <div class="actor facing-left" id="actorBell" style="height:48%; left:62%; bottom:6%;">
+        <div class="shadow"></div>
+        <div class="sprite-wrap"><img id="imgBell" alt="ベル"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CUE 0: TITLE SCREEN -->
+<section id="titleOverlay" class="on">
+  <div class="title-block">
+    <div class="title-ep">EPISODE 01 — ある年の瀬、ルオスエンにて</div>
+    <h1 class="title-main">自由迷宮都市ルオスエン</h1>
+    <div class="title-sub">FREE LABYRINTH CITY RUOSUEN</div>
+  </div>
+  <div class="title-menu">
+    <button class="start-btn" id="btnStartGame" type="button">
+      <span class="start-cursor">▶</span>はじめから
+    </button>
+    <div class="title-credit">D&amp;D 2024 OFFLINE CAMPAIGN</div>
+  </div>
+</section>
+
+<!-- CUE 1: BLACKOUT MONOLOGUE -->
+<section id="monologueOverlay">
+  <div class="mono-lines" id="monoLines">
+    <div class="mono-line">年の瀬、自由迷宮都市ルオスエン。</div>
+    <div class="mono-line">凍てつく冬の空気から逃れるように、人々が集う温かい場所がある。</div>
+    <div class="mono-line">宿屋兼酒場『モグラの寝床』。</div>
+    <div class="mono-line">迷宮へ向かう者も、この街に根を下ろす者も、今宵ここで相席となる——。</div>
+  </div>
+</section>
+
+<!-- CUES 2-5: MOLE INN + 4 PCs -->
+<section id="partyOverlay">
+  <div class="scene-banner">
+    <div class="sb-kicker">SCENE 01 — THE MOLE'S BED</div>
+    <div class="sb-title">宿屋兼酒場『モグラの寝床』</div>
+  </div>
+  <div class="pc-spotlight" id="pcSpotlight">
+    <div class="pc-spot-role" id="pcSpotRole"></div>
+    <div class="pc-spot-name" id="pcSpotName"></div>
+    <div class="pc-spot-desc" id="pcSpotDesc"></div>
+  </div>
+  <div class="party-bar" id="partyBar"></div>
+</section>
+
+<!-- CUES 6-10: PROLOGUE CAPTION -->
+<div id="prologueCaption">
+  <div class="cap-speaker" id="capSpeaker"></div>
+  <div class="cap-line" id="capLine"></div>
+</div>
+
+<div id="flashLayer"></div>
+
+<!-- Standalone preview bar (never shown on projector iframe) -->
+<div id="standaloneHud">
+  <span id="hudStatus">単体プレビュー</span>
+  <div style="display:flex;gap:6px;">
+    <button id="hudPrev" type="button">◀ 戻る</button>
+    <button id="hudNext" class="primary" type="button">▶ 次へ [Space]</button>
+    <button id="hudReset" type="button">最初へ</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const IN_PROJECTOR = window.self !== window.top;
+  if (IN_PROJECTOR) document.body.classList.add("in-projector");
+
+  const PARAMS = {
+    titleWindAmp: 0.0024,
+    innHearthFlicker: 0.14,
+    shakeDurationMs: 420,
+    shakeAmpPx: 14,
+    monologueLineDelayMs: 1850
+  };
+
+  const PARTY = [
+    {
+      slot: "PC 1 / 地元店主",
+      name: "オリバ・グレイロック",
+      sub: "ロックノーム・個人店の魔石鑑定士",
+      desc: "四つ目の拡大鏡を掛け、暖炉の灯りに小さな魔石を透かしながら年末の一息をついている。"
+    },
+    {
+      slot: "PC 2 / 地元店主",
+      name: "プラズモイドの地図屋",
+      sub: "アーティフィサー・個人地図屋",
+      desc: "青いスライム状の体に大きな黄色の単眼。背中の筒から地図と測量具を広げ、店の整理をしている。"
+    },
+    {
+      slot: "PC 3 / 旅人",
+      name: "旅人 PC 1",
+      sub: "ルオスエンへ来たばかりの冒険者",
+      desc: "凍てつく外の空気から逃れて宿へ入り、温かい煮込みと街の噂を求めて同じテーブルに着いた。"
+    },
+    {
+      slot: "PC 4 / 旅人",
+      name: "旅人 PC 2",
+      sub: "ルオスエンへ来たばかりの冒険者",
+      desc: "温かい飲み物を手に、店内や左壁のチクタク掲示板へ目を向けている。"
+    }
+  ];
+
+  const CUE_NAMES = [
+    "1/11 タイトル画面",
+    "2/11 暗転モノローグ",
+    "3/11 相席4人：オリバ",
+    "4/11 相席4人：地図屋",
+    "5/11 相席4人：旅人1",
+    "6/11 相席4人：旅人2",
+    "7/11 掲示板を締めるタッカー",
+    "8/11 ベル乱入！",
+    "9/11 掛け合い：タッカー",
+    "10/11 掛け合い：ベル",
+    "11/11 2人が接近・依頼"
+  ];
+
+  let currentCue = 0;
+  let monoTimers = [];
+  let startAnimTimer = null;
+  let bgMode = "title";
+
+  let audioCtx = null;
+  function getAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playStartSE() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [523.25, 783.99, 1046.5].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = i === 2 ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(f, now + i * 0.045);
+      gain.gain.setValueAtTime(0.0001, now + i * 0.045);
+      gain.gain.linearRampToValueAtTime(0.18 / (i + 1), now + i * 0.045 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.72);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now + i * 0.045);
+      osc.stop(now + i * 0.045 + 0.75);
+    });
+  }
+
+  function playDoorBurstSE() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gOsc = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(145, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+    gOsc.gain.setValueAtTime(0.45, now);
+    gOsc.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+    osc.connect(gOsc).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.28);
+
+    const bufSize = Math.floor(ctx.sampleRate * 0.18);
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.22));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const filt = ctx.createBiquadFilter();
+    filt.type = "bandpass";
+    filt.frequency.setValueAtTime(620, now);
+    filt.Q.setValueAtTime(0.9, now);
+    const gNoise = ctx.createGain();
+    gNoise.gain.setValueAtTime(0.32, now);
+    gNoise.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    noise.connect(filt).connect(gNoise).connect(ctx.destination);
+    noise.start(now);
+  }
+
+  function playStepTickSE() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(660, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.055);
+    g.gain.setValueAtTime(0.06, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  }
+
+  const flashLayer = document.getElementById("flashLayer");
+  const viewportEl = document.getElementById("viewport");
+  function triggerFlash() {
+    flashLayer.classList.remove("burst");
+    void flashLayer.offsetWidth;
+    flashLayer.classList.add("burst");
+  }
+
+  let shakeStart = -1;
+  function triggerShake(amp = PARAMS.shakeAmpPx, dur = PARAMS.shakeDurationMs) {
+    shakeStart = performance.now();
+    const step = (now) => {
+      const elapsed = now - shakeStart;
+      if (elapsed >= dur) {
+        viewportEl.style.transform = "";
+        return;
+      }
+      const decay = 1 - elapsed / dur;
+      const power = decay * decay * amp;
+      const sx = (Math.random() * 2 - 1) * power;
+      const sy = (Math.random() * 2 - 1) * power * 0.72;
+      viewportEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  const canvas = document.getElementById("bgCanvas");
+  const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
+  const textures = { title: null, inn: null };
+  let glProg = null;
+  let glLocs = {};
+  let fallbackCtx = null;
+  const fallbackImgs = { title: null, inn: null };
+
+  const VERT_SRC = `#version 300 es
+  in vec2 aPos;
+  out vec2 vUv;
+  void main() {
+    vUv = aPos * 0.5 + 0.5;
+    vUv.y = 1.0 - vUv.y;
+    gl_Position = vec4(aPos, 0.0, 1.0);
+  }`;
+
+  const FRAG_SRC = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uTex;
+  uniform float uTime;
+  uniform int uMode;
+  uniform float uWindAmp;
+  uniform float uFlicker;
+
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
+  }
+
+  void main() {
+    vec2 uv = vUv;
+    if (uMode == 0) {
+      vec2 center = uv - 0.5;
+      float zoom = 1.0 - 0.012 * (0.5 + 0.5 * sin(uTime * 0.22));
+      uv = center * zoom + 0.5 + vec2(sin(uTime * 0.16) * 0.004, cos(uTime * 0.13) * 0.002);
+      float windMask = smoothstep(0.42, 0.10, uv.x) * smoothstep(0.60, 0.14, uv.y);
+      float wave = sin(uTime * 2.1 + uv.y * 18.0 + uv.x * 8.0) * 0.65
+                 + sin(uTime * 3.7 + uv.y * 31.0) * 0.35;
+      uv.x += wave * uWindAmp * windMask;
+      uv.y += wave * (uWindAmp * 0.45) * windMask;
+      vec3 col = texture(uTex, clamp(uv, 0.001, 0.999)).rgb;
+      float skyMask = smoothstep(0.48, 0.08, vUv.y) * smoothstep(0.28, 0.72, vUv.x);
+      float cloud = noise(vec2(vUv.x * 4.5 - uTime * 0.035, vUv.y * 3.2 + 1.4));
+      col += vec3(0.06, 0.07, 0.08) * smoothstep(0.48, 0.85, cloud) * skyMask;
+      vec2 moteUv = vUv * vec2(14.0, 8.0) + vec2(-uTime * 0.18, uTime * 0.06);
+      float m = smoothstep(0.955, 0.995, noise(moteUv));
+      col += vec3(0.98, 0.94, 0.84) * m * 0.22;
+      fragColor = vec4(col, 1.0);
+    } else {
+      vec2 center = uv - 0.5;
+      uv = center * 0.992 + 0.5 + vec2(sin(uTime * 0.14) * 0.0018, 0.0);
+      vec3 col = texture(uTex, clamp(uv, 0.001, 0.999)).rgb;
+      float flick = 0.5 + 0.32 * sin(uTime * 5.2) + 0.18 * sin(uTime * 11.7 + 1.3);
+      float dHearth = distance(vUv, vec2(0.83, 0.49));
+      col += vec3(1.0, 0.56, 0.18) * exp(-dHearth * 4.6) * (0.06 + uFlicker * flick);
+      float dLamp = distance(vUv, vec2(0.57, 0.14));
+      col += vec3(1.0, 0.76, 0.36) * exp(-dLamp * 7.5) * (0.05 + 0.05 * sin(uTime * 3.1));
+      vec2 dustUv = vUv * vec2(16.0, 9.0) + vec2(sin(uTime * 0.3) * 0.2, uTime * 0.12);
+      float dust = smoothstep(0.96, 0.996, noise(dustUv));
+      col += vec3(1.0, 0.80, 0.48) * dust * 0.26;
+      fragColor = vec4(col, 1.0);
+    }
+  }`;
+
+  function initWebGL() {
+    if (!gl) { fallbackCtx = canvas.getContext("2d"); return; }
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    };
+    glProg = gl.createProgram();
+    gl.attachShader(glProg, compile(gl.VERTEX_SHADER, VERT_SRC));
+    gl.attachShader(glProg, compile(gl.FRAGMENT_SHADER, FRAG_SRC));
+    gl.linkProgram(glProg);
+    gl.useProgram(glProg);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(glProg, "aPos");
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+    glLocs = {
+      uTex: gl.getUniformLocation(glProg, "uTex"),
+      uTime: gl.getUniformLocation(glProg, "uTime"),
+      uMode: gl.getUniformLocation(glProg, "uMode"),
+      uWindAmp: gl.getUniformLocation(glProg, "uWindAmp"),
+      uFlicker: gl.getUniformLocation(glProg, "uFlicker")
+    };
+  }
+
+  function loadBgImage(key, url) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      fallbackImgs[key] = img;
+      if (!gl) return;
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      textures[key] = tex;
+    };
+    img.src = url;
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(2, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(2, Math.floor(rect.height * dpr));
+    if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  window.addEventListener("resize", resizeCanvas);
+
+  let t0 = performance.now();
+  function renderLoop(now) {
+    const sec = (now - t0) * 0.001;
+    const key = bgMode === "title" ? "title" : "inn";
+    if (gl && glProg && textures[key]) {
+      gl.useProgram(glProg);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, textures[key]);
+      gl.uniform1i(glLocs.uTex, 0);
+      gl.uniform1f(glLocs.uTime, sec);
+      gl.uniform1i(glLocs.uMode, bgMode === "title" ? 0 : 1);
+      gl.uniform1f(glLocs.uWindAmp, PARAMS.titleWindAmp);
+      gl.uniform1f(glLocs.uFlicker, PARAMS.innHearthFlicker);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    } else if (fallbackCtx && fallbackImgs[key]) {
+      fallbackCtx.drawImage(fallbackImgs[key], 0, 0, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(renderLoop);
+  }
+
+  const cameraEl = document.getElementById("camera");
+  const innAtmo = document.getElementById("innAtmosphere");
+  const charLayer = document.getElementById("charLayer");
+  const actorTuckerBack = document.getElementById("actorTuckerBack");
+  const actorTucker = document.getElementById("actorTucker");
+  const actorBell = document.getElementById("actorBell");
+  const titleOverlay = document.getElementById("titleOverlay");
+  const startBtn = document.getElementById("btnStartGame");
+  const monoOverlay = document.getElementById("monologueOverlay");
+  const monoLineEls = Array.from(document.querySelectorAll(".mono-line"));
+  const partyOverlay = document.getElementById("partyOverlay");
+  const partyBar = document.getElementById("partyBar");
+  const pcSpotlight = document.getElementById("pcSpotlight");
+  const capBox = document.getElementById("prologueCaption");
+  const capSpeaker = document.getElementById("capSpeaker");
+  const capLine = document.getElementById("capLine");
+  const standaloneHud = document.getElementById("standaloneHud");
+  const hudStatus = document.getElementById("hudStatus");
+
+  PARTY.forEach((pc, idx) => {
+    const card = document.createElement("div");
+    card.className = "pc-card";
+    card.dataset.pcIndex = String(idx);
+    card.innerHTML = `
+      <div class="pc-card-num">${pc.slot}</div>
+      <div class="pc-card-name">${pc.name}</div>
+      <div class="pc-card-sub">${pc.sub}</div>
+    `;
+    partyBar.appendChild(card);
+  });
+
+  function setPartyFocus(pcIdx) {
+    partyBar.querySelectorAll(".pc-card").forEach((el, idx) => {
+      el.classList.toggle("active", idx === pcIdx);
+    });
+    if (pcIdx >= 0 && PARTY[pcIdx]) {
+      const pc = PARTY[pcIdx];
+      document.getElementById("pcSpotRole").textContent = pc.slot;
+      document.getElementById("pcSpotName").textContent = pc.name;
+      document.getElementById("pcSpotDesc").textContent = pc.desc;
+      pcSpotlight.classList.add("show");
+    } else {
+      pcSpotlight.classList.remove("show");
+    }
+  }
+
+  function clearMonoTimers() {
+    monoTimers.forEach(clearTimeout);
+    monoTimers = [];
+  }
+
+  function setCaption(speaker, line) {
+    if (!line) { capBox.classList.remove("on"); return; }
+    capSpeaker.textContent = speaker || "";
+    capLine.textContent = line;
+    capBox.classList.add("on");
+  }
+
+  function notifyParent(event, extra = {}) {
+    try {
+      window.parent?.postMessage({ type: "ruosuen:op-event", event, cue: currentCue, ...extra }, "*");
+    } catch (_) {}
+  }
+
+  function updateStandaloneHud() {
+    if (IN_PROJECTOR) return;
+    hudStatus.textContent = `単体プレビュー：${CUE_NAMES[currentCue] || currentCue}`;
+  }
+
+  function triggerStartWithPressFeedback() {
+    clearTimeout(startAnimTimer);
+    startBtn.classList.add("pressed");
+    playStartSE();
+    triggerFlash();
+    startAnimTimer = setTimeout(() => {
+      startBtn.classList.remove("pressed");
+      goToCue(1, { alreadyPlayedStart: true });
+    }, 220);
+  }
+
+  function goToCue(cue, opts = {}) {
+    const prevCue = currentCue;
+    currentCue = Math.max(0, Math.min(10, cue));
+    clearMonoTimers();
+    clearTimeout(startAnimTimer);
+    startBtn.classList.remove("pressed");
+
+    titleOverlay.classList.toggle("on", currentCue === 0);
+    monoOverlay.classList.toggle("on", currentCue === 1);
+    partyOverlay.classList.toggle("on", currentCue >= 2 && currentCue <= 5);
+
+    bgMode = currentCue === 0 ? "title" : "inn";
+    innAtmo.classList.toggle("on", currentCue >= 2);
+    charLayer.classList.toggle("on", currentCue >= 2);
+
+    actorBell.classList.remove("rush-in", "speaking", "dimmed", "pop");
+    actorTucker.classList.remove("speaking", "dimmed", "pop");
+
+    if (currentCue === 0) {
+      cameraEl.style.transform = "scale(1.0) translate(0%, 0%)";
+      actorTuckerBack.classList.remove("visible");
+      actorTucker.classList.remove("visible");
+      actorBell.classList.remove("visible");
+      setCaption("", "");
+      setPartyFocus(-1);
+    } else if (currentCue === 1) {
+      cameraEl.style.transform = "scale(1.0) translate(0%, 0%)";
+      actorTuckerBack.classList.remove("visible");
+      actorTucker.classList.remove("visible");
+      actorBell.classList.remove("visible");
+      setCaption("", "");
+      if (!opts.silent && !opts.alreadyPlayedStart && prevCue === 0) {
+        playStartSE();
+        triggerFlash();
+      }
+      notifyParent("opening-started");
+      monoLineEls.forEach(el => el.classList.remove("show"));
+      monoLineEls.forEach((el, idx) => {
+        monoTimers.push(setTimeout(() => el.classList.add("show"), 260 + idx * PARAMS.monologueLineDelayMs));
+      });
+    } else if (currentCue >= 2 && currentCue <= 5) {
+      cameraEl.style.transform = "scale(1.0) translate(0%, 0%)";
+      actorTuckerBack.style.left = "17%";
+      actorTuckerBack.style.bottom = "24%";
+      actorTuckerBack.style.height = "36%";
+      actorTuckerBack.classList.add("visible");
+      actorTucker.classList.remove("visible");
+      actorBell.classList.remove("visible");
+      setCaption("", "");
+      setPartyFocus(currentCue - 2);
+      if (!opts.silent && prevCue >= 2 && prevCue <= 5) playStepTickSE();
+    } else if (currentCue === 6) {
+      cameraEl.style.transform = "scale(1.05) translate(2.2%, -0.8%)";
+      actorTuckerBack.classList.remove("visible");
+      actorTucker.style.left = "20%";
+      actorTucker.style.bottom = "7%";
+      actorTucker.style.height = "66%";
+      actorTucker.classList.add("visible", "speaking");
+      actorBell.classList.remove("visible");
+      setCaption("タッカー", "「さて。今年の仕事も、これでおしまいかな」");
+      if (!opts.silent) playStepTickSE();
+    } else if (currentCue === 7) {
+      cameraEl.style.transform = "scale(1.03) translate(0%, 0%)";
+      actorTuckerBack.classList.remove("visible");
+      actorTucker.style.left = "20%";
+      actorTucker.style.bottom = "7%";
+      actorTucker.style.height = "66%";
+      actorTucker.classList.add("visible", "dimmed");
+      actorBell.style.left = "58%";
+      actorBell.style.bottom = "7%";
+      actorBell.style.height = "48%";
+      actorBell.classList.add("visible", "speaking", "rush-in");
+      if (!opts.silent) {
+        playDoorBurstSE();
+        triggerShake(PARAMS.shakeAmpPx, PARAMS.shakeDurationMs);
+        triggerFlash();
+      }
+      setCaption("ベル", "「待って、待ってください！ まだ一件あるんです！」");
+    } else if (currentCue === 8) {
+      cameraEl.style.transform = "scale(1.04) translate(0.6%, -0.5%)";
+      actorTuckerBack.classList.remove("visible");
+      actorTucker.style.left = "23%";
+      actorTucker.style.bottom = "6%";
+      actorTucker.style.height = "68%";
+      actorTucker.classList.add("visible", "speaking", "pop");
+      actorBell.style.left = "55%";
+      actorBell.style.bottom = "6%";
+      actorBell.style.height = "50%";
+      actorBell.classList.add("visible", "dimmed");
+      setCaption("タッカー", "「おや、ベル。残念だが、今年の掲示板はもうおしまいだよ」");
+    } else if (currentCue === 9) {
+      cameraEl.style.transform = "scale(1.04) translate(0.6%, -0.5%)";
+      actorTuckerBack.classList.remove("visible");
+      actorTucker.style.left = "23%";
+      actorTucker.style.bottom = "6%";
+      actorTucker.style.height = "68%";
+      actorTucker.classList.add("visible", "dimmed");
+      actorBell.style.left = "55%";
+      actorBell.style.bottom = "6%";
+      actorBell.style.height = "50%";
+      actorBell.classList.add("visible", "speaking", "pop");
+      setCaption("ベル", "「えっ！？ ……どうしましょう。今からじゃ、誰にお願いすれば……」");
+    } else if (currentCue === 10) {
+      cameraEl.style.transform = "scale(1.09) translate(-1.0%, -1.4%)";
+      actorTuckerBack.classList.remove("visible");
+      actorTucker.style.left = "26%";
+      actorTucker.style.bottom = "3%";
+      actorTucker.style.height = "75%";
+      actorTucker.classList.add("visible", "speaking");
+      actorBell.style.left = "53%";
+      actorBell.style.bottom = "3%";
+      actorBell.style.height = "56%";
+      actorBell.classList.add("visible", "speaking");
+      if (!opts.silent) playStepTickSE();
+      setCaption("タッカー ＆ ベル", "「おや、あんたら。仕事を探しているのかい？ ちょっと話を聞いてみないか」");
+    }
+
+    syncKeshin2DCue(currentCue);
+    updateStandaloneHud();
+    notifyParent("cue-changed", { cue: currentCue });
+  }
+
+  function advanceCue() {
+    if (currentCue === 0) triggerStartWithPressFeedback();
+    else if (currentCue < 10) goToCue(currentCue + 1);
+    else notifyParent("opening-finished");
+  }
+
+  window.addEventListener("message", (ev) => {
+    const d = ev.data;
+    if (!d || d.type !== "ruosuen:op-command") return;
+    if (d.command === "cue" && typeof d.cue === "number") {
+      if (!d.silent && d.cue === 1 && currentCue === 0) triggerStartWithPressFeedback();
+      else goToCue(d.cue, { silent: !!d.silent });
+    } else if (d.command === "start") {
+      triggerStartWithPressFeedback();
+    } else if (d.command === "next") {
+      advanceCue();
+    } else if (d.command === "prev") {
+      if (currentCue > 0) goToCue(currentCue - 1);
+    } else if (d.command === "reset") {
+      goToCue(0);
+    }
+  });
+
+  if (!IN_PROJECTOR) {
+    startBtn.addEventListener("click", triggerStartWithPressFeedback);
+    document.getElementById("hudNext").addEventListener("click", advanceCue);
+    document.getElementById("hudPrev").addEventListener("click", () => { if (currentCue > 0) goToCue(currentCue - 1); });
+    document.getElementById("hudReset").addEventListener("click", () => goToCue(0));
+    window.addEventListener("keydown", (e) => {
+      if (e.key === " " || e.key === "ArrowRight" || e.key === "Enter") {
+        e.preventDefault();
+        advanceCue();
+      } else if (e.key === "ArrowLeft") {
+        if (currentCue > 0) goToCue(currentCue - 1);
+      } else if (e.key === "r" || e.key === "R") {
+        goToCue(0);
+      }
+    });
+  }
+
+  const k2dState = { tuckerUrl: "", bellUrl: "" };
+
+  function mountKeshinFrame(actorEl, baseUrl, modelName) {
+    if (!actorEl || !baseUrl || !modelName) return;
+    const wrap = actorEl.querySelector(".sprite-wrap");
+    if (!wrap) return;
+    const iframe = document.createElement("iframe");
+    iframe.className = "k2d-frame";
+    iframe.setAttribute("allowtransparency", "true");
+    iframe.setAttribute("title", modelName);
+    iframe.src = `${baseUrl}/index.html?model=${encodeURIComponent(modelName)}&ui=0&bg=transparent&cue=1`;
+    iframe.addEventListener("load", () => actorEl.classList.add("k2d-active"));
+    wrap.appendChild(iframe);
+  }
+
+  function initKeshin2D(cfg) {
+    if (!cfg || !cfg.available) return;
+    if (cfg.tuckerModel && cfg.baseUrl) {
+      mountKeshinFrame(actorTucker, cfg.baseUrl, cfg.tuckerModel);
+      if (/^https?:\/\//.test(cfg.baseUrl)) k2dState.tuckerUrl = cfg.baseUrl;
+    }
+    if (cfg.bellModel && cfg.bellBaseUrl) {
+      mountKeshinFrame(actorBell, cfg.bellBaseUrl, cfg.bellModel);
+      if (/^https?:\/\//.test(cfg.bellBaseUrl)) k2dState.bellUrl = cfg.bellBaseUrl;
+    }
+  }
+
+  function sendK2DCue(baseUrl, cueStr) {
+    if (!baseUrl || !cueStr) return;
+    fetch(`${baseUrl}/cue?c=${encodeURIComponent(cueStr)}`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
+  }
+
+  function syncKeshin2DCue(cue) {
+    if (!k2dState.tuckerUrl && !k2dState.bellUrl) return;
+    const map = {
+      6:  { tucker: "expr:笑顔" },
+      7:  { tucker: "expr:びっくり", bell: "expr:びっくり" },
+      8:  { tucker: "expr:ドヤ", bell: "expr:困り" },
+      9:  { tucker: "expr:笑顔", bell: "expr:困り" },
+      10: { tucker: "expr:笑顔", bell: "expr:笑顔" }
+    };
+    const m = map[cue];
+    if (!m) return;
+    if (m.tucker && k2dState.tuckerUrl) sendK2DCue(k2dState.tuckerUrl, m.tucker);
+    if (m.bell && k2dState.bellUrl) sendK2DCue(k2dState.bellUrl, m.bell);
+  }
+
+  async function boot() {
+    initWebGL();
+    resizeCanvas();
+
+    const qp = new URLSearchParams(window.location.search);
+    let opening = {
+      titleBg: "/media/stills/E01-ST-001-r01.webp",
+      innBg: "/media/stills/E01-ST-002-r01.webp",
+      tuckerStand: "/assets/op-sprites/tucker_stand.webp",
+      tuckerBack: "/assets/op-sprites/tucker_back.webp",
+      bellRush: "/assets/op-sprites/bell_rush.webp"
+    };
+    let k2dCfg = { available: false, baseUrl: "", bellBaseUrl: "", tuckerModel: "", bellModel: "" };
+    try {
+      const res = await fetch("/api/assets");
+      if (res.ok) {
+        const json = await res.json();
+        if (json.openingAssets) opening = { ...opening, ...json.openingAssets };
+        if (json.keshin2d) k2dCfg = { ...k2dCfg, ...json.keshin2d };
+      }
+    } catch (_) {}
+
+    // URL query override: ?keshin2d=http://127.0.0.1:8770[&keshin2dBell=http://127.0.0.1:8771][&tuckerModel=ruosuen_tucker][&bellModel=ruosuen_bell]
+    if (qp.get("keshin2d")) {
+      k2dCfg.available = true;
+      k2dCfg.baseUrl = qp.get("keshin2d").replace(/\/+$/, "");
+      k2dCfg.bellBaseUrl = (qp.get("keshin2dBell") || k2dCfg.baseUrl).replace(/\/+$/, "");
+      k2dCfg.tuckerModel = qp.get("tuckerModel") || "ruosuen_tucker";
+      k2dCfg.bellModel = qp.get("bellModel") || "ruosuen_bell";
+    } else if (k2dCfg.baseUrl && !k2dCfg.bellBaseUrl) {
+      k2dCfg.bellBaseUrl = k2dCfg.baseUrl;
+    }
+
+    loadBgImage("title", opening.titleBg);
+    loadBgImage("inn", opening.innBg);
+    document.getElementById("imgTucker").src = opening.tuckerStand;
+    document.getElementById("imgTuckerBack").src = opening.tuckerBack;
+    document.getElementById("imgBell").src = opening.bellRush;
+    initKeshin2D(k2dCfg);
+    if (!IN_PROJECTOR && !qp.has("clean")) {
+      standaloneHud.classList.add("show");
+    }
+    const initCue = qp.has("cue") ? parseInt(qp.get("cue"), 10) : 0;
+    goToCue(isNaN(initCue) ? 0 : initCue);
+    requestAnimationFrame(renderLoop);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
