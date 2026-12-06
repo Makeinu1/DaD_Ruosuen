@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ルオスエン第一話 DM コックピット v2.0</title>
+<title>ルオスエン第一話 DM コックピット v2.1</title>
 <link rel="stylesheet" href="/assets/console.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
   <header class="top-bar">
     <div class="top-left">
       <strong class="brand-title">ルオスエン第一話</strong>
-      <span class="pill pill-accent" id="consoleVerBadge">v2.0</span>
+      <span class="pill pill-accent" id="consoleVerBadge">v2.1</span>
       <span class="pill pill-mode" id="modeBadge">🎬 演出・転換</span>
       <button class="btn-ready" id="btnReady" type="button" title="音声再生を解禁してプロジェクター接続を確認">🔊 開演準備OK</button>
       <button class="btn-proj" id="btnOpenProjector" type="button" title="観賞専用プロジェクター画面を開く">プロジェクター</button>
@@ -21,7 +21,9 @@
     <div class="top-right">
       <button class="clock-chip" id="clockChip" type="button" title="現在時刻 / 経過時間（クリックで経過リセット）">--:-- ｜ 00:00</button>
       <div class="bgm-strip" id="bgmStrip">
-        <span class="bgm-label" id="bgmTitle">BGM: 待機</span>
+        <select id="bgmSelect" class="bgm-select" aria-label="BGM手動切替" title="クリックで任意のBGMへ切替">
+          <option value="silent">BGM: 無音</option>
+        </select>
         <span class="pill pill-muted" id="bgmStatusBadge">待機</span>
         <input type="range" id="bgmVolume" min="0" max="1" step="0.05" value="0.65" aria-label="BGM音量">
         <button id="btnDuck" type="button" title="読み上げ中に音量を滑らかに下げる [D]">小声 [D]</button>
@@ -32,11 +34,26 @@
     </div>
   </header>
 
-  <!-- ROW 2: MACRO HORIZON CHAPTER ROADMAP -->
-  <nav class="macro-bar" aria-label="物語全体の章ロードマップ">
+  <!-- ROW 2: MACRO HORIZON CHAPTER DIRECT JUMP + INDEPENDENT OVERVIEW & PENDING BUTTONS -->
+  <nav class="macro-bar" aria-label="物語全体の章直接ジャンプ">
     <div class="chapter-track" id="chapterTrack"></div>
-    <button class="btn-overview" id="btnOverview" type="button" title="全シーン一覧を開いて確認・ワープ [Tab]">🗺 全体マップ [Tab]</button>
+    <div class="macro-actions">
+      <button class="btn-pending" id="btnPending" type="button" title="未作成アセット・準備残タスクを確認">📋 未作成・準備</button>
+      <button class="btn-overview" id="btnOverview" type="button" title="全シーン一覧を開いて確認・ワープ [Tab]">🗺 全体マップ [Tab]</button>
+    </div>
   </nav>
+
+  <!-- OPTIONAL 1-CLICK BGM CHANGE PROPOSAL BAR (SHOWN ONLY WHEN RECOMMENDED BGM DIFFERS) -->
+  <div class="bgm-prompt-bar" id="bgmPromptBar" hidden>
+    <div class="bgm-prompt-left">
+      <span class="pill pill-accent">🎵 BGM変更提案</span>
+      <span id="bgmPromptText">この場面の推奨BGMがあります</span>
+    </div>
+    <div class="bgm-prompt-actions">
+      <button class="primary" id="btnApplySuggestedBgm" type="button">▶ 曲を切り替える</button>
+      <button id="btnKeepCurrentBgm" type="button">今の曲を継続</button>
+    </div>
+  </div>
 
   <!-- ROW 3: ADAPTIVE MODE WORKSPACE (sequence / roleplay / combat) -->
   <main class="workspace" id="workspace"></main>
@@ -68,6 +85,20 @@
       <button class="btn-close-modal" id="btnCloseOverview" type="button">閉じる [Esc]</button>
     </div>
     <div class="overview-body" id="overviewBody"></div>
+  </div>
+</div>
+
+<!-- OVERLAY: PENDING / UNCREATED ASSETS CHECKLIST -->
+<div class="modal-backdrop" id="pendingModal" hidden>
+  <div class="modal-panel pending-panel" role="dialog" aria-modal="true" aria-label="未作成・準備状況">
+    <div class="modal-head">
+      <div>
+        <strong>📋 未作成アセット・本番前の準備状況</strong>
+        <span class="modal-sub">第一話の正本とリポジトリ実物から自動判定した残タスク一覧です。</span>
+      </div>
+      <button class="btn-close-modal" id="btnClosePending" type="button">閉じる [Esc]</button>
+    </div>
+    <div class="pending-body" id="pendingBody"></div>
   </div>
 </div>
 

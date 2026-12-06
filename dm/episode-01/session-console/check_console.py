@@ -28,12 +28,16 @@ STILLS_DIR = EP01_DIR / "stills" / "projection"
 OP_SPRITES_DIR = CONSOLE_DIR / "assets" / "op-sprites"
 
 TRACKED_SOURCES = [
+    "dm/episode-01/e01-03-rewards-economy-v01.md",
     "dm/episode-01/e01-04-town-preparation-v01.md",
+    "dm/episode-01/e01-06-whale-rulings-v01.md",
     "dm/episode-01/road-encounters.md",
     "dm/episode-01/cave-dungeon-v01.md",
     "dm/episode-01/lake-exploration-v01.md",
     "dm/episode-01/whale-encounter-v01.md",
+    "dm/episode-01/return-journey-v01.md",
     "dm/episode-01/epilogue-v01.md",
+    "dm/episode-01/npc-hooks.md",
     "dm/npcs/bell-tucker-roleplay.md",
 ]
 
