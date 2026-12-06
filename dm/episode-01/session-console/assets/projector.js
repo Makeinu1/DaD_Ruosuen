@@ -5,16 +5,30 @@
   const imgA = document.getElementById("imgA");
   const imgB = document.getElementById("imgB");
   const webappFrame = document.getElementById("webappFrame");
-  const fsBtn = document.getElementById("fsBtn");
 
   let activeImgSlot = "A";
   let currentWebappUrl = "";
-  let hideFsTimer = null;
+
+  // Projector is 100% display-only: block clicks, contextmenu, and stray key inputs
+  const swallow = (e) => { e.preventDefault(); e.stopPropagation(); };
+  window.addEventListener("contextmenu", swallow, true);
+  window.addEventListener("mousedown", swallow, true);
+  window.addEventListener("click", swallow, true);
+  window.addEventListener("dblclick", swallow, true);
+  window.addEventListener("keydown", (e) => {
+    // Only allow F key for OS/browser fullscreen convenience; block all other input
+    if (e.key === "f" || e.key === "F") {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
 
   function unloadWebapp() {
     webappFrame.classList.remove("visible");
     if (currentWebappUrl) {
-      // Unload Three.js / WebGL immediately to free GPU and silence fans
       setTimeout(() => {
         if (!webappFrame.classList.contains("visible")) {
           webappFrame.src = "about:blank";
@@ -52,9 +66,7 @@
       };
       nextEl.onload = reveal;
       nextEl.src = payload.src;
-      if (nextEl.complete && nextEl.naturalWidth > 0) {
-        reveal();
-      }
+      if (nextEl.complete && nextEl.naturalWidth > 0) reveal();
       return;
     }
 
@@ -65,7 +77,6 @@
         webappFrame.src = payload.url;
       }
       webappFrame.classList.add("visible");
-      return;
     }
   }
 
@@ -74,7 +85,6 @@
     webappFrame.contentWindow.postMessage({ type: "ruosuen:op-command", ...cmd }, "*");
   }
 
-  // Relay events from opening-stage iframe back to DM console
   window.addEventListener("message", (ev) => {
     const d = ev.data;
     if (d && d.type === "ruosuen:op-event" && bc) {
@@ -82,7 +92,6 @@
     }
   });
 
-  // BroadcastChannel primary sync
   let bc = null;
   if (typeof BroadcastChannel !== "undefined") {
     bc = new BroadcastChannel(CHANNEL_NAME);
@@ -96,43 +105,14 @@
     bc.postMessage({ type: "projector-ready" });
   }
 
-  // localStorage fallback sync
   window.addEventListener("storage", (ev) => {
     if (ev.key === STORAGE_KEY && ev.newValue) {
-      try {
-        applyState(JSON.parse(ev.newValue));
-      } catch (_) {}
+      try { applyState(JSON.parse(ev.newValue)); } catch (_) {}
     }
   });
 
-  // Restore last known state on open
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) applyState(JSON.parse(saved));
   } catch (_) {}
-
-  // Fullscreen helper (only visible briefly on mouse move, never during idle)
-  function toggleFullscreen() {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    } else {
-      document.exitFullscreen?.().catch(() => {});
-    }
-  }
-
-  function revealFsBriefly() {
-    if (document.fullscreenElement) return;
-    fsBtn.classList.add("show");
-    clearTimeout(hideFsTimer);
-    hideFsTimer = setTimeout(() => fsBtn.classList.remove("show"), 2500);
-  }
-
-  fsBtn.addEventListener("click", toggleFullscreen);
-  document.addEventListener("mousemove", revealFsBriefly);
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "f" || e.key === "F") toggleFullscreen();
-  });
-  document.addEventListener("fullscreenchange", () => {
-    if (document.fullscreenElement) fsBtn.classList.remove("show");
-  });
 })();

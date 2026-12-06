@@ -3,12 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ルオスエン第一話 DM プレゼンコンソール (v1.0)</title>
+<title>ルオスエン第一話 DM プレゼンコンソール v1.1</title>
 <link rel="stylesheet" href="/assets/console.css">
 </head>
 <body>
 <div class="presenter-shell">
+  <!-- LEFT MAIN ZONE (58%): VER BAR + ON AIR/NEXT + HUGE SCENE ADVANCE + SYNCED SCRIPT -->
   <main class="stage-zone">
+    <header class="ver-bar">
+      <div class="ver-left">
+        <strong class="ver-title">自由迷宮都市ルオスエン 第一話 DMコンソール</strong>
+        <span class="pill pill-accent" id="consoleVerBadge">v1.1</span>
+      </div>
+      <span class="ver-hint">Space / → : 次へ　← : 戻る　B : 黒画面　D : 小声　M : 消音</span>
+    </header>
+
     <section class="monitor-pair">
       <div class="monitor-card onair" id="onairCard">
         <div class="monitor-head">
@@ -42,12 +51,18 @@
     </section>
 
     <section class="control-bar">
-      <button class="btn-prev" id="btnPrev" type="button" title="1つ戻る [←]">◀ 戻る</button>
-      <button class="btn-advance" id="btnNext" type="button" title="次へ進む [Space]">
-        <span class="adv-kicker">SPACE / クリックで進む</span>
+      <button class="btn-prev" id="btnPrev" type="button" title="1つ戻る [←]">
+        <span class="side-kicker">BACK</span>
+        <span>◀ 戻る</span>
+      </button>
+      <button class="btn-advance" id="btnNext" type="button" title="次のシーンへ進む [Space]">
+        <span class="adv-kicker">シーン切替（SPACE / クリック）</span>
         <span class="adv-label" id="nextBtnLabel">▶ 次へ進む</span>
       </button>
-      <button class="btn-blackout" id="btnBlackout" type="button" title="黒画面＋BGMフェードアウト [B]">黒画面 [B]</button>
+      <button class="btn-blackout" id="btnBlackout" type="button" title="黒画面＋BGMフェードアウト [B]">
+        <span class="side-kicker">BLACKOUT</span>
+        <span>黒画面 [B]</span>
+      </button>
     </section>
 
     <section class="script-zone" id="scriptZone">
@@ -60,6 +75,7 @@
     </section>
   </main>
 
+  <!-- RIGHT DRAWER ZONE (42%): ON-DEMAND TABS -->
   <aside class="drawer-zone">
     <nav class="drawer-tabs" role="tablist">
       <button class="dtab active" data-drawer="qa" type="button">💬 即応・Q&amp;A</button>
@@ -69,11 +85,12 @@
     <div class="drawer-body" id="drawerBody"></div>
   </aside>
 
+  <!-- BOTTOM SLIM BAR (46px): PROJECTOR CONNECTION + BGM CONTROLS -->
   <footer class="slim-bar">
     <div class="slim-left">
       <button class="btn-proj" id="btnOpenProjector" type="button">プロジェクターを開く</button>
       <span class="pill pill-muted" id="projConnBadge">未接続</span>
-      <span class="slim-note">※プロジェクターは観賞専用・全操作はこの画面で完結</span>
+      <span class="slim-note">プロジェクターは操作不可（観賞専用）</span>
     </div>
     <div class="slim-right">
       <span class="bgm-label" id="bgmTitle">BGM: 待機</span>
