@@ -1,4 +1,5 @@
 import { BgmEngine } from "/assets/audio.js";
+import { mountPortraitRemote, restorePortraits } from "/assets/portraits.js";
 
 const CHANNEL_NAME = "ruosuen-e01-projector";
 const PROJ_STORAGE_KEY = "ruosuen_e01_projector_state_v1";
@@ -91,6 +92,7 @@ const DEFAULT_STATE = () => ({
   cueIndex: 0,
   blackout: true,
   pinnedMediaId: null,
+  portraits: [],
   qaTag: "scene",
   qaQuery: "",
   wolfMaxHp: 52,
@@ -272,6 +274,7 @@ function buildTimeline() {
     {
       chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
       title: "モグラの寝床（依頼提示・読図）", kind: "image", mediaId: "E01-ST-002", bgm: "m06",
+      portraitChoices: ["bell", "tucker", "mob_innkeeper"],
       seNote: "",
       guide: "ベル(10/5GP)＋タッカー(経路10/20・群生20/40)の依頼を提示し、物理携行図で R3→R65→S34 を確認。",
       speeches: scIntro.scripts.slice(2, 4)
@@ -279,6 +282,7 @@ function buildTimeline() {
     {
       chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
       title: "【任意】王立地図院", kind: "image", mediaId: "E01-ST-019", bgm: "city_secrets",
+      portraitChoices: ["mob_scholar", "mob_explorer", "mob_citizen"],
       seNote: "",
       guide: "任意訪問（スキップ可）。登録20GPは任意・一般流通図の確認。",
       speeches: [{ speaker: "王立地図院（任意訪問）", lines: ["流通地図（改訂03）の確認や探索者登録（任意20GP）。寄らなければ上部の『②降下』をクリックして直接飛んでOK。"] }]
@@ -286,6 +290,7 @@ function buildTimeline() {
     {
       chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
       title: "【任意】伽藍の塔", kind: "image", mediaId: "E01-ST-021", bgm: "city_secrets",
+      portraitChoices: ["mob_scholar", "mob_citizen"],
       seNote: "",
       guide: "任意訪問（スキップ可）。空雪花の標本閲覧と帰還後の後払い報告契約。",
       speeches: scIntro.scripts.slice(4)
@@ -307,6 +312,7 @@ function buildTimeline() {
     {
       chapter: "home", group: "02. 地下へ降下", mode: "roleplay", sceneId: "home",
       title: "NODE:GATE 出入口", kind: "image", mediaId: "E01-ST-004", bgm: "quiet_road",
+      portraitChoices: ["mob_citizen", "mob_lamplighter", "mob_explorer"],
       seNote: "",
       guide: "地下探索の起点。R3 方面へ出発します。",
       speeches: [{ speaker: "NODE:GATE", lines: ["整備された地下街道 R3 への玄関口。ここから探索が始まる。"] }]
@@ -314,6 +320,7 @@ function buildTimeline() {
     {
       chapter: "road", group: "03. 地下街道", mode: "roleplay", sceneId: "road",
       title: "アルデン大街道 R3（区間A）", kind: "image", mediaId: "E01-ST-005", bgm: "quiet_road",
+      portraitChoices: ["mob_lamplighter", "mob_citizen", "mob_explorer"],
       seNote: "",
       guide: "往路の区間A（GATE〜N103 / 716m）。PCが物理D100を1回振り、左の検索欄に数字を入れる。",
       speeches: [{ speaker: "アルデン大街道 R3（情景）", lines: [
@@ -324,6 +331,7 @@ function buildTimeline() {
     {
       chapter: "road", group: "03. 地下街道", mode: "roleplay", sceneId: "road",
       title: "R65 文明の外縁（区間B〜C）", kind: "image", mediaId: "E01-ST-006", bgm: "quiet_road",
+      portraitChoices: ["mob_explorer", "mob_lamplighter"],
       seNote: "",
       guide: "区間B・CでD100各1回（C15–26は巨狼＆40GP魔石の伏線）。標高-50付近の短い横道 S34 から洞窟へ。",
       speeches: [{ speaker: "R65 外縁 → 横道 S34（情景）", lines: [
@@ -341,6 +349,7 @@ function buildTimeline() {
     {
       chapter: "lake", group: "05. 地底湖", mode: "roleplay", sceneId: "lake",
       title: "地底湖の探索（口頭描写）", kind: "blackout", mediaId: null, bgm: "silent",
+      portraitChoices: ["mob_explorer", "mob_scholar"],
       seNote: "",
       guide: "※Tier 3 湖静止画5枚は未作成のため黒画面＋口頭描写。左の『作中時計』で開花を進行します。",
       speeches: scLake.scripts
@@ -355,6 +364,7 @@ function buildTimeline() {
     {
       chapter: "epilogue", group: "07. 終幕", mode: "sequence", sceneId: "epilogue",
       title: "ラウルの製本工房（終幕・カード手渡し）", kind: "image", mediaId: "E01-ST-017", bgm: "m06",
+      portraitChoices: ["raul", "bell"],
       seNote: "",
       guide: "復路は安全路短縮（D100なし）。花吹雪まで語り実物カード手渡し → 下の『30秒精算』で締め。",
       speeches: scEpi.scripts
@@ -367,6 +377,34 @@ function buildTimeline() {
 function broadcastProjector(payload) {
   try { localStorage.setItem(PROJ_STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
   if (bc) bc.postMessage({ type: "set-state", payload });
+}
+
+function supportsPortraits(cue) {
+  return cue.mode === "roleplay" || cue.chapter === "epilogue";
+}
+
+function projectionFor(cue) {
+  if (state.blackout) return { mode: "blackout" };
+  if (cue.kind === "op" && !state.pinnedMediaId) {
+    return { mode: "webapp", url: ASSETS.openingStageUrl || "/opening-stage.html" };
+  }
+  const portraits = supportsPortraits(cue) ? state.portraits : [];
+  const src = getStillUrl(state.pinnedMediaId || cue.mediaId);
+  if (src) return { mode: "image", src, portraits };
+  // An intentionally cast figure can accompany narration on an empty stage.
+  return supportsPortraits(cue) ? { mode: "portraits", portraits } : { mode: "blackout" };
+}
+
+function publishCue(cue, silent) {
+  const projection = projectionFor(cue);
+  broadcastProjector(projection);
+  if (projection.mode === "webapp") {
+    setTimeout(() => {
+      if (bc && TIMELINE[state.cueIndex] === cue && !state.blackout) {
+        bc.postMessage({ type: "op-command", payload: { command: "cue", cue: cue.opCue, silent } });
+      }
+    }, 60);
+  }
 }
 
 function evaluateBgmProposal(cue) {
@@ -408,38 +446,23 @@ function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true } =
   const cue = TIMELINE[state.cueIndex];
   if (!cue) return;
 
+  if (state.blackout) state.portraits = [];
+  publishCue(cue, silent);
   if (state.blackout) {
-    broadcastProjector({ mode: "blackout" });
     bgm.transitionTo("silent");
     pendingBgmCue = null;
-  } else if (state.pinnedMediaId) {
-    const src = getStillUrl(state.pinnedMediaId);
-    if (src) broadcastProjector({ mode: "image", src });
-  } else if (cue.kind === "blackout") {
-    broadcastProjector({ mode: "blackout" });
-    if (checkBgmProposal) evaluateBgmProposal(cue);
-  } else if (cue.kind === "op") {
-    const url = ASSETS.openingStageUrl || "/opening-stage.html";
-    broadcastProjector({ mode: "webapp", url });
-    setTimeout(() => {
-      if (bc) bc.postMessage({ type: "op-command", payload: { command: "cue", cue: cue.opCue, silent } });
-    }, 60);
-    if (checkBgmProposal) evaluateBgmProposal(cue);
-  } else if (cue.kind === "image") {
-    const src = getStillUrl(cue.mediaId);
-    if (src) broadcastProjector({ mode: "image", src });
-    else broadcastProjector({ mode: "blackout" });
-    if (checkBgmProposal) evaluateBgmProposal(cue);
-  }
+  } else if (!state.pinnedMediaId && checkBgmProposal) evaluateBgmProposal(cue);
 
   saveState();
   renderAll();
 }
 
 function goToCue(idx, { silent = false } = {}) {
+  const nextIndex = Math.max(0, Math.min(TIMELINE.length - 1, idx));
+  if (state.cueIndex !== nextIndex) state.portraits = [];
   state.blackout = false;
   state.pinnedMediaId = null;
-  state.cueIndex = Math.max(0, Math.min(TIMELINE.length - 1, idx));
+  state.cueIndex = nextIndex;
   sendCurrentCueToProjector({ silent, checkBgmProposal: true });
 }
 
@@ -516,7 +539,7 @@ function setConnBadge(connected) {
   }
   const dot = document.getElementById("connDot");
   if (dot) dot.classList.toggle("ok", connected);
-  if (state.blackout && state.cueIndex === 0) renderWorkspace();
+  if (TIMELINE.length && state.blackout && state.cueIndex === 0) renderWorkspace();
 }
 
 if (bc) {
@@ -525,7 +548,8 @@ if (bc) {
     if (!d) return;
     if (d.type === "projector-ready" || d.type === "pong") {
       setConnBadge(true);
-      sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
+      const cue = TIMELINE[state.cueIndex];
+      if (cue) publishCue(cue, true);
     }
   };
 }
@@ -936,6 +960,7 @@ function renderWorkspace() {
         ${buildOnAirStripHtml(cur, sc)}
         <div class="guide-bar">💡 DMガイド：${esc(cur.guide)}</div>
         <div class="script-panel">
+          ${supportsPortraits(cur) ? '<div class="portrait-host"></div>' : ""}
           ${buildSpeechesHtml(cur, sc)}
           ${cur.sceneId === "epilogue" ? buildSettlementHtml() : ""}
         </div>
@@ -964,6 +989,7 @@ function renderWorkspace() {
           ${buildOnAirStripHtml(cur, sc)}
           <div class="guide-bar">💡 ${esc(cur.guide)}</div>
           <div class="scroll-pane">
+            <div class="portrait-host"></div>
             ${cur.sceneId === "road" ? buildD100Html() : ""}
             ${cur.sceneId === "lake" ? buildLakeClockHtml() : ""}
             <div class="box">${buildSpeechesHtml(cur, sc)}</div>
@@ -996,6 +1022,14 @@ function renderWorkspace() {
     `;
   }
 
+  const portraitHost = ws.querySelector(".portrait-host");
+  if (portraitHost) {
+    mountPortraitRemote(portraitHost, DATA.portraits, cur.portraitChoices || [], state.portraits, state.blackout, cast => {
+      state.portraits = cast;
+      saveState();
+      broadcastProjector(projectionFor(cur));
+    });
+  }
   bindWorkspaceEvents(ws);
 }
 
@@ -1389,7 +1423,11 @@ async function init() {
   ASSETS = await assetsRes.json();
   buildTimeline();
   populateBgmSelect();
-  state.cueIndex = Math.max(0, Math.min(TIMELINE.length - 1, state.cueIndex || 0));
+  state.cueIndex = Number.isInteger(state.cueIndex) ? Math.max(0, Math.min(TIMELINE.length - 1, state.cueIndex)) : 0;
+  const cue = TIMELINE[state.cueIndex];
+  state.portraits = !state.blackout && supportsPortraits(cue) ? restorePortraits(state.portraits, DATA.portraits) : [];
+  saveState();
+  broadcastProjector(projectionFor(cue));
   bgm.configure(DATA.bgmTracks, ASSETS.bgm);
   bgm.setVolume(state.bgmVolume ?? 0.65);
   document.getElementById("bgmVolume").value = String(state.bgmVolume ?? 0.65);
@@ -1486,6 +1524,7 @@ async function init() {
       return;
     }
     if (isInput) return;
+    if (e.key === " " && e.target.closest?.(".portrait-remote button")) return;
 
     const overviewOpen = !document.getElementById("overviewModal").hidden;
     const partyOpen = !document.getElementById("partyModal").hidden;

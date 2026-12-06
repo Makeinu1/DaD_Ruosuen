@@ -32,6 +32,16 @@
       "note": "GATE→地下街道探索（R17-A・分割MP3自動復元）"
     }
   },
+  "portraits": {
+    "bell": { "name": "ベル", "faces": { "bell_normal": "通常", "bell_rush": "焦り", "bell_smile": "笑顔" } },
+    "tucker": { "name": "タッカー", "faces": { "tucker_normal": "通常", "tucker_talk": "商談" } },
+    "raul": { "name": "ラウル", "faces": { "raul_normal": "通常", "raul_smile": "懐かしむ微笑" } },
+    "mob_innkeeper": { "name": "宿・店の人", "faces": { "mob_innkeeper": "通常" } },
+    "mob_scholar": { "name": "学者・技師", "faces": { "mob_scholar": "通常" } },
+    "mob_lamplighter": { "name": "灯守", "faces": { "mob_lamplighter": "通常" } },
+    "mob_explorer": { "name": "旅の探索者", "faces": { "mob_explorer": "通常" } },
+    "mob_citizen": { "name": "市民・荷運び", "faces": { "mob_citizen": "通常" } }
+  },
   "mediaItems": [
     {
       "id": "E01-OP-STAGE",

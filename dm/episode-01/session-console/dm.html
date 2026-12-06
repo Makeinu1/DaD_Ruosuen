@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ルオスエン第一話 DM コックピット v2.2</title>
+<title>ルオスエン第一話 DM コックピット v2.3</title>
 <link rel="stylesheet" href="/assets/console.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
   <header class="top-bar">
     <div class="top-left">
       <strong class="brand-title">ルオスエン第一話</strong>
-      <span class="pill pill-accent" id="consoleVerBadge">v2.2</span>
+      <span class="pill pill-accent" id="consoleVerBadge">v2.3</span>
       <span class="pill pill-mode" id="modeBadge">🎬 演出・転換</span>
       <div class="setup-anchor">
         <button class="btn-setup" id="btnSetup" type="button" title="プロジェクター接続・音声解禁・音量設定">
@@ -167,6 +167,20 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<template id="portraitRemoteTemplate">
+  <section class="box portrait-remote" aria-labelledby="portraitHeading">
+    <div class="portrait-heading">
+      <h2 id="portraitHeading">👤 ADV立ち絵リモコン</h2>
+      <button type="button" data-action="clear">全員引っ込める</button>
+    </div>
+    <div class="portrait-cast" role="group" aria-label="配役・話者を選ぶ"></div>
+    <div class="portrait-controls">
+      <div class="portrait-positions" role="group" aria-label="選んだ人物の配置"></div>
+      <div class="portrait-faces" role="group" aria-label="選んだ人物の表情"></div>
+    </div>
+    <p class="portrait-status" role="status"></p>
+  </section>
+</template>
 <script type="module" src="/assets/dm.js"></script>
 </body>
 </html>

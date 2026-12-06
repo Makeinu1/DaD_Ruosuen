@@ -278,6 +278,29 @@ button.on { background: var(--gold); color: #111; border-color: var(--gold); }
 .avoid-chip strong { color: #86efac; }
 
 /* PROP PIN-IN BAR */
+.portrait-heading, .portrait-controls, .portrait-cast, .portrait-positions, .portrait-faces {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+}
+.portrait-heading { justify-content: space-between; margin-bottom: 8px; }
+.portrait-heading h2 { margin: 0; color: var(--text); font-size: 14px; }
+.portrait-remote button { padding: 4px 9px; font-size: 12px; min-height: 30px; }
+.portrait-cast button {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 7px 2px 2px; background: var(--card);
+}
+.portrait-cast img { width: 25px; height: 28px; object-fit: cover; object-position: center 8%; }
+.portrait-cast small { color: var(--info); font-size: 10px; }
+.portrait-cast small:empty { display: none; }
+.portrait-cast .speaking small { color: var(--gold-bright); }
+.portrait-remote button[aria-pressed="true"] {
+  background: var(--gold-dim); border-color: var(--gold); color: var(--gold-bright);
+}
+.portrait-remote button:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.portrait-controls { margin-top: 9px; column-gap: 14px; }
+.portrait-positions button { min-width: 37px; }
+.portrait-faces:not(:empty)::before { content: "表情"; font-size: 11px; color: var(--muted); }
+.portrait-status { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+
 .pin-strip { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .pin-btn { padding: 5px 10px; font-size: 12px; background: var(--card); border-color: var(--border); }
 .pin-btn.active { background: var(--purple-dim); border-color: var(--purple); color: #f3e8ff; }
