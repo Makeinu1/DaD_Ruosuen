@@ -8,6 +8,7 @@ const ADVANCE_DEBOUNCE_MS = 350;
 let DATA = null;
 let ASSETS = { stills: {}, bgm: {}, openingStageUrl: "/opening-stage.html", op3dUrl: "/threejs-op-demo.html" };
 let TIMELINE = [];
+let projectorConnected = false;
 
 const CHAPTERS = [
   { id: "op", label: "OP" },
@@ -38,15 +39,32 @@ const QA_TAGS = [
   { id: "鯨", label: "湖・鯨" }
 ];
 
-const PIN_STILL_CANDIDATES = [
-  { id: "E01-ST-001", label: "街の俯瞰" },
-  { id: "E01-ST-002", label: "モグラの寝床" },
-  { id: "E01-ST-019", label: "王立地図院" },
-  { id: "E01-ST-021", label: "伽藍の塔" },
-  { id: "E01-ST-023", label: "ファーストライト大空洞" },
-  { id: "E01-ST-004", label: "NODE:GATE" },
-  { id: "E01-ST-005", label: "アルデン大街道" }
-];
+// Context-filtered pin-in stills (only 2-3 relevant stills per chapter)
+const PIN_STILLS_BY_CHAPTER = {
+  town: [
+    { id: "E01-ST-001", label: "街の俯瞰" },
+    { id: "E01-ST-019", label: "王立地図院" },
+    { id: "E01-ST-021", label: "伽藍の塔" }
+  ],
+  home: [
+    { id: "E01-ST-003", label: "HOME降下" },
+    { id: "E01-ST-023", label: "ファーストライト大空洞" },
+    { id: "E01-ST-004", label: "NODE:GATE" }
+  ],
+  road: [
+    { id: "E01-ST-023", label: "大空洞" },
+    { id: "E01-ST-005", label: "アルデン大街道 R3" },
+    { id: "E01-ST-006", label: "R65 外縁" }
+  ],
+  lake: [
+    { id: "E01-ST-008", label: "洞窟通路" },
+    { id: "E01-ST-006", label: "R65 外縁" }
+  ],
+  default: [
+    { id: "E01-ST-001", label: "街の俯瞰" },
+    { id: "E01-ST-002", label: "モグラの寝床" }
+  ]
+};
 
 const LAKE_CLOCK_STEPS = [
   { id: "20:30", time: "20:30", label: "A 最初の一輪", note: "岸を探せば判定なしで発見。群生の伝聞との違和感。" },
@@ -61,6 +79,13 @@ const WHALE_ABCD_LINKS = [
   { code: "C 過去", cond: "今日の現象が不成立・大幅相違、元冒険者に会える", quote: "「昔、仲間とあの湖で不思議な光景を見たんだ」" },
   { code: "D 卓外", cond: "C相当だが面会なし／帰還不能等", quote: "「今日とは別に、かつての湖の光景をお見せします」" }
 ];
+
+const DEFAULT_PARTY = () => ([
+  { name: "オリバ・グレイロック", role: "ロックノーム／魔石鑑定士", pp: "12", darkvision: "60ft", light: "拡大鏡・ランタン等" },
+  { name: "地図屋（プラズモイド）", role: "アーティフィサー", pp: "12", darkvision: "60ft", light: "測量道具・光源確認" },
+  { name: "PC 3（未確定枠）", role: "確定後に記入", pp: "—", darkvision: "未確認", light: "未確認" },
+  { name: "PC 4（未確定枠）", role: "確定後に記入", pp: "—", darkvision: "未確認", light: "未確認" }
+]);
 
 const DEFAULT_STATE = () => ({
   cueIndex: 0,
@@ -84,12 +109,13 @@ const DEFAULT_STATE = () => ({
   settleColony: 40,
   settleWhale: 50,
   settleGem: 40,
+  party: DEFAULT_PARTY(),
   bgmVolume: 0.65,
   sessionStartMs: Date.now()
 });
 
 let state = DEFAULT_STATE();
-let pendingBgmCue = null; // 1-click BGM confirmation proposal
+let pendingBgmCue = null;
 let timerRunning = false;
 let timerHandle = null;
 let toastTimer = null;
@@ -113,6 +139,7 @@ function loadState() {
       const parsed = JSON.parse(raw);
       state = { ...DEFAULT_STATE(), ...parsed };
       if (!Array.isArray(state.wolfHistory)) state.wolfHistory = [];
+      if (!Array.isArray(state.party) || state.party.length !== 4) state.party = DEFAULT_PARTY();
     }
   } catch (_) {}
 }
@@ -308,7 +335,7 @@ function buildTimeline() {
       chapter: "cave", group: "04. 洞窟の巨狼", mode: "combat", sceneId: "cave",
       title: "洞窟の接近通路（巨狼戦）", kind: "image", mediaId: "E01-ST-008", bgm: "silent",
       seNote: "",
-      guide: "戦闘モード：数値入力＋Enterで一発減算、Undo、次ラウンドでリアクション回復。",
+      guide: "戦闘回避3ルート＆特殊解も右上に常時表示。戦闘時は数値入力＋Enterで一発減算。",
       speeches: scCave.scripts
     },
     {
@@ -364,9 +391,15 @@ function renderBgmPromptBar() {
     bar.hidden = true;
     return;
   }
-  const targetName = pendingBgmCue === "silent" ? "無音（フェードアウト）" : trackShortName(pendingBgmCue);
+  const isSilent = pendingBgmCue === "silent";
+  const missingFile = !isSilent && !ASSETS.bgm[pendingBgmCue];
+  const targetName = isSilent ? "無音（フェードアウト）" : trackShortName(pendingBgmCue);
   const curName = bgm.currentTrackId ? trackShortName(bgm.currentTrackId) : "無音";
-  document.getElementById("bgmPromptText").textContent = `現在「${curName}」→ この場面の推奨「${targetName}」へ切り替えますか？`;
+
+  document.getElementById("bgmPromptMissingBadge").hidden = !missingFile;
+  document.getElementById("bgmPromptText").textContent = missingFile
+    ? `推奨「${targetName}」（※音源ファイル未配置のため切替しても無音になります）`
+    : `現在「${curName}」→ 推奨「${targetName}」へ切り替えますか？`;
   document.getElementById("btnApplySuggestedBgm").textContent = `▶ ${targetName} へ切替`;
   bar.hidden = false;
 }
@@ -448,6 +481,11 @@ function toggleBlackout() {
   showToast(state.blackout ? "黒画面 [B]（BGMフェードアウト）" : "投影を再開しました");
 }
 
+function getPinListForChapter(chapterId) {
+  const list = PIN_STILLS_BY_CHAPTER[chapterId] || PIN_STILLS_BY_CHAPTER.default;
+  return list.filter(c => getStillUrl(c.id));
+}
+
 function togglePinMedia(mediaId) {
   if (state.pinnedMediaId === mediaId) {
     state.pinnedMediaId = null;
@@ -457,16 +495,28 @@ function togglePinMedia(mediaId) {
     state.blackout = false;
     state.pinnedMediaId = mediaId;
     sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
-    const cand = PIN_STILL_CANDIDATES.find(c => c.id === mediaId);
+    const allPins = Object.values(PIN_STILLS_BY_CHAPTER).flat();
+    const cand = allPins.find(c => c.id === mediaId);
     showToast(`📌 一時差し込み：${cand ? cand.label : mediaId}（BGM継続）`);
   }
 }
 
+function openProjectorWindow() {
+  bgm.unlock();
+  window.open("/projector.html", "ruosuen_projector", "width=1280,height=720");
+  if (bc) setTimeout(() => bc.postMessage({ type: "ping" }), 400);
+}
+
 function setConnBadge(connected) {
+  projectorConnected = connected;
   const el = document.getElementById("projConnBadge");
-  if (!el) return;
-  el.textContent = connected ? "接続中" : "未接続";
-  el.className = "pill " + (connected ? "pill-safe" : "pill-muted");
+  if (el) {
+    el.textContent = connected ? "接続中" : "未接続";
+    el.className = "pill " + (connected ? "pill-safe" : "pill-muted");
+  }
+  const dot = document.getElementById("connDot");
+  if (dot) dot.classList.toggle("ok", connected);
+  if (state.blackout && state.cueIndex === 0) renderWorkspace();
 }
 
 if (bc) {
@@ -521,7 +571,8 @@ function renderTopAndMacro() {
 function buildOnAirStripHtml(cur, sc) {
   const activeThumbId = state.pinnedMediaId || (cur.kind === "image" ? cur.mediaId : cur.thumb);
   const src = (!state.blackout && activeThumbId) ? getStillUrl(activeThumbId) : null;
-  const pinMeta = state.pinnedMediaId ? PIN_STILL_CANDIDATES.find(c => c.id === state.pinnedMediaId) : null;
+  const allPins = Object.values(PIN_STILLS_BY_CHAPTER).flat();
+  const pinMeta = state.pinnedMediaId ? allPins.find(c => c.id === state.pinnedMediaId) : null;
 
   const stripCls = state.blackout ? "blackout" : (state.pinnedMediaId ? "pinned" : "");
   const badgeHtml = state.blackout
@@ -566,7 +617,6 @@ function buildSpeechesHtml(cur, sc) {
 }
 
 function normalizeQaItem(item) {
-  // Fix known cut-and-paste glitch in epilogue Q&A #2
   if (item.q && item.q.startsWith("狼を倒した/追い払った。「")) {
     return {
       ...item,
@@ -706,6 +756,22 @@ function buildSettlementHtml() {
   `;
 }
 
+function buildWolfAvoidCardHtml() {
+  return `
+    <div class="avoid-box">
+      <div class="box-title" style="margin-bottom:4px;color:#86efac;">
+        <span>🕊 非戦闘クリア・回避 3ルート ＋ 特殊解（桜井式リターン）</span>
+      </div>
+      <div class="avoid-grid">
+        <div class="avoid-chip"><strong>隠密 DC12</strong>：覆いランタン最小5ft／無灯火暗視は不発覚（南壁沿い風下）</div>
+        <div class="avoid-chip"><strong>餌で釣る DC10</strong>：干し肉などで注意を逸らし、脇を抜ける</div>
+        <div class="avoid-chip"><strong>威嚇 DC14 / 動物使い DC13</strong>：工夫でDC12 or 有利。追い払い可</div>
+        <div class="avoid-chip"><strong>✨ 特殊解</strong>：対話＋動物使い13＋医術13で異物除去 → <strong>戦わず魔石40GP</strong></div>
+      </div>
+    </div>
+  `;
+}
+
 function buildWolfCombatHtml() {
   const pct = Math.max(0, Math.min(100, Math.round((state.wolfHp / state.wolfMaxHp) * 100)));
   const bloodied = state.wolfHp <= Math.floor(state.wolfMaxHp / 2) && state.wolfHp > 1;
@@ -825,6 +891,44 @@ function renderWorkspace() {
   const cur = TIMELINE[state.cueIndex];
   const sc = getScene(cur.sceneId);
 
+  // Pre-show 3-step launch guide on initial blackout at Cue 0
+  if (state.blackout && state.cueIndex === 0) {
+    ws.className = "workspace mode-sequence";
+    ws.innerHTML = `
+      <div class="launch-card">
+        <div>
+          <div class="launch-title">🎬 開演前チェック（現在プロジェクターは安全な黒画面待機中）</div>
+          <div class="launch-sub">下の3ステップを順に押せば、ネタバレや無音トラブルなしで開演できます。</div>
+        </div>
+        <div class="launch-steps">
+          <div class="launch-step ${projectorConnected ? "done" : ""}">
+            <span class="launch-step-num">STEP 1</span>
+            <span class="launch-step-name">${projectorConnected ? "✓ プロジェクター接続済" : "プロジェクターを開く"}</span>
+            <button class="btn-proj" id="btnLaunchProj" type="button">${projectorConnected ? "再確認" : "ウィンドウを開く"}</button>
+          </div>
+          <div class="launch-step ${bgm.unlocked ? "done" : ""}">
+            <span class="launch-step-num">STEP 2</span>
+            <span class="launch-step-name">${bgm.unlocked ? "✓ 音声再生OK" : "音声再生を解禁"}</span>
+            <button class="btn-ready" id="btnLaunchAudio" type="button">${bgm.unlocked ? "✓ 準備完了" : "🔊 音声OKにする"}</button>
+          </div>
+          <div class="launch-step">
+            <span class="launch-step-num">STEP 3</span>
+            <span class="launch-step-name">タイトル画面を投影</span>
+            <button class="primary" id="btnLaunchStart" type="button">▶ 開演スタート</button>
+          </div>
+        </div>
+      </div>
+    `;
+    ws.querySelector("#btnLaunchProj")?.addEventListener("click", openProjectorWindow);
+    ws.querySelector("#btnLaunchAudio")?.addEventListener("click", () => {
+      bgm.unlock();
+      renderWorkspace();
+      showToast("音声再生を解禁しました");
+    });
+    ws.querySelector("#btnLaunchStart")?.addEventListener("click", advanceNext);
+    return;
+  }
+
   if (cur.mode === "sequence") {
     ws.className = "workspace mode-sequence";
     ws.innerHTML = `
@@ -839,19 +943,20 @@ function renderWorkspace() {
     `;
   } else if (cur.mode === "roleplay") {
     ws.className = "workspace mode-roleplay";
-    const pinBar = `
+    const pins = getPinListForChapter(cur.chapter);
+    const pinBar = pins.length ? `
       <div class="box">
         <div class="box-title">
-          <span>📌 一時差し込み（シーンやBGMを変えず絵だけ見せる）</span>
+          <span>📌 この場面の一時差し込み（BGM維持・絵だけ見せる）</span>
           ${state.pinnedMediaId ? `<button class="primary" id="btnClearPin2" type="button" style="padding:2px 8px;font-size:11px;">元に戻す</button>` : ""}
         </div>
         <div class="pin-strip">
-          ${PIN_STILL_CANDIDATES.filter(c => getStillUrl(c.id)).map(c => `
+          ${pins.map(c => `
             <button class="pin-btn ${state.pinnedMediaId === c.id ? "active" : ""}" data-pin-media="${c.id}" type="button">${esc(c.label)}</button>
           `).join("")}
         </div>
       </div>
-    `;
+    ` : "";
 
     ws.innerHTML = `
       <div class="split-layout split-roleplay">
@@ -881,7 +986,7 @@ function renderWorkspace() {
           </div>
         </div>
         <div class="col-pane">
-          <div class="guide-bar">💡 ${esc(cur.guide)}</div>
+          ${cur.sceneId === "cave" ? buildWolfAvoidCardHtml() : `<div class="guide-bar">💡 ${esc(cur.guide)}</div>`}
           <div class="scroll-pane">
             <div class="box">${buildSpeechesHtml(cur, sc)}</div>
             ${buildQaPanelHtml(sc)}
@@ -1056,12 +1161,17 @@ function renderMicroDock() {
   const kicker = document.getElementById("nextBtnKicker");
   const badgesEl = document.getElementById("nextBtnBadges");
   const label = document.getElementById("nextBtnLabel");
+  const thumbWrap = document.getElementById("nextBtnThumb");
+  const thumbImg = document.getElementById("nextBtnThumbImg");
 
   if (state.blackout && state.cueIndex === 0) {
     btnNext.disabled = false;
     kicker.textContent = "開演スタート（SPACE / クリック）";
     badgesEl.innerHTML = `<span class="pill pill-safe">黒画面解除</span>`;
     label.textContent = `▶ 開演：${cur.title} を投影`;
+    const startSrc = getStillUrl(cur.thumb);
+    if (startSrc) { thumbImg.src = startSrc; thumbWrap.hidden = false; }
+    else thumbWrap.hidden = true;
     return;
   }
 
@@ -1070,7 +1180,18 @@ function renderMicroDock() {
     kicker.textContent = "セッション完了";
     badgesEl.innerHTML = "";
     label.textContent = "終幕（完了）";
+    thumbWrap.hidden = true;
     return;
+  }
+
+  // Show mini thumbnail inside giant advance button during sequence mode
+  const nxtThumbId = nxt.kind === "image" ? nxt.mediaId : nxt.thumb;
+  const nxtSrc = (cur.mode === "sequence" && nxtThumbId) ? getStillUrl(nxtThumbId) : null;
+  if (nxtSrc) {
+    thumbImg.src = nxtSrc;
+    thumbWrap.hidden = false;
+  } else {
+    thumbWrap.hidden = true;
   }
 
   kicker.textContent = cur.mode === "sequence"
@@ -1131,6 +1252,36 @@ function openOverview() {
   modal.hidden = false;
 }
 
+function openPartyModal() {
+  const modal = document.getElementById("partyModal");
+  const body = document.getElementById("partyBody");
+
+  body.innerHTML = `
+    <div class="party-grid">
+      ${state.party.map((pc, idx) => `
+        <div class="pc-card">
+          <strong style="font-size:13px;color:var(--gold-bright);">PC ${idx + 1}</strong>
+          <label class="pc-card-row"><span>名前</span><input data-pc-idx="${idx}" data-pc-field="name" value="${esc(pc.name)}"></label>
+          <label class="pc-card-row"><span>種族・職</span><input data-pc-idx="${idx}" data-pc-field="role" value="${esc(pc.role)}"></label>
+          <label class="pc-card-row"><span>受動〈知覚〉</span><input data-pc-idx="${idx}" data-pc-field="pp" value="${esc(pc.pp)}"></label>
+          <label class="pc-card-row"><span>暗視</span><input data-pc-idx="${idx}" data-pc-field="darkvision" value="${esc(pc.darkvision)}"></label>
+          <label class="pc-card-row"><span>光源・メモ</span><input data-pc-idx="${idx}" data-pc-field="light" value="${esc(pc.light)}"></label>
+        </div>
+      `).join("")}
+    </div>
+  `;
+
+  body.querySelectorAll("[data-pc-idx]").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const i = parseInt(inp.dataset.pcIdx, 10);
+      state.party[i][inp.dataset.pcField] = inp.value;
+      saveState();
+    });
+  });
+
+  modal.hidden = false;
+}
+
 function openPendingModal() {
   const modal = document.getElementById("pendingModal");
   const body = document.getElementById("pendingBody");
@@ -1163,7 +1314,7 @@ function openPendingModal() {
       status: "確定待ち",
       pill: "pill-accent",
       title: "実PC 4人の確定情報（PC3・PC4枠 ＆ 全員の暗視・受動知覚）",
-      desc: "現在はオリバ・地図屋のみ反映、PC3・PC4は仮テキスト。暗視範囲・光源の裁定に直結するため確定後すぐ差し替え。"
+      desc: "上段の『👥 PC早見』から直接入力・保存できます。確定後すぐOP台本へも反映可能。"
     },
     {
       status: "制作・準備中",
@@ -1188,14 +1339,16 @@ function openPendingModal() {
 
 function closeAllModals() {
   document.getElementById("overviewModal").hidden = true;
+  document.getElementById("partyModal").hidden = true;
   document.getElementById("pendingModal").hidden = true;
   document.getElementById("helpModal").hidden = true;
+  document.getElementById("setupPopover").hidden = true;
 }
 
 function renderBgmBar(info) {
   const sel = document.getElementById("bgmSelect");
   if (sel) sel.value = info.trackId || "silent";
-  const map = { playing: "再生中", silent: "無音", missing: "未配置", blocked: "準備OK" };
+  const map = { playing: "再生中", silent: "無音", missing: "未配置", blocked: "設営で解禁" };
   const badge = document.getElementById("bgmStatusBadge");
   badge.textContent = info.muted ? "ミュート" : (info.ducked ? "小声中" : (map[info.status] || "待機"));
   badge.className = "pill " + (info.muted ? "pill-danger" : (info.ducked ? "pill-accent" : (info.status === "playing" ? "pill-safe" : "pill-muted")));
@@ -1217,7 +1370,7 @@ function updateClock() {
   const em = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
   const es = String(elapsedSec % 60).padStart(2, "0");
   const el = document.getElementById("clockChip");
-  if (el) el.textContent = `${hh}:${mm} ｜ 経過 ${em}:${es}`;
+  if (el) el.textContent = `${hh}:${mm} ｜ ${em}:${es}`;
 }
 
 function renderAll() {
@@ -1241,19 +1394,27 @@ async function init() {
   bgm.setVolume(state.bgmVolume ?? 0.65);
   document.getElementById("bgmVolume").value = String(state.bgmVolume ?? 0.65);
 
+  const setupPop = document.getElementById("setupPopover");
+  document.getElementById("btnSetup").addEventListener("click", (e) => {
+    e.stopPropagation();
+    setupPop.hidden = !setupPop.hidden;
+  });
+  document.addEventListener("click", (e) => {
+    if (!setupPop.hidden && !setupPop.contains(e.target) && e.target.id !== "btnSetup") {
+      setupPop.hidden = true;
+    }
+  });
+
   document.getElementById("btnReady").addEventListener("click", () => {
     bgm.unlock();
     if (bc) bc.postMessage({ type: "ping" });
+    renderWorkspace();
     showToast("音声再生を解禁しました（開演準備OK）");
   });
 
-  document.getElementById("btnOpenProjector").addEventListener("click", () => {
-    bgm.unlock();
-    window.open("/projector.html", "ruosuen_projector", "width=1280,height=720");
-    if (bc) setTimeout(() => bc.postMessage({ type: "ping" }), 400);
-  });
+  document.getElementById("btnOpenProjector").addEventListener("click", openProjectorWindow);
 
-  document.getElementById("clockChip").addEventListener("click", () => {
+  document.getElementById("btnResetClock").addEventListener("click", () => {
     state.sessionStartMs = Date.now();
     saveState();
     updateClock();
@@ -1289,8 +1450,10 @@ async function init() {
   document.getElementById("btnPrev").addEventListener("click", rewindPrev);
   document.getElementById("btnBlackout").addEventListener("click", toggleBlackout);
   document.getElementById("btnOverview").addEventListener("click", openOverview);
+  document.getElementById("btnParty").addEventListener("click", openPartyModal);
   document.getElementById("btnPending").addEventListener("click", openPendingModal);
   document.getElementById("btnCloseOverview").addEventListener("click", closeAllModals);
+  document.getElementById("btnCloseParty").addEventListener("click", closeAllModals);
   document.getElementById("btnClosePending").addEventListener("click", closeAllModals);
   document.getElementById("btnHelp").addEventListener("click", () => {
     const hm = document.getElementById("helpModal");
@@ -1298,7 +1461,7 @@ async function init() {
   });
   document.getElementById("btnCloseHelp").addEventListener("click", closeAllModals);
 
-  ["overviewModal", "pendingModal", "helpModal"].forEach(id => {
+  ["overviewModal", "partyModal", "pendingModal", "helpModal"].forEach(id => {
     document.getElementById(id).addEventListener("click", (e) => {
       if (e.target.id === id) closeAllModals();
     });
@@ -1325,6 +1488,7 @@ async function init() {
     if (isInput) return;
 
     const overviewOpen = !document.getElementById("overviewModal").hidden;
+    const partyOpen = !document.getElementById("partyModal").hidden;
     const pendingOpen = !document.getElementById("pendingModal").hidden;
     const helpOpen = !document.getElementById("helpModal").hidden;
 
@@ -1340,7 +1504,7 @@ async function init() {
       else { closeAllModals(); document.getElementById("helpModal").hidden = false; }
       return;
     }
-    if (overviewOpen || pendingOpen || helpOpen) return;
+    if (overviewOpen || partyOpen || pendingOpen || helpOpen) return;
 
     if (e.key === " " || e.key === "ArrowRight") {
       e.preventDefault();

@@ -3,29 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ルオスエン第一話 DM コックピット v2.1</title>
+<title>ルオスエン第一話 DM コックピット v2.2</title>
 <link rel="stylesheet" href="/assets/console.css">
 </head>
 <body>
 <div class="cockpit-shell" id="cockpitShell" data-mode="sequence">
-  <!-- ROW 1: FIXED TOP COCKPIT BAR -->
+  <!-- ROW 1: SLIM TOP COCKPIT BAR (6 ESSENTIAL ELEMENTS + SETUP POPOVER) -->
   <header class="top-bar">
     <div class="top-left">
       <strong class="brand-title">ルオスエン第一話</strong>
-      <span class="pill pill-accent" id="consoleVerBadge">v2.1</span>
+      <span class="pill pill-accent" id="consoleVerBadge">v2.2</span>
       <span class="pill pill-mode" id="modeBadge">🎬 演出・転換</span>
-      <button class="btn-ready" id="btnReady" type="button" title="音声再生を解禁してプロジェクター接続を確認">🔊 開演準備OK</button>
-      <button class="btn-proj" id="btnOpenProjector" type="button" title="観賞専用プロジェクター画面を開く">プロジェクター</button>
-      <span class="pill pill-muted" id="projConnBadge">未接続</span>
+      <div class="setup-anchor">
+        <button class="btn-setup" id="btnSetup" type="button" title="プロジェクター接続・音声解禁・音量設定">
+          ⚙ 設営 <span class="conn-dot" id="connDot"></span>
+        </button>
+        <div class="setup-popover" id="setupPopover" hidden>
+          <div class="pop-row">
+            <span class="pop-label">プロジェクター（観賞専用）</span>
+            <span class="pill pill-muted" id="projConnBadge">未接続</span>
+          </div>
+          <button class="btn-proj" id="btnOpenProjector" type="button" style="width:100%;">プロジェクターを開く</button>
+          <div class="pop-row" style="margin-top:6px;">
+            <span class="pop-label">ブラウザ音声解禁</span>
+            <button class="btn-ready" id="btnReady" type="button">🔊 音声OKにする</button>
+          </div>
+          <div class="pop-row" style="margin-top:6px;">
+            <span class="pop-label">BGM 音量</span>
+            <input type="range" id="bgmVolume" min="0" max="1" step="0.05" value="0.65" aria-label="BGM音量" style="width:130px;accent-color:var(--info);">
+          </div>
+          <div class="pop-row" style="margin-top:6px;">
+            <span class="pop-label">セッション経過タイマー</span>
+            <button id="btnResetClock" type="button" style="padding:3px 9px;font-size:11.5px;">00:00 に戻す</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn-party" id="btnParty" type="button" title="PC4人の受動知覚・暗視・光源早見">👥 PC早見</button>
     </div>
+
     <div class="top-right">
-      <button class="clock-chip" id="clockChip" type="button" title="現在時刻 / 経過時間（クリックで経過リセット）">--:-- ｜ 00:00</button>
+      <span class="clock-chip" id="clockChip">--:-- ｜ 00:00</span>
       <div class="bgm-strip" id="bgmStrip">
         <select id="bgmSelect" class="bgm-select" aria-label="BGM手動切替" title="クリックで任意のBGMへ切替">
           <option value="silent">BGM: 無音</option>
         </select>
         <span class="pill pill-muted" id="bgmStatusBadge">待機</span>
-        <input type="range" id="bgmVolume" min="0" max="1" step="0.05" value="0.65" aria-label="BGM音量">
         <button id="btnDuck" type="button" title="読み上げ中に音量を滑らかに下げる [D]">小声 [D]</button>
         <button id="btnMute" type="button" title="ミュート [M]">消音 [M]</button>
       </div>
@@ -43,18 +65,6 @@
     </div>
   </nav>
 
-  <!-- OPTIONAL 1-CLICK BGM CHANGE PROPOSAL BAR (SHOWN ONLY WHEN RECOMMENDED BGM DIFFERS) -->
-  <div class="bgm-prompt-bar" id="bgmPromptBar" hidden>
-    <div class="bgm-prompt-left">
-      <span class="pill pill-accent">🎵 BGM変更提案</span>
-      <span id="bgmPromptText">この場面の推奨BGMがあります</span>
-    </div>
-    <div class="bgm-prompt-actions">
-      <button class="primary" id="btnApplySuggestedBgm" type="button">▶ 曲を切り替える</button>
-      <button id="btnKeepCurrentBgm" type="button">今の曲を継続</button>
-    </div>
-  </div>
-
   <!-- ROW 3: ADAPTIVE MODE WORKSPACE (sequence / roleplay / combat) -->
   <main class="workspace" id="workspace"></main>
 
@@ -65,13 +75,33 @@
       <span class="dock-sublabel" id="prevBtnLabel">—</span>
     </button>
     <button class="dock-next" id="btnNext" type="button" title="次のシーンへ進む [Space / →]">
-      <div class="dock-next-top">
-        <span class="dock-kicker" id="nextBtnKicker">▶ 次へ進む（SPACE / クリック）</span>
-        <span class="dock-badges" id="nextBtnBadges"></span>
+      <div class="dock-next-inner">
+        <div class="dock-next-thumb" id="nextBtnThumb" hidden>
+          <img id="nextBtnThumbImg" alt="">
+        </div>
+        <div class="dock-next-text">
+          <div class="dock-next-top">
+            <span class="dock-kicker" id="nextBtnKicker">▶ 次へ進む（SPACE / クリック）</span>
+            <span class="dock-badges" id="nextBtnBadges"></span>
+          </div>
+          <span class="dock-mainlabel" id="nextBtnLabel">▶ 次へ</span>
+        </div>
       </div>
-      <span class="dock-mainlabel" id="nextBtnLabel">▶ 次へ</span>
     </button>
   </footer>
+</div>
+
+<!-- FLOATING 1-CLICK BGM PROPOSAL CARD (ZERO LAYOUT SHIFT!) -->
+<div class="bgm-float-card" id="bgmPromptBar" hidden>
+  <div class="bgm-float-head">
+    <span class="pill pill-accent">🎵 BGM変更提案</span>
+    <span class="pill pill-danger" id="bgmPromptMissingBadge" hidden>⚠ 音源未配置</span>
+  </div>
+  <div class="bgm-float-text" id="bgmPromptText">この場面の推奨BGMがあります</div>
+  <div class="bgm-float-actions">
+    <button class="primary" id="btnApplySuggestedBgm" type="button">▶ 曲を切り替える</button>
+    <button id="btnKeepCurrentBgm" type="button">今の曲を継続</button>
+  </div>
 </div>
 
 <!-- OVERLAY: FULL OVERVIEW MAP (Tab) -->
@@ -85,6 +115,20 @@
       <button class="btn-close-modal" id="btnCloseOverview" type="button">閉じる [Esc]</button>
     </div>
     <div class="overview-body" id="overviewBody"></div>
+  </div>
+</div>
+
+<!-- OVERLAY: PARTY QUICK REFERENCE (受動知覚・暗視・光源) -->
+<div class="modal-backdrop" id="partyModal" hidden>
+  <div class="modal-panel party-panel" role="dialog" aria-modal="true" aria-label="PC4人早見カード">
+    <div class="modal-head">
+      <div>
+        <strong>👥 PC 4人 早見カード（受動〈知覚〉・暗視・光源）</strong>
+        <span class="modal-sub">洞窟ルートB（受動知覚12・光の発覚条件）や地底湖（暗視の色制約）で即確認できます。入力内容は自動保存されます。</span>
+      </div>
+      <button class="btn-close-modal" id="btnCloseParty" type="button">閉じる [Esc]</button>
+    </div>
+    <div class="party-body" id="partyBody"></div>
   </div>
 </div>
 
