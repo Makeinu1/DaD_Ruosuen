@@ -10,8 +10,8 @@
     --gold: #e6bf73;
     --gold-bright: #ffe2a8;
     --amber: #d9822f;
-    --panel: rgba(16, 12, 9, 0.76);
-    --panel-border: rgba(230, 191, 115, 0.42);
+    --panel: rgba(16, 12, 9, 0.78);
+    --panel-border: rgba(230, 191, 115, 0.44);
   }
   * { box-sizing: border-box; }
   html, body {
@@ -20,8 +20,10 @@
     user-select: none;
     font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
   }
+  /* When embedded in projector iframe, projector is 100% display-only (all controls on DM screen) */
+  body.in-projector { cursor: none; }
+  body.in-projector * { pointer-events: none !important; }
 
-  /* Main stage wrapper (supports camera zoom/pan + screen shake) */
   #viewport {
     position: fixed; inset: 0; overflow: hidden; background: #090706;
   }
@@ -29,7 +31,7 @@
     position: absolute; inset: -3%;
     width: 106%; height: 106%;
     transform-origin: 50% 50%;
-    transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
   }
   #bgCanvas {
@@ -37,7 +39,6 @@
     display: block;
   }
 
-  /* Warm hearth & lantern ambient overlay for Inn scenes */
   #innAtmosphere {
     position: absolute; inset: 0; pointer-events: none;
     opacity: 0; transition: opacity 0.9s ease;
@@ -49,7 +50,6 @@
   }
   #innAtmosphere.on { opacity: 1; }
 
-  /* Character layer (2D sprites blended into inn lighting — AutoBlendLight-inspired) */
   #charLayer {
     position: absolute; inset: 0; pointer-events: none;
     opacity: 0; transition: opacity 0.55s ease;
@@ -63,6 +63,7 @@
     transition:
       left 0.85s cubic-bezier(0.22, 1, 0.36, 1),
       bottom 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.85s cubic-bezier(0.22, 1, 0.36, 1),
       transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.45s ease,
       filter 0.45s ease;
@@ -85,7 +86,6 @@
   }
   .actor img {
     display: block; height: 100%; width: auto;
-    /* AutoBlendLight-inspired warm tavern ambient tint + right-rear hearth rim */
     filter:
       sepia(0.16) saturate(0.95) brightness(0.94) contrast(1.03)
       drop-shadow(4px -2px 6px rgba(242, 168, 86, 0.38))
@@ -106,7 +106,6 @@
   }
   .actor.facing-left img { transform: scaleX(-1); }
 
-  /* Subtle living breath animation */
   @keyframes breath {
     0%, 100% { transform: scaleY(1) translateY(0); }
     50% { transform: scaleY(1.012) translateY(-0.25%); }
@@ -126,7 +125,7 @@
   .actor.rush-in .sprite-wrap { animation: bellBounce 0.52s cubic-bezier(0.2, 0.9, 0.25, 1) forwards; }
   .actor.pop .sprite-wrap { animation: speakPop 0.28s ease-out, breath 3.8s ease-in-out 0.28s infinite; }
 
-  /* Title overlay (Step 0) */
+  /* Title overlay (Cue 0) */
   #titleOverlay {
     position: fixed; inset: 0; z-index: 20;
     display: flex; flex-direction: column; justify-content: space-between;
@@ -190,13 +189,13 @@
     box-shadow: 0 10px 34px rgba(0, 0, 0, 0.62), inset 0 0 18px rgba(230, 191, 115, 0.14);
     transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
   }
-  .start-btn:hover, .start-btn:focus-visible {
+  .start-btn:hover, .start-btn.pressed {
     outline: none;
-    transform: translateY(-2px) scale(1.03);
-    background: linear-gradient(180deg, rgba(44, 31, 18, 0.92), rgba(22, 15, 10, 0.96));
-    box-shadow: 0 12px 38px rgba(230, 191, 115, 0.32), inset 0 0 24px rgba(255, 226, 168, 0.26);
+    transform: scale(1.06);
+    background: linear-gradient(180deg, rgba(72, 50, 24, 0.96), rgba(34, 22, 12, 0.98));
+    border-color: #fff3d1;
+    box-shadow: 0 0 38px rgba(255, 226, 168, 0.72), inset 0 0 28px rgba(255, 240, 200, 0.42);
   }
-  .start-btn:active { transform: scale(0.98); }
   .start-cursor {
     display: inline-block;
     margin-right: 0.45em;
@@ -214,7 +213,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
   }
 
-  /* Blackout Monologue Overlay (Step 1) */
+  /* Blackout Monologue Overlay (Cue 1) */
   #monologueOverlay {
     position: fixed; inset: 0; z-index: 30;
     background: #060505;
@@ -240,7 +239,7 @@
   }
   .mono-line.show { opacity: 1; transform: translateY(0); }
 
-  /* Party Intro Overlay (Step 2) */
+  /* Party Intro Overlay (Cues 2-5) */
   #partyOverlay {
     position: fixed; inset: 0; z-index: 22;
     pointer-events: none;
@@ -345,7 +344,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
   }
 
-  /* Subtle RPG dialogue nameplate during prologue (Steps 3-6) */
+  /* Prologue Dialogue Caption (Cues 6-10) */
   #prologueCaption {
     position: fixed; left: 50%; bottom: 4.5vh; z-index: 25;
     transform: translateX(-50%) translateY(12px);
@@ -379,7 +378,6 @@
     color: #fff8eb;
   }
 
-  /* Impact flash (Sakurai hit-feel on Start & Bell burst-in) */
   #flashLayer {
     position: fixed; inset: 0; z-index: 40;
     pointer-events: none; opacity: 0;
@@ -391,17 +389,24 @@
   }
   #flashLayer.burst { animation: flashBurst 0.34s ease-out forwards; }
 
-  /* Standalone debug HUD (hidden inside projector iframe unless toggled with H) */
-  #debugHud {
-    position: fixed; left: 12px; top: 12px; z-index: 60;
-    background: rgba(12, 16, 24, 0.82);
-    border: 1px solid rgba(230, 191, 115, 0.35);
-    border-radius: 6px; padding: 6px 10px;
-    font-size: 11px; color: #cbd5e1;
+  /* Standalone preview HUD (only visible when opened directly outside projector iframe) */
+  #standaloneHud {
+    position: fixed; left: 16px; right: 16px; top: 14px; z-index: 60;
+    display: none; justify-content: space-between; align-items: center; gap: 10px;
+    background: rgba(12, 16, 24, 0.84);
+    border: 1px solid rgba(230, 191, 115, 0.42);
+    border-radius: 8px; padding: 8px 12px;
+    font-size: 12px; color: #e2e8f0;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
-    display: none;
   }
-  #debugHud.show { display: block; }
+  #standaloneHud.show { display: flex; }
+  #standaloneHud button {
+    background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+    border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  #standaloneHud button.primary {
+    background: #f0b44c; color: #111; border-color: #f0b44c;
+  }
 </style>
 </head>
 <body>
@@ -410,17 +415,14 @@
     <canvas id="bgCanvas"></canvas>
     <div id="innAtmosphere"></div>
     <div id="charLayer">
-      <!-- Tucker back (working on noticeboard at left wall) -->
       <div class="actor" id="actorTuckerBack" style="height:36%; left:18%; bottom:24%;">
         <div class="shadow"></div>
         <div class="sprite-wrap"><img id="imgTuckerBack" alt="タッカー（作業中）"></div>
       </div>
-      <!-- Tucker front/standing -->
       <div class="actor" id="actorTucker" style="height:68%; left:22%; bottom:6%;">
         <div class="shadow"></div>
         <div class="sprite-wrap"><img id="imgTucker" alt="タッカー"></div>
       </div>
-      <!-- Bell rushing / talking -->
       <div class="actor facing-left" id="actorBell" style="height:48%; left:62%; bottom:6%;">
         <div class="shadow"></div>
         <div class="sprite-wrap"><img id="imgBell" alt="ベル"></div>
@@ -429,7 +431,7 @@
   </div>
 </div>
 
-<!-- STEP 0: TITLE SCREEN -->
+<!-- CUE 0: TITLE SCREEN -->
 <section id="titleOverlay" class="on">
   <div class="title-block">
     <div class="title-ep">EPISODE 01 — ある年の瀬、ルオスエンにて</div>
@@ -440,11 +442,11 @@
     <button class="start-btn" id="btnStartGame" type="button">
       <span class="start-cursor">▶</span>はじめから
     </button>
-    <div class="title-credit">D&amp;D 2024 OFFLINE CAMPAIGN — PRESS START</div>
+    <div class="title-credit">D&amp;D 2024 OFFLINE CAMPAIGN</div>
   </div>
 </section>
 
-<!-- STEP 1: BLACKOUT MONOLOGUE -->
+<!-- CUE 1: BLACKOUT MONOLOGUE -->
 <section id="monologueOverlay">
   <div class="mono-lines" id="monoLines">
     <div class="mono-line">年の瀬、自由迷宮都市ルオスエン。</div>
@@ -454,7 +456,7 @@
   </div>
 </section>
 
-<!-- STEP 2: MOLE INN + 4 PCs AT SHARED TABLE -->
+<!-- CUES 2-5: MOLE INN + 4 PCs -->
 <section id="partyOverlay">
   <div class="scene-banner">
     <div class="sb-kicker">SCENE 01 — THE MOLE'S BED</div>
@@ -468,52 +470,57 @@
   <div class="party-bar" id="partyBar"></div>
 </section>
 
-<!-- STEPS 3-6: PROLOGUE CAPTION -->
+<!-- CUES 6-10: PROLOGUE CAPTION -->
 <div id="prologueCaption">
   <div class="cap-speaker" id="capSpeaker"></div>
   <div class="cap-line" id="capLine"></div>
 </div>
 
 <div id="flashLayer"></div>
-<div id="debugHud" id="debugHud"></div>
+
+<!-- Standalone preview bar (never shown on projector iframe) -->
+<div id="standaloneHud">
+  <span id="hudStatus">単体プレビュー</span>
+  <div style="display:flex;gap:6px;">
+    <button id="hudPrev" type="button">◀ 戻る</button>
+    <button id="hudNext" class="primary" type="button">▶ 次へ [Space]</button>
+    <button id="hudReset" type="button">最初へ</button>
+  </div>
+</div>
 
 <script>
 (() => {
-  // ===== CONFIG (Externalized Sakurai-style tunable parameters) =====
+  const IN_PROJECTOR = window.self !== window.top;
+  if (IN_PROJECTOR) document.body.classList.add("in-projector");
+
   const PARAMS = {
     titleWindAmp: 0.0024,
-    titleSkyDrift: 0.0045,
-    titleCamBreath: 0.012,
     innHearthFlicker: 0.14,
     shakeDurationMs: 420,
     shakeAmpPx: 14,
-    monologueLineDelayMs: 2100
+    monologueLineDelayMs: 1850
   };
 
   const PARTY = [
     {
-      id: "pc1",
       slot: "PC 1 / 地元店主",
       name: "オリバ・グレイロック",
       sub: "ロックノーム・個人店の魔石鑑定士",
       desc: "四つ目の拡大鏡を掛け、暖炉の灯りに小さな魔石を透かしながら年末の一息をついている。"
     },
     {
-      id: "pc2",
       slot: "PC 2 / 地元店主",
       name: "プラズモイドの地図屋",
       sub: "アーティフィサー・個人地図屋",
       desc: "青いスライム状の体に大きな黄色の単眼。背中の筒から地図と測量具を広げ、店の整理をしている。"
     },
     {
-      id: "pc3",
       slot: "PC 3 / 旅人",
       name: "旅人 PC 1",
       sub: "ルオスエンへ来たばかりの冒険者",
       desc: "凍てつく外の空気から逃れて宿へ入り、温かい煮込みと街の噂を求めて同じテーブルに着いた。"
     },
     {
-      id: "pc4",
       slot: "PC 4 / 旅人",
       name: "旅人 PC 2",
       sub: "ルオスエンへ来たばかりの冒険者",
@@ -521,21 +528,25 @@
     }
   ];
 
-  // Steps:
-  // 0: Title (Living Painting + Start)
-  // 1: Blackout Monologue
-  // 2: Mole Inn Shared Table (4 PC Intro + Tucker working in background)
-  // 3: Prologue Beat 1 (Tucker closing noticeboard)
-  // 4: Prologue Beat 2 (Bell bursts in! Door SE + Screen Shake + Flash)
-  // 5: Prologue Beat 3 (Tucker & Bell banter)
-  // 6: Prologue Beat 4 (Approach PCs & Offer Quest)
-  let currentStep = 0;
-  let activePcIndex = -1; // -1 = overview, 0..3 = spotlight
-  let activeSpeaker = "both"; // "tucker" | "bell" | "both"
-  let monoTimers = [];
-  let bgMode = "title"; // "title" | "inn"
+  const CUE_NAMES = [
+    "1/11 タイトル画面",
+    "2/11 暗転モノローグ",
+    "3/11 相席4人：オリバ",
+    "4/11 相席4人：地図屋",
+    "5/11 相席4人：旅人1",
+    "6/11 相席4人：旅人2",
+    "7/11 掲示板を締めるタッカー",
+    "8/11 ベル乱入！",
+    "9/11 掛け合い：タッカー",
+    "10/11 掛け合い：ベル",
+    "11/11 2人が接近・依頼"
+  ];
 
-  // ===== WEB AUDIO SYNTH SE (Zero external files, instant crisp attack) =====
+  let currentCue = 0;
+  let monoTimers = [];
+  let startAnimTimer = null;
+  let bgMode = "title";
+
   let audioCtx = null;
   function getAudio() {
     if (!audioCtx) {
@@ -552,9 +563,7 @@
     const ctx = getAudio();
     if (!ctx) return;
     const now = ctx.currentTime;
-    // Crisp RPG harp/bell confirm triad (C5 -> G5 -> C6)
-    const freqs = [523.25, 783.99, 1046.5];
-    freqs.forEach((f, i) => {
+    [523.25, 783.99, 1046.5].forEach((f, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = i === 2 ? "triangle" : "sine";
@@ -572,7 +581,6 @@
     const ctx = getAudio();
     if (!ctx) return;
     const now = ctx.currentTime;
-    // Punchy low wooden thud + quick noise burst (Sakurai strong attack, moderate decay)
     const osc = ctx.createOscillator();
     const gOsc = ctx.createGain();
     osc.type = "triangle";
@@ -619,7 +627,6 @@
     osc.stop(now + 0.09);
   }
 
-  // ===== VISUAL EFFECTS (Flash + Sakurai Decaying Screen Shake) =====
   const flashLayer = document.getElementById("flashLayer");
   const viewportEl = document.getElementById("viewport");
   function triggerFlash() {
@@ -647,7 +654,6 @@
     requestAnimationFrame(step);
   }
 
-  // ===== WEBGL2 LIVING PAINTING SHADER (Fallback to Canvas2D if WebGL unavailable) =====
   const canvas = document.getElementById("bgCanvas");
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
   const textures = { title: null, inn: null };
@@ -671,13 +677,11 @@
   out vec4 fragColor;
   uniform sampler2D uTex;
   uniform float uTime;
-  uniform int uMode; // 0 = title (wind/sky), 1 = inn (hearth/lantern glow)
+  uniform int uMode;
   uniform float uWindAmp;
   uniform float uFlicker;
 
-  float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-  }
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
   float noise(vec2 p) {
     vec2 i = floor(p);
     vec2 f = fract(p);
@@ -691,64 +695,41 @@
 
   void main() {
     vec2 uv = vUv;
-
     if (uMode == 0) {
-      // Gentle breathing camera parallax
       vec2 center = uv - 0.5;
       float zoom = 1.0 - 0.012 * (0.5 + 0.5 * sin(uTime * 0.22));
       uv = center * zoom + 0.5 + vec2(sin(uTime * 0.16) * 0.004, cos(uTime * 0.13) * 0.002);
-
-      // Left awning & bare branches wind flutter mask (x < 0.38, y < 0.55)
       float windMask = smoothstep(0.42, 0.10, uv.x) * smoothstep(0.60, 0.14, uv.y);
       float wave = sin(uTime * 2.1 + uv.y * 18.0 + uv.x * 8.0) * 0.65
                  + sin(uTime * 3.7 + uv.y * 31.0) * 0.35;
       uv.x += wave * uWindAmp * windMask;
       uv.y += wave * (uWindAmp * 0.45) * windMask;
-
       vec3 col = texture(uTex, clamp(uv, 0.001, 0.999)).rgb;
-
-      // Subtle drifting sunlit clouds in upper-right winter sky
       float skyMask = smoothstep(0.48, 0.08, vUv.y) * smoothstep(0.28, 0.72, vUv.x);
       float cloud = noise(vec2(vUv.x * 4.5 - uTime * 0.035, vUv.y * 3.2 + 1.4));
       col += vec3(0.06, 0.07, 0.08) * smoothstep(0.48, 0.85, cloud) * skyMask;
-
-      // Crisp winter air motes drifting diagonally
       vec2 moteUv = vUv * vec2(14.0, 8.0) + vec2(-uTime * 0.18, uTime * 0.06);
       float m = smoothstep(0.955, 0.995, noise(moteUv));
       col += vec3(0.98, 0.94, 0.84) * m * 0.22;
-
       fragColor = vec4(col, 1.0);
     } else {
-      // Inn living background: warm hearth flicker (right-rear) & lantern breath (top-center)
       vec2 center = uv - 0.5;
       uv = center * 0.992 + 0.5 + vec2(sin(uTime * 0.14) * 0.0018, 0.0);
       vec3 col = texture(uTex, clamp(uv, 0.001, 0.999)).rgb;
-
       float flick = 0.5 + 0.32 * sin(uTime * 5.2) + 0.18 * sin(uTime * 11.7 + 1.3);
-      // Right-rear hearth at (0.83, 0.49)
       float dHearth = distance(vUv, vec2(0.83, 0.49));
-      float hearthGlow = exp(-dHearth * 4.6) * (0.06 + uFlicker * flick);
-      col += vec3(1.0, 0.56, 0.18) * hearthGlow;
-
-      // Hanging lantern at (0.57, 0.14)
+      col += vec3(1.0, 0.56, 0.18) * exp(-dHearth * 4.6) * (0.06 + uFlicker * flick);
       float dLamp = distance(vUv, vec2(0.57, 0.14));
-      float lampGlow = exp(-dLamp * 7.5) * (0.05 + 0.05 * sin(uTime * 3.1));
-      col += vec3(1.0, 0.76, 0.36) * lampGlow;
-
-      // Warm tavern dust motes rising gently
+      col += vec3(1.0, 0.76, 0.36) * exp(-dLamp * 7.5) * (0.05 + 0.05 * sin(uTime * 3.1));
       vec2 dustUv = vUv * vec2(16.0, 9.0) + vec2(sin(uTime * 0.3) * 0.2, uTime * 0.12);
       float dust = smoothstep(0.96, 0.996, noise(dustUv));
       col += vec3(1.0, 0.80, 0.48) * dust * 0.26;
-
       fragColor = vec4(col, 1.0);
     }
   }`;
 
   function initWebGL() {
-    if (!gl) {
-      fallbackCtx = canvas.getContext("2d");
-      return;
-    }
+    if (!gl) { fallbackCtx = canvas.getContext("2d"); return; }
     const compile = (type, src) => {
       const sh = gl.createShader(type);
       gl.shaderSource(sh, src);
@@ -760,14 +741,12 @@
     gl.attachShader(glProg, compile(gl.FRAGMENT_SHADER, FRAG_SRC));
     gl.linkProgram(glProg);
     gl.useProgram(glProg);
-
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
     const aPos = gl.getAttribLocation(glProg, "aPos");
     gl.enableVertexAttribArray(aPos);
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
     glLocs = {
       uTex: gl.getUniformLocation(glProg, "uTex"),
       uTime: gl.getUniformLocation(glProg, "uTime"),
@@ -824,7 +803,6 @@
     requestAnimationFrame(renderLoop);
   }
 
-  // ===== UI ELEMENTS =====
   const cameraEl = document.getElementById("camera");
   const innAtmo = document.getElementById("innAtmosphere");
   const charLayer = document.getElementById("charLayer");
@@ -832,6 +810,7 @@
   const actorTucker = document.getElementById("actorTucker");
   const actorBell = document.getElementById("actorBell");
   const titleOverlay = document.getElementById("titleOverlay");
+  const startBtn = document.getElementById("btnStartGame");
   const monoOverlay = document.getElementById("monologueOverlay");
   const monoLineEls = Array.from(document.querySelectorAll(".mono-line"));
   const partyOverlay = document.getElementById("partyOverlay");
@@ -840,9 +819,9 @@
   const capBox = document.getElementById("prologueCaption");
   const capSpeaker = document.getElementById("capSpeaker");
   const capLine = document.getElementById("capLine");
-  const debugHud = document.getElementById("debugHud");
+  const standaloneHud = document.getElementById("standaloneHud");
+  const hudStatus = document.getElementById("hudStatus");
 
-  // Build party bar
   PARTY.forEach((pc, idx) => {
     const card = document.createElement("div");
     card.className = "pc-card";
@@ -855,12 +834,12 @@
     partyBar.appendChild(card);
   });
 
-  function updatePartyUI() {
+  function setPartyFocus(pcIdx) {
     partyBar.querySelectorAll(".pc-card").forEach((el, idx) => {
-      el.classList.toggle("active", idx === activePcIndex);
+      el.classList.toggle("active", idx === pcIdx);
     });
-    if (activePcIndex >= 0 && PARTY[activePcIndex]) {
-      const pc = PARTY[activePcIndex];
+    if (pcIdx >= 0 && PARTY[pcIdx]) {
+      const pc = PARTY[pcIdx];
       document.getElementById("pcSpotRole").textContent = pc.slot;
       document.getElementById("pcSpotName").textContent = pc.name;
       document.getElementById("pcSpotDesc").textContent = pc.desc;
@@ -876,97 +855,75 @@
   }
 
   function setCaption(speaker, line) {
-    if (!line) {
-      capBox.classList.remove("on");
-      return;
-    }
+    if (!line) { capBox.classList.remove("on"); return; }
     capSpeaker.textContent = speaker || "";
     capLine.textContent = line;
     capBox.classList.add("on");
   }
 
-  function applySpeakerFocus(who) {
-    activeSpeaker = who || "both";
-    actorTucker.classList.remove("speaking", "dimmed", "pop");
-    actorBell.classList.remove("speaking", "dimmed", "pop");
-    if (who === "tucker") {
-      actorTucker.classList.add("speaking", "pop");
-      actorBell.classList.add("dimmed");
-      setCaption("タッカー", "「おや、ベル。残念だが、今年の掲示板はもうおしまいだよ」");
-    } else if (who === "bell") {
-      actorBell.classList.add("speaking", "pop");
-      actorTucker.classList.add("dimmed");
-      setCaption("ベル", "「えっ！？ ……どうしましょう。今からじゃ、誰にお願いすれば……」");
-    } else {
-      actorTucker.classList.add("speaking");
-      actorBell.classList.add("speaking");
-    }
-  }
-
   function notifyParent(event, extra = {}) {
     try {
-      window.parent?.postMessage({ type: "ruosuen:op-event", event, step: currentStep, ...extra }, "*");
+      window.parent?.postMessage({ type: "ruosuen:op-event", event, cue: currentCue, ...extra }, "*");
     } catch (_) {}
   }
 
-  function updateDebugHud() {
-    const names = [
-      "0: タイトル画面",
-      "1: 暗転モノローグ",
-      "2: 相席4人紹介",
-      "3: 掲示板タッカー",
-      "4: ベル乱入!",
-      "5: 掛け合い",
-      "6: 接近・依頼"
-    ];
-    debugHud.textContent = `OP STAGE [${names[currentStep] || currentStep}] | Space:次へ / 1-7:移動 / R:初期化 / H:HUD切替`;
+  function updateStandaloneHud() {
+    if (IN_PROJECTOR) return;
+    hudStatus.textContent = `単体プレビュー：${CUE_NAMES[currentCue] || currentCue}`;
   }
 
-  // ===== MAIN STEP DIRECTOR =====
-  function goToStep(step, opts = {}) {
-    currentStep = Math.max(0, Math.min(6, step));
+  function triggerStartWithPressFeedback() {
+    clearTimeout(startAnimTimer);
+    startBtn.classList.add("pressed");
+    playStartSE();
+    triggerFlash();
+    startAnimTimer = setTimeout(() => {
+      startBtn.classList.remove("pressed");
+      goToCue(1, { alreadyPlayedStart: true });
+    }, 220);
+  }
+
+  function goToCue(cue, opts = {}) {
+    const prevCue = currentCue;
+    currentCue = Math.max(0, Math.min(10, cue));
     clearMonoTimers();
+    clearTimeout(startAnimTimer);
+    startBtn.classList.remove("pressed");
 
-    // Reset transient overlays
-    titleOverlay.classList.toggle("on", currentStep === 0);
-    monoOverlay.classList.toggle("on", currentStep === 1);
-    partyOverlay.classList.toggle("on", currentStep === 2);
+    titleOverlay.classList.toggle("on", currentCue === 0);
+    monoOverlay.classList.toggle("on", currentCue === 1);
+    partyOverlay.classList.toggle("on", currentCue >= 2 && currentCue <= 5);
 
-    // Background mode & atmosphere
-    bgMode = currentStep === 0 ? "title" : "inn";
-    innAtmo.classList.toggle("on", currentStep >= 2);
-    charLayer.classList.toggle("on", currentStep >= 2);
+    bgMode = currentCue === 0 ? "title" : "inn";
+    innAtmo.classList.toggle("on", currentCue >= 2);
+    charLayer.classList.toggle("on", currentCue >= 2);
 
-    // Reset actors baseline
     actorBell.classList.remove("rush-in", "speaking", "dimmed", "pop");
     actorTucker.classList.remove("speaking", "dimmed", "pop");
 
-    if (currentStep === 0) {
+    if (currentCue === 0) {
       cameraEl.style.transform = "scale(1.0) translate(0%, 0%)";
       actorTuckerBack.classList.remove("visible");
       actorTucker.classList.remove("visible");
       actorBell.classList.remove("visible");
       setCaption("", "");
-      activePcIndex = -1;
-      updatePartyUI();
-    } else if (currentStep === 1) {
+      setPartyFocus(-1);
+    } else if (currentCue === 1) {
       cameraEl.style.transform = "scale(1.0) translate(0%, 0%)";
       actorTuckerBack.classList.remove("visible");
       actorTucker.classList.remove("visible");
       actorBell.classList.remove("visible");
       setCaption("", "");
-      if (opts.fromStart) {
+      if (!opts.alreadyPlayedStart && prevCue === 0) {
         playStartSE();
         triggerFlash();
-        notifyParent("opening-started");
       }
+      notifyParent("opening-started");
       monoLineEls.forEach(el => el.classList.remove("show"));
       monoLineEls.forEach((el, idx) => {
-        const tid = setTimeout(() => el.classList.add("show"), 320 + idx * PARAMS.monologueLineDelayMs);
-        monoTimers.push(tid);
+        monoTimers.push(setTimeout(() => el.classList.add("show"), 260 + idx * PARAMS.monologueLineDelayMs));
       });
-    } else if (currentStep === 2) {
-      // Shared table in Mole Inn — Tucker quietly working by the noticeboard on the left
+    } else if (currentCue >= 2 && currentCue <= 5) {
       cameraEl.style.transform = "scale(1.0) translate(0%, 0%)";
       actorTuckerBack.style.left = "17%";
       actorTuckerBack.style.bottom = "24%";
@@ -975,10 +932,9 @@
       actorTucker.classList.remove("visible");
       actorBell.classList.remove("visible");
       setCaption("", "");
-      if (typeof opts.pcIndex === "number") activePcIndex = opts.pcIndex;
-      updatePartyUI();
-    } else if (currentStep === 3) {
-      // Prologue Beat 1: Focus toward left noticeboard where Tucker finishes removing slips
+      setPartyFocus(currentCue - 2);
+      if (prevCue >= 2 && prevCue <= 5) playStepTickSE();
+    } else if (currentCue === 6) {
       cameraEl.style.transform = "scale(1.05) translate(2.2%, -0.8%)";
       actorTuckerBack.classList.remove("visible");
       actorTucker.style.left = "20%";
@@ -988,113 +944,104 @@
       actorBell.classList.remove("visible");
       setCaption("タッカー", "「さて。今年の仕事も、これでおしまいかな」");
       playStepTickSE();
-    } else if (currentStep === 4) {
-      // Prologue Beat 2: BELL BURSTS IN! (Sakurai impact: Door SE + Shake + Flash + Bounce)
+    } else if (currentCue === 7) {
       cameraEl.style.transform = "scale(1.03) translate(0%, 0%)";
       actorTuckerBack.classList.remove("visible");
       actorTucker.style.left = "20%";
       actorTucker.style.bottom = "7%";
       actorTucker.style.height = "66%";
       actorTucker.classList.add("visible", "dimmed");
-
       actorBell.style.left = "58%";
       actorBell.style.bottom = "7%";
       actorBell.style.height = "48%";
       actorBell.classList.add("visible", "speaking", "rush-in");
-
       playDoorBurstSE();
       triggerShake(PARAMS.shakeAmpPx, PARAMS.shakeDurationMs);
       triggerFlash();
       setCaption("ベル", "「待って、待ってください！ まだ一件あるんです！」");
-    } else if (currentStep === 5) {
-      // Prologue Beat 3: Banter at center-left
+    } else if (currentCue === 8) {
       cameraEl.style.transform = "scale(1.04) translate(0.6%, -0.5%)";
       actorTuckerBack.classList.remove("visible");
       actorTucker.style.left = "23%";
       actorTucker.style.bottom = "6%";
       actorTucker.style.height = "68%";
-      actorTucker.classList.add("visible");
-
+      actorTucker.classList.add("visible", "speaking", "pop");
       actorBell.style.left = "55%";
       actorBell.style.bottom = "6%";
       actorBell.style.height = "50%";
-      actorBell.classList.add("visible");
-
-      applySpeakerFocus(opts.speaker || "tucker");
-    } else if (currentStep === 6) {
-      // Prologue Beat 4: Both step closer to the PCs' shared table to make the offer
+      actorBell.classList.add("visible", "dimmed");
+      setCaption("タッカー", "「おや、ベル。残念だが、今年の掲示板はもうおしまいだよ」");
+    } else if (currentCue === 9) {
+      cameraEl.style.transform = "scale(1.04) translate(0.6%, -0.5%)";
+      actorTuckerBack.classList.remove("visible");
+      actorTucker.style.left = "23%";
+      actorTucker.style.bottom = "6%";
+      actorTucker.style.height = "68%";
+      actorTucker.classList.add("visible", "dimmed");
+      actorBell.style.left = "55%";
+      actorBell.style.bottom = "6%";
+      actorBell.style.height = "50%";
+      actorBell.classList.add("visible", "speaking", "pop");
+      setCaption("ベル", "「えっ！？ ……どうしましょう。今からじゃ、誰にお願いすれば……」");
+    } else if (currentCue === 10) {
       cameraEl.style.transform = "scale(1.09) translate(-1.0%, -1.4%)";
       actorTuckerBack.classList.remove("visible");
       actorTucker.style.left = "26%";
       actorTucker.style.bottom = "3%";
       actorTucker.style.height = "75%";
       actorTucker.classList.add("visible", "speaking");
-
       actorBell.style.left = "53%";
       actorBell.style.bottom = "3%";
       actorBell.style.height = "56%";
       actorBell.classList.add("visible", "speaking");
-
       playStepTickSE();
       setCaption("タッカー ＆ ベル", "「おや、あんたら。仕事を探しているのかい？ ちょっと話を聞いてみないか」");
     }
 
-    updateDebugHud();
-    notifyParent("step-changed", { pcIndex: activePcIndex });
+    updateStandaloneHud();
+    notifyParent("cue-changed", { cue: currentCue });
   }
 
-  // ===== INTERACTION & REMOTE COMMANDS =====
-  document.getElementById("btnStartGame").addEventListener("click", () => {
-    goToStep(1, { fromStart: true });
-  });
+  function advanceCue() {
+    if (currentCue === 0) triggerStartWithPressFeedback();
+    else if (currentCue < 10) goToCue(currentCue + 1);
+    else notifyParent("opening-finished");
+  }
 
   window.addEventListener("message", (ev) => {
     const d = ev.data;
     if (!d || d.type !== "ruosuen:op-command") return;
-    if (d.command === "start") {
-      goToStep(1, { fromStart: true });
-    } else if (d.command === "step" && typeof d.step === "number") {
-      goToStep(d.step, { fromStart: d.step === 1 && currentStep === 0, pcIndex: d.pcIndex, speaker: d.speaker });
+    if (d.command === "cue" && typeof d.cue === "number") {
+      if (d.cue === 1 && currentCue === 0) triggerStartWithPressFeedback();
+      else goToCue(d.cue);
+    } else if (d.command === "start") {
+      triggerStartWithPressFeedback();
     } else if (d.command === "next") {
-      if (currentStep === 0) goToStep(1, { fromStart: true });
-      else if (currentStep < 6) goToStep(currentStep + 1);
-    } else if (d.command === "pc" && typeof d.pcIndex === "number") {
-      activePcIndex = d.pcIndex;
-      if (currentStep !== 2) goToStep(2, { pcIndex: d.pcIndex });
-      else { updatePartyUI(); playStepTickSE(); }
-    } else if (d.command === "speaker" && d.speaker) {
-      if (currentStep !== 5) goToStep(5, { speaker: d.speaker });
-      else applySpeakerFocus(d.speaker);
+      advanceCue();
+    } else if (d.command === "prev") {
+      if (currentCue > 0) goToCue(currentCue - 1);
     } else if (d.command === "reset") {
-      const qp = new URLSearchParams(window.location.search);
-    const initStep = qp.has("step") ? parseInt(qp.get("step"), 10) : 0;
-    const initPc = qp.has("pc") ? parseInt(qp.get("pc"), 10) : -1;
-    if (qp.has("clean")) debugHud.classList.remove("show");
-    goToStep(isNaN(initStep) ? 0 : initStep, { pcIndex: isNaN(initPc) ? -1 : initPc });
+      goToCue(0);
     }
   });
 
-  // Standalone keyboard shortcuts (Sakurai debug mode)
-  window.addEventListener("keydown", (e) => {
-    if (e.key === " " || e.key === "ArrowRight") {
-      e.preventDefault();
-      if (currentStep === 0) goToStep(1, { fromStart: true });
-      else if (currentStep < 6) goToStep(currentStep + 1);
-    } else if (e.key === "ArrowLeft") {
-      if (currentStep > 0) goToStep(currentStep - 1);
-    } else if (e.key === "Enter" && currentStep === 0) {
-      goToStep(1, { fromStart: true });
-    } else if (e.key >= "1" && e.key <= "7") {
-      const s = parseInt(e.key, 10) - 1;
-      goToStep(s, { fromStart: s === 1 && currentStep === 0 });
-    } else if (e.key === "r" || e.key === "R") {
-      goToStep(0);
-    } else if (e.key === "h" || e.key === "H") {
-      debugHud.classList.toggle("show");
-    }
-  });
+  if (!IN_PROJECTOR) {
+    startBtn.addEventListener("click", triggerStartWithPressFeedback);
+    document.getElementById("hudNext").addEventListener("click", advanceCue);
+    document.getElementById("hudPrev").addEventListener("click", () => { if (currentCue > 0) goToCue(currentCue - 1); });
+    document.getElementById("hudReset").addEventListener("click", () => goToCue(0));
+    window.addEventListener("keydown", (e) => {
+      if (e.key === " " || e.key === "ArrowRight" || e.key === "Enter") {
+        e.preventDefault();
+        advanceCue();
+      } else if (e.key === "ArrowLeft") {
+        if (currentCue > 0) goToCue(currentCue - 1);
+      } else if (e.key === "r" || e.key === "R") {
+        goToCue(0);
+      }
+    });
+  }
 
-  // ===== BOOTSTRAP =====
   async function boot() {
     initWebGL();
     resizeCanvas();
@@ -1120,12 +1067,12 @@
     document.getElementById("imgTuckerBack").src = opening.tuckerBack;
     document.getElementById("imgBell").src = opening.bellRush;
 
-    // Show debug HUD automatically when opened standalone (outside iframe)
-    if (window.self === window.top) {
-      debugHud.classList.add("show");
+    const qp = new URLSearchParams(window.location.search);
+    if (!IN_PROJECTOR && !qp.has("clean")) {
+      standaloneHud.classList.add("show");
     }
-
-    goToStep(0);
+    const initCue = qp.has("cue") ? parseInt(qp.get("cue"), 10) : 0;
+    goToCue(isNaN(initCue) ? 0 : initCue);
     requestAnimationFrame(renderLoop);
   }
 
