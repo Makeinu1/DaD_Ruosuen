@@ -55,3 +55,14 @@ http://127.0.0.1:8765/opening-stage.html?keshin2d=http://127.0.0.1:8770&keshin2d
 ```
 
 Cue 6〜10 の進行に合わせて、表情・演技の合図（`expr:笑顔`、`expr:びっくり`、`expr:困り` 等）が自動送信されます。
+
+## クイック生成（Codex 不要・既存原画ピクセルそのまま分割）
+
+Windows の Codex CLI を使わず、承認済み正面原画 PNG（`bell-front.png` / `tucker-front.png`）のピクセルをそのまま体・頭・左右の耳・尾・スカーフへ透過分割して `Keshin2D` モデルを即座に生成することもできます。
+
+```bash
+python tools/keshin2d-bell-tucker/prepare_inputs.py
+python tools/keshin2d-bell-tucker/build_keshin2d_models.py \
+  --inputs-dir dm/episode-01/session-console/local-assets/keshin2d-inputs \
+  --keshin2d-dir dm/episode-01/session-console/local-assets/keshin2d
+```
