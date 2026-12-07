@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ルオスエン第一話 DM コンソール 品質ゲート & 正本同期マニフェスト生成ツール
-- --build : GitHub正本(Markdown/静止画/OPスプライト/BGM)のハッシュを data/source-manifest.json へ記録
+- --build : GitHub正本(Markdown/静止画/OPスプライト/ADV立ち絵)のハッシュを data/source-manifest.json へ記録
 - --check : 1) 正本同期ズレ検知  2) 参照整合性チェック  3) 孤立ファイル(ゴミ)検知  4) 構文検証
 """
 
@@ -26,6 +26,7 @@ DATA_JSON = CONSOLE_DIR / "data" / "episode01-data.json"
 MANIFEST_JSON = CONSOLE_DIR / "data" / "source-manifest.json"
 STILLS_DIR = EP01_DIR / "stills" / "projection"
 OP_SPRITES_DIR = CONSOLE_DIR / "assets" / "op-sprites"
+PORTRAITS_DIR = CONSOLE_DIR / "assets" / "portraits"
 
 TRACKED_SOURCES = [
     "dm/episode-01/stills/SCENE_SPECS_PRUNED.md",
@@ -49,7 +50,12 @@ JS_FILES = (
     "assets/dm.js",
     "assets/living-bg.js",
     "assets/op-director.js",
+    "assets/portraits.js",
     "assets/projector.js",
+)
+
+CJS_FILES = (
+    "portraits.browser.cjs",
 )
 
 ALLOWED_CONSOLE_FILES = {
@@ -66,10 +72,12 @@ ALLOWED_CONSOLE_FILES = {
     "serve.py",
     "threejs-op-demo.html",
     *JS_FILES,
+    *CJS_FILES,
     "assets/console.css",
     "assets/op-sprites/bell_rush.webp",
     "assets/op-sprites/tucker_back.webp",
     "assets/op-sprites/tucker_stand.webp",
+    "assets/portraits/*.webp",
     "data/episode01-data.json",
     "data/source-manifest.json",
 }
@@ -102,11 +110,17 @@ def collect_current_manifest() -> dict:
         for p in sorted(OP_SPRITES_DIR.glob("*.webp")):
             sprites[p.name] = sha256_file(p)
 
+    portraits = {}
+    if PORTRAITS_DIR.exists():
+        for p in sorted(PORTRAITS_DIR.glob("*.webp")):
+            portraits[p.name] = sha256_file(p)
+
     return {
         "schemaVersion": "1.0",
         "trackedSources": sources,
         "stills": stills,
         "opSprites": sprites,
+        "portraits": portraits,
     }
 
 
@@ -114,7 +128,8 @@ def cmd_build() -> int:
     manifest = collect_current_manifest()
     MANIFEST_JSON.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"[BUILD OK] {MANIFEST_JSON.relative_to(REPO_ROOT)} を更新しました"
-          f"（正本MD: {len(manifest['trackedSources'])}件, 静止画: {len(manifest['stills'])}枚, スプライト: {len(manifest['opSprites'])}枚）")
+          f"（正本MD: {len(manifest['trackedSources'])}件, 静止画: {len(manifest['stills'])}枚, "
+          f"OPスプライト: {len(manifest['opSprites'])}枚, ADV立ち絵: {len(manifest['portraits'])}枚）")
     return 0
 
 
@@ -158,11 +173,22 @@ def cmd_check(strict: bool = False) -> int:
                 errors.append(f"scene '{sid}' の recMedia '{rid}' が mediaItems に存在しません")
 
     current = collect_current_manifest()
+    expected_portraits = {
+        f"{face}.webp" for actor in data.get("portraits", {}).values() for face in actor["faces"]
+    }
+    actual_portraits = set(current["portraits"])
+    for name in sorted(expected_portraits - actual_portraits):
+        errors.append(f"立ち絵が見つかりません: {name}")
+    for name in sorted(actual_portraits - expected_portraits):
+        errors.append(f"配役・表情に未登録の立ち絵: {name}")
+
     for rel in sorted(set(TRACKED_SOURCES) - current["trackedSources"].keys()):
         warnings.append(f"正本 '{rel}' が見つかりません")
     if MANIFEST_JSON.exists():
         try:
             saved = json.loads(MANIFEST_JSON.read_text(encoding="utf-8"))
+            if saved.get("portraits") != current["portraits"]:
+                errors.append("立ち絵が source-manifest.json と一致しません（--build で同期してください）")
             for section in ("stills", "opSprites"):
                 if saved.get(section) != current[section]:
                     warnings.append(f"{section} のファイル一覧またはハッシュが source-manifest.json と異なります")
@@ -179,6 +205,7 @@ def cmd_check(strict: bool = False) -> int:
     else:
         warnings.append("data/source-manifest.json が未生成です（初回は `python3 check_console.py --build` を実行してください）")
 
+    allowed_paths = {p for pattern in ALLOWED_CONSOLE_FILES for p in CONSOLE_DIR.glob(pattern)}
     for path in sorted(CONSOLE_DIR.rglob("*")):
         if path.is_dir():
             continue
@@ -186,7 +213,7 @@ def cmd_check(strict: bool = False) -> int:
         if any(part in IGNORED_DIRS for part in rel_parts):
             continue
         rel_str = "/".join(rel_parts)
-        if rel_str not in ALLOWED_CONSOLE_FILES:
+        if path not in allowed_paths:
             errors.append(f"未登録の孤立ファイル（ゴミ候補）を検出: dm/episode-01/session-console/{rel_str}")
 
     for py_file in (CONSOLE_DIR / "serve.py", CONSOLE_DIR / "check_console.py"):
@@ -207,6 +234,15 @@ def cmd_check(strict: bool = False) -> int:
             if res.returncode != 0:
                 errors.append(f"JS 構文エラー ({js_rel}): {res.stderr.strip()}")
 
+        for cjs_rel in CJS_FILES:
+            cjs_path = CONSOLE_DIR / cjs_rel
+            if not cjs_path.is_file():
+                errors.append(f"CJS ファイルが見つかりません: {cjs_rel}")
+                continue
+            res = subprocess.run([node_bin, "--check", str(cjs_path)], capture_output=True, text=True)
+            if res.returncode != 0:
+                errors.append(f"JS 構文エラー ({cjs_rel}): {res.stderr.strip()}")
+
         op_html = CONSOLE_DIR / "opening-stage.html"
         if op_html.exists():
             m = re.search(r"<script>(.*?)</script>", op_html.read_text(encoding="utf-8"), re.S)
@@ -214,7 +250,6 @@ def cmd_check(strict: bool = False) -> int:
                 res = subprocess.run([node_bin, "--check"], input=m.group(1), capture_output=True, text=True)
                 if res.returncode != 0:
                     errors.append(f"JS 構文エラー (opening-stage.html): {res.stderr.strip()}")
-
     else:
         warnings.append("Node.js が見つからず JS 構文を検証できません")
 

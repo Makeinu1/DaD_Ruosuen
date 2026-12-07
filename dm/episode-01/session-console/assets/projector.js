@@ -7,30 +7,72 @@ import { createLivingBackground } from "./living-bg.js";
   const imgA = document.getElementById("imgA");
   const imgB = document.getElementById("imgB");
   const webappFrame = document.getElementById("webappFrame");
-
+  const stage = document.getElementById("stage");
+  const portraitLayer = document.getElementById("portraitLayer");
   const frame = document.getElementById("stillFrame");
+
   const showMotion = createLivingBackground(frame, document.getElementById("stillPlane"),
     document.getElementById("livingCanvas"), document.getElementById("livingFallback"));
   let activeImage = imgA;
   let pendingImage = null;
   let currentWebappUrl = "";
+  let cast = [];
+  const leaving = new Map();
 
   // Projector is 100% display-only: block clicks, contextmenu, and stray key inputs
-  const swallow = (e) => { e.preventDefault(); e.stopPropagation(); };
-  window.addEventListener("contextmenu", swallow, true);
-  window.addEventListener("mousedown", swallow, true);
-  window.addEventListener("click", swallow, true);
-  window.addEventListener("dblclick", swallow, true);
-  window.addEventListener("keydown", (e) => {
-    // Only allow F key for OS/browser fullscreen convenience; block all other input
-    if (e.key === "f" || e.key === "F") {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-      else document.exitFullscreen?.().catch(() => {});
-      return;
+  const swallow = event => { event.preventDefault(); event.stopImmediatePropagation(); };
+  for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "auxclick",
+    "dblclick", "contextmenu", "keydown", "keyup", "dragstart", "wheel", "touchstart", "touchend"]) {
+    window.addEventListener(type, swallow, { capture: true, passive: false });
+  }
+
+  function clearPortraits() {
+    cast = [];
+    for (const timer of leaving.values()) clearTimeout(timer);
+    leaving.clear();
+    portraitLayer.replaceChildren();
+  }
+
+  function syncPortraits() {
+    for (const img of portraitLayer.children) {
+      if (cast.some(p => p.id === img.dataset.id) || leaving.has(img)) continue;
+      img.classList.remove("on-stage", "speaker");
+      const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280;
+      leaving.set(img, setTimeout(() => {
+        leaving.delete(img);
+        img.remove();
+        syncPortraits();
+      }, duration));
     }
-    e.preventDefault();
-    e.stopPropagation();
-  }, true);
+    cast.forEach((person, i) => {
+      let img = Array.from(portraitLayer.children).find(el => el.dataset.id === person.id);
+      if (!img) {
+        // A replacement waits for a free layer, including during rapid repeated taps.
+        if (portraitLayer.childElementCount >= 2) return;
+        img = document.createElement("img");
+        img.alt = "";
+        img.dataset.id = person.id;
+        img.classList.toggle("mob", person.id.startsWith("mob_"));
+        img.onload = () => {
+          if (!img.isConnected || leaving.has(img)) return;
+          img.getBoundingClientRect(); // Commit the starting pose even for a cached image.
+          img.classList.add("on-stage");
+        };
+        portraitLayer.append(img);
+      }
+      if (leaving.has(img)) {
+        clearTimeout(leaving.get(img));
+        leaving.delete(img);
+        if (img.complete && img.naturalWidth) img.classList.add("on-stage");
+      }
+      img.dataset.position = person.position;
+      img.classList.toggle("speaker", i === cast.length - 1);
+      if (img.dataset.face !== person.face) {
+        img.dataset.face = person.face;
+        img.src = "/assets/portraits/" + encodeURIComponent(person.face) + ".webp";
+      }
+    });
+  }
 
   function unloadWebapp() {
     webappFrame.classList.remove("visible");
@@ -59,8 +101,16 @@ import { createLivingBackground } from "./living-bg.js";
 
   function applyState(payload) {
     if (!payload || !payload.mode) return;
+    stage.dataset.mode = payload.mode;
+    if (payload.mode === "webapp" || payload.mode === "blackout") clearPortraits();
+    else {
+      const portraits = Array.isArray(payload.portraits) ? payload.portraits : [];
+      cast = portraits.filter(p => p && typeof p.id === "string" && typeof p.face === "string" &&
+        ["left", "center", "right"].includes(p.position)).slice(-2);
+      syncPortraits();
+    }
 
-    if (payload.mode === "blackout") {
+    if (payload.mode === "blackout" || payload.mode === "portraits") {
       hideImages();
       unloadWebapp();
       return;
