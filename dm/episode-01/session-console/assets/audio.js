@@ -20,6 +20,7 @@ export class BgmEngine {
     this.muted = false;
     this.ducked = false;
     this.unlocked = false;
+    this.context = null;
 
     this._duckFactor = 1.0;
     this._duckRaf = null;
@@ -48,13 +49,15 @@ export class BgmEngine {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) {
-        const ctx = new AC();
-        if (ctx.state === "suspended") ctx.resume().catch(() => {});
-        const buf = ctx.createBuffer(1, 1, 22050);
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        src.connect(ctx.destination);
-        src.start(0);
+        if (!this.context) {
+          this.context = new AC();
+          const src = this.context.createBufferSource();
+          src.buffer = this.context.createBuffer(1, 1, 22050);
+          src.connect(this.context.destination);
+          src.onended = () => src.disconnect();
+          src.start();
+        }
+        if (this.context.state !== "running") this.context.resume().catch(() => {});
       }
       this.unlocked = true;
       this._emit();

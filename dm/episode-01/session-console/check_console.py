@@ -28,6 +28,8 @@ STILLS_DIR = EP01_DIR / "stills" / "projection"
 OP_SPRITES_DIR = CONSOLE_DIR / "assets" / "op-sprites"
 
 TRACKED_SOURCES = [
+    "dm/episode-01/stills/SCENE_SPECS_PRUNED.md",
+    "dm/episode-01/stills/VISUAL_BIBLE.md",
     "dm/episode-01/e01-03-rewards-economy-v01.md",
     "dm/episode-01/e01-04-town-preparation-v01.md",
     "dm/episode-01/e01-06-whale-rulings-v01.md",
@@ -40,6 +42,15 @@ TRACKED_SOURCES = [
     "dm/episode-01/npc-hooks.md",
     "dm/npcs/bell-tucker-roleplay.md",
 ]
+
+JS_FILES = (
+    "assets/ambience.js",
+    "assets/audio.js",
+    "assets/dm.js",
+    "assets/living-bg.js",
+    "assets/op-director.js",
+    "assets/projector.js",
+)
 
 ALLOWED_CONSOLE_FILES = {
     ".gitignore",
@@ -54,11 +65,8 @@ ALLOWED_CONSOLE_FILES = {
     "projector.html",
     "serve.py",
     "threejs-op-demo.html",
-    "assets/audio.js",
+    *JS_FILES,
     "assets/console.css",
-    "assets/dm.js",
-    "assets/op-director.js",
-    "assets/projector.js",
     "assets/op-sprites/bell_rush.webp",
     "assets/op-sprites/tucker_back.webp",
     "assets/op-sprites/tucker_stand.webp",
@@ -110,7 +118,7 @@ def cmd_build() -> int:
     return 0
 
 
-def cmd_check() -> int:
+def cmd_check(strict: bool = False) -> int:
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -150,9 +158,14 @@ def cmd_check() -> int:
                 errors.append(f"scene '{sid}' の recMedia '{rid}' が mediaItems に存在しません")
 
     current = collect_current_manifest()
+    for rel in sorted(set(TRACKED_SOURCES) - current["trackedSources"].keys()):
+        warnings.append(f"正本 '{rel}' が見つかりません")
     if MANIFEST_JSON.exists():
         try:
             saved = json.loads(MANIFEST_JSON.read_text(encoding="utf-8"))
+            for section in ("stills", "opSprites"):
+                if saved.get(section) != current[section]:
+                    warnings.append(f"{section} のファイル一覧またはハッシュが source-manifest.json と異なります")
             for rel, meta in current["trackedSources"].items():
                 prev = saved.get("trackedSources", {}).get(rel)
                 if not prev:
@@ -184,17 +197,13 @@ def cmd_check() -> int:
 
     node_bin = shutil.which("node")
     if node_bin:
-        for js_rel in ("assets/dm.js", "assets/audio.js", "assets/projector.js"):
+        for js_rel in JS_FILES:
             js_path = CONSOLE_DIR / js_rel
-            if not js_path.exists():
+            if not js_path.is_file():
+                errors.append(f"JS ファイルが見つかりません: {js_rel}")
                 continue
             src = js_path.read_text(encoding="utf-8")
-            if re.search(r"^\s*(import|export)\b", src, re.M):
-                tmp = Path("/tmp") / f"_chk_{js_path.stem}.mjs"
-                tmp.write_text(src, encoding="utf-8")
-                res = subprocess.run([node_bin, "--check", str(tmp)], capture_output=True, text=True)
-            else:
-                res = subprocess.run([node_bin, "--check", str(js_path)], capture_output=True, text=True)
+            res = subprocess.run([node_bin, "--input-type=module", "--check"], input=src, capture_output=True, text=True)
             if res.returncode != 0:
                 errors.append(f"JS 構文エラー ({js_rel}): {res.stderr.strip()}")
 
@@ -202,12 +211,16 @@ def cmd_check() -> int:
         if op_html.exists():
             m = re.search(r"<script>(.*?)</script>", op_html.read_text(encoding="utf-8"), re.S)
             if m:
-                tmp = Path("/tmp/_chk_opening_stage.js")
-                tmp.write_text(m.group(1), encoding="utf-8")
-                res = subprocess.run([node_bin, "--check", str(tmp)], capture_output=True, text=True)
+                res = subprocess.run([node_bin, "--check"], input=m.group(1), capture_output=True, text=True)
                 if res.returncode != 0:
                     errors.append(f"JS 構文エラー (opening-stage.html): {res.stderr.strip()}")
 
+    else:
+        warnings.append("Node.js が見つからず JS 構文を検証できません")
+
+    if strict:
+        errors.extend(warnings)
+        warnings.clear()
     for w in warnings:
         print(f"[WARN] {w}")
     for e in errors:
@@ -224,10 +237,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="DMコンソール 品質ゲート & 正本同期チェック")
     parser.add_argument("--build", action="store_true", help="正本ソースハッシュを data/source-manifest.json へ記録")
     parser.add_argument("--check", action="store_true", help="整合性・ゴミ・構文を検証（既定）")
+    parser.add_argument("--strict", action="store_true", help="検証時の警告もエラーとして扱う")
     args = parser.parse_args()
     if args.build:
         return cmd_build()
-    return cmd_check()
+    return cmd_check(strict=args.strict)
 
 
 if __name__ == "__main__":
