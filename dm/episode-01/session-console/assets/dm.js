@@ -17,31 +17,24 @@ const CHAPTERS = [
   { id: "town", label: "①宿・町" },
   { id: "home", label: "②降下" },
   { id: "road", label: "③街道" },
-  { id: "cave", label: "④巨狼戦" },
+  { id: "cave", label: "④巨狼" },
   { id: "lake", label: "⑤地底湖" },
   { id: "whale", label: "⑥鯨・上映" },
   { id: "epilogue", label: "⑦終幕" }
 ];
 
-const MODE_META = {
-  sequence: { label: "🎬 演出・転換", pillClass: "pill-accent" },
-  roleplay: { label: "💬 芝居・探索", pillClass: "pill-next" },
-  combat: { label: "⚔ 戦闘・アクション", pillClass: "pill-danger" }
-};
-
 const QA_TAGS = [
-  { id: "scene", label: "現シーン" },
+  { id: "scene", label: "この場面" },
   { id: "all", label: "すべて" },
   { id: "ベル", label: "ベル" },
   { id: "タッカー", label: "タッカー" },
-  { id: "報酬", label: "報酬・依頼" },
+  { id: "報酬", label: "報酬" },
   { id: "地図", label: "地図院" },
-  { id: "塔", label: "伽藍の塔" },
-  { id: "狼", label: "狼・洞窟" },
+  { id: "塔", label: "塔" },
+  { id: "狼", label: "狼" },
   { id: "鯨", label: "湖・鯨" }
 ];
 
-// Context-filtered pin-in stills (only 2-3 relevant stills per chapter)
 const PIN_STILLS_BY_CHAPTER = {
   town: [
     { id: "E01-ST-001", label: "街の俯瞰" },
@@ -68,18 +61,11 @@ const PIN_STILLS_BY_CHAPTER = {
   ]
 };
 
-const LAKE_CLOCK_STEPS = [
-  { id: "20:30", time: "20:30", label: "A 最初の一輪", note: "岸を探せば判定なしで発見。群生の伝聞との違和感。" },
-  { id: "20:47", time: "20:47", label: "B 閉蕾が開花", note: "さっき閉じていたBの蕾が月光を受けて開いている！" },
-  { id: "20:53", time: "20:53", label: "C 自然開花・採集", note: "推理できなくても目の前で自然開花。普通の採集は自動成功。" },
-  { id: "21:00", time: "21:00", label: "W 鯨の異変", note: "採集終了間際に水面へ巨大な影。次のシーン（鯨20秒）へ！" }
-];
-
 const WHALE_ABCD_LINKS = [
-  { code: "A 直接", cond: "遊泳・開花・散布・退場が成立し観察可能", quote: "「鯨はそのまま月光の方へ向かっていきます」" },
-  { code: "B 俯瞰", cond: "現象は成立、PCは退避・視界外等", quote: "「ここからは皆さんの視点を離れ、湖で起きた光景です」" },
-  { code: "C 過去", cond: "今日の現象が不成立・大幅相違、元冒険者に会える", quote: "「昔、仲間とあの湖で不思議な光景を見たんだ」" },
-  { code: "D 卓外", cond: "C相当だが面会なし／帰還不能等", quote: "「今日とは別に、かつての湖の光景をお見せします」" }
+  { id: "A", code: "A 直接", cond: "遊泳・開花・散布・退場が成立し観察可能", quote: "「鯨はそのまま月光の方へ向かっていきます」" },
+  { id: "B", code: "B 俯瞰", cond: "現象は成立、PCは退避・視界外等", quote: "「ここからは皆さんの視点を離れ、湖で起きた光景です」" },
+  { id: "C", code: "C 過去", cond: "今日の現象が不成立・大幅相違、元冒険者に会える", quote: "「昔、仲間とあの湖で不思議な光景を見たんだ」" },
+  { id: "D", code: "D 卓外", cond: "C相当だが面会なし／帰還不能等", quote: "「今日とは別に、かつての湖の光景をお見せします」" }
 ];
 
 const DEFAULT_PARTY = () => ([
@@ -91,11 +77,14 @@ const DEFAULT_PARTY = () => ([
 
 const DEFAULT_STATE = () => ({
   cueIndex: 0,
+  beatIndex: 0,
   blackout: true,
   pinnedMediaId: null,
   portraits: [],
   qaTag: "scene",
   qaQuery: "",
+  caveTab: "avoid",
+  whaleLink: "A",
   wolfMaxHp: 52,
   wolfHp: 52,
   wolfAc: 13,
@@ -105,7 +94,6 @@ const DEFAULT_STATE = () => ({
   wolfHistory: [],
   roadSec: "A",
   roadRoll: "",
-  lakeClock: "20:30",
   timerSec: 20,
   settleBell: 10,
   settleRoute: 20,
@@ -188,14 +176,38 @@ function trackShortName(bgmId) {
   return DATA?.bgmTracks?.[bgmId] ? DATA.bgmTracks[bgmId].name.split("（")[0] : bgmId;
 }
 
+function placePortraitOnStage(castSpec) {
+  if (!castSpec || !DATA?.portraits?.[castSpec.id] || state.blackout) return;
+  const catalog = DATA.portraits;
+  const faces = catalog[castSpec.id].faces;
+  const face = (castSpec.face && Object.hasOwn(faces, castSpec.face))
+    ? castSpec.face
+    : Object.keys(faces)[0];
+  const person = {
+    id: castSpec.id,
+    position: castSpec.position || "center",
+    face,
+    flip: Boolean(castSpec.flip)
+  };
+  const previous = state.portraits.find(p => p.id === person.id);
+  const others = state.portraits.filter(p => p.id !== person.id).flatMap(p => {
+    if (p.position !== person.position) return [p];
+    return previous ? [{ ...p, position: previous.position }] : [];
+  });
+  state.portraits = [...others.slice(-1), person];
+  saveState();
+  const cur = TIMELINE[state.cueIndex];
+  if (cur) broadcastProjector(projectionFor(cur));
+}
+
 function buildTimeline() {
   const opCues = [
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
       title: "タイトル画面（待機）", kind: "op", opCue: 0, bgm: "main_theme", thumb: "E01-ST-001",
       seNote: "",
-      guide: "全員が席に着いたら【▶ 次へ】で開始。プロジェクター側には触りません。",
-      speeches: [{ speaker: "DM 準備", lines: ["プレイヤーが揃ったら『はじめから』を宣言して Space または下の巨大ボタンを押す。"] }]
+      guide: "全員が席に着いたら「次へ」で開始。",
+      speeches: [{ speaker: "DM 準備", lines: ["プレイヤーが揃ったら『はじめから』を宣言して Space または下のボタンを押す。"] }]
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
@@ -226,21 +238,21 @@ function buildTimeline() {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
       title: "相席4人：PC 3 [未確定PC枠]", kind: "op", opCue: 4, bgm: "m06", thumb: "E01-ST-002",
       seNote: "",
-      guide: "※PC3確定後に差し替え予定。PLへ「なぜこの宿へ立ち寄ったか？」を20〜30秒ヒアリング。",
+      guide: "PLへ「なぜこの宿へ立ち寄ったか？」を20〜30秒ヒアリング。",
       speeches: [{ speaker: "ヒアリング（PC 3 ※仮枠）", lines: ["初めてルオスエンに来た旅人（PC確定後に差し替え）。温かい煮込みと街の情報を求めて相席に着いた。"] }]
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
       title: "相席4人：PC 4 [未確定PC枠]", kind: "op", opCue: 5, bgm: "m06", thumb: "E01-ST-002",
       seNote: "",
-      guide: "※PC4確定後に差し替え予定。4人目が語り終えたらタッカーの掲示板作業へ進みます。",
+      guide: "4人目が語り終えたらタッカーの掲示板作業へ進みます。",
       speeches: [{ speaker: "ヒアリング（PC 4 ※仮枠）", lines: ["温かい飲み物を手に、店内や左壁のチクタク掲示板へ目を向けている（PC確定後に差し替え）。"] }]
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
       title: "掲示板を締めるタッカー", kind: "op", opCue: 6, bgm: "m06", thumb: "E01-ST-002",
       seNote: "",
-      guide: "一言読み上げたら、間を置かずに【▶ ベル乱入！】を押します。",
+      guide: "一言読み上げたら、間を置かずに次（ベル乱入）へ。",
       speeches: [{ speaker: "タッカー（掲示板の依頼票を外しながら）", lines: ["「さて。今年の仕事も、これでおしまいかな」"] }]
     },
     {
@@ -261,14 +273,14 @@ function buildTimeline() {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
       title: "掛け合い：ベル", kind: "op", opCue: 9, bgm: "m06", thumb: "E01-ST-002",
       seNote: "",
-      guide: "ここで一度止めてPCの反応を待ちます。誰も動かなければ次へ。",
+      guide: "一度止めてPCの反応を待ちます。誰も動かなければ次へ。",
       speeches: [{ speaker: "ベル", lines: ["「えっ！？ ……どうしましょう。今からじゃ、誰にお願いすれば……」"] }]
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
       title: "2人がテーブルへ接近・依頼", kind: "op", opCue: 10, bgm: "m06", thumb: "E01-ST-002",
       seNote: "",
-      guide: "2人がPC側へ歩み寄ります。次を押すと『芝居・探索モード』へ自動切替します。",
+      guide: "2人がPC側へ歩み寄ります。次を押すと依頼提示ステップへ進みます。",
       speeches: [{ speaker: "タッカー ＆ ベル", lines: ["「おや、あんたら。仕事を探しているのかい？ ちょっと話を聞いてみないか」"] }]
     }
   ];
@@ -286,7 +298,36 @@ function buildTimeline() {
       title: "モグラの寝床（依頼提示・読図）", kind: "image", mediaId: "E01-ST-002", bgm: "m06",
       portraitChoices: ["bell", "tucker", "mob_innkeeper"],
       seNote: "",
-      guide: "ベル(10/5GP)＋タッカー(経路10/20・群生20/40)の依頼を提示し、物理携行図で R3→R65→S34 を確認。",
+      guide: "①ベル → ②タッカー → ③読図確認 の順に進めます。",
+      beats: [
+        {
+          title: "ベル：空雪花の依頼（10GP / 少5GP）",
+          cast: { id: "bell", position: "left", face: "bell_normal", label: "ベルを左に出す" },
+          points: [
+            "年始のお便りに添える「空雪花」を地下の湖から持ち帰ってほしい。",
+            "報酬はベルの自腹で 金貨10枚（少量でも使える花なら 5枚）。",
+            "ベルは地図の詳細・月光開花の理由・鯨の全貌を知らない（同行しない）。"
+          ],
+          scripts: scIntro.scripts.slice(2, 3)
+        },
+        {
+          title: "タッカー：追加買付（経路 10/20・群生 20/40）",
+          cast: { id: "tucker", position: "right", face: "tucker_normal", label: "タッカーを右に出す" },
+          points: [
+            "道の現況 10GP（迷わず行ける詳細なら 20GP）／ 群生地 20GP（採れる条件まで分かれば 40GP）。",
+            "道案内：HOME降下 → GATE → アルデン大街道 R3 → R65 → 標高-50の短い横道 S34。",
+            "珍しいものを見つけたらその話も買う。受ける仕事は選んで構わない。"
+          ],
+          scripts: scIntro.scripts.slice(3, 4)
+        },
+        {
+          title: "物理携行図で確認（R3 → R65 → S34）",
+          points: [
+            "卓上の物理携行図で R3 → R65 → 横道 S34 の位置をPLと指差し確認。",
+            "地図院・伽藍の塔へ寄るなら右下の「次へ」、そのまま潜るなら上部の「②降下」へ。"
+          ]
+        }
+      ],
       speeches: scIntro.scripts.slice(2, 4)
     },
     {
@@ -294,29 +335,64 @@ function buildTimeline() {
       title: "【任意】王立地図院", kind: "image", mediaId: "E01-ST-019", bgm: "city_secrets",
       portraitChoices: ["mob_scholar", "mob_explorer", "mob_citizen"],
       seNote: "",
-      guide: "任意訪問（スキップ可）。登録20GPは任意・一般流通図の確認。",
-      speeches: [{ speaker: "王立地図院（任意訪問）", lines: ["流通地図（改訂03）の確認や探索者登録（任意20GP）。寄らなければ上部の『②降下』をクリックして直接飛んでOK。"] }]
+      guide: "任意訪問（スキップ可）。寄らなければ上部の「②降下」へ。",
+      beats: [
+        {
+          title: "流通地図（改訂03）の確認",
+          cast: { id: "mob_scholar", position: "center", label: "学者を出す" },
+          points: [
+            "一般流通図（改訂03）で R3・R65 周辺の記録を確認できる。",
+            "S34 の先（湖）は地図に未記載のため現地確認が必要。"
+          ]
+        },
+        {
+          title: "探索者登録の判断（任意・20GP）",
+          points: [
+            "登録20GPは任意。地図は1枚をパーティーで共同利用できる。",
+            "用が済んだら右下の「次へ」または上部の「②降下」へ。"
+          ]
+        }
+      ],
+      speeches: [{ speaker: "王立地図院", lines: ["流通地図（改訂03）の確認や探索者登録（任意20GP）。"] }]
     },
     {
       chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
       title: "【任意】伽藍の塔", kind: "image", mediaId: "E01-ST-021", bgm: "city_secrets",
       portraitChoices: ["mob_scholar", "mob_citizen"],
       seNote: "",
-      guide: "任意訪問（スキップ可）。空雪花の標本閲覧と帰還後の後払い報告契約。",
+      guide: "任意訪問（スキップ可）。標本閲覧と後払い報告契約。",
+      beats: [
+        {
+          title: "空雪花の標本閲覧",
+          cast: { id: "mob_scholar", position: "center", label: "学者を出す" },
+          points: [
+            "空雪花の標本を見せ、花びらの特徴を共有する。",
+            "月光開花の答え自体は伏せ、現地での観察に委ねる。"
+          ],
+          scripts: scIntro.scripts.slice(4)
+        },
+        {
+          title: "帰還後の後払い報告契約",
+          points: [
+            "持ち帰り・観察記録に応じた帰還後の後払い報告契約を確認。",
+            "準備ができたら右下の「次へ（HOME降下）」へ。"
+          ]
+        }
+      ],
       speeches: scIntro.scripts.slice(4)
     },
     {
       chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "HOME 地下への降下【溜め】", kind: "image", mediaId: "E01-ST-003", bgm: "keep",
       seNote: "",
-      guide: "狭い昇降路で視界を絞る『溜め』。数秒置いてから一撃で次の大空洞へ切替えます！",
+      guide: "狭い昇降路で視界を絞る「溜め」。数秒置いてから一撃で次の大空洞へ。",
       speeches: scHome.scripts.slice(0, 1)
     },
     {
       chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "ファーストライト大空洞【解放！】", kind: "image", mediaId: "E01-ST-023", bgm: "quiet_road",
       seNote: "",
-      guide: "一撃で『パッ』と解放！地下世界の広がりを数秒見せます。",
+      guide: "一撃で解放。地下世界の広がりを数秒見せてから次へ。",
       speeches: scHome.scripts.slice(1)
     },
     {
@@ -324,26 +400,37 @@ function buildTimeline() {
       title: "NODE:GATE 出入口", kind: "image", mediaId: "E01-ST-004", bgm: "quiet_road",
       portraitChoices: ["mob_citizen", "mob_lamplighter", "mob_explorer"],
       seNote: "",
-      guide: "地下探索の起点。R3 方面へ出発します。",
+      guide: "地下探索の起点。隊列と光源を確認して R3 へ出発。",
+      beats: [
+        {
+          title: "地下街道 R3 へ出発",
+          cast: { id: "mob_lamplighter", position: "center", label: "灯守を出す" },
+          points: [
+            "整備された地下街道 R3 への玄関口。",
+            "先頭・光源・暗視の有無を軽く確認したら右下の「次へ」へ。"
+          ]
+        }
+      ],
       speeches: [{ speaker: "NODE:GATE", lines: ["整備された地下街道 R3 への玄関口。ここから探索が始まる。"] }]
     },
     {
       chapter: "road", group: "03. 地下街道", mode: "roleplay", sceneId: "road",
       title: "アルデン大街道 R3（区間A）", kind: "image", mediaId: "E01-ST-005", bgm: "quiet_road",
       portraitChoices: ["mob_lamplighter", "mob_citizen", "mob_explorer"],
+      defaultSec: "A",
       seNote: "",
-      guide: "往路の区間A（GATE〜N103 / 716m）。PCが物理D100を1回振り、左の検索欄に数字を入れる。",
+      guide: "往路の区間A（GATE〜N103）。PCが物理D100を1回振り、数字を入力。",
       speeches: [{ speaker: "アルデン大街道 R3（情景）", lines: [
-        "光苔に縁取られた広い地下街道。年の瀬の帰還者や灯守、運搬人が行き交う日常の道。",
-        "※レア敵（Rust Monster / Stirge）の戦闘データは、D100で B98–100 / C98–100 が出た時だけ自動で表示されます。"
+        "光苔に縁取られた広い地下街道。年の瀬の帰還者や灯守、運搬人が行き交う日常の道。"
       ]}]
     },
     {
       chapter: "road", group: "03. 地下街道", mode: "roleplay", sceneId: "road",
       title: "R65 文明の外縁（区間B〜C）", kind: "image", mediaId: "E01-ST-006", bgm: "quiet_road",
       portraitChoices: ["mob_explorer", "mob_lamplighter"],
+      defaultSec: "B",
       seNote: "",
-      guide: "区間B・CでD100各1回（C15–26は巨狼＆40GP魔石の伏線）。標高-50付近の短い横道 S34 から洞窟へ。",
+      guide: "区間B・CでD100を各1回。標高-50付近の短い横道 S34 から洞窟へ。",
       speeches: [{ speaker: "R65 外縁 → 横道 S34（情景）", lines: [
         "人の気配がまばらになり、整備された道の外側に手つかずの自然岩が広がる。",
         "標高マイナス50の近く、GATE側へ折り返す短い横道 S34 が口を開けている。"
@@ -351,9 +438,9 @@ function buildTimeline() {
     },
     {
       chapter: "cave", group: "04. 洞窟の巨狼", mode: "combat", sceneId: "cave",
-      title: "洞窟の接近通路（巨狼戦）", kind: "image", mediaId: "E01-ST-008", bgm: "silent",
+      title: "洞窟の接近通路（巨狼）", kind: "image", mediaId: "E01-ST-008", bgm: "silent",
       seNote: "",
-      guide: "戦闘回避3ルート＆特殊解も右上に常時表示。戦闘時は数値入力＋Enterで一発減算。",
+      guide: "まず回避か戦闘かを判定。戦闘時は数値入力＋Enterで減算。",
       speeches: scCave.scripts
     },
     {
@@ -361,22 +448,67 @@ function buildTimeline() {
       title: "地底湖の探索（口頭描写）", kind: "blackout", mediaId: null, bgm: "silent",
       portraitChoices: ["mob_explorer", "mob_scholar"],
       seNote: "",
-      guide: "※Tier 3 湖静止画5枚は未作成のため黒画面＋口頭描写。左の『作中時計』で開花を進行します。",
+      guide: "作中時計の4ステップで月光開花を進行します。",
+      beats: [
+        {
+          title: "20:30　A：最初の一輪",
+          points: [
+            "岸を探せば判定なしで一輪を発見。",
+            "「群生している」という伝聞との違和感を提示する。"
+          ],
+          scripts: scLake.scripts
+        },
+        {
+          title: "20:47　B：閉蕾が開花",
+          points: [
+            "さっき閉じていた B の蕾が、月光を受けて開いていることに気づく。"
+          ]
+        },
+        {
+          title: "20:53　C：自然開花・採集",
+          points: [
+            "推理できなくても目の前で自然開花する。普通の採集は自動成功。"
+          ]
+        },
+        {
+          title: "21:00　W：鯨の異変",
+          points: [
+            "採集終了間際、水面へ巨大な影が差す。",
+            "右下の「次へ（年渡の鯨 20秒）」へ進む。"
+          ]
+        }
+      ],
       speeches: scLake.scripts
     },
     {
       chapter: "whale", group: "06. 鯨・上映", mode: "combat", sceneId: "whale",
-      title: "年渡の鯨 → 黒画面（外部VLC上映）", kind: "blackout", mediaId: null, bgm: "silent",
+      title: "年渡の鯨 → 外部VLC上映", kind: "blackout", mediaId: null, bgm: "silent",
       seNote: "",
-      guide: "20秒カウント → A/B/C/D接続台詞を確認 → 『黒画面＆無音にしてVLCへ』で外部上映！",
+      guide: "①20秒カウント → ②接続台詞選択 → ③黒画面＆無音でVLC上映。",
+      beats: [
+        { id: "timer", title: "20秒カウント開始" },
+        { id: "link", title: "上映接続台詞（A / B / C / D）を選ぶ" },
+        { id: "vlc", title: "黒画面＆無音にして VLC 上映へ" }
+      ],
       speeches: scWhale.scripts
     },
     {
       chapter: "epilogue", group: "07. 終幕", mode: "sequence", sceneId: "epilogue",
-      title: "ラウルの製本工房（終幕・カード手渡し）", kind: "image", mediaId: "E01-ST-017", bgm: "m06",
+      title: "ラウルの製本工房（終幕）", kind: "image", mediaId: "E01-ST-017", bgm: "m06",
       portraitChoices: ["raul", "bell"],
       seNote: "",
-      guide: "復路は安全路短縮（D100なし）。花吹雪まで語り実物カード手渡し → 下の『30秒精算』で締め。",
+      guide: "①朗読＆カード手渡し → ②30秒事務精算で締め。",
+      beats: [
+        {
+          id: "read",
+          title: "朗読 ＆ 実物カード手渡し",
+          cast: { id: "raul", position: "center", face: "raul_smile", label: "ラウル（笑顔）を出す" }
+        },
+        {
+          id: "settle",
+          title: "30秒事務精算（合計GP・4人割）"
+        }
+      ],
       speeches: scEpi.scripts
     }
   ];
@@ -404,7 +536,6 @@ function projectionFor(cue) {
     const src = getStillUrl(mediaId);
     if (src) return { mode: "image", src, mediaId, motion: state.motionEnabled, portraits };
   }
-  // An intentionally cast figure can accompany narration on an empty stage.
   return supportsPortraits(cue) ? { mode: "portraits", portraits } : { mode: "blackout" };
 }
 
@@ -426,7 +557,7 @@ function ambienceFor(cue) {
   if (output.mode === "image") {
     return getMedia(output.mediaId)?.tier === 3 ? "lake" : output.mediaId;
   }
-  if (output.mode === "webapp") return cue.thumb; // OP title / inn, silent during the monologue.
+  if (output.mode === "webapp") return cue.thumb;
   return cue.chapter === "lake" || cue.chapter === "whale" ? "lake" : null;
 }
 
@@ -447,11 +578,7 @@ function evaluateBgmProposal(cue) {
     return;
   }
   const currentId = bgm.currentTrackId || "silent";
-  if (cue.bgm !== currentId) {
-    pendingBgmCue = cue.bgm;
-  } else {
-    pendingBgmCue = null;
-  }
+  pendingBgmCue = cue.bgm !== currentId ? cue.bgm : null;
   renderBgmPromptBar();
 }
 
@@ -469,8 +596,8 @@ function renderBgmPromptBar() {
 
   document.getElementById("bgmPromptMissingBadge").hidden = !missingFile;
   document.getElementById("bgmPromptText").textContent = missingFile
-    ? `推奨「${targetName}」（※音源ファイル未配置のため切替しても無音になります）`
-    : `現在「${curName}」→ 推奨「${targetName}」へ切り替えますか？`;
+    ? `推奨「${targetName}」（音源未配置）`
+    : `「${curName}」→ 推奨「${targetName}」へ切り替えますか？`;
   document.getElementById("btnApplySuggestedBgm").textContent = `▶ ${targetName} へ切替`;
   bar.hidden = false;
 }
@@ -496,7 +623,15 @@ function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true } =
 function goToCue(idx, { silent = false } = {}) {
   unlockAudio();
   const nextIndex = Math.max(0, Math.min(TIMELINE.length - 1, idx));
-  if (state.cueIndex !== nextIndex) state.portraits = [];
+  if (state.cueIndex !== nextIndex) {
+    state.portraits = [];
+    state.beatIndex = 0;
+    const nextCue = TIMELINE[nextIndex];
+    if (nextCue?.defaultSec) {
+      state.roadSec = nextCue.defaultSec;
+      state.roadRoll = "";
+    }
+  }
   state.blackout = false;
   state.pinnedMediaId = null;
   state.cueIndex = nextIndex;
@@ -532,14 +667,14 @@ function advanceNext() {
 function rewindPrev() {
   if (state.cueIndex <= 0) return;
   goToCue(state.cueIndex - 1, { silent: true });
-  showToast("1つ前へ静かに戻しました（SEなし）");
+  showToast("1つ前へ戻しました（SEなし）");
 }
 
 function toggleBlackout() {
   state.blackout = !state.blackout;
   if (!state.blackout) unlockAudio();
   sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
-  showToast(state.blackout ? "黒画面 [B]（BGM・環境SEフェードアウト）" : "投影を再開しました");
+  showToast(state.blackout ? "黒画面 [B]" : "投影を再開しました");
 }
 
 function getPinListForChapter(chapterId) {
@@ -552,14 +687,14 @@ function togglePinMedia(mediaId) {
   if (state.pinnedMediaId === mediaId) {
     state.pinnedMediaId = null;
     sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
-    showToast("差し込みを解除して元のシーンに戻しました");
+    showToast("元のシーンに戻しました");
   } else {
     state.blackout = false;
     state.pinnedMediaId = mediaId;
     sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
     const allPins = Object.values(PIN_STILLS_BY_CHAPTER).flat();
     const cand = allPins.find(c => c.id === mediaId);
-    showToast(`📌 一時差し込み：${cand ? cand.label : mediaId}（BGM継続）`);
+    showToast(`差し込み：${cand ? cand.label : mediaId}`);
   }
 }
 
@@ -604,15 +739,10 @@ function populateBgmSelect() {
   sel.innerHTML = opts.join("");
 }
 
-function renderTopAndMacro() {
+function renderTopBar() {
   const cur = TIMELINE[state.cueIndex];
   const shell = document.getElementById("cockpitShell");
   shell.dataset.mode = cur.mode;
-
-  const mm = MODE_META[cur.mode] || MODE_META.sequence;
-  const mb = document.getElementById("modeBadge");
-  mb.textContent = mm.label;
-  mb.className = `pill ${mm.pillClass}`;
 
   document.getElementById("btnBlackout").classList.toggle("active", state.blackout);
 
@@ -620,8 +750,8 @@ function renderTopAndMacro() {
   const track = document.getElementById("chapterTrack");
   track.innerHTML = CHAPTERS.map((ch, idx) => {
     const cls = idx === curChapIdx ? "current" : (idx < curChapIdx ? "done" : "");
-    const arrow = idx < CHAPTERS.length - 1 ? `<span class="chap-arrow">→</span>` : "";
-    return `<button class="chap-pill ${cls}" data-jump-chap="${ch.id}" type="button" title="${esc(ch.label)}へ直接移動">${idx < curChapIdx ? "✓ " : ""}${esc(ch.label)}</button>${arrow}`;
+    const arrow = idx < CHAPTERS.length - 1 ? `<span class="chap-arrow">›</span>` : "";
+    return `<button class="chap-pill ${cls}" data-jump-chap="${ch.id}" type="button" title="${esc(ch.label)}へ直接移動">${esc(ch.label)}</button>${arrow}`;
   }).join("");
 
   track.querySelectorAll("[data-jump-chap]").forEach(b => {
@@ -631,7 +761,7 @@ function renderTopAndMacro() {
   renderBgmPromptBar();
 }
 
-function buildOnAirStripHtml(cur, sc) {
+function buildSceneHeadHtml(cur, sc) {
   const manualSe = manualSoundLabel(ambienceFor(cur));
   const seDisabled = !state.ambienceEnabled || bgm.muted || state.ambienceVolume === 0;
   const activeThumbId = state.pinnedMediaId || (cur.kind === "image" ? cur.mediaId : cur.thumb);
@@ -639,63 +769,83 @@ function buildOnAirStripHtml(cur, sc) {
   const allPins = Object.values(PIN_STILLS_BY_CHAPTER).flat();
   const pinMeta = state.pinnedMediaId ? allPins.find(c => c.id === state.pinnedMediaId) : null;
 
-  const stripCls = state.blackout ? "blackout" : (state.pinnedMediaId ? "pinned" : "");
   const badgeHtml = state.blackout
-    ? `<span class="pill pill-live">BLACKOUT</span>`
+    ? `<span class="pill pill-live">黒画面中</span>`
     : (state.pinnedMediaId
-      ? `<span class="pill pill-purple">📌 差し込み中：${esc(pinMeta ? pinMeta.label : state.pinnedMediaId)}</span>`
-      : `<span class="pill pill-live">ON AIR</span>`);
+      ? `<span class="pill pill-purple">差し込み：${esc(pinMeta ? pinMeta.label : state.pinnedMediaId)}</span>`
+      : `<span class="pill pill-muted">${state.cueIndex + 1} / ${TIMELINE.length}</span>`);
 
   return `
-    <div class="onair-strip ${stripCls}">
+    <div class="scene-head ${state.blackout ? "blackout" : ""}">
       <div class="stamp-thumb">
         ${src
           ? `<img src="${esc(src)}" alt="">`
-          : `<div class="stamp-fb">${state.blackout ? "黒画面待機" : (cur.kind === "op" ? "暗転モノローグ" : "黒画面 / 口頭")}</div>`
+          : `<div class="stamp-fb">${state.blackout ? "黒画面" : (cur.kind === "op" ? "暗転" : "口頭")}</div>`
         }
       </div>
-      <div class="onair-info">
-        <div class="onair-info-top">
+      <div class="scene-head-info">
+        <div class="scene-head-top">
           ${badgeHtml}
-          <span class="pill pill-muted">${state.cueIndex + 1} / ${TIMELINE.length}</span>
-          <span class="onair-title">${esc(cur.title)}</span>
-          ${state.pinnedMediaId ? `<button class="primary" id="btnClearPin" type="button" style="margin-left:auto;padding:3px 10px;font-size:11.5px;">元の絵に戻す</button>` : ""}
+          <h1 class="scene-title">${esc(cur.title)}</h1>
+          ${state.pinnedMediaId ? `<button id="btnClearPin" type="button" style="margin-left:auto;padding:3px 9px;font-size:11.5px;">元の絵に戻す</button>` : ""}
         </div>
-        <div class="onair-meta">
+        <div class="scene-meta">
           <span>BGM：${esc(trackShortName(cur.bgm))}</span>
           ${manualSe ? `<button class="manual-se" id="btnManualSe" type="button" ${seDisabled ? "disabled" : ""}>${esc(manualSe)}</button>` : ""}
         </div>
       </div>
     </div>
-    ${sc && sc.spoiler ? `<div class="spoiler-sticky"><span class="pill pill-danger">伏せる</span><span>${esc(sc.spoiler)}</span></div>` : ""}
+    ${sc && sc.spoiler ? `<div class="spoiler-line"><span class="spoiler-tag">伏せる</span><span>${esc(sc.spoiler)}</span></div>` : ""}
   `;
 }
 
-function buildSpeechesHtml(cur, sc, { collapsible = false } = {}) {
-  const speeches = cur.speeches && cur.speeches.length ? cur.speeches : (sc ? sc.scripts : []);
-  if (!collapsible) {
-    return speeches.map(blk => `
-      <div class="speech-card">
-        <div class="speech-speaker">${esc(blk.speaker)}</div>
-        ${blk.lines.map(l => `<div class="speech-line">${esc(l)}</div>`).join("")}
-      </div>
-    `).join("");
-  }
-  return `<div class="speech-stack">${speeches.map(blk => {
-    const first = (blk.lines && blk.lines[0]) ? blk.lines[0] : "";
-    const preview = first.length > 26 ? first.slice(0, 26) + "…" : first;
-    return `
-      <details class="speech-disclosure">
-        <summary>
-          <span>${esc(blk.speaker)}</span>
-          <span class="speech-preview">${esc(preview)}</span>
-        </summary>
-        <div class="speech-body">
-          ${blk.lines.map(l => `<div class="speech-line">${esc(l)}</div>`).join("")}
-        </div>
-      </details>
-    `;
-  }).join("")}</div>`;
+function buildBeatRailHtml(cur) {
+  const beats = cur.beats || [];
+  const activeIdx = Math.max(0, Math.min(beats.length - 1, state.beatIndex || 0));
+
+  return `
+    <div class="beat-rail">
+      ${beats.map((b, i) => {
+        const isDone = i < activeIdx;
+        const isActive = i === activeIdx;
+        const nextBeat = beats[i + 1] || null;
+        const castActor = b.cast ? state.portraits.find(p => p.id === b.cast.id) : null;
+        const castBtnLabel = b.cast
+          ? (castActor ? `✓ ${b.cast.label.replace("を出す", "")}表示中` : `👤 ${b.cast.label}`)
+          : "";
+        const scriptsHtml = (b.scripts && b.scripts.length) ? `
+          <details class="beat-script-details">
+            <summary>▸ 読み上げ全文を開く</summary>
+            <div class="beat-script-lines">
+              ${b.scripts.map(s => s.lines.map(l => `<p>${esc(l)}</p>`).join("")).join("")}
+            </div>
+          </details>
+        ` : "";
+
+        return `
+          <section class="beat-card ${isActive ? "active" : (isDone ? "done" : "")}">
+            <button class="beat-head" type="button" data-beat-select="${i}">
+              <span class="beat-num">${isDone ? "✓" : (i + 1)}</span>
+              <span class="beat-title">${esc(b.title)}</span>
+              ${b.cast && !isActive ? `<span class="beat-cast-tag">${esc(DATA.portraits?.[b.cast.id]?.name || "")}</span>` : ""}
+            </button>
+            ${isActive ? `
+              <div class="beat-body">
+                <ul class="beat-points">
+                  ${(b.points || []).map(pt => `<li>${esc(pt)}</li>`).join("")}
+                </ul>
+                ${scriptsHtml}
+                <div class="beat-actions">
+                  ${b.cast ? `<button class="${castActor ? "btn-sub" : "btn-sub"}" type="button" data-beat-cast="${i}" ${state.blackout ? "disabled" : ""}>${esc(castBtnLabel)}</button>` : ""}
+                  ${nextBeat ? `<button class="primary" type="button" data-beat-next="${i + 1}">次へ：${esc(nextBeat.title.split("（")[0])} →</button>` : ""}
+                </div>
+              </div>
+            ` : ""}
+          </section>
+        `;
+      }).join("")}
+    </div>
+  `;
 }
 
 function normalizeQaItem(item) {
@@ -709,7 +859,7 @@ function normalizeQaItem(item) {
   return item;
 }
 
-function buildQaPanelHtml(sc) {
+function buildReferenceRailHtml(cur, sc) {
   const q = state.qaQuery.trim().toLowerCase();
   let pool;
   if (q) {
@@ -730,18 +880,31 @@ function buildQaPanelHtml(sc) {
   const showSceneTag = Boolean(q || state.qaTag !== "scene");
   const autoOpen = Boolean(q && hits.length <= 3);
 
+  const pins = getPinListForChapter(cur.chapter);
+  const pinHtml = pins.length ? `
+    <details class="pin-drawer" ${state.pinnedMediaId ? "open" : ""}>
+      <summary><span>背景の一時差し込み${state.pinnedMediaId ? "（差し込み中）" : ""}</span></summary>
+      <div class="pin-strip">
+        ${pins.map(c => `
+          <button class="pin-btn ${state.pinnedMediaId === c.id ? "active" : ""}" data-pin-media="${c.id}" type="button">${esc(c.label)}</button>
+        `).join("")}
+        ${state.pinnedMediaId ? `<button id="btnClearPin2" type="button" style="font-size:11.5px;padding:4px 9px;">元に戻す</button>` : ""}
+      </div>
+    </details>
+  ` : "";
+
   return `
-    <div class="box" style="display:flex;flex-direction:column;flex:1;min-height:0;">
-      <div class="box-title">
-        <span>Q&A</span>
-        <span class="pill pill-muted">${hits.length}</span>
+    <aside class="stage-reference" aria-label="Q&A辞書と補助操作">
+      <div class="ref-head">
+        <span>聞かれた時の Q&A</span>
+        <span>${hits.length}件</span>
+      </div>
+      <div class="search-wrap">
+        <input class="search-input" id="qaSearch" type="search" placeholder="質問を検索…" value="${esc(state.qaQuery)}">
+        ${q ? `<button id="btnClearSearch" type="button" style="padding:5px 9px;font-size:11.5px;">消去</button>` : ""}
       </div>
       <div class="tag-bar">
         ${QA_TAGS.map(t => `<button class="tag-chip ${!q && state.qaTag === t.id ? "active" : ""}" data-qa-tag="${esc(t.id)}" type="button">${esc(t.label)}</button>`).join("")}
-      </div>
-      <div class="search-wrap">
-        <input class="search-input" id="qaSearch" type="search" placeholder="質問を検索" value="${esc(state.qaQuery)}">
-        ${q ? `<button id="btnClearSearch" type="button">クリア</button>` : ""}
       </div>
       <div class="scroll-pane qa-list">
         ${hits.length ? hits.map(h => `
@@ -749,13 +912,14 @@ function buildQaPanelHtml(sc) {
             <summary><span>${showSceneTag ? `<span class="qa-tag">[${esc(h.sceneShort)}]</span>` : ""}${esc(h.q)}</span></summary>
             <div class="qa-a">${esc(h.a)}</div>
           </details>
-        `).join("") : `<div style="font-size:13px;color:var(--muted);padding:10px 2px;">該当なし</div>`}
+        `).join("") : `<div style="font-size:12.5px;color:var(--muted);padding:10px 2px;">該当なし</div>`}
       </div>
-    </div>
+      ${pinHtml}
+    </aside>
   `;
 }
 
-function buildD100Html() {
+function buildRoadStageHtml(cur) {
   const encList = DATA.encounters[state.roadSec] || [];
   const rollNum = parseInt(state.roadRoll, 10);
   const encHit = (!isNaN(rollNum) && rollNum >= 1 && rollNum <= 100)
@@ -764,48 +928,181 @@ function buildD100Html() {
 
   let rareEnemyCard = "";
   if (encHit && state.roadSec === "B" && encHit.lo >= 98) {
-    rareEnemyCard = `<div class="alert-banner" style="margin-top:8px;">⚔ 戦闘カード【Rust Monster (CR1/2)】AC14 / HP33 / 移動40ft / 暗視60ft。噛みつき+3(1d8+1)＋触角2回(DEX DC11で非魔法金属-1)。HP16以下で逃走。反対側30ft離れれば無判定通過。</div>`;
+    rareEnemyCard = `<div class="alert-banner">⚔ Rust Monster (CR1/2)：AC14 / HP33 / 移動40ft。噛みつき+3(1d8+1)＋触角2回(DEX DC11で非魔法金属-1)。HP16以下で逃走。反対側30ft離れれば無判定通過。</div>`;
   } else if (encHit && state.roadSec === "C" && encHit.lo >= 98) {
-    rareEnemyCard = `<div class="alert-banner" style="margin-top:8px;">⚔ 戦闘カード【Stirge (CR1/8)】AC13 / HP5 / 歩10ft・飛40ft。口吻+5(1d6+3)で付着、次ターン開始時2d4死霊（アクションで取外し可）。静かに離れれば無判定通過。</div>`;
+    rareEnemyCard = `<div class="alert-banner">⚔ Stirge (CR1/8)：AC13 / HP5 / 歩10ft・飛40ft。口吻+5(1d6+3)で付着、次ターン開始時2d4死霊（アクションで取外し可）。静かに離れれば無判定通過。</div>`;
   }
 
   return `
     <div class="box">
-      <div class="box-title"><span>🎲 街道 D100 遭遇クイック検索</span></div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        ${["A", "B", "C"].map(s => `<button data-rsec="${s}" class="${state.roadSec === s ? "primary" : ""}" type="button">区間${s}</button>`).join("")}
-        <input id="roadRollInp" type="number" min="1" max="100" placeholder="1-100" value="${esc(state.roadRoll)}" class="dmg-input" style="width:76px;padding:5px;">
-        <button id="btnRollRand" type="button">予備抽選</button>
+      <div class="box-title"><span>1. 区間を選んで D100 を入力</span></div>
+      <div class="d100-controls">
+        ${["A", "B", "C"].map(s => `<button data-rsec="${s}" class="${state.roadSec === s ? "on" : ""}" type="button">区間 ${s}</button>`).join("")}
+        <input id="roadRollInp" type="number" min="1" max="100" placeholder="1-100" value="${esc(state.roadRoll)}" class="d100-input">
+        <button id="btnRollRand" class="${encHit ? "" : "primary"}" type="button">🎲 予備抽選</button>
       </div>
       ${encHit ? `
-        <div style="margin-top:8px;padding:9px 11px;border-radius:8px;background:var(--card);border:1px solid var(--gold);font-size:13px;">
-          <div style="font-weight:900;color:var(--gold-bright);">${state.roadSec} ${esc(encHit.range)}：${esc(encHit.title)}</div>
-          <div style="margin:5px 0;">${esc(encHit.read)}</div>
-          <div style="color:var(--muted);font-size:12px;">裁定：${esc(encHit.ruling)}</div>
+        <div class="d100-result">
+          <div class="d100-result-title">${state.roadSec} ${esc(encHit.range)}：${esc(encHit.title)}</div>
+          <div class="d100-result-read">${esc(encHit.read)}</div>
+          <div class="d100-result-rule">裁定：${esc(encHit.ruling)}</div>
         </div>
         ${rareEnemyCard}
-      ` : ""}
+      ` : `<p style="margin:10px 0 0;font-size:12.5px;color:var(--muted);">${esc(cur.guide)}</p>`}
     </div>
+    <details class="beat-script-details" style="margin-top:4px;">
+      <summary>▸ 街道の情景テキストを開く</summary>
+      <div class="beat-script-lines">
+        ${(cur.speeches || []).map(s => s.lines.map(l => `<p>${esc(l)}</p>`).join("")).join("")}
+      </div>
+    </details>
   `;
 }
 
-function buildLakeClockHtml() {
-  const activeStep = LAKE_CLOCK_STEPS.find(s => s.id === state.lakeClock) || LAKE_CLOCK_STEPS[0];
+function buildCaveStageHtml(cur) {
+  const isAvoid = state.caveTab !== "combat";
+  const pct = Math.max(0, Math.min(100, Math.round((state.wolfHp / state.wolfMaxHp) * 100)));
+  const bloodied = state.wolfHp <= Math.floor(state.wolfMaxHp / 2) && state.wolfHp > 1;
+  const fleeing = state.wolfRelentlessUsed;
+
   return `
-    <div class="box">
-      <div class="box-title">
-        <span>🌙 地底湖 作中時計（月光開花タイムライン）</span>
-        <span class="pill pill-accent">現在 ${esc(activeStep.time)}</span>
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab ${isAvoid ? "active" : ""}" data-cave-tab="avoid" type="button">1. 非戦闘・回避ルート</button>
+      <button class="mode-tab ${!isAvoid ? "active" : ""}" data-cave-tab="combat" type="button">2. 戦闘コックピット（HP ${state.wolfHp}）</button>
+    </div>
+
+    ${isAvoid ? `
+      <div class="box">
+        <div class="box-title"><span>戦わずに抜ける 3ルート ＋ 特殊解</span></div>
+        <div class="avoid-grid">
+          <div class="avoid-chip"><strong>隠密 DC12</strong>覆いランタン最小5ft／無灯火暗視は不発覚（南壁沿い風下）</div>
+          <div class="avoid-chip"><strong>餌で釣る DC10</strong>干し肉などで注意を逸らし、脇を抜ける</div>
+          <div class="avoid-chip"><strong>威嚇 DC14 / 動物使い DC13</strong>工夫でDC12 or 有利。追い払い可</div>
+          <div class="avoid-chip"><strong>特殊解（魔石40GP）</strong>対話＋動物使い13＋医術13で異物除去</div>
+        </div>
+        <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+          <button class="primary" data-cave-tab="combat" type="button">戦闘に入る（HP管理へ）→</button>
+        </div>
       </div>
-      <div class="lake-clock-grid">
-        ${LAKE_CLOCK_STEPS.map(st => `
-          <button class="lake-step-btn ${state.lakeClock === st.id ? "active" : ""}" data-lake-clock="${st.id}" type="button">
-            <span class="lake-step-time">${esc(st.time)}</span>
-            <span>${esc(st.label)}</span>
+    ` : `
+      <div class="box">
+        <div class="box-title">
+          <span>洞窟の巨狼　Round ${state.wolfRound}</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="btnWolfNextR" class="primary" type="button">▶ 次ラウンド</button>
+            <button id="btnWolfReset" type="button">初期化</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="pill pill-muted">AC ${state.wolfAc}${fleeing ? "（逃走↑16）" : ""}</span>
+          <span class="pill pill-muted">移動 60ft</span>
+          <span class="pill ${fleeing ? "pill-safe" : "pill-muted"}">魔石(40GP)：${fleeing ? "ドロップ済" : "胃の中"}</span>
+        </div>
+
+        <div class="hp-bar">
+          <div class="hp-fill" style="width:${pct}%"></div>
+          <div class="hp-half"></div>
+          <div class="hp-txt">HP ${state.wolfHp} / ${state.wolfMaxHp} ${bloodied ? "（重傷）" : ""} ${fleeing ? "（逃走）" : ""}</div>
+        </div>
+
+        <div class="dmg-row">
+          <button data-dmg="1" type="button">-1</button>
+          <button data-dmg="5" type="button">-5</button>
+          <button data-dmg="10" type="button">-10</button>
+          <button data-dmg="15" type="button">-15</button>
+          <button data-dmg="-5" type="button">+5</button>
+          <input id="wolfDmgInput" class="dmg-input" type="number" min="1" max="200" placeholder="数値→Enter">
+          <button id="btnWolfApplyDmg" class="danger" type="button">減算</button>
+          <button id="btnWolfUndo" type="button" ${state.wolfHistory.length ? "" : "disabled"}>↩ 戻す</button>
+        </div>
+
+        ${bloodied ? `<div class="alert-banner">重傷（HP50%以下）：咽せが激化し、腹への一撃で喉を鳴らす描写を入れる。</div>` : ""}
+        ${fleeing ? `<div class="alert-banner flee">《不屈の吐き出し》発動済：魔石を吐き出し戦意喪失。機会攻撃すべて不利・早足(120ft)で北東裂け目へ逃走。</div>` : ""}
+
+        <div class="action-item">
+          <span><strong>噛みつき</strong>：+5 命中 ／ 2d6+3 刺突</span>
+          <span class="pill pill-muted">通常</span>
+        </div>
+        <div class="action-item">
+          <span><strong>《荒ぶる足取り》</strong>：被弾時 ${fleeing ? "30ft" : "15ft"} 移動（機会攻撃なし）</span>
+          <button id="btnWolfRea" class="${state.wolfReactionUsed ? "" : "on"}" type="button">
+            ${state.wolfReactionUsed ? "使用済" : "未使用"}
           </button>
-        `).join("")}
+        </div>
+        <div class="action-item">
+          <span><strong>《不屈の吐き出し》</strong>：HP0→1・魔石吐出・AC16・戦意喪失</span>
+          <span class="pill ${fleeing ? "pill-safe" : "pill-muted"}">${fleeing ? "発動済" : "自動"}</span>
+        </div>
       </div>
-      <div style="margin-top:8px;font-size:12.5px;color:#fef3c7;">💡 ${esc(activeStep.note)}</div>
+    `}
+    <details class="beat-script-details" style="margin-top:6px;">
+      <summary>▸ 洞窟の描写テキストを開く</summary>
+      <div class="beat-script-lines">
+        ${(cur.speeches || []).map(s => s.lines.map(l => `<p>${esc(l)}</p>`).join("")).join("")}
+      </div>
+    </details>
+  `;
+}
+
+function buildWhaleStageHtml() {
+  const activeIdx = Math.max(0, Math.min(2, state.beatIndex || 0));
+  const picked = WHALE_ABCD_LINKS.find(x => x.id === state.whaleLink) || WHALE_ABCD_LINKS[0];
+
+  return `
+    <div class="beat-rail">
+      <section class="beat-card ${activeIdx === 0 ? "active" : "done"}">
+        <button class="beat-head" type="button" data-beat-select="0">
+          <span class="beat-num">${activeIdx > 0 ? "✓" : "1"}</span>
+          <span class="beat-title">20秒カウント開始</span>
+        </button>
+        ${activeIdx === 0 ? `
+          <div class="beat-body">
+            <div class="whale-timer-big" id="whaleTimerReadout">${state.timerSec}s</div>
+            <div class="beat-actions">
+              <button class="primary" id="btnTimerGo" type="button">${timerRunning ? "⏸ 一時停止" : "▶ 20秒カウント開始"}</button>
+              <button class="btn-sub" id="btnTimerRst" type="button">20秒に戻す</button>
+              <button class="btn-sub" type="button" data-beat-next="1">次へ：接続台詞を選ぶ →</button>
+            </div>
+          </div>
+        ` : ""}
+      </section>
+
+      <section class="beat-card ${activeIdx === 1 ? "active" : (activeIdx > 1 ? "done" : "")}">
+        <button class="beat-head" type="button" data-beat-select="1">
+          <span class="beat-num">${activeIdx > 1 ? "✓" : "2"}</span>
+          <span class="beat-title">上映接続台詞（A / B / C / D）を選ぶ</span>
+        </button>
+        ${activeIdx === 1 ? `
+          <div class="beat-body">
+            <div class="abcd-pick-row">
+              ${WHALE_ABCD_LINKS.map(x => `<button data-whale-link="${x.id}" class="${state.whaleLink === x.id ? "active" : ""}" type="button">${esc(x.code)}</button>`).join("")}
+            </div>
+            <div class="abcd-quote-box">
+              <div class="abcd-quote-cond">${esc(picked.cond)}</div>
+              <div class="abcd-quote-text">${esc(picked.quote)}</div>
+            </div>
+            <div class="beat-actions">
+              <button class="primary" type="button" data-beat-next="2">次へ：VLC上映へ切替 →</button>
+            </div>
+          </div>
+        ` : ""}
+      </section>
+
+      <section class="beat-card ${activeIdx === 2 ? "active" : ""}">
+        <button class="beat-head" type="button" data-beat-select="2">
+          <span class="beat-num">3</span>
+          <span class="beat-title">黒画面＆無音にして VLC 上映へ</span>
+        </button>
+        ${activeIdx === 2 ? `
+          <div class="beat-body">
+            <p style="margin:0;font-size:13.5px;color:var(--text-soft);">プロジェクターを黒画面＆BGM消音にし、外部VLCで『空に降る雪』を上映します。</p>
+            <div class="beat-actions">
+              <button class="danger" id="btnVlcBlack" type="button" style="padding:10px 18px;font-size:14px;">🎬 黒画面＆無音にしてVLCへ</button>
+            </div>
+          </div>
+        ` : ""}
+      </section>
     </div>
   `;
 }
@@ -817,133 +1114,62 @@ function buildSettlementHtml() {
     <div class="settle-row">
       <span>${esc(label)}</span>
       <div class="settle-opts">
-        ${vals.map(v => `<button data-settle-key="${key}" data-settle-val="${v}" class="${state[key] === v ? "primary" : ""}" type="button">${v} GP</button>`).join("")}
+        ${vals.map(v => `<button data-settle-key="${key}" data-settle-val="${v}" class="${state[key] === v ? "selected" : ""}" type="button">${v} GP</button>`).join("")}
       </div>
     </div>
   `;
   return `
-    <div class="box">
-      <div class="box-title">
-        <span>💰 終幕 30秒事務精算（E01-03 採用表）</span>
-        <span class="pill pill-muted">タッカー演技カット・卓外精算</span>
-      </div>
-      ${row("ベル：空雪花", "settleBell", [0, 5, 10])}
-      ${row("タッカー：経路現況", "settleRoute", [0, 10, 20])}
-      ${row("タッカー：群生地・条件", "settleColony", [0, 20, 40])}
-      ${row("タッカー：年渡の鯨（直接目撃のみ）", "settleWhale", [0, 50, 100])}
-      ${row("洞窟の巨狼：小粒魔石（売却目安）", "settleGem", [0, 40])}
-      <div class="settle-total">
-        <span>パーティー合計：${total} GP</span>
-        <span>4人割：${perPc} GP / 人</span>
-      </div>
+    ${row("ベル：空雪花", "settleBell", [0, 5, 10])}
+    ${row("タッカー：経路現況", "settleRoute", [0, 10, 20])}
+    ${row("タッカー：群生地・条件", "settleColony", [0, 20, 40])}
+    ${row("タッカー：年渡の鯨（直接目撃のみ）", "settleWhale", [0, 50, 100])}
+    ${row("洞窟の巨狼：小粒魔石（売却目安）", "settleGem", [0, 40])}
+    <div class="settle-total">
+      <span>合計：${total} GP</span>
+      <span>4人割：${perPc} GP / 人</span>
     </div>
   `;
 }
 
-function buildWolfAvoidCardHtml() {
-  return `
-    <div class="avoid-box">
-      <div class="box-title" style="margin-bottom:4px;color:#86efac;">
-        <span>🕊 非戦闘クリア・回避 3ルート ＋ 特殊解（桜井式リターン）</span>
-      </div>
-      <div class="avoid-grid">
-        <div class="avoid-chip"><strong>隠密 DC12</strong>：覆いランタン最小5ft／無灯火暗視は不発覚（南壁沿い風下）</div>
-        <div class="avoid-chip"><strong>餌で釣る DC10</strong>：干し肉などで注意を逸らし、脇を抜ける</div>
-        <div class="avoid-chip"><strong>威嚇 DC14 / 動物使い DC13</strong>：工夫でDC12 or 有利。追い払い可</div>
-        <div class="avoid-chip"><strong>✨ 特殊解</strong>：対話＋動物使い13＋医術13で異物除去 → <strong>戦わず魔石40GP</strong></div>
-      </div>
-    </div>
-  `;
-}
-
-function buildWolfCombatHtml() {
-  const pct = Math.max(0, Math.min(100, Math.round((state.wolfHp / state.wolfMaxHp) * 100)));
-  const bloodied = state.wolfHp <= Math.floor(state.wolfMaxHp / 2) && state.wolfHp > 1;
-  const fleeing = state.wolfRelentlessUsed;
+function buildEpilogueStageHtml(cur) {
+  const activeIdx = Math.max(0, Math.min(1, state.beatIndex || 0));
+  const raulCast = cur.beats?.[0]?.cast;
+  const raulOn = state.portraits.some(p => p.id === "raul");
 
   return `
-    <div class="box">
-      <div class="box-title">
-        <span>🐺 ボス戦闘コックピット：洞窟の巨狼</span>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <span class="pill pill-accent">Round ${state.wolfRound}</span>
-          <button id="btnWolfNextR" class="primary" type="button">▶ 次ラウンド（リアクション回復）</button>
-          <button id="btnWolfReset" type="button">初期化</button>
-        </div>
-      </div>
-
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <span class="pill ${fleeing ? "pill-accent" : "pill-muted"}">AC ${state.wolfAc}${fleeing ? "（逃走↑16）" : ""}</span>
-        <span class="pill pill-muted">移動 60ft</span>
-        <span class="pill ${fleeing ? "pill-safe" : "pill-muted"}">魔石(40GP)：${fleeing ? "ドロップ済" : "胃の中"}</span>
-      </div>
-
-      <div class="hp-bar">
-        <div class="hp-fill" style="width:${pct}%"></div>
-        <div class="hp-half"></div>
-        <div class="hp-txt">HP ${state.wolfHp} / ${state.wolfMaxHp} ${bloodied ? "（重傷）" : ""} ${fleeing ? "（逃走フェーズ）" : ""}</div>
-      </div>
-
-      <div class="dmg-row">
-        <button data-dmg="1" type="button">-1</button>
-        <button data-dmg="5" type="button">-5</button>
-        <button data-dmg="10" type="button">-10</button>
-        <button data-dmg="15" type="button">-15</button>
-        <button data-dmg="-5" type="button">+5 回復</button>
-        <input id="wolfDmgInput" class="dmg-input" type="number" min="1" max="200" placeholder="数値→Enter">
-        <button id="btnWolfApplyDmg" class="danger" type="button">減算</button>
-        <button id="btnWolfUndo" type="button" ${state.wolfHistory.length ? "" : "disabled"}>↩ 1手戻す</button>
-      </div>
-
-      ${bloodied ? `<div class="alert-banner">⚠ HP 50%以下（重傷）：咽せが激化し、腹への一撃で喉を鳴らす描写を入れる！</div>` : ""}
-      ${fleeing ? `<div class="alert-banner flee">✨ 《不屈の吐き出し》発動済：魔石を吐き出し戦意喪失。機会攻撃すべて不利・早足(120ft)で北東裂け目へ逃走！</div>` : ""}
-
-      <div style="margin-top:11px;font-size:12px;font-weight:800;color:var(--muted);">使える行動・リアクション</div>
-      <div class="action-item">
-        <span><strong>噛みつき</strong>：+5 命中 ／ 2d6+3 刺突（通常アクション）</span>
-        <span class="pill pill-muted">常時</span>
-      </div>
-      <div class="action-item">
-        <span><strong>《荒ぶる足取り》</strong>：被弾時 ${fleeing ? "30ft" : "15ft"} 移動（機会攻撃誘発せず）</span>
-        <button id="btnWolfRea" class="${state.wolfReactionUsed ? "" : "primary"}" type="button">
-          ${state.wolfReactionUsed ? "使用済" : "未使用（タップで使用）"}
+    <div class="beat-rail">
+      <section class="beat-card ${activeIdx === 0 ? "active" : "done"}">
+        <button class="beat-head" type="button" data-beat-select="0">
+          <span class="beat-num">${activeIdx > 0 ? "✓" : "1"}</span>
+          <span class="beat-title">朗読 ＆ 実物カード手渡し</span>
         </button>
-      </div>
-      <div class="action-item">
-        <span><strong>《不屈の吐き出し》</strong>：HP0→1踏みとどまり・魔石吐出・AC16・戦意喪失</span>
-        <span class="pill ${fleeing ? "pill-safe" : "pill-accent"}">${fleeing ? "発動済" : "自動発動待機"}</span>
-      </div>
-    </div>
-  `;
-}
-
-function buildWhaleActionHtml() {
-  return `
-    <div class="box">
-      <div class="box-title">
-        <span>🐋 クライマックス：年渡の鯨 20秒カウント ＆ VLC上映切替</span>
-      </div>
-      <div class="whale-timer-big" id="whaleTimerReadout">${state.timerSec}s</div>
-      <div class="whale-macro-row">
-        <button class="primary" id="btnTimerGo" type="button">${timerRunning ? "⏸ 一時停止" : "🐋 20秒カウント開始"}</button>
-        <button class="danger" id="btnVlcBlack" type="button">🎬 黒画面＆無音にしてVLCへ</button>
-      </div>
-      <div style="margin-top:8px;display:flex;justify-content:flex-end;">
-        <button id="btnTimerRst" type="button">タイマーを20秒にリセット</button>
-      </div>
-    </div>
-
-    <div class="box">
-      <div class="box-title"><span>🎬 上映接続条件 A / B / C / D（E01-06 採用）</span></div>
-      <div class="abcd-grid">
-        ${WHALE_ABCD_LINKS.map(x => `
-          <div class="abcd-card">
-            <strong>${esc(x.code)}</strong>
-            <div style="color:var(--muted);">${esc(x.cond)}</div>
-            <div class="abcd-quote">${esc(x.quote)}</div>
+        ${activeIdx === 0 ? `
+          <div class="beat-body">
+            ${(cur.speeches || []).map(blk => `
+              <div>
+                <div class="speech-speaker">${esc(blk.speaker)}</div>
+                ${blk.lines.map(l => `<div class="speech-line" style="font-size:16.5px;">${esc(l)}</div>`).join("")}
+              </div>
+            `).join("")}
+            <div class="beat-actions">
+              ${raulCast ? `<button class="btn-sub" type="button" data-beat-cast="0" ${state.blackout ? "disabled" : ""}>${raulOn ? "✓ ラウル表示中" : "👤 ラウル（笑顔）を出す"}</button>` : ""}
+              <button class="primary" type="button" data-beat-next="1">次へ：30秒精算へ →</button>
+            </div>
           </div>
-        `).join("")}
-      </div>
+        ` : ""}
+      </section>
+
+      <section class="beat-card ${activeIdx === 1 ? "active" : ""}">
+        <button class="beat-head" type="button" data-beat-select="1">
+          <span class="beat-num">2</span>
+          <span class="beat-title">30秒事務精算（合計GP・4人割）</span>
+        </button>
+        ${activeIdx === 1 ? `
+          <div class="beat-body">
+            ${buildSettlementHtml()}
+          </div>
+        ` : ""}
+      </section>
     </div>
   `;
 }
@@ -967,7 +1193,7 @@ function applyWolfDamage(dmg) {
     state.wolfHp = Math.max(0, Math.min(state.wolfMaxHp, nxt));
   }
   saveState();
-  renderWorkspace();
+  renderAll();
 }
 
 function renderWorkspace() {
@@ -975,30 +1201,29 @@ function renderWorkspace() {
   const cur = TIMELINE[state.cueIndex];
   const sc = getScene(cur.sceneId);
 
-  // Pre-show 3-step launch guide on initial blackout at Cue 0
   if (state.blackout && state.cueIndex === 0) {
     ws.className = "workspace mode-sequence";
     ws.innerHTML = `
       <div class="launch-card">
         <div>
-          <div class="launch-title">🎬 開演前チェック（現在プロジェクターは安全な黒画面待機中）</div>
-          <div class="launch-sub">下の3ステップを順に押せば、ネタバレや無音トラブルなしで開演できます。</div>
+          <div class="launch-title">開演前チェック（プロジェクターは安全な黒画面待機中）</div>
+          <div class="launch-sub">左から順に3つ押せば開演できます。</div>
         </div>
         <div class="launch-steps">
           <div class="launch-step ${projectorConnected ? "done" : ""}">
             <span class="launch-step-num">STEP 1</span>
             <span class="launch-step-name">${projectorConnected ? "✓ プロジェクター接続済" : "プロジェクターを開く"}</span>
-            <button class="btn-proj" id="btnLaunchProj" type="button">${projectorConnected ? "再確認" : "ウィンドウを開く"}</button>
+            <button class="${projectorConnected ? "" : "primary"}" id="btnLaunchProj" type="button">${projectorConnected ? "再確認" : "ウィンドウを開く"}</button>
           </div>
           <div class="launch-step ${bgm.unlocked ? "done" : ""}">
             <span class="launch-step-num">STEP 2</span>
             <span class="launch-step-name">${bgm.unlocked ? "✓ 音声再生OK" : "音声再生を解禁"}</span>
-            <button class="btn-ready" id="btnLaunchAudio" type="button">${bgm.unlocked ? "✓ 準備完了" : "🔊 音声OKにする"}</button>
+            <button class="${projectorConnected && !bgm.unlocked ? "primary" : "btn-ready"}" id="btnLaunchAudio" type="button">${bgm.unlocked ? "✓ 準備完了" : "🔊 音声OKにする"}</button>
           </div>
           <div class="launch-step">
             <span class="launch-step-num">STEP 3</span>
             <span class="launch-step-name">タイトル画面を投影</span>
-            <button class="primary" id="btnLaunchStart" type="button">▶ 開演スタート</button>
+            <button class="${projectorConnected && bgm.unlocked ? "primary" : ""}" id="btnLaunchStart" type="button">▶ 開演スタート</button>
           </div>
         </div>
       </div>
@@ -1013,69 +1238,91 @@ function renderWorkspace() {
     return;
   }
 
-  if (cur.mode === "sequence") {
+  // 1) EPILOGUE (centered 2-step flow + manual portrait bar)
+  if (cur.sceneId === "epilogue") {
     ws.className = "workspace mode-sequence";
     ws.innerHTML = `
-      <div class="seq-layout">
-        ${buildOnAirStripHtml(cur, sc)}
-        <div class="guide-bar">💡 DMガイド：${esc(cur.guide)}</div>
-        <div class="script-panel">
-          ${supportsPortraits(cur) ? '<div class="portrait-host"></div>' : ""}
-          ${buildSpeechesHtml(cur, sc)}
-          ${cur.sceneId === "epilogue" ? buildSettlementHtml() : ""}
+      <div class="stage-single">
+        ${buildSceneHeadHtml(cur, sc)}
+        <div class="scroll-pane">
+          ${buildEpilogueStageHtml(cur)}
+          <div class="portrait-host"></div>
         </div>
       </div>
     `;
-  } else if (cur.mode === "roleplay") {
-    ws.className = "workspace mode-roleplay";
-    const pins = getPinListForChapter(cur.chapter);
-    const pinBar = pins.length ? `
-      <details class="pin-drawer" ${state.pinnedMediaId ? "open" : ""}>
-        <summary><span>背景の一時差し込み${state.pinnedMediaId ? "（差し込み中）" : ""}</span></summary>
-        <div class="pin-strip">
-          ${pins.map(c => `
-            <button class="pin-btn ${state.pinnedMediaId === c.id ? "active" : ""}" data-pin-media="${c.id}" type="button">${esc(c.label)}</button>
-          `).join("")}
-          ${state.pinnedMediaId ? `<button class="primary" id="btnClearPin2" type="button">元に戻す</button>` : ""}
-        </div>
-      </details>
-    ` : "";
-
+  // 2) SEQUENCE (OP & HOME descent — centered read-aloud hero, zero clutter)
+  } else if (cur.mode === "sequence") {
+    ws.className = "workspace mode-sequence";
     ws.innerHTML = `
-      <div class="split-layout split-roleplay">
-        <div class="col-pane">
-          ${buildOnAirStripHtml(cur, sc)}
-          <div class="guide-bar">${esc(cur.guide)}</div>
+      <div class="stage-single">
+        ${buildSceneHeadHtml(cur, sc)}
+        <div class="seq-cue-note">${esc(cur.guide)}</div>
+        <div class="seq-script-stage">
+          ${(cur.speeches || []).map(blk => `
+            <div>
+              <div class="speech-speaker">${esc(blk.speaker)}</div>
+              ${blk.lines.map(l => `<div class="speech-line">${esc(l)}</div>`).join("")}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  // 3) ROAD (D100 hero + quiet Q&A right rail)
+  } else if (cur.sceneId === "road") {
+    ws.className = "workspace mode-roleplay";
+    ws.innerHTML = `
+      <div class="stage-split">
+        <div class="stage-primary">
+          ${buildSceneHeadHtml(cur, sc)}
           <div class="scroll-pane">
+            ${buildRoadStageHtml(cur)}
             <div class="portrait-host"></div>
-            ${cur.sceneId === "road" ? buildD100Html() : ""}
-            ${cur.sceneId === "lake" ? buildLakeClockHtml() : ""}
-            ${buildSpeechesHtml(cur, sc, { collapsible: true })}
-            ${pinBar}
           </div>
         </div>
-        <div class="col-pane">
-          ${buildQaPanelHtml(sc)}
-        </div>
+        ${buildReferenceRailHtml(cur, sc)}
       </div>
     `;
-  } else {
+  // 4) CAVE (Avoid vs Combat tab + quiet Q&A right rail)
+  } else if (cur.sceneId === "cave") {
     ws.className = "workspace mode-combat";
     ws.innerHTML = `
-      <div class="split-layout split-combat">
-        <div class="col-pane">
-          ${buildOnAirStripHtml(cur, sc)}
+      <div class="stage-split">
+        <div class="stage-primary">
+          ${buildSceneHeadHtml(cur, sc)}
           <div class="scroll-pane">
-            ${cur.sceneId === "whale" ? buildWhaleActionHtml() : buildWolfCombatHtml()}
+            ${buildCaveStageHtml(cur)}
           </div>
         </div>
-        <div class="col-pane">
-          ${cur.sceneId === "cave" ? buildWolfAvoidCardHtml() : `<div class="guide-bar">${esc(cur.guide)}</div>`}
+        ${buildReferenceRailHtml(cur, sc)}
+      </div>
+    `;
+  // 5) WHALE (Strict 3-step countdown → quote → VLC + quiet Q&A right rail)
+  } else if (cur.sceneId === "whale") {
+    ws.className = "workspace mode-combat";
+    ws.innerHTML = `
+      <div class="stage-split">
+        <div class="stage-primary">
+          ${buildSceneHeadHtml(cur, sc)}
           <div class="scroll-pane">
-            ${buildSpeechesHtml(cur, sc, { collapsible: true })}
-            ${buildQaPanelHtml(sc)}
+            ${buildWhaleStageHtml()}
           </div>
         </div>
+        ${buildReferenceRailHtml(cur, sc)}
+      </div>
+    `;
+  // 6) TOWN / GATE / LAKE (Step-by-step Beat Rail + subordinate portrait strip + quiet Q&A right rail)
+  } else {
+    ws.className = "workspace mode-roleplay";
+    ws.innerHTML = `
+      <div class="stage-split">
+        <div class="stage-primary">
+          ${buildSceneHeadHtml(cur, sc)}
+          <div class="scroll-pane">
+            ${buildBeatRailHtml(cur)}
+            <div class="portrait-host"></div>
+          </div>
+        </div>
+        ${buildReferenceRailHtml(cur, sc)}
       </div>
     `;
   }
@@ -1092,9 +1339,11 @@ function renderWorkspace() {
 }
 
 function bindWorkspaceEvents(ws) {
+  const cur = TIMELINE[state.cueIndex];
+
   ws.querySelector("#btnManualSe")?.addEventListener("click", () => {
     unlockAudio();
-    ambience.playManual(ambienceFor(TIMELINE[state.cueIndex]));
+    ambience.playManual(ambienceFor(cur));
   });
   ws.querySelector("#btnClearPin")?.addEventListener("click", () => togglePinMedia(state.pinnedMediaId));
   ws.querySelector("#btnClearPin2")?.addEventListener("click", () => togglePinMedia(state.pinnedMediaId));
@@ -1102,14 +1351,56 @@ function bindWorkspaceEvents(ws) {
     b.addEventListener("click", () => togglePinMedia(b.dataset.pinMedia));
   });
 
-  ws.querySelectorAll("[data-lake-clock]").forEach(b => {
+  // Beat Rail events
+  ws.querySelectorAll("[data-beat-select]").forEach(b => {
     b.addEventListener("click", () => {
-      state.lakeClock = b.dataset.lakeClock;
+      state.beatIndex = parseInt(b.dataset.beatSelect, 10);
+      saveState();
+      renderAll();
+    });
+  });
+  ws.querySelectorAll("[data-beat-next]").forEach(b => {
+    b.addEventListener("click", () => {
+      const nextIdx = parseInt(b.dataset.beatNext, 10);
+      state.beatIndex = nextIdx;
+      const nextBeat = cur?.beats?.[nextIdx];
+      if (nextBeat?.cast && !state.blackout) {
+        placePortraitOnStage(nextBeat.cast);
+      }
+      saveState();
+      renderAll();
+    });
+  });
+  ws.querySelectorAll("[data-beat-cast]").forEach(b => {
+    b.addEventListener("click", () => {
+      const idx = parseInt(b.dataset.beatCast, 10);
+      const spec = cur?.beats?.[idx]?.cast;
+      if (spec) {
+        placePortraitOnStage(spec);
+        renderAll();
+      }
+    });
+  });
+
+  // Cave tab
+  ws.querySelectorAll("[data-cave-tab]").forEach(b => {
+    b.addEventListener("click", () => {
+      state.caveTab = b.dataset.caveTab;
+      saveState();
+      renderAll();
+    });
+  });
+
+  // Whale link picker
+  ws.querySelectorAll("[data-whale-link]").forEach(b => {
+    b.addEventListener("click", () => {
+      state.whaleLink = b.dataset.whaleLink;
       saveState();
       renderWorkspace();
     });
   });
 
+  // Epilogue settlement
   ws.querySelectorAll("[data-settle-key]").forEach(b => {
     b.addEventListener("click", () => {
       state[b.dataset.settleKey] = parseInt(b.dataset.settleVal, 10);
@@ -1118,6 +1409,7 @@ function bindWorkspaceEvents(ws) {
     });
   });
 
+  // Q&A
   ws.querySelectorAll("[data-qa-tag]").forEach(b => {
     b.addEventListener("click", () => {
       state.qaTag = b.dataset.qaTag;
@@ -1126,7 +1418,6 @@ function bindWorkspaceEvents(ws) {
       renderWorkspace();
     });
   });
-
   const qaInp = ws.querySelector("#qaSearch");
   qaInp?.addEventListener("input", () => {
     state.qaQuery = qaInp.value;
@@ -1141,28 +1432,30 @@ function bindWorkspaceEvents(ws) {
     renderWorkspace();
   });
 
+  // Road D100
   ws.querySelectorAll("[data-rsec]").forEach(b => {
     b.addEventListener("click", () => {
       state.roadSec = b.dataset.rsec;
       state.roadRoll = "";
       saveState();
-      renderWorkspace();
+      renderAll();
     });
   });
   const rInp = ws.querySelector("#roadRollInp");
   rInp?.addEventListener("input", () => {
     state.roadRoll = rInp.value;
     saveState();
-    renderWorkspace();
+    renderAll();
     const el = document.getElementById("roadRollInp");
     if (el) { el.focus(); el.selectionStart = el.selectionEnd = el.value.length; }
   });
   ws.querySelector("#btnRollRand")?.addEventListener("click", () => {
     state.roadRoll = String(Math.floor(Math.random() * 100) + 1);
     saveState();
-    renderWorkspace();
+    renderAll();
   });
 
+  // Wolf combat
   ws.querySelectorAll("[data-dmg]").forEach(b => {
     b.addEventListener("click", () => applyWolfDamage(parseInt(b.dataset.dmg, 10)));
   });
@@ -1182,7 +1475,7 @@ function bindWorkspaceEvents(ws) {
     state.wolfAc = last.ac;
     state.wolfRelentlessUsed = last.relentless;
     saveState();
-    renderWorkspace();
+    renderAll();
     showToast("巨狼のHPを1手前に戻しました");
   });
   ws.querySelector("#btnWolfRea")?.addEventListener("click", () => {
@@ -1195,7 +1488,7 @@ function bindWorkspaceEvents(ws) {
     state.wolfReactionUsed = false;
     saveState();
     renderWorkspace();
-    showToast(`Round ${state.wolfRound} 開始（リアクション回復）`);
+    showToast(`Round ${state.wolfRound} 開始`);
   });
   ws.querySelector("#btnWolfReset")?.addEventListener("click", () => {
     state.wolfHp = state.wolfMaxHp;
@@ -1205,15 +1498,16 @@ function bindWorkspaceEvents(ws) {
     state.wolfRound = 1;
     state.wolfHistory = [];
     saveState();
-    renderWorkspace();
+    renderAll();
   });
 
+  // Whale timer & VLC
   ws.querySelector("#btnVlcBlack")?.addEventListener("click", () => {
     state.blackout = true;
     bgm.setMute(true);
     pendingBgmCue = null;
     sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
-    showToast("黒画面＆全ミュート完了 → 外部VLCで『空に降る雪』を上映！");
+    showToast("黒画面＆全ミュート完了 → 外部VLCで『空に降る雪』を上映");
   });
   ws.querySelector("#btnTimerGo")?.addEventListener("click", () => {
     if (timerRunning) {
@@ -1229,8 +1523,10 @@ function bindWorkspaceEvents(ws) {
         if (state.timerSec === 0) {
           clearInterval(timerHandle);
           timerRunning = false;
-          showToast("⏱ 20秒経過！VLC上映切替ボタンを押してください");
-          renderWorkspace();
+          state.beatIndex = 1;
+          saveState();
+          showToast("20秒経過 → 接続台詞を選んでください");
+          renderAll();
         }
       }, 1000);
     }
@@ -1242,6 +1538,15 @@ function bindWorkspaceEvents(ws) {
     state.timerSec = 20;
     renderWorkspace();
   });
+}
+
+function isNextSceneReady(cur) {
+  if (state.blackout && state.cueIndex === 0) return true;
+  if (cur.beats && cur.beats.length) return (state.beatIndex || 0) >= cur.beats.length - 1;
+  if (cur.mode === "sequence") return true;
+  if (cur.sceneId === "road") return Boolean(state.roadRoll);
+  if (cur.sceneId === "cave") return Boolean(state.wolfRelentlessUsed || state.wolfHp <= 0);
+  return false;
 }
 
 function renderMicroDock() {
@@ -1260,11 +1565,14 @@ function renderMicroDock() {
   const thumbWrap = document.getElementById("nextBtnThumb");
   const thumbImg = document.getElementById("nextBtnThumbImg");
 
+  const ready = isNextSceneReady(cur);
+  btnNext.classList.toggle("ready", ready && Boolean(nxt || (state.blackout && state.cueIndex === 0)));
+
   if (state.blackout && state.cueIndex === 0) {
     btnNext.disabled = false;
-    kicker.textContent = "開演スタート（SPACE / クリック）";
-    badgesEl.innerHTML = `<span class="pill pill-safe">黒画面解除</span>`;
-    label.textContent = `▶ 開演：${cur.title} を投影`;
+    kicker.textContent = "開演スタート";
+    badgesEl.innerHTML = "";
+    label.textContent = `▶ ${cur.title} を投影`;
     const startSrc = getStillUrl(cur.thumb);
     if (startSrc) { thumbImg.src = startSrc; thumbWrap.hidden = false; }
     else thumbWrap.hidden = true;
@@ -1273,14 +1581,13 @@ function renderMicroDock() {
 
   btnNext.disabled = !nxt;
   if (!nxt) {
-    kicker.textContent = "セッション完了";
+    kicker.textContent = "完了";
     badgesEl.innerHTML = "";
-    label.textContent = "終幕（完了）";
+    label.textContent = "終幕";
     thumbWrap.hidden = true;
     return;
   }
 
-  // Show mini thumbnail inside giant advance button during sequence mode
   const nxtThumbId = nxt.kind === "image" ? nxt.mediaId : nxt.thumb;
   const nxtSrc = (cur.mode === "sequence" && nxtThumbId) ? getStillUrl(nxtThumbId) : null;
   if (nxtSrc) {
@@ -1290,19 +1597,15 @@ function renderMicroDock() {
     thumbWrap.hidden = true;
   }
 
-  kicker.textContent = cur.mode === "combat" ? "戦闘後" : "次へ";
+  kicker.textContent = ready ? "次の場面へ" : "スキップして次へ";
 
   const badges = [];
-  if (nxt.seNote) badges.push(`<span class="pill pill-danger">🔊 ${esc(nxt.seNote)}</span>`);
+  if (nxt.seNote) badges.push(`<span class="pill pill-danger">${esc(nxt.seNote)}</span>`);
   if (nxt.bgm && nxt.bgm !== "keep" && nxt.bgm !== cur.bgm) {
-    badges.push(`<span class="pill pill-next">🎵 BGM提案→${esc(trackShortName(nxt.bgm))}</span>`);
-  }
-  if (nxt.mode !== cur.mode) {
-    const nm = MODE_META[nxt.mode];
-    badges.push(`<span class="pill ${nm.pillClass}">${esc(nm.label)}へ</span>`);
+    badges.push(`<span class="pill pill-muted">BGM→${esc(trackShortName(nxt.bgm))}</span>`);
   }
   badgesEl.innerHTML = badges.join("");
-  label.textContent = `▶ 次へ：${nxt.title}`;
+  label.textContent = `▶ ${nxt.title}`;
 }
 
 function openOverview() {
@@ -1316,21 +1619,17 @@ function openOverview() {
 
   body.innerHTML = byChapter.map(ch => `
     <section data-ov-chap="${ch.id}">
-      <div class="ov-group-title">${esc(ch.label)}（${ch.items.length}キュー）</div>
+      <div class="ov-group-title">${esc(ch.label)}（${ch.items.length}）</div>
       <div class="ov-grid">
-        ${ch.items.map(c => {
-          const mm = MODE_META[c.mode];
-          return `
-            <button class="ov-card ${c.idx === state.cueIndex ? "current" : ""}" data-jump-cue="${c.idx}" type="button">
-              <div class="ov-card-head">
-                <span>#${String(c.idx + 1).padStart(2, "0")}</span>
-                <span class="pill ${mm.pillClass}">${esc(mm.label)}</span>
-              </div>
-              <div class="ov-card-title">${esc(c.title)}</div>
-              <div class="ov-card-guide">${esc(c.guide)}</div>
-            </button>
-          `;
-        }).join("")}
+        ${ch.items.map(c => `
+          <button class="ov-card ${c.idx === state.cueIndex ? "current" : ""}" data-jump-cue="${c.idx}" type="button">
+            <div class="ov-card-head">
+              <span>#${String(c.idx + 1).padStart(2, "0")}</span>
+            </div>
+            <div class="ov-card-title">${esc(c.title)}</div>
+            <div class="ov-card-guide">${esc(c.guide)}</div>
+          </button>
+        `).join("")}
       </div>
     </section>
   `).join("");
@@ -1354,7 +1653,7 @@ function openPartyModal() {
     <div class="party-grid">
       ${state.party.map((pc, idx) => `
         <div class="pc-card">
-          <strong style="font-size:13px;color:var(--gold-bright);">PC ${idx + 1}</strong>
+          <strong style="font-size:13px;color:var(--text);">PC ${idx + 1}</strong>
           <label class="pc-card-row"><span>名前</span><input data-pc-idx="${idx}" data-pc-field="name" value="${esc(pc.name)}"></label>
           <label class="pc-card-row"><span>種族・職</span><input data-pc-idx="${idx}" data-pc-field="role" value="${esc(pc.role)}"></label>
           <label class="pc-card-row"><span>受動〈知覚〉</span><input data-pc-idx="${idx}" data-pc-field="pp" value="${esc(pc.pp)}"></label>
@@ -1389,32 +1688,26 @@ function openPendingModal() {
       pill: missingStills.length ? "pill-danger" : "pill-safe",
       title: `地底湖〜鯨の投影静止画（残り ${missingStills.length} 枚 / Tier 3）`,
       desc: missingStills.length
-        ? `${missingStills.map(m => `${m.id} ${m.name}`).join("、")}。エンディング映像(E01-09)→地底湖詳細(E01-02)確定待ち。当面は黒画面＋口頭描写で進行。`
+        ? `${missingStills.map(m => `${m.id} ${m.name}`).join("、")}。当面は黒画面＋口頭描写で進行。`
         : "全投影静止画が揃っています。"
     },
     {
-      status: "別スレッド制作中",
-      pill: "pill-accent",
+      status: "制作中",
+      pill: "pill-muted",
       title: "ベル ＆ タッカー 本番2D立ち絵（OP用）",
-      desc: "現在はキャラシート仮切り抜き3枚（assets/op-sprites/）を使用中。本番立ち絵が完成したら同名差し替えで自動反映。"
+      desc: "現在は仮切り抜きを使用中。完成したら同名差し替えで自動反映。"
     },
     {
       status: missingBgms.length ? "未配置あり" : "配置済",
       pill: missingBgms.length ? "pill-danger" : "pill-safe",
-      title: `BGM音源ファイル（未配置 ${missingBgms.length} 曲）＆ 巨狼戦BGM`,
-      desc: `${missingBgms.length ? `未配置：${missingBgms.map(t => t.name.split("（")[0]).join("、")}（local-assets/bgm/ へ配置で有効化）。` : "全登録BGMが配置済。"}巨狼戦は現在「無音」設定（専用戦闘曲を入れるか要判断）。`
+      title: `BGM音源ファイル（未配置 ${missingBgms.length} 曲）`,
+      desc: missingBgms.length ? `未配置：${missingBgms.map(t => t.name.split("（")[0]).join("、")}` : "全登録BGMが配置済。"
     },
     {
       status: "確定待ち",
-      pill: "pill-accent",
-      title: "実PC 4人の確定情報（PC3・PC4枠 ＆ 全員の暗視・受動知覚）",
-      desc: "上段の『👥 PC早見』から直接入力・保存できます。確定後すぐOP台本へも反映可能。"
-    },
-    {
-      status: "制作・準備中",
       pill: "pill-muted",
-      title: "外部上映『空に降る雪』完成版（E01-09）＆ ラウルの実物カード＋造花（E01-07）",
-      desc: "映像は外部VLCで上映（黒画面マクロで切替）。実物カードは e01-07-card-print.html から印刷＋造花を用意。"
+      title: "実PC 4人の確定情報",
+      desc: "上段の「PC」から直接入力・保存できます。"
     }
   ];
 
@@ -1443,10 +1736,10 @@ function renderBgmBar(info) {
   syncAmbience();
   const sel = document.getElementById("bgmSelect");
   if (sel) sel.value = info.trackId || "silent";
-  const map = { playing: "再生中", silent: "無音", missing: "未配置", blocked: "設営で解禁" };
+  const map = { playing: "再生", silent: "無音", missing: "未配置", blocked: "要解禁" };
   const badge = document.getElementById("bgmStatusBadge");
-  badge.textContent = info.muted ? "ミュート" : (info.ducked ? "小声中" : (map[info.status] || "待機"));
-  badge.className = "pill " + (info.muted ? "pill-danger" : (info.ducked ? "pill-accent" : (info.status === "playing" ? "pill-safe" : "pill-muted")));
+  badge.textContent = info.muted ? "消音" : (info.ducked ? "小声" : (map[info.status] || "待機"));
+  badge.className = "bgm-dot " + (info.muted ? "danger" : (info.status === "playing" ? "playing" : ""));
   document.getElementById("bgmStrip").classList.toggle("ducked", !!info.ducked);
   document.getElementById("btnDuck").classList.toggle("on", !!info.ducked);
   document.getElementById("btnMute").classList.toggle("on", !!info.muted);
@@ -1469,7 +1762,7 @@ function updateClock() {
 }
 
 function renderAll() {
-  renderTopAndMacro();
+  renderTopBar();
   renderWorkspace();
   renderMicroDock();
 }
@@ -1534,7 +1827,7 @@ async function init() {
     unlockAudio();
     if (bc) bc.postMessage({ type: "ping" });
     renderWorkspace();
-    showToast("音声再生を解禁しました（開演準備OK）");
+    showToast("音声再生を解禁しました");
   });
 
   document.getElementById("btnOpenProjector").addEventListener("click", openProjectorWindow);
@@ -1543,7 +1836,7 @@ async function init() {
     state.sessionStartMs = Date.now();
     saveState();
     updateClock();
-    showToast("セッション経過タイマーを 00:00 にリセットしました");
+    showToast("経過タイマーをリセットしました");
   });
 
   document.getElementById("bgmSelect").addEventListener("change", (e) => {
@@ -1552,7 +1845,7 @@ async function init() {
     bgm.transitionTo(val);
     pendingBgmCue = null;
     renderBgmPromptBar();
-    showToast(`🎵 BGM切替：${trackShortName(val)}`);
+    showToast(`BGM：${trackShortName(val)}`);
   });
 
   document.getElementById("btnApplySuggestedBgm").addEventListener("click", () => {
@@ -1562,13 +1855,12 @@ async function init() {
     bgm.transitionTo(target);
     pendingBgmCue = null;
     renderBgmPromptBar();
-    showToast(`🎵 BGM切替：${trackShortName(target)}`);
+    showToast(`BGM：${trackShortName(target)}`);
   });
 
   document.getElementById("btnKeepCurrentBgm").addEventListener("click", () => {
     pendingBgmCue = null;
     renderBgmPromptBar();
-    showToast("現在のBGMを継続します");
   });
 
   document.getElementById("btnNext").addEventListener("click", advanceNext);
@@ -1576,11 +1868,15 @@ async function init() {
   document.getElementById("btnBlackout").addEventListener("click", toggleBlackout);
   document.getElementById("btnOverview").addEventListener("click", openOverview);
   document.getElementById("btnParty").addEventListener("click", openPartyModal);
-  document.getElementById("btnPending").addEventListener("click", openPendingModal);
+  document.getElementById("btnPending").addEventListener("click", () => {
+    setupPop.hidden = true;
+    openPendingModal();
+  });
   document.getElementById("btnCloseOverview").addEventListener("click", closeAllModals);
   document.getElementById("btnCloseParty").addEventListener("click", closeAllModals);
   document.getElementById("btnClosePending").addEventListener("click", closeAllModals);
   document.getElementById("btnHelp").addEventListener("click", () => {
+    setupPop.hidden = true;
     const hm = document.getElementById("helpModal");
     hm.hidden = !hm.hidden;
   });
