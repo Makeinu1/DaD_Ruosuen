@@ -43,12 +43,24 @@
 5. **黒潰れしない郷愁ある色彩と3層奥行き**：
    - 落ち着いた土色・石灰色をベースに暖灯や布で差し色を置き、影には固有色と環境光を残す（ベタ黒禁止）。手前（生活の質感）→中景（人の営み）→遠景（巨大構造・大空洞）を空気遠近で整理し、**画面の3割以上を休ませる区画（霧・空・平らな壁・暗部）** にする。
 
-### 1.3 固定スタイルブロック（英語プロンプト冒頭用） `[採用]`
+### 1.3 卓上体験における画面レイヤー設計（『セブン』的空間＋挿絵2D立ち絵） `[採用]`
+本プロジェクトのオフライン卓では、プロジェクター画面でビデオゲームを完結させず、**「テーブル上の紙マップと肉声の会話」を主役にしたまま、空間の空気と物語の気配を立ち上げる舞台装置**として画面を設計する。
+
+1. **探索・日常の土台 ＝「生きた絵画（Living Painting）」**：
+   - 『セブン〜モールモースの騎兵隊〜』やFF9の背景美術のように、**手描きの絵画が光・風・環境音とともに静かに呼吸している「窓」**として機能させる。画面をUIや文字枠で覆い隠さず、余白と温度感を見せることを優先する。
+2. **NPCとの会話 ＝「挿絵としての2D立ち絵」**：
+   - テキストを読ませるADVではなく、卓上の会話に「相手の気配や表情」を添えるための2D挿絵として扱う。背景と同じ絵画調の画風・色温度に馴染ませ、喋る相手がいる場面だけ控えめに現れ、会話が終われば背景へ引く。
+3. **2D／3Dの役割分担**：
+   - 立ち絵・卓上差し込み素材は**2D絵画調（必要に応じKeshin2Dで微細な揺れを付与）**を正とし、3Dモデルを立ち絵用途に持ち込まない。3D（Blender等）は、OP/EDなどの幕間映像および作画時のポーズ・パース参照に限定する。
+4. **テーブルとの役割分担**：
+   - 移動・戦術・数値・ルール処理は紙マップとダイスが担い、プロジェクターは「風景・光・気配」の共有に専念する。
+
+### 1.4 固定スタイルブロック（英語プロンプト冒頭用） `[採用]`
 ```text
 Classical hand-painted fantasy environment illustration inspired by nostalgic storybook gouache and restrained ink brushwork, designed so 2D backgrounds and stylized 3D/CG elements blend seamlessly. Strict spatial truth with believable perspective, grounded footing, coherent architectural support, and human-scale eye-level staging unless the shot requires otherwise. Warm weathered stone, timber, brass, and fabric; selective detail, atmospheric depth with clear foreground, middle ground, and distant masses. Muted earth and slate tones with warm amber practical lights against cool natural shadows; readable midtones, no crushed blacks. Full-bleed landscape 16:9, no captions, UI, logos, decorative border, excessive bloom, generic floating particles, glossy CGI, cel-shading, or photoreal finish. Preserve the approved reference identities and scene-specific locks; do not invent new canon.
 ```
 
-### 1.4 カラースクリプト（sRGB HEX目安）＆ 技術仕様 `[暫定採用]`
+### 1.5 カラースクリプト（sRGB HEX目安）＆ 技術仕様 `[暫定採用]`
 | 場面カテゴリ | 暗部 | 中間1 | 中間2 | 暖色・主光 | 演出意図・制約 |
 |---|---|---|---|---|---|
 | **地上（冬晴れ日中）** | `#6F777D` | `#C6CFD1` | `#D8C6A5` | `#B78E59` | **完全無雪・澄んだ冬晴れ**。低い自然光、屋外街灯消灯 |
@@ -61,7 +73,7 @@ Classical hand-painted fantasy environment illustration inspired by nostalgic st
 
 - **技術仕様**：横長16:9フルブリード、投影目標 `1920×1080 sRGB PNG`。5段階明暗（最暗部1〜最明部5、光源本体は画面の5%以下）。固定比較対（`012/013`、`014/026`）はカメラ・岩・葉を完全固定し物理的光影以外のピクセル変化を禁止。
 
-### 1.5 全シーン共通の絶対禁止事項（Global Must-Not） `[採用]`
+### 1.6 全シーン共通の絶対禁止事項（Global Must-Not） `[採用]`
 - **地上の積雪・降雪・紅葉**（地底湖の花雪を際立たせるため、地上は完全無雪・冬晴れ）
 - **昼間の地上屋外街灯の点灯**
 - **未承認の祭礼装飾・旗・紋章・宗教シンボル**
@@ -276,10 +288,10 @@ Classical hand-painted fantasy environment illustration inspired by nostalgic st
 ## 7. LLM用 原画生成・原画QC（品質管理）プロトコル
 
 ### 7.1 生成前：4ブロック・プロンプト構成
-1. **Master Style Block**（第1.3節の英語ブロック）
+1. **Master Style Block**（第1.4節の英語ブロック）
 2. **Location & Prop Anchors**（該当 `LOC` / `PR` / 第3章の言語化仕様）
 3. **Subject & Crowd Anchors**（第5章＋第6章）
-4. **Hard Exclusions**（第1.5節＋個別 `Must-Not`）
+4. **Hard Exclusions**（第1.6節＋個別 `Must-Not`）
 
 ### 7.2 生成後：7項目ルーブリック（0=不合格 / 1=要修正 / 2=合格）
 総合点で判定しない。**項目4・5・7のいずれかが0、または下記10項目の即差戻しトリガーに1つでも該当したら必ず `Regenerate` / `Targeted fix`**。
