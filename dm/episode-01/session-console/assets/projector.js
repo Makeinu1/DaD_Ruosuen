@@ -138,7 +138,7 @@ import { createLivingBackground } from "./living-bg.js";
       const reveal = () => {
         if (pendingImage !== request || !nextEl.complete || !nextEl.naturalWidth) return;
         cancelPendingImage();
-        frame.style.setProperty("--ratio", nextEl.naturalWidth / nextEl.naturalHeight);
+        stage.style.setProperty("--ratio", nextEl.naturalWidth / nextEl.naturalHeight);
         activeImage.classList.remove("visible");
         nextEl.classList.add("visible");
         activeImage = nextEl;

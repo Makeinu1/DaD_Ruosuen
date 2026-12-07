@@ -78,6 +78,7 @@ const DEFAULT_PARTY = () => ([
 const DEFAULT_STATE = () => ({
   cueIndex: 0,
   beatIndex: 0,
+  visitedCues: [],
   blackout: true,
   pinnedMediaId: null,
   portraits: [],
@@ -139,6 +140,7 @@ function loadState() {
       const parsed = JSON.parse(raw);
       state = { ...DEFAULT_STATE(), ...parsed };
       if (!Array.isArray(state.wolfHistory)) state.wolfHistory = [];
+      if (!Array.isArray(state.visitedCues)) state.visitedCues = [];
       if (!Array.isArray(state.party) || state.party.length !== 4) state.party = DEFAULT_PARTY();
     }
   } catch (_) {}
@@ -294,11 +296,11 @@ function buildTimeline() {
 
   const mainCues = [
     {
-      chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
+      cueId: "inn", chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
       title: "モグラの寝床（依頼提示・読図）", kind: "image", mediaId: "E01-ST-002", bgm: "m06",
       portraitChoices: ["bell", "tucker", "mob_innkeeper"],
       seNote: "",
-      guide: "①ベル → ②タッカー → ③読図確認 の順に進めます。",
+      guide: "①ベル → ②タッカー → ③出発先を選ぶ の順に進めます。",
       beats: [
         {
           title: "ベル：空雪花の依頼（10GP / 少5GP）",
@@ -321,21 +323,26 @@ function buildTimeline() {
           scripts: scIntro.scripts.slice(3, 4)
         },
         {
-          title: "物理携行図で確認（R3 → R65 → S34）",
+          title: "読図確認 ＆ 出発先を選ぶ",
           points: [
             "卓上の物理携行図で R3 → R65 → 横道 S34 の位置をPLと指差し確認。",
-            "地図院・伽藍の塔へ寄るなら右下の「次へ」、そのまま潜るなら上部の「②降下」へ。"
+            "寄り道するか、そのまま地下へ潜るかを選びます。"
+          ],
+          choices: [
+            { targetCueId: "home_descent", label: "▶ そのまま地下へ（HOME降下）", primary: true },
+            { targetCueId: "map_hall", label: "寄り道：王立地図院" },
+            { targetCueId: "garland_tower", label: "寄り道：伽藍の塔" }
           ]
         }
       ],
       speeches: scIntro.scripts.slice(2, 4)
     },
     {
-      chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
+      cueId: "map_hall", chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
       title: "【任意】王立地図院", kind: "image", mediaId: "E01-ST-019", bgm: "city_secrets",
       portraitChoices: ["mob_scholar", "mob_explorer", "mob_citizen"],
       seNote: "",
-      guide: "任意訪問（スキップ可）。寄らなければ上部の「②降下」へ。",
+      guide: "任意訪問。用が済んだら次の行き先を選びます。",
       beats: [
         {
           title: "流通地図（改訂03）の確認",
@@ -346,21 +353,25 @@ function buildTimeline() {
           ]
         },
         {
-          title: "探索者登録の判断（任意・20GP）",
+          title: "探索者登録の判断（任意・20GP）＆ 次の行き先",
           points: [
-            "登録20GPは任意。地図は1枚をパーティーで共同利用できる。",
-            "用が済んだら右下の「次へ」または上部の「②降下」へ。"
+            "登録20GPは任意。地図は1枚をパーティーで共同利用できる。"
+          ],
+          choices: [
+            { targetCueId: "home_descent", label: "▶ 地下へ出発（HOME降下）", primary: true },
+            { targetCueId: "garland_tower", label: "寄り道：伽藍の塔" },
+            { targetCueId: "inn", label: "モグラの寝床へ戻る" }
           ]
         }
       ],
       speeches: [{ speaker: "王立地図院", lines: ["流通地図（改訂03）の確認や探索者登録（任意20GP）。"] }]
     },
     {
-      chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
+      cueId: "garland_tower", chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
       title: "【任意】伽藍の塔", kind: "image", mediaId: "E01-ST-021", bgm: "city_secrets",
       portraitChoices: ["mob_scholar", "mob_citizen"],
       seNote: "",
-      guide: "任意訪問（スキップ可）。標本閲覧と後払い報告契約。",
+      guide: "任意訪問。用が済んだら次の行き先を選びます。",
       beats: [
         {
           title: "空雪花の標本閲覧",
@@ -372,17 +383,21 @@ function buildTimeline() {
           scripts: scIntro.scripts.slice(4)
         },
         {
-          title: "帰還後の後払い報告契約",
+          title: "後払い報告契約 ＆ 次の行き先",
           points: [
-            "持ち帰り・観察記録に応じた帰還後の後払い報告契約を確認。",
-            "準備ができたら右下の「次へ（HOME降下）」へ。"
+            "持ち帰り・観察記録に応じた帰還後の後払い報告契約を確認。"
+          ],
+          choices: [
+            { targetCueId: "home_descent", label: "▶ 地下へ出発（HOME降下）", primary: true },
+            { targetCueId: "map_hall", label: "寄り道：王立地図院" },
+            { targetCueId: "inn", label: "モグラの寝床へ戻る" }
           ]
         }
       ],
       speeches: scIntro.scripts.slice(4)
     },
     {
-      chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
+      cueId: "home_descent", chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "HOME 地下への降下【溜め】", kind: "image", mediaId: "E01-ST-003", bgm: "keep",
       seNote: "",
       guide: "狭い昇降路で視界を絞る「溜め」。数秒置いてから一撃で次の大空洞へ。",
@@ -623,19 +638,27 @@ function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true } =
 function goToCue(idx, { silent = false } = {}) {
   unlockAudio();
   const nextIndex = Math.max(0, Math.min(TIMELINE.length - 1, idx));
+  const nextCue = TIMELINE[nextIndex];
   if (state.cueIndex !== nextIndex) {
     state.portraits = [];
     state.beatIndex = 0;
-    const nextCue = TIMELINE[nextIndex];
     if (nextCue?.defaultSec) {
       state.roadSec = nextCue.defaultSec;
       state.roadRoll = "";
     }
   }
+  if (nextCue?.cueId && !state.visitedCues.includes(nextCue.cueId)) {
+    state.visitedCues.push(nextCue.cueId);
+  }
   state.blackout = false;
   state.pinnedMediaId = null;
   state.cueIndex = nextIndex;
   sendCurrentCueToProjector({ silent, checkBgmProposal: true });
+}
+
+function goToCueById(cueId) {
+  const idx = TIMELINE.findIndex(c => c.cueId === cueId);
+  if (idx >= 0) goToCue(idx, { silent: false });
 }
 
 function jumpToChapter(chapterId) {
@@ -836,8 +859,12 @@ function buildBeatRailHtml(cur) {
                 </ul>
                 ${scriptsHtml}
                 <div class="beat-actions">
-                  ${b.cast ? `<button class="${castActor ? "btn-sub" : "btn-sub"}" type="button" data-beat-cast="${i}" ${state.blackout ? "disabled" : ""}>${esc(castBtnLabel)}</button>` : ""}
+                  ${b.cast ? `<button class="btn-sub" type="button" data-beat-cast="${i}" ${state.blackout ? "disabled" : ""}>${esc(castBtnLabel)}</button>` : ""}
                   ${nextBeat ? `<button class="primary" type="button" data-beat-next="${i + 1}">次へ：${esc(nextBeat.title.split("（")[0])} →</button>` : ""}
+                  ${(b.choices || []).map(ch => {
+                    const visited = state.visitedCues.includes(ch.targetCueId) && ch.targetCueId !== "home_descent" && ch.targetCueId !== "inn";
+                    return `<button class="${ch.primary ? "primary" : "btn-sub"}" type="button" data-jump-cue-id="${esc(ch.targetCueId)}">${esc(ch.label)}${visited ? " ✓済" : ""}</button>`;
+                  }).join("")}
                 </div>
               </div>
             ` : ""}
@@ -1381,6 +1408,9 @@ function bindWorkspaceEvents(ws) {
       }
     });
   });
+  ws.querySelectorAll("[data-jump-cue-id]").forEach(b => {
+    b.addEventListener("click", () => goToCueById(b.dataset.jumpCueId));
+  });
 
   // Cave tab
   ws.querySelectorAll("[data-cave-tab]").forEach(b => {
@@ -1542,7 +1572,11 @@ function bindWorkspaceEvents(ws) {
 
 function isNextSceneReady(cur) {
   if (state.blackout && state.cueIndex === 0) return true;
-  if (cur.beats && cur.beats.length) return (state.beatIndex || 0) >= cur.beats.length - 1;
+  if (cur.beats && cur.beats.length) {
+    const activeBeat = cur.beats[state.beatIndex || 0];
+    if (activeBeat?.choices?.length) return false;
+    return (state.beatIndex || 0) >= cur.beats.length - 1;
+  }
   if (cur.mode === "sequence") return true;
   if (cur.sceneId === "road") return Boolean(state.roadRoll);
   if (cur.sceneId === "cave") return Boolean(state.wolfRelentlessUsed || state.wolfHp <= 0);

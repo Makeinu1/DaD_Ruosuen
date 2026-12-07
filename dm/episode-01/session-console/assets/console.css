@@ -639,3 +639,9 @@ kbd {
   opacity: 0; pointer-events: none; transition: opacity .18s ease;
 }
 .toast.show { opacity: 1; }
+
+@media (max-width: 920px) {
+  .stage-split { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 230px; }
+  .stage-reference { border-left: none; border-top: 1px solid var(--border-subtle); }
+  .bgm-select { max-width: 100px; }
+}
