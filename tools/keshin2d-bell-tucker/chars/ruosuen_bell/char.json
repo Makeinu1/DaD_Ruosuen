@@ -1,0 +1,16 @@
+{
+  "_comment": "ルオスエン第一話 ベル（兎人）Keshin2D partsgen 出発点設定。Keshin2D/partsgen/chars/_template/char.json をベースに段階 0〜8 で実測値を補完する。",
+  "_ruosuen_canon": {
+    "source_front": "prototype/vector-avator-bell-tucker:world/npcs/art/avatar-fronts/bell-front.png",
+    "source_turnaround": "main:dm/episode-01/opening-mole-inn/npc-bell-tucker-3d/review/bell-turnaround-reference-comparison.webp",
+    "visual_bible": "dm/episode-01/stills/VISUAL_BIBLE.md (v1.2)",
+    "locks": [
+      "完全な兎顔（象牙色の毛並み・小さなピンク鼻・琥珀色の瞳）。人間少女顔への改変禁止",
+      "茶色がかった長い垂れ〜後ろ流れの兎耳（ケモ耳物理として独立レイヤー化、人の耳は作らない）",
+      "青緑の配達員ジャケット、山吹色のスカーフ、革の配達鞄、真鍮の懐中時計",
+      "マットな不透明ガッシュ＋控えめな茶系インク線（FF9風）"
+    ]
+  },
+  "talkDemo": "待って、待ってください！ まだ一件あるんです！ 自由迷宮都市ルオスエンの配達員、ベルです！",
+  "pad_top": 0.12
+}

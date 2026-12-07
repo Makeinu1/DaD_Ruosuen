@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0",
+  "trackedSources": {
+    "dm/episode-01/e01-04-town-preparation-v01.md": {
+      "sha256": "8eb6e6fa6e383d18faee687b6b8c0bc8ccb6fa9b4d6b82cd000c8167adb9d80c",
+      "size": 27411
+    },
+    "dm/episode-01/road-encounters.md": {
+      "sha256": "7aecd43b4024022dc04d4a0ecfb9c9e5acad6926b83fd390038593f6be44670f",
+      "size": 37245
+    },
+    "dm/episode-01/cave-dungeon-v01.md": {
+      "sha256": "9b25d43ebff1c84033ba23c6937ae5fdb6157dc473732a87c4edfeda982a5da5",
+      "size": 13073
+    },
+    "dm/episode-01/lake-exploration-v01.md": {
+      "sha256": "73da1e8825d4103ace1f11666fd8e0caa35ecdffba437ca49b30bce8740af861",
+      "size": 19784
+    },
+    "dm/episode-01/whale-encounter-v01.md": {
+      "sha256": "ce6db62f3f29ded92de1fe9b47ef2730665f6b4190614bf4afeaf237f6c43b96",
+      "size": 34242
+    },
+    "dm/episode-01/epilogue-v01.md": {
+      "sha256": "87cec3fcdb9e09ce9c7fe7b6c512009158d1d13700a8838d86764b56755ce8b9",
+      "size": 11368
+    },
+    "dm/npcs/bell-tucker-roleplay.md": {
+      "sha256": "d0262bb69f54d9c16eb2a18c02faeaab157203ee65a2397c79cce025adfa03e1",
+      "size": 6986
+    }
+  },
+  "stills": {
+    "E01-ST-001-r01.webp": "0c3014c10aea2a75d27b98e90d74434bcea0b4b8099bd49550500d6c77f8204f",
+    "E01-ST-002-r01.webp": "04cbc990e9b6fbd7aee63a418a1d380749b46e3b23e6181a40fffb47fac37b96",
+    "E01-ST-003-r01.webp": "55f09bcfc0349c986b596591019e533ce78bb9a53a63d8dc6280755d427fefa3",
+    "E01-ST-004-r01.webp": "399ae53ce11fc23e8940cd6da6112845c92dc7377ffaab11ca3566473667427c",
+    "E01-ST-005-r01.webp": "83483978c867130246197419c6aa8fa11bc1dd990ab25469a20610c02b99d250",
+    "E01-ST-006-r01.webp": "c626ea5adda0026c760831fdaf66d45f1cc575cd8dc2d58fbbf6dc94df8b24de",
+    "E01-ST-008-r01.webp": "e4625627fd8d2fa924435313fe6e16564f082aefb369986ce17090b414ce9d22",
+    "E01-ST-017-r01.webp": "71597153f4254a17f4a914f235b4621c0ddff32a2bee8ce9a8296a10fc95ba79",
+    "E01-ST-019-r01.webp": "747616173575fe9fa78a36a74d1213d12667c53640a6f7f6907e944488341a0c",
+    "E01-ST-021-r01.webp": "fbb205fc6345321955e1a1fe63538127f3d4e6075119bad13428f06155e3772f",
+    "E01-ST-023-r01.webp": "410757c974d3c2abab137575f1b36a5daefd163ed96a7202346fa70f9422a9de"
+  },
+  "opSprites": {
+    "bell_rush.webp": "7a66586a23c8aa539b4b2aef6edb46a50779d6be29b4edb8d230bc201f2ac282",
+    "tucker_back.webp": "ad9b78bb5b3562a0aac7c3271ac46fa19ae9c2fe17a2a3c8d8e8afffa9097c08",
+    "tucker_stand.webp": "4343fb43bbdf4be31b0d5c81045ee20c1bc799e2f78208cdd50a9b0843668469"
+  }
+}
