@@ -8,7 +8,7 @@ export function restorePortraits(saved, catalog) {
     if (cast.some(p => p.id === person.id || p.position === person.position)) continue;
     const faces = catalog[person.id].faces;
     const face = Object.hasOwn(faces, person.face) ? person.face : Object.keys(faces)[0];
-    cast.push({ id: person.id, position: person.position, face });
+    cast.push({ id: person.id, position: person.position, face, flip: Boolean(person.flip) });
   }
   return cast.slice(-2);
 }
@@ -46,6 +46,7 @@ export function mountPortraitRemote(host, catalog, preferred, initialCast, black
   let selected = cast.at(-1)?.id || ids[0];
   const defaultFace = id => Object.keys(catalog[id].faces)[0];
   let face = cast.at(-1)?.face || defaultFace(selected);
+  let flip = Boolean(cast.at(-1)?.flip);
 
   for (const id of ids) {
     const el = button(castGroup, "select", id, catalog[id].name);
@@ -56,6 +57,8 @@ export function mountPortraitRemote(host, catalog, preferred, initialCast, black
     el.append(document.createElement("small"));
   }
   for (const [pos, label] of Object.entries(POSITIONS)) button(positions, "place", pos, label);
+  const flipBtn = button(positions, "flip", "", "⇄ 反転");
+  flipBtn.title = "選んだ人物の立ち絵を左右反転する";
   button(positions, "exit", "", "退場");
 
   function render() {
@@ -66,13 +69,16 @@ export function mountPortraitRemote(host, catalog, preferred, initialCast, black
       const live = cast.find(p => p.id === id);
       el.setAttribute("aria-pressed", String(id === selected));
       el.classList.toggle("speaking", speaker?.id === id);
-      el.querySelector("small").textContent = live ? POSITIONS[live.position] + (speaker.id === id ? "・話者" : "・聞き手") : "";
+      el.querySelector("small").textContent = live
+        ? POSITIONS[live.position] + (live.flip ? "⇄" : "") + (speaker.id === id ? "・話者" : "・聞き手")
+        : "";
     }
     for (const el of positions.querySelectorAll('[data-action="place"]')) {
       el.setAttribute("aria-pressed", String(actor?.position === el.dataset.value));
       el.disabled = blackout;
       el.title = catalog[selected].name + "を" + POSITIONS[el.dataset.value] + "に出す";
     }
+    flipBtn.setAttribute("aria-pressed", String(flip));
     positions.querySelector('[data-action="exit"]').disabled = !actor;
     panel.querySelector('[data-action="clear"]').disabled = !cast.length;
     // Keep focused expression buttons alive when only the expression changes.
@@ -99,9 +105,13 @@ export function mountPortraitRemote(host, catalog, preferred, initialCast, black
       selected = value;
       const actor = cast.find(p => p.id === selected);
       face = actor?.face || defaultFace(selected);
+      flip = Boolean(actor?.flip);
       if (actor && cast.at(-1) !== actor) cast = [...cast.filter(p => p !== actor), actor];
     } else if (action === "place") {
-      cast = place(cast, { id: selected, position: value, face });
+      cast = place(cast, { id: selected, position: value, face, flip });
+    } else if (action === "flip") {
+      flip = !flip;
+      if (cast.some(p => p.id === selected)) cast = cast.map(p => p.id === selected ? { ...p, flip } : p);
     } else if (action === "face") {
       face = value;
       if (cast.some(p => p.id === selected)) cast = cast.map(p => p.id === selected ? { ...p, face } : p);

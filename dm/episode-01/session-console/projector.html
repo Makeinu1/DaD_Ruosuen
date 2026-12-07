@@ -47,18 +47,20 @@
     position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none;
   }
   .portrait-layer img {
-    --scale: .96; --light: .65; --color: 1;
+    --scale: .96; --flip: 1; --light: .65; --color: 1;
     position: absolute; bottom: 0; left: 50%; width: 44%; height: 70%;
     object-fit: contain; object-position: center bottom; transform-origin: center bottom;
-    opacity: 0; transform: translate(-50%, 12px) scale(var(--scale));
+    opacity: 0; transform: translate(-50%, 12px) scale(calc(var(--scale) * var(--flip)), var(--scale));
     filter: brightness(var(--light)) saturate(var(--color));
     transition: opacity .28s ease, transform .28s ease, filter .28s ease, left .28s ease;
   }
   .portrait-layer [data-position="left"] { left: 24%; }
   .portrait-layer [data-position="right"] { left: 76%; }
+  .portrait-layer [data-flip="true"] { --flip: -1; }
+  .portrait-layer [data-id="bell"] { height: 56%; }
   .portrait-layer .mob { height: 58%; --color: .86; }
   .portrait-layer .speaker { z-index: 1; --scale: 1; --light: 1; }
-  .portrait-layer .on-stage { opacity: 1; transform: translate(-50%, 0) scale(var(--scale)); }
+  .portrait-layer .on-stage { opacity: 1; transform: translate(-50%, 0) scale(calc(var(--scale) * var(--flip)), var(--scale)); }
   .stage[data-mode="blackout"] { visibility: hidden; }
   .stage[data-mode="portraits"] :is(.still-frame, .webapp-layer) { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) {

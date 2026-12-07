@@ -66,6 +66,7 @@ import { createLivingBackground } from "./living-bg.js";
         if (img.complete && img.naturalWidth) img.classList.add("on-stage");
       }
       img.dataset.position = person.position;
+      img.dataset.flip = person.flip ? "true" : "false";
       img.classList.toggle("speaker", i === cast.length - 1);
       if (img.dataset.face !== person.face) {
         img.dataset.face = person.face;
@@ -105,8 +106,11 @@ import { createLivingBackground } from "./living-bg.js";
     if (payload.mode === "webapp" || payload.mode === "blackout") clearPortraits();
     else {
       const portraits = Array.isArray(payload.portraits) ? payload.portraits : [];
-      cast = portraits.filter(p => p && typeof p.id === "string" && typeof p.face === "string" &&
-        ["left", "center", "right"].includes(p.position)).slice(-2);
+      cast = portraits
+        .filter(p => p && typeof p.id === "string" && typeof p.face === "string" &&
+          ["left", "center", "right"].includes(p.position))
+        .map(p => ({ id: p.id, position: p.position, face: p.face, flip: Boolean(p.flip) }))
+        .slice(-2);
       syncPortraits();
     }
 
