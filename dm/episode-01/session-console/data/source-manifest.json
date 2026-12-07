@@ -1,6 +1,14 @@
 {
   "schemaVersion": "1.0",
   "trackedSources": {
+    "dm/episode-01/stills/SCENE_SPECS_PRUNED.md": {
+      "sha256": "f7610b57f1e0a7664c4799429aa3fbca61389329d15a75c29dd31ab503c4e218",
+      "size": 23681
+    },
+    "dm/episode-01/stills/VISUAL_BIBLE.md": {
+      "sha256": "3ae9c9f3f865186e79c571a672932a7a15864eb1b96027dd603d2031a7e373c7",
+      "size": 38361
+    },
     "dm/episode-01/e01-03-rewards-economy-v01.md": {
       "sha256": "2c64b0708f44dbfb0bd1e58df43c9a516dd70a8eb9a40679efee99aee5078882",
       "size": 28339
@@ -63,19 +71,5 @@
     "bell_rush.webp": "7a66586a23c8aa539b4b2aef6edb46a50779d6be29b4edb8d230bc201f2ac282",
     "tucker_back.webp": "ad9b78bb5b3562a0aac7c3271ac46fa19ae9c2fe17a2a3c8d8e8afffa9097c08",
     "tucker_stand.webp": "4343fb43bbdf4be31b0d5c81045ee20c1bc799e2f78208cdd50a9b0843668469"
-  },
-  "portraits": {
-    "bell_normal.webp": "52b681e37da2b83d492b40286b0448686a0d210b8d88082620f185691de30dc3",
-    "bell_rush.webp": "b35cad29e5e648fd8ffb05b79ab14709e088a97c85753a21553b8c453ea1ea2f",
-    "bell_smile.webp": "4c56fa1db4eea6665bc7fc26e209e1b0869cf557ac372e548ba123dfbd54f289",
-    "mob_citizen.webp": "241820b78a665b099bfe80646d6dff7aa96ca72f669bbe33eb3ed5c2ed480dee",
-    "mob_explorer.webp": "9e84fdfa091a01e547a9b1d04d38a1efc25574a76ad15a7cf375eb41d7a6f680",
-    "mob_innkeeper.webp": "b05c363e623f511ab049c4a954a886cd0f6c1b10523593dec4bc930db7d1f33b",
-    "mob_lamplighter.webp": "14f9fbd3b6c07c7a435c2e11ebc1a925e580f785bf00b83b985e1178f97e3fcd",
-    "mob_scholar.webp": "a5f34002c77348be7a6978daf8f4206d2a4ed864c3a22bd1187dca1968e55c0b",
-    "raul_normal.webp": "e1148b19c5589cecba5a4b17842c7cf280bfb0441e539ab33aaefd53456f685c",
-    "raul_smile.webp": "9dc109e26db9c62886dbf0d97263095d2dd011bc18c54b746e63f1464232670b",
-    "tucker_normal.webp": "ce6518144aaf60e93ea927e82a50c2f08ec76055af975ae008e9789af36880fd",
-    "tucker_talk.webp": "deb4eecd54c1ae39b96caae30b60b7b55e3380b9d310530af5363fdcfd201273"
   }
 }

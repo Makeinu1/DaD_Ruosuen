@@ -1,3 +1,5 @@
+import { createLivingBackground } from "./living-bg.js";
+
 (() => {
   const CHANNEL_NAME = "ruosuen-e01-projector";
   const STORAGE_KEY = "ruosuen_e01_projector_state_v1";
@@ -5,68 +7,30 @@
   const imgA = document.getElementById("imgA");
   const imgB = document.getElementById("imgB");
   const webappFrame = document.getElementById("webappFrame");
-  const stage = document.getElementById("stage");
-  const portraitLayer = document.getElementById("portraitLayer");
 
+  const frame = document.getElementById("stillFrame");
+  const showMotion = createLivingBackground(frame, document.getElementById("stillPlane"),
+    document.getElementById("livingCanvas"), document.getElementById("livingFallback"));
   let activeImage = imgA;
-  let requestedSrc = "";
+  let pendingImage = null;
   let currentWebappUrl = "";
-  let cast = [];
-  const leaving = new Map();
 
-  const swallow = event => { event.preventDefault(); event.stopImmediatePropagation(); };
-  for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "auxclick",
-    "dblclick", "contextmenu", "keydown", "keyup", "dragstart", "wheel", "touchstart", "touchend"]) {
-    window.addEventListener(type, swallow, { capture: true, passive: false });
-  }
-
-  function clearPortraits() {
-    cast = [];
-    for (const timer of leaving.values()) clearTimeout(timer);
-    leaving.clear();
-    portraitLayer.replaceChildren();
-  }
-
-  function syncPortraits() {
-    for (const img of portraitLayer.children) {
-      if (cast.some(p => p.id === img.dataset.id) || leaving.has(img)) continue;
-      img.classList.remove("on-stage", "speaker");
-      const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280;
-      leaving.set(img, setTimeout(() => {
-        leaving.delete(img);
-        img.remove();
-        syncPortraits();
-      }, duration));
+  // Projector is 100% display-only: block clicks, contextmenu, and stray key inputs
+  const swallow = (e) => { e.preventDefault(); e.stopPropagation(); };
+  window.addEventListener("contextmenu", swallow, true);
+  window.addEventListener("mousedown", swallow, true);
+  window.addEventListener("click", swallow, true);
+  window.addEventListener("dblclick", swallow, true);
+  window.addEventListener("keydown", (e) => {
+    // Only allow F key for OS/browser fullscreen convenience; block all other input
+    if (e.key === "f" || e.key === "F") {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+      return;
     }
-    cast.forEach((person, i) => {
-      let img = Array.from(portraitLayer.children).find(el => el.dataset.id === person.id);
-      if (!img) {
-        // A replacement waits for a free layer, including during rapid repeated taps.
-        if (portraitLayer.childElementCount >= 2) return;
-        img = document.createElement("img");
-        img.alt = "";
-        img.dataset.id = person.id;
-        img.classList.toggle("mob", person.id.startsWith("mob_"));
-        img.onload = () => {
-          if (!img.isConnected || leaving.has(img)) return;
-          img.getBoundingClientRect(); // Commit the starting pose even for a cached image.
-          img.classList.add("on-stage");
-        };
-        portraitLayer.append(img);
-      }
-      if (leaving.has(img)) {
-        clearTimeout(leaving.get(img));
-        leaving.delete(img);
-        if (img.complete && img.naturalWidth) img.classList.add("on-stage");
-      }
-      img.dataset.position = person.position;
-      img.classList.toggle("speaker", i === cast.length - 1);
-      if (img.dataset.face !== person.face) {
-        img.dataset.face = person.face;
-        img.src = "/assets/portraits/" + encodeURIComponent(person.face) + ".webp";
-      }
-    });
-  }
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
 
   function unloadWebapp() {
     webappFrame.classList.remove("visible");
@@ -80,29 +44,23 @@
     }
   }
 
+  function cancelPendingImage() {
+    if (!pendingImage) return;
+    pendingImage.el.onload = pendingImage.el.onerror = null;
+    pendingImage = null;
+  }
+
   function hideImages() {
-    requestedSrc = "";
-    imgA.onload = imgB.onload = null;
+    cancelPendingImage();
+    showMotion(null, false);
     imgA.classList.remove("visible");
     imgB.classList.remove("visible");
   }
 
   function applyState(payload) {
     if (!payload || !payload.mode) return;
-    stage.dataset.mode = payload.mode;
-    if (payload.mode === "webapp" || payload.mode === "blackout") clearPortraits();
-    else {
-      const portraits = Array.isArray(payload.portraits) ? payload.portraits : [];
-      cast = portraits.filter(p => p && typeof p.id === "string" && typeof p.face === "string" &&
-        ["left", "center", "right"].includes(p.position)).slice(-2);
-      syncPortraits();
-    }
+
     if (payload.mode === "blackout") {
-      hideImages();
-      unloadWebapp();
-      return;
-    }
-    if (payload.mode === "portraits") {
       hideImages();
       unloadWebapp();
       return;
@@ -110,20 +68,32 @@
 
     if (payload.mode === "image" && payload.src) {
       unloadWebapp();
-      if (requestedSrc === payload.src) return;
-      requestedSrc = payload.src;
-      if (activeImage.getAttribute("src") === payload.src && activeImage.classList.contains("visible")) return;
+      // BroadcastChannel and storage can deliver the same request before decoding finishes.
+      if (pendingImage?.src === payload.src) {
+        pendingImage.payload = payload;
+        return;
+      }
+      cancelPendingImage();
+      if (activeImage.getAttribute("src") === payload.src && activeImage.classList.contains("visible")) {
+        showMotion(payload.mediaId, payload.motion, activeImage);
+        return;
+      }
       const nextEl = activeImage === imgA ? imgB : imgA;
+      const request = { el: nextEl, src: payload.src, payload };
+      pendingImage = request;
       const reveal = () => {
-        if (requestedSrc !== payload.src || activeImage === nextEl) return;
-        nextEl.onload = null;
-        nextEl.classList.add("visible");
+        if (pendingImage !== request || !nextEl.complete || !nextEl.naturalWidth) return;
+        cancelPendingImage();
+        frame.style.setProperty("--ratio", nextEl.naturalWidth / nextEl.naturalHeight);
         activeImage.classList.remove("visible");
+        nextEl.classList.add("visible");
         activeImage = nextEl;
+        showMotion(request.payload.mediaId, request.payload.motion, nextEl, true);
       };
       nextEl.onload = reveal;
+      nextEl.onerror = () => { if (pendingImage === request) hideImages(); };
       nextEl.src = payload.src;
-      if (nextEl.complete && nextEl.naturalWidth > 0) reveal();
+      reveal();
       return;
     }
 
