@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ルオスエン第一話 DM コックピット v2.4</title>
+<title>ルオスエン第一話 DM コックピット v2.5</title>
 <link rel="stylesheet" href="/assets/console.css">
 </head>
 <body>
 <div class="cockpit-shell" id="cockpitShell" data-mode="sequence">
-  <!-- ROW 1: SLIM TOP COCKPIT BAR (6 ESSENTIAL ELEMENTS + SETUP POPOVER) -->
+  <!-- ROW 1: SLIM TOP COCKPIT BAR -->
   <header class="top-bar">
     <div class="top-left">
       <strong class="brand-title">ルオスエン第一話</strong>
-      <span class="pill pill-accent" id="consoleVerBadge">v2.4</span>
+      <span class="pill pill-accent" id="consoleVerBadge">v2.5</span>
       <span class="pill pill-mode" id="modeBadge">🎬 演出・転換</span>
       <div class="setup-anchor">
         <button class="btn-setup" id="btnSetup" type="button" title="プロジェクター接続・音声解禁・音量設定">
@@ -80,7 +80,7 @@
   <!-- ROW 4: MICRO HORIZON FOOTER DOCK -->
   <footer class="micro-dock" id="microDock">
     <button class="dock-prev" id="btnPrev" type="button" title="1つ前へ静かに戻る（SEなし）[←]">
-      <span class="dock-kicker">◀ 戻る（SEなし・静かに復帰）</span>
+      <span class="dock-kicker">◀ 戻る</span>
       <span class="dock-sublabel" id="prevBtnLabel">—</span>
     </button>
     <button class="dock-next" id="btnNext" type="button" title="次のシーンへ進む [Space / →]">
@@ -90,7 +90,7 @@
         </div>
         <div class="dock-next-text">
           <div class="dock-next-top">
-            <span class="dock-kicker" id="nextBtnKicker">▶ 次へ進む（SPACE / クリック）</span>
+            <span class="dock-kicker" id="nextBtnKicker">▶ 次へ</span>
             <span class="dock-badges" id="nextBtnBadges"></span>
           </div>
           <span class="dock-mainlabel" id="nextBtnLabel">▶ 次へ</span>

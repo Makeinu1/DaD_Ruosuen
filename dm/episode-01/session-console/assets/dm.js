@@ -662,24 +662,40 @@ function buildOnAirStripHtml(cur, sc) {
           ${state.pinnedMediaId ? `<button class="primary" id="btnClearPin" type="button" style="margin-left:auto;padding:3px 10px;font-size:11.5px;">元の絵に戻す</button>` : ""}
         </div>
         <div class="onair-meta">
-          <span>章：${esc(cur.group)}</span>
-          <span>推奨BGM：${esc(trackShortName(cur.bgm))}</span>
+          <span>BGM：${esc(trackShortName(cur.bgm))}</span>
           ${manualSe ? `<button class="manual-se" id="btnManualSe" type="button" ${seDisabled ? "disabled" : ""}>${esc(manualSe)}</button>` : ""}
         </div>
       </div>
     </div>
-    ${sc && sc.spoiler ? `<div class="spoiler-sticky"><span class="pill pill-danger">🚫 伏せる</span><span>${esc(sc.spoiler)}</span></div>` : ""}
+    ${sc && sc.spoiler ? `<div class="spoiler-sticky"><span class="pill pill-danger">伏せる</span><span>${esc(sc.spoiler)}</span></div>` : ""}
   `;
 }
 
-function buildSpeechesHtml(cur, sc) {
+function buildSpeechesHtml(cur, sc, { collapsible = false } = {}) {
   const speeches = cur.speeches && cur.speeches.length ? cur.speeches : (sc ? sc.scripts : []);
-  return speeches.map(blk => `
-    <div class="speech-card">
-      <div class="speech-speaker">${esc(blk.speaker)}</div>
-      ${blk.lines.map(l => `<div class="speech-line">${esc(l)}</div>`).join("")}
-    </div>
-  `).join("");
+  if (!collapsible) {
+    return speeches.map(blk => `
+      <div class="speech-card">
+        <div class="speech-speaker">${esc(blk.speaker)}</div>
+        ${blk.lines.map(l => `<div class="speech-line">${esc(l)}</div>`).join("")}
+      </div>
+    `).join("");
+  }
+  return `<div class="speech-stack">${speeches.map(blk => {
+    const first = (blk.lines && blk.lines[0]) ? blk.lines[0] : "";
+    const preview = first.length > 26 ? first.slice(0, 26) + "…" : first;
+    return `
+      <details class="speech-disclosure">
+        <summary>
+          <span>${esc(blk.speaker)}</span>
+          <span class="speech-preview">${esc(preview)}</span>
+        </summary>
+        <div class="speech-body">
+          ${blk.lines.map(l => `<div class="speech-line">${esc(l)}</div>`).join("")}
+        </div>
+      </details>
+    `;
+  }).join("")}</div>`;
 }
 
 function normalizeQaItem(item) {
@@ -711,27 +727,29 @@ function buildQaPanelHtml(sc) {
   const hits = q
     ? pool.filter(i => i.q.toLowerCase().includes(q) || i.a.toLowerCase().includes(q))
     : pool;
+  const showSceneTag = Boolean(q || state.qaTag !== "scene");
+  const autoOpen = Boolean(q && hits.length <= 3);
 
   return `
     <div class="box" style="display:flex;flex-direction:column;flex:1;min-height:0;">
       <div class="box-title">
-        <span>💬 プレイヤー質問・行動 即応（1タップ絞り込み）</span>
-        <span class="pill pill-muted">${hits.length}件</span>
+        <span>Q&A</span>
+        <span class="pill pill-muted">${hits.length}</span>
       </div>
       <div class="tag-bar">
         ${QA_TAGS.map(t => `<button class="tag-chip ${!q && state.qaTag === t.id ? "active" : ""}" data-qa-tag="${esc(t.id)}" type="button">${esc(t.label)}</button>`).join("")}
       </div>
       <div class="search-wrap">
-        <input class="search-input" id="qaSearch" type="search" placeholder="自由検索（Esc で即クリア＆フォーカス解除）" value="${esc(state.qaQuery)}">
+        <input class="search-input" id="qaSearch" type="search" placeholder="質問を検索" value="${esc(state.qaQuery)}">
         ${q ? `<button id="btnClearSearch" type="button">クリア</button>` : ""}
       </div>
       <div class="scroll-pane qa-list">
         ${hits.length ? hits.map(h => `
-          <div class="qa-row">
-            <div class="qa-q"><span class="qa-tag">[${esc(h.sceneShort)}]</span>Q. ${esc(h.q)}</div>
+          <details class="qa-item" ${autoOpen ? "open" : ""}>
+            <summary><span>${showSceneTag ? `<span class="qa-tag">[${esc(h.sceneShort)}]</span>` : ""}${esc(h.q)}</span></summary>
             <div class="qa-a">${esc(h.a)}</div>
-          </div>
-        `).join("") : `<div style="font-size:13px;color:var(--muted);padding:10px 2px;">該当するQ&Aがありません</div>`}
+          </details>
+        `).join("") : `<div style="font-size:13px;color:var(--muted);padding:10px 2px;">該当なし</div>`}
       </div>
     </div>
   `;
@@ -1012,29 +1030,27 @@ function renderWorkspace() {
     ws.className = "workspace mode-roleplay";
     const pins = getPinListForChapter(cur.chapter);
     const pinBar = pins.length ? `
-      <div class="box">
-        <div class="box-title">
-          <span>📌 この場面の一時差し込み（BGM維持・絵だけ見せる）</span>
-          ${state.pinnedMediaId ? `<button class="primary" id="btnClearPin2" type="button" style="padding:2px 8px;font-size:11px;">元に戻す</button>` : ""}
-        </div>
+      <details class="pin-drawer" ${state.pinnedMediaId ? "open" : ""}>
+        <summary><span>背景の一時差し込み${state.pinnedMediaId ? "（差し込み中）" : ""}</span></summary>
         <div class="pin-strip">
           ${pins.map(c => `
             <button class="pin-btn ${state.pinnedMediaId === c.id ? "active" : ""}" data-pin-media="${c.id}" type="button">${esc(c.label)}</button>
           `).join("")}
+          ${state.pinnedMediaId ? `<button class="primary" id="btnClearPin2" type="button">元に戻す</button>` : ""}
         </div>
-      </div>
+      </details>
     ` : "";
 
     ws.innerHTML = `
       <div class="split-layout split-roleplay">
         <div class="col-pane">
           ${buildOnAirStripHtml(cur, sc)}
-          <div class="guide-bar">💡 ${esc(cur.guide)}</div>
+          <div class="guide-bar">${esc(cur.guide)}</div>
           <div class="scroll-pane">
             <div class="portrait-host"></div>
             ${cur.sceneId === "road" ? buildD100Html() : ""}
             ${cur.sceneId === "lake" ? buildLakeClockHtml() : ""}
-            <div class="box">${buildSpeechesHtml(cur, sc)}</div>
+            ${buildSpeechesHtml(cur, sc, { collapsible: true })}
             ${pinBar}
           </div>
         </div>
@@ -1054,9 +1070,9 @@ function renderWorkspace() {
           </div>
         </div>
         <div class="col-pane">
-          ${cur.sceneId === "cave" ? buildWolfAvoidCardHtml() : `<div class="guide-bar">💡 ${esc(cur.guide)}</div>`}
+          ${cur.sceneId === "cave" ? buildWolfAvoidCardHtml() : `<div class="guide-bar">${esc(cur.guide)}</div>`}
           <div class="scroll-pane">
-            <div class="box">${buildSpeechesHtml(cur, sc)}</div>
+            ${buildSpeechesHtml(cur, sc, { collapsible: true })}
             ${buildQaPanelHtml(sc)}
           </div>
         </div>
@@ -1274,9 +1290,7 @@ function renderMicroDock() {
     thumbWrap.hidden = true;
   }
 
-  kicker.textContent = cur.mode === "sequence"
-    ? "シーン切替（SPACE / クリック）"
-    : (cur.mode === "combat" ? "戦闘終了後に押す" : "この場面を終えて次へ");
+  kicker.textContent = cur.mode === "combat" ? "戦闘後" : "次へ";
 
   const badges = [];
   if (nxt.seNote) badges.push(`<span class="pill pill-danger">🔊 ${esc(nxt.seNote)}</span>`);
