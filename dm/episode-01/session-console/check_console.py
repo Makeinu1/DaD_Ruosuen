@@ -57,6 +57,7 @@ ALLOWED_CONSOLE_FILES = {
     ".gitignore",
     "AGENTS.md",
     "DM_CONSOLE_SPEC.md",
+    "V3_HD2D_PRODUCTION_PLAN.md",
     "OPENING_ART_BRIEF.md",
     "OPENING_SPEC.md",
     "README.md",
