@@ -106,7 +106,11 @@ const DEFAULT_STATE = () => ({
   motionEnabled: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   ambienceEnabled: true,
   ambienceVolume: 0.35,
-  sessionStartMs: Date.now()
+  sessionStartMs: Date.now(),
+  rightTab: "qa",
+  usedFlavors: [],
+  ambientFirst: false,
+  activeCamId: "wide",
 });
 
 let state = DEFAULT_STATE();
@@ -115,6 +119,7 @@ let timerRunning = false;
 let timerHandle = null;
 let toastTimer = null;
 let lastAdvanceMs = 0;
+let shownMomentId = ""; // 読み上げ中の「ひと押し」。場面を移るまで再描画をまたいで残す
 
 const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
 const ambience = new AmbienceEngine();
@@ -124,6 +129,10 @@ const bgm = new BgmEngine({
   duckRampMs: 400,
   onChange: renderBgmBar
 });
+
+function applyBgmVolume() {
+  bgm.setVolume((state.bgmVolume ?? 0.65) * (state.ambientFirst ? 0.35 : 1));
+}
 
 function unlockAudio() {
   if (!bgm.unlocked || bgm.context?.state !== "running") bgm.unlock();
@@ -421,12 +430,13 @@ function buildTimeline() {
           title: "地下街道 R3 へ出発",
           cast: { id: "mob_lamplighter", position: "center", label: "灯守を出す" },
           points: [
-            "整備された地下街道 R3 への玄関口。",
+            "最も古くから整備された玄関口（GATE 1）。",
+            "奥には封鎖札の掛かった GATE 2 以降が並び、熟練パーティが吸い込まれていく。",
             "先頭・光源・暗視の有無を軽く確認したら右下の「次へ」へ。"
           ]
         }
       ],
-      speeches: [{ speaker: "NODE:GATE", lines: ["整備された地下街道 R3 への玄関口。ここから探索が始まる。"] }]
+      speeches: [{ speaker: "NODE:GATE（GATE 1）", lines: ["最も古くから整備された地下街道 R3 への玄関口（GATE 1）。ここから探索が始まる。", "※視界の奥には注意札・封鎖札の掛かった GATE 2 以降のゲート群が並び、赤チョークや綱を下げた熟練パーティが吸い込まれていく。"] }]
     },
     {
       chapter: "road", group: "03. 地下街道", mode: "roleplay", sceneId: "road",
@@ -549,7 +559,8 @@ function projectionFor(cue) {
   const mediaId = state.pinnedMediaId || cue.mediaId;
   if (mediaId) {
     const src = getStillUrl(mediaId);
-    if (src) return { mode: "image", src, mediaId, motion: state.motionEnabled, portraits };
+    const cam = DATA.livingWorld?.cameras?.[mediaId]?.find(c => c.id === state.activeCamId);
+    if (src) return { mode: "image", src, mediaId, motion: state.motionEnabled, portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
   }
   return supportsPortraits(cue) ? { mode: "portraits", portraits } : { mode: "blackout" };
 }
@@ -652,6 +663,8 @@ function goToCue(idx, { silent = false } = {}) {
   }
   state.blackout = false;
   state.pinnedMediaId = null;
+  state.activeCamId = "wide";
+  if (state.cueIndex !== nextIndex) shownMomentId = "";
   state.cueIndex = nextIndex;
   sendCurrentCueToProjector({ silent, checkBgmProposal: true });
 }
@@ -709,11 +722,13 @@ function togglePinMedia(mediaId) {
   unlockAudio();
   if (state.pinnedMediaId === mediaId) {
     state.pinnedMediaId = null;
+    state.activeCamId = "wide";
     sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
     showToast("元のシーンに戻しました");
   } else {
     state.blackout = false;
     state.pinnedMediaId = mediaId;
+    state.activeCamId = "wide";
     sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
     const allPins = Object.values(PIN_STILLS_BY_CHAPTER).flat();
     const cand = allPins.find(c => c.id === mediaId);
@@ -815,6 +830,7 @@ function buildSceneHeadHtml(cur, sc) {
         <div class="scene-meta">
           <span>BGM：${esc(trackShortName(cur.bgm))}</span>
           ${manualSe ? `<button class="manual-se" id="btnManualSe" type="button" ${seDisabled ? "disabled" : ""}>${esc(manualSe)}</button>` : ""}
+          ${buildCameraStripHtml(cur)}
         </div>
       </div>
     </div>
@@ -886,6 +902,113 @@ function normalizeQaItem(item) {
   return item;
 }
 
+
+function buildCameraStripHtml(cur) {
+  const cams = DATA.livingWorld?.cameras?.[state.pinnedMediaId || cur.mediaId];
+  if (!cams || !cams.length || state.blackout) return "";
+  return `<span class="cam-strip">${cams.map(c => `<button class="cam-chip ${(state.activeCamId || "wide") === c.id ? "active" : ""}" data-cam-id="${esc(c.id)}" type="button">🎥 ${esc(c.label)}</button>`).join("")}</span>`;
+}
+
+function momentsFor(cur) {
+  if (cur.chapter === "town" && cur.cueId !== "inn") return [];
+  if (cur.chapter === "home" && cur.mediaId !== "E01-ST-023") return [];
+  return DATA.livingWorld?.sceneMoments?.[cur.chapter] || [];
+}
+
+function buildLivingMomentsHtml(cur) {
+  const moments = momentsFor(cur);
+  if (!moments.length) return "";
+  const shown = moments.find(m => m.id === shownMomentId);
+  return `
+    <div class="living-moments-box">
+      <div class="box-title" style="margin-bottom:4px;">
+        <span>世界のひと押し（音＋光＋読み上げ1文）</span>
+        <span class="pill pill-muted">任意</span>
+      </div>
+      <div class="living-btn-row">
+        ${moments.map(m => `<button class="living-moment-btn ${shown === m ? "active" : ""}" data-living-moment="${esc(m.id)}" type="button" ${state.blackout ? "disabled" : ""}>${esc(m.label)}</button>`).join("")}
+      </div>
+      <div class="living-cue-box" ${shown?.dmCue ? "" : "hidden"}>${esc(shown?.dmCue || "")}</div>
+    </div>
+  `;
+}
+
+function buildFlavorPanelHtml(cur) {
+  const lw = DATA.livingWorld || {};
+  const hl = lw.sceneHighlights?.[cur.chapter] || lw.sceneHighlights?.town;
+  const usedSet = new Set(state.usedFlavors || []);
+  const allSnips = lw.flavorSnippets || [];
+  const sorted = [...allSnips].sort((a, b) => {
+    const aMatch = (a.scenes || []).includes(cur.chapter) ? 0 : 1;
+    const bMatch = (b.scenes || []).includes(cur.chapter) ? 0 : 1;
+    return aMatch - bMatch;
+  });
+
+  return `
+    <div class="box" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+      <div class="box-title">
+        <span>🌍 世界のひと滴（1セッション2〜3個でOK）</span>
+        <span class="pill pill-muted" id="flavorUsedCount">使用済 ${usedSet.size}件</span>
+      </div>
+      <div class="scroll-pane">
+        ${hl ? `
+          <div class="highlight-card">
+            <div><strong>🌟 この場面で迷ったらこれだけ</strong></div>
+            ${(hl.mustDrop || []).map(t => `<div style="margin-top:4px;">・${esc(t)}</div>`).join("")}
+            ${(hl.pcPasses || []).length ? `<div style="margin-top:6px;"><strong>👤 地元PCへの1行パス</strong></div>` : ""}
+            ${(hl.pcPasses || []).map(p => `<div class="pc-pass-row"><b>${esc(p.pc)}</b>：${esc(p.line)}</div>`).join("")}
+          </div>
+        ` : ""}
+        ${sorted.map(s => {
+          const isUsed = usedSet.has(s.id);
+          const isCur = (s.scenes || []).includes(cur.chapter);
+          return `
+            <label class="flavor-item ${isUsed ? "used" : ""}">
+              <input type="checkbox" data-flavor-used="${esc(s.id)}" ${isUsed ? "checked" : ""}>
+              <div>
+                <span class="flavor-theme">${esc(s.theme)}${isCur ? " ★現場面" : ""}</span>
+                <span>${esc(s.text)}</span>
+              </div>
+            </label>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function buildNpcMatrixPanelHtml(cur) {
+  const list = DATA.livingWorld?.npcMatrix || [];
+  const sorted = [...list].sort((a, b) => {
+    const aM = (a.scenes || []).includes(cur.chapter) ? 0 : 1;
+    const bM = (b.scenes || []).includes(cur.chapter) ? 0 : 1;
+    return aM - bM;
+  });
+  return `
+    <div class="box" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+      <div class="box-title">
+        <span>👤 NPC情報開示マトリクス（3層早見）</span>
+        <span class="pill pill-muted">${sorted.length}組</span>
+      </div>
+      <div class="scroll-pane">
+        ${sorted.map(n => `
+          <div class="npc-card">
+            <div class="npc-card-head">${esc(n.name)}${(n.scenes || []).includes(cur.chapter) ? ' <span class="pill pill-accent">現場面</span>' : ""}</div>
+            <div class="npc-tier"><span class="npc-tier-badge t1">①自発</span>${esc(n.voluntary)}</div>
+            <div class="npc-tier"><span class="npc-tier-badge t2">②聞かれたら</span>${(n.triggers || []).map(t => `<div style="margin-left:8px;">・${esc(t)}</div>`).join("")}</div>
+            <div class="npc-tier"><span class="npc-tier-badge t3">③伏せる</span>${esc(n.withheld)}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function buildRefTabsHtml() {
+  const tabs = [["qa", "Q&amp;A"], ["flavor", "世界のひと滴"], ["npc", "NPC開示"]];
+  return `<div class="right-tabs">${tabs.map(([id, label]) => `<button class="right-tab-btn ${(state.rightTab || "qa") === id ? "active" : ""}" data-right-tab="${id}" type="button">${label}</button>`).join("")}</div>`;
+}
+
 function buildReferenceRailHtml(cur, sc) {
   const q = state.qaQuery.trim().toLowerCase();
   let pool;
@@ -920,8 +1043,19 @@ function buildReferenceRailHtml(cur, sc) {
     </details>
   ` : "";
 
+  if (state.rightTab === "flavor" || state.rightTab === "npc") {
+    return `
+      <aside class="stage-reference" aria-label="世界の描写とNPC開示">
+        ${buildRefTabsHtml()}
+        ${state.rightTab === "flavor" ? buildFlavorPanelHtml(cur) : buildNpcMatrixPanelHtml(cur)}
+        ${pinHtml}
+      </aside>
+    `;
+  }
+
   return `
     <aside class="stage-reference" aria-label="Q&A辞書と補助操作">
+      ${buildRefTabsHtml()}
       <div class="ref-head">
         <span>聞かれた時の Q&A</span>
         <span>${hits.length}件</span>
@@ -1273,6 +1407,7 @@ function renderWorkspace() {
         ${buildSceneHeadHtml(cur, sc)}
         <div class="scroll-pane">
           ${buildEpilogueStageHtml(cur)}
+          ${buildLivingMomentsHtml(cur)}
           <div class="portrait-host"></div>
         </div>
       </div>
@@ -1284,6 +1419,7 @@ function renderWorkspace() {
       <div class="stage-single">
         ${buildSceneHeadHtml(cur, sc)}
         <div class="seq-cue-note">${esc(cur.guide)}</div>
+        ${buildLivingMomentsHtml(cur)}
         <div class="seq-script-stage">
           ${(cur.speeches || []).map(blk => `
             <div>
@@ -1303,6 +1439,7 @@ function renderWorkspace() {
           ${buildSceneHeadHtml(cur, sc)}
           <div class="scroll-pane">
             ${buildRoadStageHtml(cur)}
+            ${buildLivingMomentsHtml(cur)}
             <div class="portrait-host"></div>
           </div>
         </div>
@@ -1346,6 +1483,7 @@ function renderWorkspace() {
           ${buildSceneHeadHtml(cur, sc)}
           <div class="scroll-pane">
             ${buildBeatRailHtml(cur)}
+            ${buildLivingMomentsHtml(cur)}
             <div class="portrait-host"></div>
           </div>
         </div>
@@ -1372,6 +1510,55 @@ function bindWorkspaceEvents(ws) {
     unlockAudio();
     ambience.playManual(ambienceFor(cur));
   });
+
+  ws.querySelectorAll("[data-right-tab]").forEach(b => {
+    b.addEventListener("click", () => {
+      state.rightTab = b.dataset.rightTab;
+      saveState();
+      renderWorkspace();
+    });
+  });
+
+  ws.querySelectorAll("[data-flavor-used]").forEach(chk => {
+    chk.addEventListener("change", () => {
+      const set = new Set(state.usedFlavors || []);
+      if (chk.checked) set.add(chk.dataset.flavorUsed);
+      else set.delete(chk.dataset.flavorUsed);
+      state.usedFlavors = [...set];
+      saveState();
+      chk.closest(".flavor-item").classList.toggle("used", chk.checked);
+      ws.querySelector("#flavorUsedCount").textContent = `使用済 ${set.size}件`;
+    });
+  });
+
+  ws.querySelectorAll("[data-cam-id]").forEach(b => {
+    b.addEventListener("click", () => {
+      state.activeCamId = b.dataset.camId;
+      broadcastProjector(projectionFor(cur));
+      saveState();
+      ws.querySelectorAll("[data-cam-id]").forEach(x => x.classList.toggle("active", x === b));
+    });
+  });
+
+  ws.querySelectorAll("[data-living-moment]").forEach(b => {
+    b.addEventListener("click", () => {
+      unlockAudio();
+      const m = momentsFor(cur).find(x => x.id === b.dataset.livingMoment);
+      if (!m || state.blackout) return;
+      shownMomentId = m.id;
+      ws.querySelectorAll("[data-living-moment]").forEach(x => x.classList.toggle("active", x === b));
+      const cueBox = ws.querySelector(".living-cue-box");
+      cueBox.textContent = m.dmCue || "";
+      cueBox.hidden = !m.dmCue;
+      if (m.audio) ambience.playLivingCue(m.audio, 0.9);
+      if (m.followAudio) setTimeout(() => {
+        // the follow-up voice must not fire after a blackout or a scene change
+        if (!state.blackout && TIMELINE[state.cueIndex] === cur) ambience.playLivingCue(m.followAudio, 0.85);
+      }, m.followDelayMs || 400);
+      if (m.projectorFx && bc) bc.postMessage({ type: "living-fx", payload: { kind: m.projectorFx } });
+    });
+  });
+
   ws.querySelector("#btnClearPin")?.addEventListener("click", () => togglePinMedia(state.pinnedMediaId));
   ws.querySelector("#btnClearPin2")?.addEventListener("click", () => togglePinMedia(state.pinnedMediaId));
   ws.querySelectorAll("[data-pin-media]").forEach(b => {
@@ -1817,8 +2004,16 @@ async function init() {
   saveState();
   broadcastProjector(projectionFor(cue));
   bgm.configure(DATA.bgmTracks, ASSETS.bgm);
-  bgm.setVolume(state.bgmVolume ?? 0.65);
+  applyBgmVolume();
   document.getElementById("bgmVolume").value = String(state.bgmVolume ?? 0.65);
+
+  const ambientFirstSwitch = document.getElementById("ambientFirst");
+  ambientFirstSwitch.checked = state.ambientFirst;
+  ambientFirstSwitch.addEventListener("change", () => {
+    state.ambientFirst = ambientFirstSwitch.checked;
+    applyBgmVolume();
+    saveState();
+  });
 
   const motion = document.getElementById("motionEnabled");
   const ambientSwitch = document.getElementById("ambienceEnabled");
@@ -1924,7 +2119,7 @@ async function init() {
 
   document.getElementById("bgmVolume").addEventListener("input", e => {
     state.bgmVolume = Number(e.target.value);
-    bgm.setVolume(state.bgmVolume);
+    applyBgmVolume();
     saveState();
   });
   document.getElementById("btnDuck").addEventListener("click", () => bgm.toggleDucking());

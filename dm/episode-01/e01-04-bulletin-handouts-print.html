@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>チクタク掲示板・隅の張り紙メモ（A4印刷・切り取り用）</title>
+<style>
+  @page { size: A4 portrait; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px;
+    background: #ece6d8; color: #2a2117;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  }
+  .toolbar {
+    max-width: 780px; margin: 0 auto 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: #231c15; color: #f4ecd9; padding: 12px 16px; border-radius: 10px;
+    font-family: "Hiragino Sans", sans-serif; font-size: 13px;
+  }
+  .toolbar button {
+    background: #e2b56e; color: #1a130b; border: none; border-radius: 8px;
+    padding: 8px 16px; font-weight: 800; cursor: pointer;
+  }
+  .sheet {
+    max-width: 780px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr; gap: 18px;
+  }
+  .note {
+    position: relative;
+    background: linear-gradient(180deg, #faf3e0 0%, #efe2c1 100%);
+    border: 1.5px dashed #7a5c37;
+    border-radius: 4px;
+    padding: 20px 24px 18px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    break-inside: avoid;
+  }
+  .pin {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #6b4b2a; border: 2px solid #d7be8f;
+  }
+  .kicker {
+    font-family: "Hiragino Sans", sans-serif;
+    font-size: 11px; letter-spacing: 0.08em; color: #7b562c; font-weight: 700;
+    margin-bottom: 6px;
+  }
+  h2 {
+    margin: 0 0 10px; font-size: 19px; line-height: 1.35;
+    border-bottom: 1px solid rgba(107, 75, 42, 0.35); padding-bottom: 6px;
+  }
+  p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.75; }
+  .scribble {
+    margin-top: 10px; padding-top: 8px;
+    border-top: 1px dotted rgba(107, 75, 42, 0.35);
+    font-size: 12.5px; color: #5b4328; font-style: italic;
+  }
+  .cut-hint {
+    position: absolute; right: 12px; bottom: 8px;
+    font-family: "Hiragino Sans", sans-serif; font-size: 10px; color: #9c825f;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar { display: none; }
+    .note { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <span>✂ A4で1枚印刷して点線で切り取り、モグラの寝床のシーンでテーブルの隅にそっと置いて使います（PLが勝手に拾って読む用・ネタバレなし）。</span>
+  <button type="button" onclick="window.print()">🖨 印刷する</button>
+</div>
+
+<main class="sheet">
+  <article class="note">
+    <span class="pin"></span>
+    <div class="kicker">チクタク掲示板・隅の張り紙 ①</div>
+    <h2>【注意喚起】GATE 2 方面・先週の階段が壁に変化</h2>
+    <p>先週末まで GATE 2 を抜けた先にあった下り階段が、今朝確認したところ綺麗に岩壁へ塞がっていた。古い白チョークの印が前の組のものと混ざって紛らわしいため、奥へ入る組は<strong>赤チョーク</strong>か新しい綱を用意すること。</p>
+    <p class="scribble">※隅の落書き：「地図院の若いのに『いまゲートって結局いくつあるんですか』と聞いたら、遠い目をして茶をすすられた」</p>
+    <span class="cut-hint">✂ 切り取り線</span>
+  </article>
+
+  <article class="note">
+    <span class="pin"></span>
+    <div class="kicker">チクタク掲示板・隅の張り紙 ②</div>
+    <h2>【年末の品薄注意】月視薬・探索道具・替え魔石</h2>
+    <p>年明けに星路教会の連中が大規模な巡礼で地下へ潜るらしく、市場の薬草屋から<strong>月視薬</strong>がきれいさっぱり消えている。替えのランタン用魔石も値上がり気味。</p>
+    <p>なお、<strong>未鑑定の漂流品・妙な小石は現物持ち込み歓迎</strong>（摩天楼の窓口は仕事納めが近いので年明けに回すのが無難）。</p>
+    <p class="scribble">※隅の落書き：「安物の替え石をケチって途中で暗くなったら、命のほうがよっぽど高くつくぞ、新入り」</p>
+    <span class="cut-hint">✂ 切り取り線</span>
+  </article>
+
+  <article class="note">
+    <span class="pin"></span>
+    <div class="kicker">チクタク掲示板・隅の張り紙 ③</div>
+    <h2>【酒場メモ】年の瀬の帰省便と、地下の奇妙な話</h2>
+    <p>・PORT 発の年末帰省便（魔導船）、切符がまた値上がり。竜骨亭の連中が桟橋で大きな船の腹を叩いている。</p>
+    <p>・<strong>ミミックに靴だけ食われて片足ケンケンで昇降機に乗ってきた奴</strong>、まだ暖炉の奥で飲んでいるらしい。</p>
+    <p>・尻尾の先が青いトカゲに火を近づけるな。驚くと脂を飛ばしてくる（焼いて食うとトロみたいに旨いらしいが）。</p>
+    <span class="cut-hint">✂ 切り取り線</span>
+  </article>
+</main>
+</body>
+</html>

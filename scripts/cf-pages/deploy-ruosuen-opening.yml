@@ -1,0 +1,156 @@
+name: Deploy Ruosuen DM Console to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dm/episode-01/session-console/**"
+      - "dm/episode-01/stills/projection/**"
+      - "dm/music/**"
+      - ".github/workflows/deploy-ruosuen-opening.yml"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "デプロイ対象のブランチ名（空なら現在のブランチ）"
+        required: false
+        default: ""
+      cf_branch:
+        description: "Cloudflare Pages のデプロイ先ブランチ（本番は main、プレビューは任意の英数字）"
+        required: false
+        default: "preview"
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref_name }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run DM console strict quality gate
+        run: python3 dm/episode-01/session-console/check_console.py --check --strict
+
+      - name: Bundle static dist for Cloudflare Pages
+        run: |
+          python3 - << 'PY'
+          import json, shutil
+          from pathlib import Path
+
+          repo = Path(".")
+          dist = Path("dist_cf_pages")
+          if dist.exists():
+              shutil.rmtree(dist)
+          dist.mkdir(parents=True, exist_ok=True)
+
+          console_dir = repo / "dm/episode-01/session-console"
+          stills_dir = repo / "dm/episode-01/stills/projection"
+          music_dir = repo / "dm/music"
+
+          skip_names = {
+              ".gitignore", "serve.py", ".audio-cache", "local-assets",
+              "README.md", "OPENING_SPEC.md", "OPENING_ART_BRIEF.md",
+              "DM_CONSOLE_SPEC.md", "V3_HD2D_PRODUCTION_PLAN.md",
+              "HD2D_PIXELCORE_WORKFLOW.md", "AGENTS.md", "check_console.py",
+          }
+          for item in console_dir.iterdir():
+              if item.name in skip_names:
+                  continue
+              dst = dist / item.name
+              if item.is_dir():
+                  shutil.copytree(item, dst)
+              else:
+                  shutil.copy2(item, dst)
+          shutil.copy2(console_dir / "dm.html", dist / "index.html")
+
+          media_stills = dist / "media/stills"
+          media_stills.mkdir(parents=True, exist_ok=True)
+          stills_map = {}
+          if stills_dir.exists():
+              for p in sorted(stills_dir.glob("*.webp")):
+                  shutil.copy2(p, media_stills / p.name)
+                  stills_map[p.name] = f"/media/stills/{p.name}"
+
+          media_bgm = dist / "media/bgm"
+          media_bgm.mkdir(parents=True, exist_ok=True)
+          bgm_map = {}
+          split_specs = {
+              "city_secrets": (music_dir / "the-citys-little-secrets/audio", "city_secrets_R12_96s.mp3.part*"),
+              "quiet_road": (music_dir / "the-quiet-road/audio", "A_upright_4min.mp3.part*"),
+          }
+          for track_id, (src_dir, pattern) in split_specs.items():
+              parts = sorted(src_dir.glob(pattern)) if src_dir.exists() else []
+              if parts:
+                  out = media_bgm / f"{track_id}.mp3"
+                  with out.open("wb") as wf:
+                      for p in parts:
+                          wf.write(p.read_bytes())
+                  bgm_map[track_id] = f"/media/bgm/{track_id}.mp3"
+
+          m06_dir = music_dir / "m06-moles-bed"
+          if m06_dir.exists():
+              cands = [
+                  c for ext in ("*.mp3", "*.ogg", "*.m4a", "*.wav")
+                  for c in sorted(m06_dir.rglob(ext))
+                  if c.stat().st_size < 24 * 1024 * 1024
+              ]
+              if cands:
+                  mp3s = [c for c in cands if c.suffix == ".mp3"]
+                  chosen = mp3s[0] if mp3s else cands[0]
+                  out = media_bgm / f"m06{chosen.suffix}"
+                  shutil.copy2(chosen, out)
+                  bgm_map["m06"] = f"/media/bgm/{out.name}"
+
+          api_dir = dist / "api"
+          api_dir.mkdir(parents=True, exist_ok=True)
+          assets_payload = {
+              "stills": stills_map,
+              "bgm": bgm_map,
+              "op3dLocalAvailable": False,
+              "op3dUrl": "/threejs-op-demo.html",
+              "openingStageUrl": "/opening-stage.html",
+              "openingAssets": {
+                  "titleBg": "/media/stills/E01-ST-001-r01.webp",
+                  "innBg": "/media/stills/E01-ST-002-r01.webp",
+                  "tuckerStand": "/assets/op-sprites/tucker_stand.webp",
+                  "tuckerBack": "/assets/op-sprites/tucker_back.webp",
+                  "bellRush": "/assets/op-sprites/bell_rush.webp",
+              },
+              "keshin2d": {"available": False, "baseUrl": "", "tuckerModel": "", "bellModel": ""},
+          }
+          (api_dir / "assets").write_text(json.dumps(assets_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+          (dist / "_headers").write_text(
+              "/api/assets\n  Content-Type: application/json; charset=utf-8\n  Cache-Control: no-store\n\n/*.html\n  Cache-Control: no-cache\n",
+              encoding="utf-8",
+          )
+          print(f"Bundled {len(stills_map)} stills, {len(bgm_map)} BGM tracks into dist_cf_pages/")
+          PY
+
+      - name: Deploy to Cloudflare Pages (ruosuen-opening)
+        id: cf_deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist_cf_pages --project-name=ruosuen-opening --branch=${{ github.event_name == 'push' && 'main' || (inputs.cf_branch || 'preview') }} --commit-dirty=true
+
+      - name: Print deployed URL
+        run: |
+          echo "### Cloudflare Pages Deploy Complete" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Project: \`ruosuen-opening\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Target branch: \`${{ github.event_name == 'push' && 'main' || (inputs.cf_branch || 'preview') }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Deployment URL: ${{ steps.cf_deploy.outputs.deployment-url }}" >> "$GITHUB_STEP_SUMMARY"

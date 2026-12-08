@@ -49,6 +49,10 @@
       "sha256": "78d93c933372c0cbaccd4f45c01000f4fd745103dfc7ef865a3732f5ba8a5267",
       "size": 27723
     },
+    "dm/episode-01/npc-information-matrix-v01.md": {
+      "sha256": "eeebbb6cd07abd863448fce1e21f50e8275128ddf461c345d190f196f99b0768",
+      "size": 15412
+    },
     "dm/npcs/bell-tucker-roleplay.md": {
       "sha256": "d0262bb69f54d9c16eb2a18c02faeaab157203ee65a2397c79cce025adfa03e1",
       "size": 6986

@@ -28,6 +28,7 @@ async function checkProjector(dm, projector) {
   assert.equal(await projector.locator('.img-layer.visible, .living-canvas:visible').count(), 0);
 
   await chapter('road');
+  await dm.locator('.pin-drawer > summary').click();
   await dm.locator('[data-pin-media="E01-ST-023"]').click();
   await projector.waitForSelector('#livingCanvas:visible');
   await projector.waitForFunction(() => document.querySelector('#stillPlane').getAnimations()[0]?.startTime != null);
@@ -67,6 +68,7 @@ async function checkLake(dm) {
   await dm.keyboard.press('b');
   assert.equal(await shot.isEnabled(), true);
   await dm.locator('[data-jump-chap="whale"]').click();
+  await dm.locator('[data-beat-select="2"]').click();
   await dm.locator('#btnVlcBlack').click();
   assert.equal(await shot.count(), 0);
   assert.equal(await dm.locator('#btnMute').evaluate(el => el.classList.contains('on')), true);

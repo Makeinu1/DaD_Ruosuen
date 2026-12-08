@@ -255,6 +255,16 @@ function playSound(ctx, buffer, bus, name) {
   return endTime;
 }
 
+const SAMPLE_BEDS = {
+  "E01-ST-002": [
+    { url: "/assets/v3-living/audio/tavern_walla.mp3", gain: 0.72 },
+    { url: "/assets/v3-living/audio/tavern_hearth.mp3", gain: 0.65 }
+  ],
+  "E01-ST-023": [
+    { url: "/assets/v3-living/audio/cavern_wind.mp3", gain: 0.85 }
+  ]
+};
+
 export class AmbienceEngine {
   constructor() {
     this.ctx = null;
@@ -262,6 +272,49 @@ export class AmbienceEngine {
     this.timer = null;
     this.lastEvent = null;
     this.mix = { presetId: null, enabled: true, volume: 0.35, muted: false, ducked: false };
+    this._sampleCache = new Map();
+    this._lastLivingMs = 0;
+  }
+
+  async _loadSample(url) {
+    if (!this.ctx) return null;
+    if (this._sampleCache.has(url)) return this._sampleCache.get(url);
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) return null;
+      const buf = await this.ctx.decodeAudioData(await resp.arrayBuffer());
+      this._sampleCache.set(url, buf);
+      return buf;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  _startSampleBeds(scene, specs) {
+    const nodes = [];
+    let stopped = false;
+    specs.forEach(async (spec) => {
+      const buf = await this._loadSample(spec.url);
+      if (!buf || stopped || this.scene !== scene || !this.ctx) return;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.001, this.ctx.currentTime);
+      g.gain.linearRampToValueAtTime(spec.gain, this.ctx.currentTime + 1.0);
+      src.connect(g).connect(scene.bus);
+      src.start();
+      nodes.push({ src, g });
+    });
+    return (atTime) => {
+      stopped = true;
+      nodes.forEach(({ src, g }) => {
+        try {
+          src.stop(atTime);
+          src.onended = () => { src.disconnect(); g.disconnect(); };
+        } catch (_) {}
+      });
+    };
   }
 
   attach(ctx) {
@@ -306,7 +359,13 @@ export class AmbienceEngine {
     const bus = ctx.createGain();
     bus.gain.value = 0;
     bus.connect(this.master);
-    this.scene = { id, bus, profile, remaining: [], stopBed: startBed(ctx, this.buffer, profile, bus), manualUntil: 0 };
+    const stopProc = startBed(ctx, this.buffer, profile, bus);
+    const sceneObj = { id, bus, profile, remaining: [], stopBed: stopProc, manualUntil: 0 };
+    if (SAMPLE_BEDS[id]) {
+      const stopSamp = this._startSampleBeds(sceneObj, SAMPLE_BEDS[id]);
+      sceneObj.stopBed = (at) => { stopProc(at); stopSamp(at); };
+    }
+    this.scene = sceneObj;
     ramp(ctx, bus.gain, profile.level || 1, 1.2);
     this.schedule(this.scene);
   }
@@ -333,5 +392,24 @@ export class AmbienceEngine {
     const scene = this.scene;
     if (scene?.id !== id || this.ctx.currentTime < scene.manualUntil) return;
     scene.manualUntil = playSound(this.ctx, this.buffer, scene.bus, manual[id].sound);
+  }
+
+  async playLivingCue(url, gainVal = 0.88) {
+    if (!url || !this.ctx) return;
+    const nowMs = performance.now();
+    if (nowMs - this._lastLivingMs < 120) return;
+    this._lastLivingMs = nowMs;
+    if (this.ctx.state !== "running") {
+      try { await this.ctx.resume(); } catch (_) { return; }
+    }
+    const buf = await this._loadSample(url);
+    if (!buf || !this.master) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const g = this.ctx.createGain();
+    g.gain.value = gainVal;
+    src.connect(g).connect(this.master);
+    src.onended = () => { src.disconnect(); g.disconnect(); };
+    src.start();
   }
 }
