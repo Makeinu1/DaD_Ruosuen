@@ -6,8 +6,8 @@
       "size": 23681
     },
     "dm/episode-01/stills/VISUAL_BIBLE.md": {
-      "sha256": "3ae9c9f3f865186e79c571a672932a7a15864eb1b96027dd603d2031a7e373c7",
-      "size": 38361
+      "sha256": "c0593228632e5fe4fa73253ba9d5f607ec0af45ef5bcfa61c00b42f29bb5dd56",
+      "size": 40082
     },
     "dm/episode-01/e01-03-rewards-economy-v01.md": {
       "sha256": "2c64b0708f44dbfb0bd1e58df43c9a516dd70a8eb9a40679efee99aee5078882",
@@ -22,8 +22,8 @@
       "size": 26617
     },
     "dm/episode-01/road-encounters.md": {
-      "sha256": "7aecd43b4024022dc04d4a0ecfb9c9e5acad6926b83fd390038593f6be44670f",
-      "size": 37245
+      "sha256": "7753b3ead1d0c36e6d47d9759d4774b34af6f7ff5a044364f1e7f14ec70f4bf5",
+      "size": 38783
     },
     "dm/episode-01/cave-dungeon-v01.md": {
       "sha256": "9b25d43ebff1c84033ba23c6937ae5fdb6157dc473732a87c4edfeda982a5da5",
@@ -48,6 +48,10 @@
     "dm/episode-01/npc-hooks.md": {
       "sha256": "78d93c933372c0cbaccd4f45c01000f4fd745103dfc7ef865a3732f5ba8a5267",
       "size": 27723
+    },
+    "dm/episode-01/npc-information-matrix-v01.md": {
+      "sha256": "eeebbb6cd07abd863448fce1e21f50e8275128ddf461c345d190f196f99b0768",
+      "size": 15412
     },
     "dm/npcs/bell-tucker-roleplay.md": {
       "sha256": "d0262bb69f54d9c16eb2a18c02faeaab157203ee65a2397c79cce025adfa03e1",

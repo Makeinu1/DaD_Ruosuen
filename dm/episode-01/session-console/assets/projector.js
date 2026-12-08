@@ -6,6 +6,10 @@ import { createLivingBackground } from "./living-bg.js";
 
   const imgA = document.getElementById("imgA");
   const imgB = document.getElementById("imgB");
+  const loopVideo = document.getElementById("loopVideo");
+  const cameraRig = document.getElementById("cameraRig");
+  const lightDoor = document.getElementById("lightDoor");
+  const lightHearth = document.getElementById("lightHearth");
   const webappFrame = document.getElementById("webappFrame");
 
   const frame = document.getElementById("stillFrame");
@@ -14,15 +18,16 @@ import { createLivingBackground } from "./living-bg.js";
   let activeImage = imgA;
   let pendingImage = null;
   let currentWebappUrl = "";
+  let currentVideoMediaId = null;
+  const missingVideoIds = new Set();
 
-  // Projector is 100% display-only: block clicks, contextmenu, and stray key inputs
+  // Projector is 100% display-only and UI-free: block clicks, contextmenu, and stray key inputs
   const swallow = (e) => { e.preventDefault(); e.stopPropagation(); };
   window.addEventListener("contextmenu", swallow, true);
   window.addEventListener("mousedown", swallow, true);
   window.addEventListener("click", swallow, true);
   window.addEventListener("dblclick", swallow, true);
   window.addEventListener("keydown", (e) => {
-    // Only allow F key for OS/browser fullscreen convenience; block all other input
     if (e.key === "f" || e.key === "F") {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
       else document.exitFullscreen?.().catch(() => {});
@@ -31,6 +36,49 @@ import { createLivingBackground } from "./living-bg.js";
     e.preventDefault();
     e.stopPropagation();
   }, true);
+
+  function stopLoopVideo() {
+    currentVideoMediaId = null;
+    if (!loopVideo) return;
+    loopVideo.classList.remove("visible");
+    loopVideo.pause();
+    loopVideo.removeAttribute("src");
+    loopVideo.load();
+  }
+
+  function tryAttachLoopVideo(mediaId, motionEnabled) {
+    if (!loopVideo || !mediaId || !motionEnabled || missingVideoIds.has(mediaId)) {
+      stopLoopVideo();
+      return;
+    }
+    if (currentVideoMediaId === mediaId && loopVideo.classList.contains("visible")) return;
+    stopLoopVideo();
+    currentVideoMediaId = mediaId;
+    const url = `/assets/v3-living/video/${mediaId}.mp4`;
+    loopVideo.oncanplay = () => {
+      if (currentVideoMediaId !== mediaId) return;
+      showMotion(null, false);
+      loopVideo.classList.add("visible");
+      loopVideo.play().catch(() => {});
+    };
+    loopVideo.onerror = () => {
+      missingVideoIds.add(mediaId);
+      if (currentVideoMediaId === mediaId) stopLoopVideo();
+    };
+    loopVideo.src = url;
+  }
+
+  function triggerLightFx(kind) {
+    const el = kind === "door" ? lightDoor : (kind === "hearth" ? lightHearth : null);
+    if (!el) return;
+    el.classList.add("on");
+    setTimeout(() => el.classList.remove("on"), kind === "door" ? 1500 : 1200);
+  }
+
+  function setCameraTransform(transformCss) {
+    if (!cameraRig) return;
+    cameraRig.style.transform = transformCss || "scale(1) translate(0%, 0%)";
+  }
 
   function unloadWebapp() {
     webappFrame.classList.remove("visible");
@@ -52,6 +100,8 @@ import { createLivingBackground } from "./living-bg.js";
 
   function hideImages() {
     cancelPendingImage();
+    stopLoopVideo();
+    setCameraTransform("");
     showMotion(null, false);
     imgA.classList.remove("visible");
     imgB.classList.remove("visible");
@@ -68,7 +118,7 @@ import { createLivingBackground } from "./living-bg.js";
 
     if (payload.mode === "image" && payload.src) {
       unloadWebapp();
-      // BroadcastChannel and storage can deliver the same request before decoding finishes.
+      if (payload.cameraTransform !== undefined) setCameraTransform(payload.cameraTransform);
       if (pendingImage?.src === payload.src) {
         pendingImage.payload = payload;
         return;
@@ -76,6 +126,7 @@ import { createLivingBackground } from "./living-bg.js";
       cancelPendingImage();
       if (activeImage.getAttribute("src") === payload.src && activeImage.classList.contains("visible")) {
         showMotion(payload.mediaId, payload.motion, activeImage);
+        tryAttachLoopVideo(payload.mediaId, payload.motion);
         return;
       }
       const nextEl = activeImage === imgA ? imgB : imgA;
@@ -88,7 +139,9 @@ import { createLivingBackground } from "./living-bg.js";
         activeImage.classList.remove("visible");
         nextEl.classList.add("visible");
         activeImage = nextEl;
+        setCameraTransform(request.payload.cameraTransform || "");
         showMotion(request.payload.mediaId, request.payload.motion, nextEl, true);
+        tryAttachLoopVideo(request.payload.mediaId, request.payload.motion);
       };
       nextEl.onload = reveal;
       nextEl.onerror = () => { if (pendingImage === request) hideImages(); };
@@ -127,6 +180,8 @@ import { createLivingBackground } from "./living-bg.js";
       if (!data) return;
       if (data.type === "set-state") applyState(data.payload);
       else if (data.type === "op-command") forwardOpCommand(data.payload);
+      else if (data.type === "living-fx" && data.payload?.kind) triggerLightFx(data.payload.kind);
+      else if (data.type === "set-camera") setCameraTransform(data.payload?.transform || "");
       else if (data.type === "ping") bc.postMessage({ type: "pong" });
     };
     bc.postMessage({ type: "projector-ready" });

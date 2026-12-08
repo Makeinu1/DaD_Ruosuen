@@ -40,6 +40,7 @@ TRACKED_SOURCES = [
     "dm/episode-01/return-journey-v01.md",
     "dm/episode-01/epilogue-v01.md",
     "dm/episode-01/npc-hooks.md",
+    "dm/episode-01/npc-information-matrix-v01.md",
     "dm/npcs/bell-tucker-roleplay.md",
 ]
 
@@ -71,6 +72,21 @@ ALLOWED_CONSOLE_FILES = {
     "assets/op-sprites/tucker_back.webp",
     "assets/op-sprites/tucker_stand.webp",
     "data/episode01-data.json",
+    "assets/v3-living/audio/bark_cough.mp3",
+    "assets/v3-living/audio/bark_laugh.mp3",
+    "assets/v3-living/audio/bark_toast.mp3",
+    "assets/v3-living/audio/bark_welcome.mp3",
+    "assets/v3-living/audio/cavern_depart.mp3",
+    "assets/v3-living/audio/cavern_gate.mp3",
+    "assets/v3-living/audio/cavern_rope.mp3",
+    "assets/v3-living/audio/cavern_wind.mp3",
+    "assets/v3-living/audio/sfx_airship_horn.mp3",
+    "assets/v3-living/audio/sfx_door_bell.mp3",
+    "assets/v3-living/audio/sfx_log_crack.mp3",
+    "assets/v3-living/audio/sfx_mug_clink.mp3",
+    "assets/v3-living/audio/sfx_timber_creak.mp3",
+    "assets/v3-living/audio/tavern_hearth.mp3",
+    "assets/v3-living/audio/tavern_walla.mp3",
     "data/source-manifest.json",
 }
 

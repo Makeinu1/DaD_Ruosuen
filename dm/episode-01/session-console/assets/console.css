@@ -510,3 +510,83 @@ kbd {
   opacity: 0; pointer-events: none; transition: opacity .18s ease;
 }
 .toast.show { opacity: 1; }
+
+/* ===== v3.0 LIVING WORLD NORTH STAR STYLES ===== */
+.btn-ambient-first.active {
+  background: rgba(108, 196, 184, 0.22);
+  border-color: #6cc4b8;
+  color: #c8f7f0;
+}
+.living-moments-box {
+  background: rgba(230, 184, 115, 0.06);
+  border: 1px solid rgba(230, 184, 115, 0.28);
+  border-radius: 10px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+}
+.living-btn-row {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+}
+.living-moment-btn {
+  padding: 6px 10px; font-size: 12px; font-weight: 700;
+  border-radius: 8px; cursor: pointer;
+}
+.living-moment-btn.active {
+  border-color: var(--gold); background: rgba(230, 184, 115, 0.22); color: var(--gold-bright);
+}
+.living-cue-box {
+  margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+  background: rgba(20, 26, 36, 0.9); border-left: 3px solid var(--gold);
+  font-size: 13px; line-height: 1.5; color: #f6efe0;
+}
+.cam-strip {
+  display: inline-flex; gap: 4px; margin-left: 6px; flex-wrap: wrap;
+}
+.cam-chip {
+  padding: 2px 7px; font-size: 11px; border-radius: 6px; cursor: pointer;
+}
+.cam-chip.active {
+  border-color: var(--gold); background: rgba(230, 184, 115, 0.2); color: var(--gold-bright);
+}
+.right-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px;
+}
+.right-tab-btn {
+  padding: 7px 6px; font-size: 12px; font-weight: 800; border-radius: 8px; cursor: pointer;
+}
+.right-tab-btn.active {
+  background: rgba(230, 184, 115, 0.2); border-color: var(--gold); color: var(--gold-bright);
+}
+.highlight-card {
+  background: rgba(108, 196, 184, 0.08);
+  border: 1px solid rgba(108, 196, 184, 0.32);
+  border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.5;
+}
+.highlight-card strong { color: #a7efe4; }
+.pc-pass-row {
+  margin-top: 5px; padding: 5px 8px; border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04); font-size: 12px;
+}
+.flavor-item {
+  display: flex; gap: 8px; align-items: flex-start;
+  padding: 7px 9px; border-radius: 8px; margin-bottom: 6px;
+  background: var(--card); border: 1px solid rgba(255,255,255,0.06); font-size: 12.5px; line-height: 1.5;
+}
+.flavor-item.used { opacity: 0.45; }
+.flavor-theme {
+  display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 6px;
+  border-radius: 999px; background: rgba(230, 184, 115, 0.16); color: var(--gold); margin-right: 5px;
+}
+.npc-card {
+  padding: 9px 10px; border-radius: 8px; margin-bottom: 8px;
+  background: var(--card); border: 1px solid rgba(255,255,255,0.08); font-size: 12.5px; line-height: 1.5;
+}
+.npc-card-head { font-weight: 800; color: var(--gold-bright); margin-bottom: 5px; }
+.npc-tier { margin-top: 4px; }
+.npc-tier-badge {
+  display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 6px;
+  border-radius: 5px; margin-right: 5px;
+}
+.npc-tier-badge.t1 { background: rgba(108, 196, 184, 0.2); color: #9cece0; }
+.npc-tier-badge.t2 { background: rgba(230, 184, 115, 0.2); color: var(--gold-bright); }
+.npc-tier-badge.t3 { background: rgba(226, 116, 103, 0.2); color: #f3a197; }
