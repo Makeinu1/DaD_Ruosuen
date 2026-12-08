@@ -1,0 +1,70 @@
+{
+  "source": "dm/episode-01/session-console/assets/portraits/bell_normal.webp",
+  "image": [800, 1024],
+  "grid": [64, 82],
+  "keep": [[448, 268, 132, 112], [405, 95, 120, 85]],
+  "head": {
+    "ellipses": [[440, 230, 175, 190]],
+    "feather": 70,
+    "pivot": [440, 380],
+    "rotDeg": 1.1,
+    "bobPx": 2.2,
+    "periodSec": 3.6,
+    "talkPeriodSec": 0.85,
+    "talkRotDeg": 1.4,
+    "talkBobPx": 3
+  },
+  "breath": {
+    "base": [420, 1024],
+    "scaleX": 0.004,
+    "scaleY": 0.009,
+    "periodSec": 3.6,
+    "swayDeg": 0.35,
+    "swayPeriodSec": 7.3
+  },
+  "danglers": [
+    {
+      "name": "耳（画面左）",
+      "attach": "head",
+      "root": [318, 190],
+      "tip": [110, 470],
+      "radius": 82,
+      "taper": -0.1,
+      "ampDeg": 2.6,
+      "periodSec": 3.6,
+      "phase": 0,
+      "lagSec": 0.28,
+      "follow": 1.2,
+      "talkGain": 0.6,
+      "bend": 1.3
+    },
+    {
+      "name": "耳（画面右）",
+      "attach": "head",
+      "root": [552, 185],
+      "tip": [676, 478],
+      "radius": 72,
+      "taper": -0.1,
+      "ampDeg": -2.4,
+      "periodSec": 3.6,
+      "phase": 0.5,
+      "lagSec": 0.32,
+      "follow": 1.2,
+      "talkGain": 0.6,
+      "bend": 1.3
+    },
+    {
+      "name": "スカーフの端",
+      "attach": "body",
+      "root": [330, 430],
+      "tip": [140, 600],
+      "radius": 70,
+      "ampDeg": 2.2,
+      "periodSec": 2.4,
+      "phase": 1.1,
+      "stiffRoot": 0.45,
+      "bend": 1.6
+    }
+  ],
+  "pins": [[652, 588, 92, 64]]
+}
