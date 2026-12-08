@@ -1,0 +1,1253 @@
+{
+ "version": 1,
+ "size": [
+  480,
+  270
+ ],
+ "scene": [
+  480,
+  270
+ ],
+ "seed": 1,
+ "tones": "local",
+ "source": {
+  "kind": "brief"
+ },
+ "palette": {
+  "colors": [
+   3285009,
+   5192233,
+   7165250,
+   9073504,
+   11113088,
+   3491932,
+   6124683,
+   9020349,
+   12309742,
+   15006975,
+   3218184,
+   5059358,
+   6966325,
+   8742994,
+   10650992,
+   4272933,
+   6706757,
+   9337704,
+   11903888,
+   14667195,
+   1640963,
+   2758670,
+   3942172,
+   5060653,
+   6179391,
+   8141824,
+   11954944,
+   15899969,
+   16766597,
+   16770973,
+   2693905,
+   4338213,
+   6048316,
+   7758935,
+   9535603,
+   2956816,
+   4732198,
+   6573886,
+   8350554,
+   10258552,
+   3217669,
+   4993050,
+   6834224,
+   8545100,
+   10387306,
+   4072202,
+   6242085,
+   8543552,
+   10714723,
+   12886407,
+   4470310,
+   6969928,
+   9666668,
+   12364182,
+   15127746,
+   4668205,
+   7299409,
+   10127992,
+   12957348,
+   15983827,
+   4399876,
+   6635808,
+   9068604,
+   11305825,
+   13608839,
+   6772537,
+   10390377,
+   14271645,
+   16774865,
+   16774868,
+   5846016,
+   8739366,
+   11830091,
+   14725244,
+   16768942,
+   3874822,
+   5978655,
+   8148793,
+   10188634,
+   12294269,
+   4005139,
+   6109228,
+   8344646,
+   10384486,
+   12490120,
+   2632754,
+   4540753,
+   6580594,
+   8817555,
+   11120310,
+   5913856,
+   8939053,
+   12161620,
+   15254152,
+   16774076,
+   7886347,
+   11767108,
+   15976312,
+   16773800,
+   16774063,
+   7820289,
+   11766335,
+   15910002,
+   16773797,
+   16773804,
+   2626308,
+   4138773,
+   5782568,
+   7295808,
+   8809562,
+   7887120,
+   11898952,
+   16108669,
+   16774057,
+   16774320,
+   3348997,
+   5190170,
+   7097137,
+   8873806,
+   10781805,
+   4465669,
+   6766882,
+   9199934,
+   11437155,
+   13805961,
+   4275771,
+   6841697,
+   9670539,
+   12565688,
+   15657702
+  ],
+  "ramps": {
+   "r1": [
+    3285009,
+    5192233,
+    7165250,
+    9073504,
+    11113088
+   ],
+   "r2": [
+    3491932,
+    6124683,
+    9020349,
+    12309742,
+    15006975
+   ],
+   "r3": [
+    3218184,
+    5059358,
+    6966325,
+    8742994,
+    10650992
+   ],
+   "r4": [
+    4272933,
+    6706757,
+    9337704,
+    11903888,
+    14667195
+   ],
+   "r5": [
+    1640963,
+    2758670,
+    3942172,
+    5060653,
+    6179391
+   ],
+   "r6": [
+    8141824,
+    11954944,
+    15899969,
+    16766597,
+    16770973
+   ],
+   "r7": [
+    2693905,
+    4338213,
+    6048316,
+    7758935,
+    9535603
+   ],
+   "r8": [
+    2956816,
+    4732198,
+    6573886,
+    8350554,
+    10258552
+   ],
+   "r9": [
+    3217669,
+    4993050,
+    6834224,
+    8545100,
+    10387306
+   ],
+   "r10": [
+    4072202,
+    6242085,
+    8543552,
+    10714723,
+    12886407
+   ],
+   "r11": [
+    4470310,
+    6969928,
+    9666668,
+    12364182,
+    15127746
+   ],
+   "r12": [
+    4668205,
+    7299409,
+    10127992,
+    12957348,
+    15983827
+   ],
+   "r13": [
+    4399876,
+    6635808,
+    9068604,
+    11305825,
+    13608839
+   ],
+   "r14": [
+    6772537,
+    10390377,
+    14271645,
+    16774865,
+    16774868
+   ],
+   "r15": [
+    5846016,
+    8739366,
+    11830091,
+    14725244,
+    16768942
+   ],
+   "r16": [
+    3874822,
+    5978655,
+    8148793,
+    10188634,
+    12294269
+   ],
+   "r17": [
+    4005139,
+    6109228,
+    8344646,
+    10384486,
+    12490120
+   ],
+   "r18": [
+    2632754,
+    4540753,
+    6580594,
+    8817555,
+    11120310
+   ],
+   "r19": [
+    5913856,
+    8939053,
+    12161620,
+    15254152,
+    16774076
+   ],
+   "r20": [
+    7886347,
+    11767108,
+    15976312,
+    16773800,
+    16774063
+   ],
+   "r21": [
+    7820289,
+    11766335,
+    15910002,
+    16773797,
+    16773804
+   ],
+   "r22": [
+    2626308,
+    4138773,
+    5782568,
+    7295808,
+    8809562
+   ],
+   "r23": [
+    7887120,
+    11898952,
+    16108669,
+    16774057,
+    16774320
+   ],
+   "r24": [
+    3348997,
+    5190170,
+    7097137,
+    8873806,
+    10781805
+   ],
+   "r25": [
+    4465669,
+    6766882,
+    9199934,
+    11437155,
+    13805961
+   ],
+   "r26": [
+    4275771,
+    6841697,
+    9670539,
+    12565688,
+    15657702
+   ]
+  }
+ },
+ "planes": [
+  {
+   "name": "fore",
+   "depth": -1,
+   "value": [
+    30,
+    94
+   ]
+  },
+  {
+   "name": "play",
+   "depth": 0,
+   "value": [
+    35,
+    93
+   ]
+  },
+  {
+   "name": "mid",
+   "depth": 1,
+   "value": [
+    22,
+    85
+   ]
+  }
+ ],
+ "shapes": [
+  {
+   "id": "mid_back_wall",
+   "plane": "mid",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.3,
+     0.16,
+     0.7,
+     0.56
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r1",
+    "body": 2,
+    "pattern": {
+     "cell": 0.055,
+     "kind": "courses"
+    },
+    "cast": "none"
+   },
+   "tone": 7165250
+  },
+  {
+   "id": "winter_window",
+   "plane": "mid",
+   "role": "opening",
+   "shape": {
+    "box": [
+     0.31,
+     0.3,
+     0.055,
+     0.18
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r2",
+    "body": 2,
+    "pattern": {
+     "cell": 0.04,
+     "kind": "panels"
+    },
+    "emis": 78,
+    "cast": "none"
+   },
+   "tone": 9020349
+  },
+  {
+   "id": "bar_counter",
+   "plane": "mid",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.4,
+     0.44,
+     0.14,
+     0.17
+    ]
+   },
+   "form": {
+    "kind": "plane",
+    "pitch": 12,
+    "yaw": -10,
+    "horizon": 0.48
+   },
+   "material": {
+    "ramp": "r3",
+    "body": 2,
+    "pattern": {
+     "cell": 0.035,
+     "kind": "boards"
+    },
+    "cast": "none"
+   },
+   "tone": 6966325
+  },
+  {
+   "id": "hearth_chimney",
+   "plane": "mid",
+   "role": "mass",
+   "shape": {
+    "outline": [
+     [
+      0.76,
+      0.22
+     ],
+     [
+      0.89,
+      0.22
+     ],
+     [
+      0.94,
+      0.42
+     ],
+     [
+      0.94,
+      0.58
+     ],
+     [
+      0.74,
+      0.58
+     ],
+     [
+      0.74,
+      0.42
+     ]
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r4",
+    "body": 2,
+    "pattern": {
+     "cell": 0.048,
+     "kind": "courses"
+    },
+    "cast": "none"
+   },
+   "tone": 9337704
+  },
+  {
+   "id": "hearth_opening",
+   "plane": "mid",
+   "role": "opening",
+   "shape": {
+    "box": [
+     0.78,
+     0.43,
+     0.11,
+     0.13
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r5",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 3942172
+  },
+  {
+   "id": "hearth_fire",
+   "plane": "mid",
+   "role": "light",
+   "shape": {
+    "box": [
+     0.795,
+     0.47,
+     0.08,
+     0.085
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r6",
+    "body": 2,
+    "pattern": {
+     "cell": 0.025,
+     "kind": "clumps"
+    },
+    "emis": 124,
+    "cast": "none"
+   },
+   "tone": 15899969
+  },
+  {
+   "id": "back_crowd_a",
+   "plane": "mid",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.68,
+     0.45,
+     0.06,
+     0.14
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r7",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 6048316,
+   "figure": true
+  },
+  {
+   "id": "back_crowd_b",
+   "plane": "mid",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.73,
+     0.48,
+     0.055,
+     0.14
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r8",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 6573886,
+   "figure": true
+  },
+  {
+   "id": "ceiling_beams",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.06,
+     0,
+     0.94,
+     0.24
+    ]
+   },
+   "form": {
+    "kind": "plane",
+    "pitch": -32,
+    "yaw": 12,
+    "horizon": 0.48
+   },
+   "material": {
+    "ramp": "r9",
+    "body": 2,
+    "pattern": {
+     "cell": 0.065,
+     "kind": "boards"
+    },
+    "cast": "none"
+   },
+   "tone": 6834224
+  },
+  {
+   "id": "timber_floor",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0.56,
+     1,
+     0.44
+    ]
+   },
+   "form": {
+    "kind": "plane",
+    "pitch": 58,
+    "yaw": 8,
+    "horizon": 0.48
+   },
+   "material": {
+    "ramp": "r10",
+    "body": 2,
+    "pattern": {
+     "cell": 0.055,
+     "kind": "boards"
+    },
+    "cast": "none"
+   },
+   "tone": 8543552
+  },
+  {
+   "id": "left_stone_wall",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "outline": [
+     [
+      0.06,
+      0.14
+     ],
+     [
+      0.31,
+      0.24
+     ],
+     [
+      0.31,
+      0.72
+     ],
+     [
+      0.06,
+      0.8
+     ]
+    ]
+   },
+   "form": {
+    "kind": "plane",
+    "pitch": 0,
+    "yaw": 54,
+    "horizon": 0.48
+   },
+   "material": {
+    "ramp": "r11",
+    "body": 2,
+    "pattern": {
+     "cell": 0.055,
+     "kind": "courses"
+    },
+    "cast": "none"
+   },
+   "tone": 9666668
+  },
+  {
+   "id": "stone_arch",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "outline": [
+     [
+      0.51,
+      0.22
+     ],
+     [
+      0.85,
+      0.22
+     ],
+     [
+      0.89,
+      0.36
+     ],
+     [
+      0.81,
+      0.36
+     ],
+     [
+      0.76,
+      0.29
+     ],
+     [
+      0.6,
+      0.29
+     ],
+     [
+      0.55,
+      0.42
+     ],
+     [
+      0.51,
+      0.42
+     ]
+    ]
+   },
+   "form": {
+    "kind": "relief"
+   },
+   "material": {
+    "ramp": "r12",
+    "body": 2,
+    "pattern": {
+     "cell": 0.048,
+     "kind": "courses"
+    },
+    "cast": "form"
+   },
+   "tone": 10127992
+  },
+  {
+   "id": "bulletin_board",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "outline": [
+     [
+      0.1,
+      0.25
+     ],
+     [
+      0.285,
+      0.32
+     ],
+     [
+      0.285,
+      0.58
+     ],
+     [
+      0.1,
+      0.57
+     ]
+    ]
+   },
+   "form": {
+    "kind": "plane",
+    "pitch": 0,
+    "yaw": 50,
+    "horizon": 0.48
+   },
+   "material": {
+    "ramp": "r13",
+    "body": 2,
+    "pattern": {
+     "cell": 0.06,
+     "kind": "panels"
+    },
+    "cast": "none"
+   },
+   "tone": 9068604
+  },
+  {
+   "id": "board_notices",
+   "plane": "play",
+   "role": "accent",
+   "shape": {
+    "box": [
+     0.13,
+     0.33,
+     0.13,
+     0.19
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r14",
+    "body": 2,
+    "pattern": {
+     "cell": 0.045,
+     "kind": "tiles"
+    },
+    "cast": "none"
+   },
+   "tone": 14271645
+  },
+  {
+   "id": "board_gear",
+   "plane": "play",
+   "role": "accent",
+   "shape": {
+    "box": [
+     0.185,
+     0.2,
+     0.055,
+     0.095
+    ]
+   },
+   "form": {
+    "kind": "round",
+    "of": "cylinder",
+    "bands": 3
+   },
+   "material": {
+    "ramp": "r15",
+    "body": 2,
+    "cast": "form"
+   },
+   "tone": 11830091
+  },
+  {
+   "id": "left_table",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.35,
+     0.55,
+     0.13,
+     0.14
+    ]
+   },
+   "form": {
+    "kind": "plane",
+    "pitch": 30,
+    "yaw": 0,
+    "horizon": 0.48
+   },
+   "material": {
+    "ramp": "r16",
+    "body": 2,
+    "pattern": {
+     "cell": 0.04,
+     "kind": "boards"
+    },
+    "cast": "none"
+   },
+   "tone": 8148793
+  },
+  {
+   "id": "patron_elf",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.32,
+     0.42,
+     0.065,
+     0.25
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r17",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 8344646,
+   "figure": true
+  },
+  {
+   "id": "patron_human",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.4,
+     0.42,
+     0.075,
+     0.24
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r18",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 6580594,
+   "figure": true
+  },
+  {
+   "id": "patron_dragonborn",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.56,
+     0.46,
+     0.095,
+     0.24
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r19",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 12161620,
+   "figure": true
+  },
+  {
+   "id": "lantern_mid",
+   "plane": "play",
+   "role": "light",
+   "shape": {
+    "box": [
+     0.442,
+     0.26,
+     0.028,
+     0.075
+    ]
+   },
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "material": {
+    "ramp": "r20",
+    "body": 2,
+    "emis": 115,
+    "cast": "none"
+   },
+   "tone": 15976312
+  },
+  {
+   "id": "lantern_arch",
+   "plane": "play",
+   "role": "light",
+   "shape": {
+    "box": [
+     0.688,
+     0.33,
+     0.022,
+     0.062
+    ]
+   },
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "material": {
+    "ramp": "r21",
+    "body": 2,
+    "emis": 110,
+    "cast": "none"
+   },
+   "tone": 15910002
+  },
+  {
+   "id": "fore_pillar_left",
+   "plane": "fore",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0,
+     0.082,
+     1
+    ],
+    "edge": {
+     "kind": "chip",
+     "amp": 0.008,
+     "cell": 0.05
+    }
+   },
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "material": {
+    "ramp": "r22",
+    "body": 2,
+    "pattern": {
+     "cell": 0.06,
+     "kind": "boards"
+    },
+    "cast": "form"
+   },
+   "tone": 5782568
+  },
+  {
+   "id": "fore_lantern_top",
+   "plane": "fore",
+   "role": "light",
+   "shape": {
+    "box": [
+     0.542,
+     0.03,
+     0.062,
+     0.18
+    ]
+   },
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "material": {
+    "ramp": "r23",
+    "body": 2,
+    "emis": 122,
+    "cast": "none"
+   },
+   "tone": 16108669
+  },
+  {
+   "id": "fore_table_right",
+   "plane": "fore",
+   "role": "mass",
+   "shape": {
+    "outline": [
+     [
+      0.64,
+      0.78
+     ],
+     [
+      0.76,
+      0.67
+     ],
+     [
+      1,
+      0.67
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0.64,
+      1
+     ]
+    ],
+    "edge": {
+     "kind": "chip",
+     "amp": 0.006,
+     "cell": 0.04
+    }
+   },
+   "form": {
+    "kind": "plane",
+    "pitch": 55,
+    "yaw": -8,
+    "horizon": 0.48
+   },
+   "material": {
+    "ramp": "r24",
+    "body": 2,
+    "pattern": {
+     "cell": 0.065,
+     "kind": "boards"
+    },
+    "cast": "none"
+   },
+   "tone": 7097137
+  },
+  {
+   "id": "fore_soup_bowl",
+   "plane": "fore",
+   "role": "accent",
+   "shape": {
+    "box": [
+     0.85,
+     0.675,
+     0.07,
+     0.065
+    ]
+   },
+   "form": {
+    "kind": "round",
+    "of": "dome"
+   },
+   "material": {
+    "ramp": "r25",
+    "body": 2,
+    "cast": "form"
+   },
+   "tone": 9199934
+  },
+  {
+   "id": "fore_mug",
+   "plane": "fore",
+   "role": "accent",
+   "shape": {
+    "box": [
+     0.81,
+     0.645,
+     0.036,
+     0.07
+    ]
+   },
+   "form": {
+    "kind": "round",
+    "of": "cylinder"
+   },
+   "material": {
+    "ramp": "r26",
+    "body": 2,
+    "cast": "form"
+   },
+   "tone": 9670539
+  }
+ ],
+ "light": {
+  "key": {
+   "azimuth": 310,
+   "elevation": 42,
+   "behind": false,
+   "color": 16767392,
+   "intensity": 0.55
+  },
+  "fill": {
+   "near": 0.36,
+   "far": 0.42
+  },
+  "haze": {
+   "color": 5915701,
+   "from": 0.05,
+   "to": 0.22
+  },
+  "lamps": [
+   {
+    "plane": "mid",
+    "color": 16751938,
+    "radius": 0.78,
+    "x": 0.835,
+    "y": 0.51
+   },
+   {
+    "plane": "fore",
+    "color": 16765061,
+    "radius": 0.58,
+    "x": 0.573,
+    "y": 0.14
+   },
+   {
+    "plane": "play",
+    "color": 16763258,
+    "radius": 0.42,
+    "x": 0.456,
+    "y": 0.3
+   },
+   {
+    "plane": "play",
+    "color": 16762484,
+    "radius": 0.36,
+    "x": 0.699,
+    "y": 0.36
+   },
+   {
+    "plane": "mid",
+    "color": 9220308,
+    "radius": 0.3,
+    "x": 0.335,
+    "y": 0.38
+   }
+  ],
+  "mirrors": []
+ },
+ "motion": [
+  {
+   "shape": "hearth_fire",
+   "op": "warp",
+   "field": "wind",
+   "amp": 0.012,
+   "period": 2
+  },
+  {
+   "shape": "board_gear",
+   "op": "turn",
+   "period": 8
+  },
+  {
+   "shape": "lantern_mid",
+   "op": "warp",
+   "field": "wind",
+   "amp": 0.008,
+   "period": 4
+  },
+  {
+   "shape": "fore_lantern_top",
+   "op": "warp",
+   "field": "wind",
+   "amp": 0.01,
+   "period": 4
+  }
+ ],
+ "regions": [
+  {
+   "name": "hearth",
+   "box": [
+    0.74,
+    0.36,
+    0.2,
+    0.24
+   ],
+   "shape": "hearth_fire"
+  },
+  {
+   "name": "bulletin",
+   "box": [
+    0.09,
+    0.2,
+    0.21,
+    0.4
+   ],
+   "shape": "bulletin_board"
+  },
+  {
+   "name": "patrons",
+   "box": [
+    0.31,
+    0.4,
+    0.36,
+    0.3
+   ],
+   "shape": "patron_dragonborn"
+  },
+  {
+   "name": "fore_table",
+   "box": [
+    0.64,
+    0.64,
+    0.36,
+    0.36
+   ],
+   "shape": "fore_table_right"
+  }
+ ]
+}
