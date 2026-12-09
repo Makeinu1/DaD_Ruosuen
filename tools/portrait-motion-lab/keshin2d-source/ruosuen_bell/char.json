@@ -1,0 +1,676 @@
+{
+ "_comment": "新しいキャラの出発点。chars/<キャラ名>/ へ写して使う。道具（eye.py・build.py・build2.py）は環境変数 CHARCFG でこのファイルを読む（pipeline.py が渡す）",
+ "_todo": [
+  "段階 1（PY fidelity の前）: src_face_box（src.png の中の、頭の範囲）と base_face_box（00_base.png = 1024×1536 の中の、頭の範囲）を足す。どちらも [x0, y0, x1, y1] で、髪・髪飾り・アホ毛まで入れ、縦横の比をそろえる（grid.py の目盛りで読む）。書かないと、00_base は、下の build.seed_head・hair.head_r（kurage02 の値）で切り出されて、頭が切れる",
+  "段階 0: talkDemo（「口パクデモ」のせりふ。キャラの名前を名乗るせりふに）。pad_top（頭頂より上へ大きく出る物が無ければ、消してよい）",
+  "段階 1（元の絵の小物が小さいとき・基準画像を直すとき）: job_inputs（{\"00\": {\"src\": \"src\", \"items\": \"items\"}} のように、00 に渡す絵を足す）。小物を拡大して並べた見本は partsgen/tools/refsheet.py、良いと言われた絵の小さな 1 か所だけを直した見本は partsgen/tools/refpatch.py で作る（WORKFLOW.md の段階 1）",
+  "段階 2（HD key の前。髪が白・白銀・ごく薄い色のキャラ）: hair.ref_bg [R, G, B]（髪の見本の背景色。書かなければ白。キャラの絵に無い色で、髪より暗く、服より明るい色。例 [157, 184, 160]）。hair_key.txt の「背景は白」も、その色に書き換える",
+  "段階 2（HD key の前）: hair.back の box（00_base の 3 倍の絵で、頭のまわりの全体 = 後ろ髪の全体が入り、余白が 1 割ほどの範囲。横 3:縦 2）。入っているのは kurage02 の値。grid.py で 00_base_3x.png を見て置く",
+  "段階 2（HD key の前）の hair.back の box は、髪が絵の幅いっぱい・上の端まであるキャラでは、絵からはみ出してよい（負の値・絵の幅より大きい値。外は背景色で埋まる）",
+  "段階 4: iris_hue・eyeL・eyeR・build・ear_ymax・tone_rg_min ほか色の条件（probe.py で測って、WORKFLOW.md の「キャラごとに置き直す値」の 2 つの表で決める）。肌の影（首・耳）の B が 130 以下なら tone_bmin（例 95）。白目がクリーム色なら skin_rg_min を上げ、eye_open_simple を {\"white_smax\": 0.19} のように書く。瞳が橙〜琥珀色で肌の彩度が高いときは、iris_hue に肌の色相（20〜25）を入れない",
+  "段階 4（血色の薄い白い肌・灰色の瞳のキャラ）: 肌の R が 238 に届かなければ skin_rmin（例 215。skin_rg_min も肌の R−G の少し下に）、首の影・耳の中の R が 200 に届かなければ tone_rmin（例 165）、下まぶたの線が彩度の低いピンクがかった灰色なら eye_line_smin（例 0.15）。瞳が灰色・白・黒（彩度が 0.2 に届かない）なら、瞳の円を grid.py の 5 倍の拡大図から読んで iris_circle {\"L\": [cx, cy, r], \"R\": [cx, cy, r]}（目の箱と同じ座標。R は左右を返した座標。見えている左右のふちと下のふちに合う円）",
+  "段階 2・6（帽子 12・髪飾り 13 が、基準画像からずれて描かれたとき）: hat_shift・ornament_shift [dx, dy]（3 倍の絵の画素。その飾りだけにある色の面の重心を、基準画像と比べて測る。形と大きさが合っているときだけ）",
+  "段階 5（26 を描かせる前）: 目尻のはねが長く、片目のまわりの見本（_eyec_ref.png）に、もう片方の目が写るときは eyec_ref_shift [dx, dy]（例 [-73, 10]）・eyec_ref_scale（既定 1.25）",
+  "段階 5c: extras.jobs の 61〜68 の ref.box（目 = _eyec_ref.json の box と同じ値。口 = 鼻の下〜あご先を横 3:縦 2 で囲む範囲。入っているのは kurage02 の値）。指示文は、共通の物（partsgen/tools/codex の key_eye1・key_eye2・sheet_mouth・key_mouth2）が自動で使われる（写さなくてよい。キャラ特有の事情を書き足すときだけ prompts/prompt_61〜68.txt へ写す）",
+  "段階 5b: hair の center_x・head_r・bangs_tip_y、front の box・whorl、front と back の kind・parts（top_cut は帽子の無いキャラで 0.45〜0.55）。デザインが、細い毛筋を 1 本ずつ囲んだ絵のときは、parts を手で書かず、hair.<部分>.seeds（房の中を通る種の線）を書いて partsgen/tools/hairseeds.py で作り、parts_full: true を足す。描かせる絵の枚数（HD parts が出す組の数）が多いときは parts_gap を 0.05 まで下げる",
+  "段階 6: view（正面の絵を見て、いちばん上の物まで画面に入るように）",
+  "段階 6: key_eye_dy・key_eye_rest・iris_scale（fidscale.py の目の拡大で、基準画像と比べて決める）、browTint（髪の上に透かす眉が、髪と同じ色で見えないとき。例 [0.58, 0.5, 0.82]）、neck_clean（首が二重に見えるとき true。服が赤・肌色のキャラでは使わない）",
+  "段階 6c: mouthVector・mouthShapes は、キーの形の口では使われない（キーの絵が無いときの控え。そのままでよい）",
+  "段階 5c（絵柄による）: keyshape.py の eye の末尾に、輪郭線を黒で描く絵柄は --dark-static（eyec_ref_scale も広げる。例 1.45）、白目の上に赤みのある灰色の影があれば --white-shade、目尻のはねの中に暗い影がある・帯の目頭側が暗い赤茶へ変わるなら --lash-fill 1500〜4000、見本の白目がクリーム色なら --white-warm 40、白い髪・白い肌で、眉が明るい灰色・目のまわりに淡い影のある絵柄は --white-by-lash --white-min 100 --white-diff 6 --static-min 60 --red-margin 45 を --dark-static・--lash-fill 1500 と一緒に（値は、見本の色を測って決める。WORKFLOW.md 段階 5c の 5）。まぶたのまわりを、ぼかした濃淡で塗る絵柄（厚塗り）は --lower-rim 8 --soft-lines",
+  "段階 6（目）: key_eye_scale（シートの目が大きいとき）・key_eye_slope（にらみの目尻に白い四角が出たら 3.5）・iris_dy（つり目で瞳が上まぶたに入り込む絵柄。fidscale.py で瞳孔の下の端と瞳の色の境目を測って決める。例 −20）",
+  "段階 6b（ヘッドホンなど、髪との重なりが場所で違う硬い物）: hat_parts（[{\"name\": 名前, \"box\": [x0, y0, x1, y1], \"cut\": […]}]。3 倍の絵の画素。帽子の絵から、カップを分ける）・layer_order（[{\"name\": レイヤー, \"under\" か \"over\": 相手}]。基準画像の重なりに合わせる）・\"hat\": {\"sway\": 0}・hatDome の値（バンドは頭頂の髪・カップは耳と一緒に。upBrim はマイナス。WORKFLOW.md の「硬い小物」）。段階 6b（小物）: ヘアピンが何本もあれば pin_split: true。ツノ・ヘッドホン・ピアスなど硬い物は extras.physics の frame・type rigid・振り子の stiff（WORKFLOW.md の「硬い小物」）。どのレイヤーにも無い飾りは extras.layers の after で足す（ピアスは after 耳L/耳R）。頭より上へ出る物は pad_top・view を合わせる",
+  "段階 6c（口・鼻）: 閉じた口にも歯が見える絵柄は mouthKeySharp: 8。下を向いて口が大きく見えたら tune.mouthDownSize・mouthPitchBend（例 0.8・0.3）。鼻の絵が顔の中心線の片側にあって、横を向くと鼻が線になるときは noseAxis [左を向くとき, 右を向くとき]",
+  "段階 8: ユーザーが画面で書き出した値（tune・params・mouthVector・physics_tune・mouthShapes・keyMouthShapes・eyeTune）を入れる。params は、書き出しにある項目だけ置き換える（browShow などを消さない）。入れる前に、今の値と 1 項目ずつ比べて、変わった項目を確かめる（変わっていない項目は、さわっていない値）",
+  "tune の向きの上限（yawMax 30・upMax 16・downMax 28・rollMax 25）と lash・browBounce・faceFit・mouthFit・eyeFit・headTilt・faceDown は、kurage02 で、動かして見ながら決めた値（faceDown は、下を向いたとき、目が輪郭の外へ出ないように、ほほの輪郭を目と一緒に下げる。0 で前の動き）。止まる所 2 で、9 方向ボタンで見てもらい、好みの値に置き換える（崩れにくい控えめな上限は 左右 14・上 5・下 4・かしげ 20）",
+  "tune のほかの値・params・eyeTune は、手本のキャラで動かしながら決めた値。止まる所 2 のあと、ユーザーが画面で決めた値に置き換える",
+  "段階 1（00 の指示文）: 塗りは「境目のはっきりした、フラットなアニメ塗り。ざらつき・まだら・網目のような光・にじみを入れない」と書く。鎖・ひもなどの細い物は「1 本ずつ、途切れずにつなげる」と書き、描かれた絵で、1 本ずつ確かめる",
+  "段階 6b（帽子・髪飾りがあるキャラ）: 帽子は \"hatDome\": true（丸いドームとして動かす。書かないと、下を向いたとき、平たくつぶれる）。やわらかい帽子は、extras.physics に {\"id\": \"hat\", \"label\": <読んで分かる名前>, \"type\": \"jelly\", \"attach\": \"hat\", \"base\": true, \"layers\": [\"帽子\"], \"pivot\": [0.5, 0.7], \"pulse\": 1}。髪に留めた飾りは、本体を extras.pins（{<本体のレイヤーの名前>: {\"follow\": \"auto\"}}）に書き、リボン・鎖の揺れ物に \"frame\": {\"pin\": <本体の名前>}（下がっている鎖は \"hang\": true も）。半目で、目尻にかたまりが出る・下まぶたの線が途切れるときは \"keyEyeUnderPin\": true（WORKFLOW.md の「キーの形」の表）。追加の絵の番号（extras.jobs）は、重ねない。キャラ専用の後処理は chars/<キャラ名>/tools/ に置き、走らせる順を NOTES.md に書く。固い物（真珠・しずく・樹脂の花・ブローチ）は、伸び縮みさせない: 帽子から下がる鎖は \"frame\": {\"surf\": \"hat\"}, \"hang\": true、固い花は extras.pins に \"stand\": true、胸の真珠・ブローチは \"solid\": true。振り子の k は、長さで変える（長いほど小さく）。えりが肌に近い色の服に囲まれて、首の下が切れるときは neck_ymax（WORKFLOW.md の表）。書き出しのあと、model_out.log の「揺れ物 … は入れません」と、model.json の physics の数を見る",
+  "段階 0（アホ毛があるキャラ）: アホ毛は、房にも、髪のデザインの絵にも入れない。別に 1 枚描かせて（extras.jobs の 40 以降）、extras.layers に {\"name\": \"アホ毛\", \"job\": \"40\", \"after\": \"前髪1\", \"path\": \"結び髪\", \"under\": <根元を覆う房の名前>}、extras.physics に {\"id\": \"ahoge\", \"label\": \"アホ毛\", \"type\": \"sprout\", \"layers\": [\"アホ毛\"], \"pivot\": <根元（箱の中の割合）>, \"frame\": {\"follow\": \"auto\"}}（WORKFLOW.md の「アホ毛」）。動きは、livecap.mjs --probe と physstat.py で数えて確かめる（先の山が 3〜4 個・1.2 秒以内で止まる。小さな毛束は、physics に \"k\": 150 前後・\"c\": 8 前後、大きな輪は、初期の値 k 90・c 6.6 のまま）",
+  "段階 6（首。基準画像と、首から下の絵で、首の左右の端を、同じ行で測る）: 差が 10 画素（3 倍の絵）より大きければ neck_fit（{\"y\": 行, \"x\": [基準画像の首の左の端, 右の端]}）。首の拡大で、あご先が、首のまん中の真上にあるかを見る",
+  "段階 6（顔。fidscale.py の顔の拡大で、基準画像と比べて決める）: head_fit_jaw（true。あごの線の左右のまん中が、基準と 10 画素より ずれるとき）・head_fit_pad（[0, 0, 0, 下]。あご先が高い = あごが短いとき）・head_tone_gain（true。head_tone: 0 のキャラで、肌の色が全体にずれるとき）・bang_shadow（{\"opacity\": 0}。基準画像に、髪の影が無いとき）・iris_mirror（true。左右の瞳が鏡写しの絵柄）・key_mouth_scale（{\"closed\": 倍率}。閉じた口の幅が、基準と 1 割より 違うとき）",
+  "段階 6（首。輪郭線が黒で、えり・ヘッドホンが首に接しているキャラ）: neck_grow（線の太さ + 余裕。例 31）・neck_line_lum（例 150）・neck_line_black（例 12）・neck_back（true）。mview.py で、首のレイヤーを単体で見て決める（輪郭線が赤茶の絵柄は neck_clean）",
+  "段階 6c: 開いた口にキバ・歯が見える絵柄は mouthKeySharp: 8（開く途中で、二重に透ける）",
+  "段階 7（髪。頭の横に大きく張り出した房があるキャラ）: 横を向いた頭の全体（yaw=±30）で、奥の側の房が、正面と同じ大きさのまま残るなら、直下に \"hairWrap\": 1（後ろの房を、塊として頭のまわりに回す。URL の hairWrap=0・1 で見比べる）",
+  "段階 5c（絵柄による）: 下まぶたの線が、黒と赤茶のまじった細い線の絵柄は、keyshape.py eye の末尾に --lower-rim 8（笑って細めた目で、瞳が、線なしで切れて見える）",
+  "段階 7（目頭を 10 倍に拡大して、開き 0.8〜0.25 を見る）: 目を半分ほど閉じると、目頭のまつげの先が、帯から離れて、上へ折れて見えるときは、keyshape.py eye の末尾に --inner-taper 0.3（2 枚のシートとも。kurage02・chiwa は 0.3）",
+  "段階 7（表情を、横・斜めでも見て決める）: 涙・汗の粒を、目のすぐ下に描いたキャラは \"diffAttach\": {\"涙\": \"eye\", \"汗\": \"eye\"}（斜め下で、粒が瞳に重なる）。奥の目が輪郭をまたぐ向きで、下まぶたの線が輪郭の外へ出るなら \"eyeLineClip\": true",
+  "段階 6（顔。基準画像で、目のすぐ下の肌に、斜線・点・ほくろなどの印があるキャラ）: \"eye_marks\": {\"boxes\": [[x0, y0, x1, y1], …]}（3 倍の絵の画素。肌と印だけが入る範囲を、左右 1 つずつ）。印を、肌の絵から分けて、目と一緒に動かす（書かないと、下を向くと目に隠れ、上を向くと口の横に取り残される）",
+  "段階 6b（耳たぶを通る輪のピアス）: extras.layers に \"after\": \"耳R\"（画面右は 耳L）と \"behind\": {\"box\": 奥の弧, \"cut\": そのうち耳たぶに隠れる所}（絵の不透明な所の箱の中の割合）、extras.physics に \"layers\": [名前, 名前 + \"奥\"]・\"frame\": {\"surf\": \"ear\", \"stand\": true}。左右を返す軸（mirror の axis）は、モデルの耳の左右のまん中。付け根を zoom=16 で見て決める（WORKFLOW.md の「耳たぶを通る輪」）",
+  "段階 7（動き）: partsgen/tools/ref/livecap.mjs の mouse・expr・talk で、実際の時間の動きを録って見る（止めた絵を並べる撮り方では、口の切り替わりの途中が写らない）。揺れ物は、--probe を付けて録り、partsgen/tools/ref/physstat.py で、揺れの山の数と、止まるまでの秒を数える",
+  "段階 5c（絵柄による）: まつげが、赤茶がかった黒（R − B が 30 以上）の絵柄は keyshape.py eye の末尾に --lash-rb（例 90）、上まつげの帯の中に、灰色のつや・白い点がある絵柄は --lash-lum（例 125）と --lash-fill 4000 を、--dark-static と一緒に。「線が取れません」が出なくても、道具が出す「帯の太さ」が、どのコマも同じくらいかを見る。シートに、まつげのつや・白い点が描かれていなければ、指示文（prompts/prompt_61〜67.txt）に書き足して、描き直す",
+  "段階 6b（追加で描かせた絵を置くとき）: PY place の「一致」が高くても、拡大率が小さめのことがある。その物だけにある色の面があれば、partsgen/tools/placecolor.py <キャラ名> <番号> --color R,G,B で、手置きの値（extras.jobs.<番号>.place。3 つ = [拡大率, 左, 上]、4 つ = [横, 縦, 左, 上]）を出す",
+  "段階 6b（ケモ耳 = 頭の上の、動物の耳があるキャラ）: 人の耳は作らない。耳は、左右 1 枚ずつ描かせて（extras.jobs の 42・43。見本は 00_base のその耳のまわり）、extras.layers に {\"name\": \"犬耳左\", \"job\": \"42\", \"after\": \"シャツ\"}、extras.physics に {\"id\": \"earL\", \"label\": \"犬の耳（画面左）\", \"type\": \"sprout\", \"layers\": [\"犬耳左\"], \"pivot\": [付け根], \"frame\": {\"surf\": \"side\", \"z\": 0.1, \"zx\": 0.3, \"stand\": false}, \"gain\": 1.0, \"k\": 100, \"c\": 8, \"squash\": 1.0, \"max\": 0.2, \"grav\": 0.12, \"expr\": {\"困り\": -9, \"びっくり\": 8, …}, \"twitch\": {\"every\": [5, 11], \"kick\": -0.9, \"n\": 2, \"gap\": 0.14}}（画面右の耳は、expr と kick の符号を逆に）。付け根が、もとの絵より短く描かれていたら extras.jobs.<番号>.root（{\"poly\": [[x, y], …], \"cover\": [\"03_front_hair\"]}）で描き足して、pivot を置き直す（WORKFLOW.md の「ケモ耳」）",
+  "段階 6（目。fidscale.py の目の拡大を、正方形の範囲で）: 目頭・目尻で、まつげの帯の先の上・外に、白目のかけらが出たら \"key_eye_trim\": true。二重の線が、基準画像より赤く濃いなら \"key_eye_crease_tint\": [R, G, B]（基準画像の線の色）。eye_marks で分けた印が、基準画像とずれていたら \"shift\": [[dx, dy], …]",
+  "段階 5b（房を組むとき）: 細い房・小さい房だけが縮む・伸びるなら hair.<部分> に \"lock_scale\": false。黒と白のように 2 色の髪は hair.tone_ref・tone_mask を書かない。描かせた絵から、使う房だけを選ぶのは partsgen/tools/hairpick.py。頭のふちを覆う房が無い側に、下地のにじみが見えたら front.top_cut を下げる（例 0.8）"
+ ],
+ "iris_hue": [
+  12,
+  45
+ ],
+ "iris_vmin": 0.35,
+ "eyeL": {
+  "box": [
+   930,
+   1150,
+   1340,
+   1520
+  ],
+  "polys": []
+ },
+ "eyeR": {
+  "box": [
+   1030,
+   1150,
+   1440,
+   1520
+  ],
+  "polys": []
+ },
+ "build": {
+  "seed_head": [
+   1490,
+   800
+  ],
+  "seed_neck": [
+   1490,
+   1985
+  ],
+  "brow_L": [
+   1060,
+   880,
+   1330,
+   1040
+  ],
+  "brow_R": [
+   1640,
+   880,
+   1910,
+   1040
+  ],
+  "nose": [
+   1400,
+   1515,
+   1540,
+   1610
+  ],
+  "mouth": [
+   1290,
+   1610,
+   1690,
+   1745
+  ]
+ },
+ "skip_hair_diff": true,
+ "ear_ymax": 1900,
+ "tone_head_gmin": 180,
+ "skin_rg_min": 20,
+ "eye_fill_holes": true,
+ "tone_head_white": true,
+ "ear_dark": [
+  0.33,
+  1.0
+ ],
+ "pad_top": 300,
+ "view": {
+  "cy": 830,
+  "zoom": 0.85
+ },
+ "tune": {
+  "yawMax": 30,
+  "upMax": 16,
+  "downMax": 28,
+  "rollMax": 25,
+  "depth": 0.85,
+  "sway": 1.8,
+  "solid": 1,
+  "turn": 0.5,
+  "strand": 1,
+  "fluff": 1,
+  "exprLive": 1,
+  "link": 1,
+  "bodyMove": 1,
+  "lash": 1,
+  "browBounce": 1,
+  "faceFit": 1,
+  "mouthFit": 1,
+  "eyeFit": 1,
+  "headTilt": 1,
+  "faceDown": 1,
+  "life": 1,
+  "turnQ": 1,
+  "stage": 1,
+  "jaw": 1,
+  "mouthTalk": 1,
+  "bodyTwist": 0.8,
+  "bodyTwistSpeed": 2,
+  "shoulder": 1,
+  "lipLook": 1,
+  "llVary": 0,
+  "llPrior": 0,
+  "llStrong": 0.3,
+  "llSmooth": 0.06,
+  "llFast": 1,
+  "llDelay": 0,
+  "llOpen": 1,
+  "sqLift": 0.42,
+  "sqCurve": 0.6,
+  "sqUpper": 0,
+  "lifeSquint": 1,
+  "sqAsym": 0.3,
+  "sqLag": 0.08,
+  "sqWob": 0.3,
+  "sqGaze": 1.25,
+  "gazeAmp": 1.3,
+  "handFollow": 1
+ },
+ "params": {
+  "mouthForm": -0.1,
+  "mouthWidth": 0.91,
+  "browShow": 0.55
+ },
+ "browAmp": 22,
+ "lashOver": 0,
+ "lidShadow": [
+  9,
+  0.42
+ ],
+ "extras": {
+  "_comment": "61〜68 は、キーの形のシート（目 2 種・口 2 種 × 2 案。WORKFLOW.md の段階 5c）。box は kurage02 の値なので、必ず置き直す（目 = _eyec_ref.json の box、口 = 鼻の下〜あご先を横 3:縦 2 で囲む範囲。01_base_nohair の 3 倍の絵の画素）。\"sheet\": true は、キーの形のシートの目印（PY place を番号なしで走らせたとき、シートは置かない）。揺れ物は、jobs・layers・physics に足す（体の飾りの下に敷く体を描かせるときは、jobs と layers の両方に書く。WORKFLOW.md の段階 6b）",
+  "jobs": {
+   "61": {
+    "out": "61_key_eye1",
+    "ref": {
+     "name": "eye",
+     "from": "01_base_nohair",
+     "box": [
+      853,
+      1134,
+      1507,
+      1570
+     ],
+     "pad": 0.0,
+     "long": 1536,
+     "bg": [
+      255,
+      255,
+      255
+     ]
+    },
+    "sheet": true
+   },
+   "65": {
+    "out": "65_key_eye1b",
+    "ref": {
+     "name": "eye",
+     "from": "01_base_nohair",
+     "box": [
+      853,
+      1134,
+      1507,
+      1570
+     ],
+     "pad": 0.0,
+     "long": 1536,
+     "bg": [
+      255,
+      255,
+      255
+     ]
+    },
+    "sheet": true
+   },
+   "63": {
+    "out": "63_key_eye2",
+    "ref": {
+     "name": "eye",
+     "from": "01_base_nohair",
+     "box": [
+      853,
+      1134,
+      1507,
+      1570
+     ],
+     "pad": 0.0,
+     "long": 1536,
+     "bg": [
+      255,
+      255,
+      255
+     ]
+    },
+    "sheet": true
+   },
+   "67": {
+    "out": "67_key_eye2b",
+    "ref": {
+     "name": "eye",
+     "from": "01_base_nohair",
+     "box": [
+      853,
+      1134,
+      1507,
+      1570
+     ],
+     "pad": 0.0,
+     "long": 1536,
+     "bg": [
+      255,
+      255,
+      255
+     ]
+    },
+    "sheet": true
+   },
+   "62": {
+    "out": "62_mouth_sheet",
+    "ref": {
+     "name": "mouth",
+     "from": "01_base_nohair",
+     "box": [
+      1185,
+      1480,
+      1815,
+      1900
+     ],
+     "pad": 0.0,
+     "long": 1536,
+     "bg": [
+      255,
+      255,
+      255
+     ]
+    },
+    "sheet": true
+   },
+   "66": {
+    "out": "66_mouth_sheetb",
+    "ref": {
+     "name": "mouth",
+     "from": "01_base_nohair",
+     "box": [
+      1185,
+      1480,
+      1815,
+      1900
+     ],
+     "pad": 0.0,
+     "long": 1536,
+     "bg": [
+      255,
+      255,
+      255
+     ]
+    },
+    "sheet": true
+   },
+   "64": {
+    "out": "64_mouth_sheet2",
+    "ref": {
+     "name": "mouth",
+     "from": "01_base_nohair",
+     "box": [
+      1185,
+      1480,
+      1815,
+      1900
+     ],
+     "pad": 0.0,
+     "long": 1536,
+     "bg": [
+      255,
+      255,
+      255
+     ]
+    },
+    "sheet": true
+   },
+   "68": {
+    "out": "68_mouth_sheet2b",
+    "ref": {
+     "name": "mouth",
+     "from": "01_base_nohair",
+     "box": [
+      1185,
+      1480,
+      1815,
+      1900
+     ],
+     "pad": 0.0,
+     "long": 1536,
+     "bg": [
+      255,
+      255,
+      255
+     ]
+    },
+    "sheet": true
+   },
+   "42": {
+    "out": "42_ear_l",
+    "_note": "描かせない。04_back_hair_3x を左右に切った絵を _placed.png として置く",
+    "ref": {
+     "name": "ear",
+     "from": "04_back_hair",
+     "box": [
+      80,
+      530,
+      1187,
+      2337
+     ]
+    }
+   },
+   "43": {
+    "out": "43_ear_r",
+    "_note": "同上（画面右の耳）",
+    "ref": {
+     "name": "ear",
+     "from": "04_back_hair",
+     "box": [
+      1883,
+      549,
+      2991,
+      2340
+     ]
+    }
+   }
+  },
+  "layers": [
+   {
+    "name": "耳左",
+    "job": "42",
+    "replace": "後ろ髪2"
+   },
+   {
+    "name": "耳右",
+    "job": "43",
+    "replace": "後ろ髪2"
+   }
+  ],
+  "physics": [
+   {
+    "id": "earL",
+    "label": "兎の垂れ耳（画面左）",
+    "layers": [
+     "耳左"
+    ],
+    "pivot": [
+     0.876,
+     0.105
+    ],
+    "type": "cloth",
+    "frame": {
+     "surf": "side",
+     "z": 0.45,
+     "zx": 0.15,
+     "stand": false
+    },
+    "gain": 0.75,
+    "k": 100,
+    "c": 10,
+    "max": 0.2,
+    "grav": 0.12,
+    "expr": {
+     "にこ": 1.2,
+     "笑顔": 2.4,
+     "閉じ目": -1.2,
+     "怒り": -3.0,
+     "蔑む": -2.4,
+     "青ざめ": -6.0,
+     "照れ": -3.6,
+     "闇": -4.8,
+     "ω": 1.2,
+     "てへ": -1.8,
+     "わーい": 3.6,
+     "にしし": 1.8,
+     "にやり": 1.2,
+     "ウインク": 1.8,
+     "びっくり": 4.8,
+     "ぽかん": 1.8,
+     "ジト目": -3.0,
+     "困り": -5.4,
+     "がーん": -6.0,
+     "ぷんぷん": -3.0,
+     "やったー": 3.6,
+     "ぎゅっ": -1.8
+    },
+    "twitch": {
+     "every": [
+      5,
+      11
+     ],
+     "kick": -0.6,
+     "n": 2,
+     "gap": 0.14
+    }
+   },
+   {
+    "id": "earR",
+    "label": "兎の垂れ耳（画面右）",
+    "layers": [
+     "耳右"
+    ],
+    "pivot": [
+     0.125,
+     0.095
+    ],
+    "type": "cloth",
+    "frame": {
+     "surf": "side",
+     "z": 0.45,
+     "zx": 0.15,
+     "stand": false
+    },
+    "gain": 0.75,
+    "k": 100,
+    "c": 10,
+    "max": 0.2,
+    "grav": 0.12,
+    "expr": {
+     "にこ": -1.2,
+     "笑顔": -2.4,
+     "閉じ目": 1.2,
+     "怒り": 3.0,
+     "蔑む": 2.4,
+     "青ざめ": 6.0,
+     "照れ": 3.6,
+     "闇": 4.8,
+     "ω": -1.2,
+     "てへ": 1.8,
+     "わーい": -3.6,
+     "にしし": -1.8,
+     "にやり": -1.2,
+     "ウインク": -1.8,
+     "びっくり": -4.8,
+     "ぽかん": -1.8,
+     "ジト目": 3.0,
+     "困り": 5.4,
+     "がーん": 6.0,
+     "ぷんぷん": 3.0,
+     "やったー": -3.6,
+     "ぎゅっ": 1.8
+    },
+    "twitch": {
+     "every": [
+      6,
+      13
+     ],
+     "kick": 0.6,
+     "n": 2,
+     "gap": 0.14
+    }
+   }
+  ]
+ },
+ "mouthVector": {
+  "line": "#9a3a40",
+  "lineWidth": 3.5,
+  "inside": [
+   "#c94f5e",
+   "#d45c68"
+  ],
+  "tongue": "#ff8a92",
+  "teeth": "#ffffff",
+  "teethMax": 16,
+  "style": 2,
+  "tongueLight": "#ff9aa0"
+ },
+ "head_dark_fix": 0.35,
+ "feature_grow": 21,
+ "lash_solid": 7,
+ "mouth_smooth": 6,
+ "mouthShapes": {
+  "a": {
+   "open": 0.53,
+   "width": 0.88,
+   "y": -0.3,
+   "lift": 0.28,
+   "round": 0.38,
+   "top": 0.53,
+   "point": 0,
+   "teeth": 0
+  },
+  "i": {
+   "open": 0.24,
+   "width": 0.87,
+   "y": 0,
+   "lift": 0.55,
+   "round": 0.87,
+   "top": 0.04,
+   "point": 0,
+   "teeth": 1
+  },
+  "u": {
+   "open": 0.4,
+   "width": 0.45,
+   "y": 0.01,
+   "lift": 0.45,
+   "round": 0.8,
+   "top": 0.17,
+   "point": 0,
+   "teeth": 0
+  },
+  "e": {
+   "open": 0.39,
+   "width": 0.91,
+   "y": -0.32,
+   "lift": 0.21,
+   "round": 0.46,
+   "top": -0.06,
+   "point": 0,
+   "teeth": 0
+  },
+  "o": {
+   "open": 0.6,
+   "width": 0.58,
+   "y": -0.55,
+   "lift": 0.17,
+   "round": 1,
+   "top": 0.19,
+   "point": 0,
+   "teeth": 0
+  }
+ },
+ "talkDemo": "ちょっと待ってください！まだ配達が一件残っているんです！ルオスエンの配達員、ベルです！",
+ "eyeTune": {
+  "puru": 1,
+  "lens": 1,
+  "shimmer": 1,
+  "gazeBounce": 1
+ },
+ "hair": {
+  "clumps": {
+   "each": true
+  },
+  "center_x": 1525,
+  "head_r": 520,
+  "bangs_tip_y": 1640,
+  "tone_ref": "00_base",
+  "tone_mask": "03b_front_hair_only",
+  "front": {
+   "adjust": {},
+   "top_cut": 0.5,
+   "widen": 0.08,
+   "widen_side": 0.3,
+   "parts": [],
+   "from": "03b_front_hair_only",
+   "box": [
+    735,
+    690,
+    2335,
+    2290
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "kind": "前の髪（前髪・頭頂・顔の横の髪）",
+   "whorl": [
+    640,
+    75
+   ],
+   "base": true
+  },
+  "back": {
+   "dedupe_contain": 0,
+   "parts": [],
+   "from": "04_back_hair",
+   "box": [
+    325,
+    740,
+    2725,
+    2340
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "kind": "後ろ髪（頭の後ろ側の髪。上の丸いドームが後頭部で、そこから毛束が下りる）",
+   "cap": true,
+   "under": false
+  }
+ },
+ "base_face_box": [
+  29,
+  49,
+  994,
+  647
+ ],
+ "src_face_box": [
+  95,
+  0,
+  982,
+  523
+ ],
+ "tone_bmin": 90,
+ "eye_open_simple": true,
+ "alpha_full": 250,
+ "tone_rmin": 165,
+ "iris_circle": {
+  "L": [
+   1226,
+   1344,
+   96
+  ],
+  "R": [
+   1227,
+   1344,
+   96
+  ]
+ },
+ "eyec_ref_scale": 1.6,
+ "eyec_ref_shift": [
+  0,
+  -20
+ ],
+ "iris_dy": -36,
+ "head_tone": 0,
+ "head_tone_gain": true,
+ "bang_shadow": {
+  "opacity": 0
+ },
+ "key_eye_trim": true,
+ "key_eye_white_sheet": true,
+ "hairShellZ": {
+  "後ろ髪2": 0.3
+ }
+}

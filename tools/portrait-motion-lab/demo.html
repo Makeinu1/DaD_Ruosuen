@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>立ち絵を動かす試作 — ベル（DM 用・非公開資料）</title>
+<style>
+  :root { color-scheme: dark; --bg: #1b1714; --ink: #efe6d8; --dim: #a99c8a; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.6 system-ui, sans-serif; }
+  header { padding: 12px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0 12px 0 0; }
+  label { color: var(--dim); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 20px; }
+  figure { margin: 0; background: radial-gradient(#3a2f26, #221c17); border-radius: 8px; display: grid; place-items: center; padding: 12px; position: relative; }
+  figcaption { position: absolute; top: 8px; left: 12px; color: var(--dim); font-size: 13px; }
+  .pair img, .pair canvas { height: min(72vh, 720px); width: auto; }
+  /* 投影画面（projector.html）の立ち絵の置き方を、そのまままねた 16:9 の舞台 */
+  .stage { margin: 16px 20px; aspect-ratio: 16 / 9; position: relative; overflow: hidden; border-radius: 8px;
+           background: linear-gradient(#2c241d, #120e0b); }
+  .stage canvas { position: absolute; bottom: 0; left: 24%; height: 56%; width: auto; transform: translate(-50%, 0); }
+  .stage p { position: absolute; right: 20px; bottom: 12px; color: var(--dim); margin: 0; }
+  #stats { color: var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <h1>ベル（bell_normal.webp）— 静止画と、動かした試作</h1>
+  <label><input type="checkbox" id="talk"> 話している</label>
+  <label><input type="checkbox" id="debug"> 重みを色で見る（赤＝剛体の顔／緑＝揺れ物／青＝頭に付く範囲）</label>
+  <span id="stats"></span>
+</header>
+<div class="pair">
+  <figure><figcaption>元の静止画（img）</figcaption><img id="still" alt="ベルの立ち絵（静止画）"></figure>
+  <figure><figcaption>動かした試作（WebGL2・同じ画像 1 枚）</figcaption><canvas id="live"></canvas></figure>
+</div>
+<div class="stage"><canvas id="stageLive"></canvas><p>投影画面での見え方（projector.html と同じ配置：左 24%・高さ 56%）</p></div>
+
+<script type="module">
+import { LivingPortrait } from './living-portrait.js';
+const q = new URLSearchParams(location.search);
+const src = q.get('src') || 'samples/bell_normal.webp';
+const rig = await (await fetch(q.get('rig') || 'rigs/bell_normal.json')).json();
+document.getElementById('still').src = src;
+const live = await LivingPortrait.create(document.getElementById('live'), src, rig);
+const stage = await LivingPortrait.create(document.getElementById('stageLive'), src, rig);
+// 余白（pad）の分だけ静止画より大きく描かれるので、見た目の大きさをそろえる
+const still = document.getElementById('still');
+const fit = () => { const h = still.getBoundingClientRect().height; live.canvas.style.height = (h * (rig.image[1] + 2 * live.pad) / rig.image[1]) + 'px'; };
+still.addEventListener('load', fit); addEventListener('resize', fit); fit();
+window.__lp = { live, stage, rig };
+
+const talkBox = document.getElementById('talk'), debugBox = document.getElementById('debug');
+const sync = () => { live.talking = stage.talking = talkBox.checked; live.debug = debugBox.checked; };
+talkBox.addEventListener('change', sync); debugBox.addEventListener('change', sync); sync();
+
+// 顔のゆがみの実測（1 周期を 60 点で調べる）
+let worst = 0; for (let i = 0; i < 60; i++) worst = Math.max(worst, live.faceDistortion(i * rig.head.periodSec / 60));
+document.getElementById('stats').textContent = `顔（剛体の範囲）のゆがみ：最大 ${worst.toFixed(4)} px`;
+
+if (q.get('capture')) {
+  // 撮影：?capture=秒数&fps=30。時刻を止めて 1 コマずつ描き、/__frame へ送る（tools/portrait-motion-lab/capture_server.py）
+  const secs = +q.get('capture'), fps = +(q.get('fps') || 30), w = +(q.get('w') || 1280);
+  live.talking = stage.talking = q.get('talk') === '1';
+  const [W, H] = rig.image, pad = live.pad, cell = w / 2, scale = cell / (W + 2 * pad), h = Math.round((H + 2 * pad) * scale) + 40;
+  const comp = new OffscreenCanvas(w, h), cx = comp.getContext('2d');
+  const stillImg = live.img;
+  for (let i = 0; i < secs * fps; i++) {
+    for (let k = 0; k < 4; k++) live.render(i / fps);   // 話す切り替えのなめらかさを、毎コマ同じ量だけ進める
+    cx.fillStyle = '#efe7da'; cx.fillRect(0, 0, w, h);
+    cx.drawImage(stillImg, pad * scale, pad * scale + 40, W * scale, H * scale);
+    cx.drawImage(live.canvas, cell, 40, cell, (H + 2 * pad) * scale);
+    cx.fillStyle = '#5a4a3a'; cx.font = '20px system-ui, sans-serif';
+    cx.fillText('元の静止画', 16, 28); cx.fillText('動かした試作（同じ画像 1 枚）', cell + 16, 28);
+    const blob = await comp.convertToBlob({ type: 'image/png' });
+    await fetch(`/__frame?i=${i}`, { method: 'POST', body: blob });
+  }
+  document.title = 'capture done';
+} else {
+  live.start(); stage.start();
+}
+</script>
+</body>
+</html>
