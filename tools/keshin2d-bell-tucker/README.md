@@ -1,5 +1,7 @@
 # ベル＆タッカー 既存原画・三面図 × Keshin2D 連携キット
 
+> **2026-12-10 注記**：このキットの「クイック生成」は今の Keshin2D では表示できないことを [#111](https://github.com/Makeinu1/DaD_Ruosuen/pull/111) で確認した（[検証結果](../portrait-motion-lab/README.md)）。ベルとタッカーの動く立ち絵の現行は [`tools/portrait-motion-lab/`](../portrait-motion-lab/README.md)。入力の正面原画は、閉じた PR #66 のブランチ `prototype/vector-avator-bell-tucker` にある。
+
 `Makeinu1/DaD_Ruosuen` にある**承認済みの既存原画 PNG**と**2D 三面図**をそのまま使い、[rotejin/Keshin2D](https://github.com/rotejin/Keshin2D) で可動 2D モデル（`ruosuen_bell` / `ruosuen_tucker`）を生成し、`dm/episode-01/session-console/opening-stage.html` へ透過連携するための手順書・スクリプト集です。
 
 ## 使用する既存正本素材（新規描き直しなし）

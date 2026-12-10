@@ -1,6 +1,6 @@
 # 第一話 制作タスク一覧・スレッド起動プロンプト v0.3
 
-> 2026-11-26 初版提案（履歴）。2026-11-29 作者指示によるPR整理で現在値を追記。2026-12-10 に現在値を更新。PR #56はmainに統合済み。全体レビューに基づく残作業の分割であり、優先度/順番は作者確認前。各IDは固定し、追加時は末尾番号を使用。当初は全タスクが未着手または既存の作業を継承（09）していた。現在値は下記2026-11-29節を優先。各タスク別のPRで承認を取り、タスク実装とマージ済みを区別する。個別PRは本書の作成だけでは開設しない。
+> 2026-11-26 初版提案（履歴）。2026-11-29 作者指示によるPR整理で現在値を追記。2026-12-10 に現在値を更新。PR #56はmainに統合済み。全体レビューに基づく残作業の分割であり、優先度/順番は作者確認前。各IDは固定し、追加時は末尾番号を使用。当初は全タスクが未着手または既存の作業を継承（09）していた。現在値は下記2026-12-10節を優先。各タスク別のPRで承認を取り、タスク実装とマージ済みを区別する。個別PRは本書の作成だけでは開設しない。
 
 | ID | タスク | 優先 | 前提 | 成果物 |
 |---|---|---|---|---|
@@ -33,12 +33,12 @@
 | E01-06 | [#64](https://github.com/Makeinu1/DaD_Ruosuen/pull/64) 鯨裁定・早見表統合済 | 02地形、PC確定・実卓、09接続 |
 | E01-07 | [#65](https://github.com/Makeinu1/DaD_Ruosuen/pull/65) 終幕・カード設計統合済 | 実物カードの製作・印刷確認、実卓 |
 | E01-08 | 進行中：[静止画制作ハブ](stills/README.md)。[#88](https://github.com/Makeinu1/DaD_Ruosuen/pull/88) VISUAL_BIBLE v1.2・剪定16枚仕様、[#90](https://github.com/Makeinu1/DaD_Ruosuen/pull/90) Tier 1・2の11枚統合済。旧系列の #84/#85 は閉じ、ラウルの絵だけ[立ち絵の参考画](../npcs/raul/README.md)として保存 | 残りの投影原画、湖の枠は09→02待ち、投影リハーサル |
-| E01-09 | 進行中：[映像入口](ending/README.md)。v18ベースライン（76.7秒）、v20試聴記録は統合済。v24（71.125秒）の試聴記録は未マージの[#107](https://github.com/Makeinu1/DaD_Ruosuen/pull/107) | 作者試聴・ピクチャーロック、1080p本番描画、音同期、上映検証 |
+| E01-09 | 進行中：[映像入口](ending/README.md)。[v31 正本](ending/current/v31-canonical-2026-12-11.md)（11カット・本編66.375秒／黒込み71.375秒）を2026-12-10に作者承認（[#128](https://github.com/Makeinu1/DaD_Ruosuen/pull/128)）。v18〜v24は来歴 | BGM合わせ（カット±0.25〜0.5秒）・ピクチャーロック、1080p本番描画、音同期、上映検証 |
 | E01-10 | 統合マニュアル未完成。部品として[DMコンソール](session-console/README.md) v2.3（[#94](https://github.com/Makeinu1/DaD_Ruosuen/pull/94)/[#97](https://github.com/Makeinu1/DaD_Ruosuen/pull/97)）と[NPC情報開示早見表](npc-information-matrix-v01.md)（[#102](https://github.com/Makeinu1/DaD_Ruosuen/pull/102)）が統合済。v3.1は[#110](https://github.com/Makeinu1/DaD_Ruosuen/pull/110) Draft | 01〜07と08/09仕様の最終照合、コンソールv3.1の採否 |
 | E01-11 | 全編完成監査未完了。[2026-12-07 シミュレーション卓](playtest-notes-20261207.md)の記録あり（実卓ではない） | 実PC・机上／実卓・機材リハーサル |
 
 補助制作（E01番号は増やさない）：
-- 地下交通美術：B-02/C-02/C-03は造形承認済み・画像未転送、C-04不採用・B-03制作中止。PORT全景→GATE周辺（A03-GATE-01）。最新の[地下交通美術設定](stills/underground-transport-bible.md)を参照。
+- 地下交通美術：B-02/C-02/C-03は造形承認済み・参照画登録済み（`stills/references/UG-P04-*-r01.webp`、2026-11-29）、C-04不採用・B-03制作中止。PORT全景→GATE周辺（A03-GATE-01）。最新の[地下交通美術設定](stills/underground-transport-bible.md)を参照。
 - 動くNPC：[#111](https://github.com/Makeinu1/DaD_Ruosuen/pull/111) でベルとタッカーの動く立ち絵（[Keshin2D](../../tools/portrait-motion-lab/README.md)）を統合済み。旧試作 #66 は置き換え済み。#74の[モグラの寝床Lookdev](opening-mole-inn/README.md)は別成果として統合済み。実卓での投影確認は未実施。
 - 音楽：[音楽制作台帳](../music/README.md)。#71はS14制作記録・共通エンジン計画（音声原本未転送、エンジン未実装）。#77は地下街道BGM R17-Aの作者採用・登録済み（MP3全体の独立再取得照合は未完）。街中探索BGMは[The City's Little Secrets R12](../music/the-citys-little-secrets/README.md)を作者採用・完成（軽量MP3・MIDI・ソース、圧縮版試聴・実卓未検証）。
 - 画像PRは2026-11-29作者指示により軽量化必須、MP3も可能な範囲で圧縮。[AGENTS.mdのメディア資産規則](../../AGENTS.md#media-assets-mandatory-author-dm-maintenance)を適用する。原本保全・転送と投影／聴感採用を区別する。
@@ -54,9 +54,9 @@
 
 ## 現行の再開指示（未完工程）
 
-- E01-09：[映像入口](ending/current/README.md)、WH-01、FL-01 v0.9／Hero V5／Crowd V3を確認。鯨モデル磨き、花モデル移行、本編・音・上映品質を検証。
+- E01-09：[v31 正本](ending/current/v31-canonical-2026-12-11.md)を起点に、BGM合わせ→ピクチャーロック→1080p→音同期・実投影（[制作ハブ](ending/current/README.md)の「再開時の作業」）。
 - E01-02：09完成後、[Draft #60](https://github.com/Makeinu1/DaD_Ruosuen/pull/60)を採用済み七場面・E01-06と照合し、地形図・断面・時計・月光・鯨の動線を確定。座標や時刻は勝手に採用しない。
-- E01-08：静止画ハブの27枠、湖7枠は02待ち。他の美術、紙資料、機材は並行可能。
+- E01-08：[剪定16枚](stills/SCENE_SPECS_PRUNED.md)。Tier 1・2の11枚は採否待ち、湖の5枚は02待ち。他の美術、紙資料、機材は並行可能。
 - E01-10/11：担当最新版から一枚早見・統合マニュアル・実PCでの机上/実卓・機材確認。
 - E01-01/03/04/05/06/07：マージ済み採用稿を起点に残課題だけを調整。
 
