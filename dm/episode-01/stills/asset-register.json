@@ -143,7 +143,7 @@
       "title": "地図院 閲覧・作業空間",
       "priority": "P1",
       "mode": "new",
-      "status": "planned",
+      "status": "retired",
       "task": "E01-08A-A02",
       "trigger": "資料を実際に閲覧する時",
       "references": [
@@ -162,7 +162,8 @@
       "prop_ids": [
         "PR-02",
         "PR-07"
-      ]
+      ],
+      "retired_reason": "2026-12-01 剪定で E01-ST-019 に統合。SCENE_SPECS_PRUNED.md 参照"
     },
     {
       "id": "E01-ST-021",
@@ -208,7 +209,7 @@
       "title": "伽藍の塔 研究・閲覧室",
       "priority": "P1",
       "mode": "new",
-      "status": "planned",
+      "status": "retired",
       "task": "E01-08A-A02",
       "trigger": "閲覧契約・調査時",
       "references": [
@@ -227,7 +228,8 @@
       "prop_ids": [
         "PR-02",
         "PR-08"
-      ]
+      ],
+      "retired_reason": "2026-12-01 剪定で E01-ST-021 に統合。SCENE_SPECS_PRUNED.md 参照"
     },
     {
       "id": "E01-ST-027",
@@ -235,7 +237,7 @@
       "title": "年末市場",
       "priority": "P2",
       "mode": "new",
-      "status": "planned",
+      "status": "retired",
       "task": "E01-08A-A02",
       "trigger": "買物希望時のみ",
       "references": [
@@ -267,7 +269,8 @@
         "PR-03",
         "PR-04",
         "PR-09"
-      ]
+      ],
+      "retired_reason": "2026-12-01 剪定でカット（年末市場）。SCENE_SPECS_PRUNED.md 参照"
     },
     {
       "id": "E01-ST-003",
@@ -371,7 +374,7 @@
       "title": "ターミナル 活動圏",
       "priority": "P1",
       "mode": "new",
-      "status": "planned",
+      "status": "retired",
       "task": "E01-08A-A03",
       "trigger": "広場層に降車して中央広場を視認した時",
       "references": [
@@ -400,7 +403,8 @@
         "PR-09",
         "PR-10",
         "PR-11"
-      ]
+      ],
+      "retired_reason": "2026-12-01 剪定でカット（ROUTE ZERO 中央広場）。SCENE_SPECS_PRUNED.md 参照"
     },
     {
       "id": "E01-ST-004",
@@ -523,7 +527,7 @@
       "title": "R65 後半 文明の外縁",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "retired",
       "task": "E01-08A-A04",
       "trigger": "R65 S12を進んだ時",
       "references": [
@@ -544,7 +548,8 @@
         "PR-02",
         "PR-10",
         "PR-12"
-      ]
+      ],
+      "retired_reason": "2026-12-01 剪定で E01-ST-006 に統合。SCENE_SPECS_PRUNED.md 参照"
     },
     {
       "id": "E01-ST-007",
@@ -552,7 +557,7 @@
       "title": "未整備横道の先の洞窟入口",
       "priority": "P0",
       "mode": "new",
-      "status": "planned",
+      "status": "retired",
       "task": "E01-08A-A05",
       "trigger": "S34候補の先で実際に開口を確認",
       "references": [
@@ -569,7 +574,8 @@
       "location_id": "LOC-07",
       "prop_ids": [
         "PR-13"
-      ]
+      ],
+      "retired_reason": "2026-12-01 剪定で E01-ST-008 に統合。SCENE_SPECS_PRUNED.md 参照"
     },
     {
       "id": "E01-ST-008",
@@ -608,7 +614,7 @@
       "title": "はぐれ狼の棲む広間",
       "priority": "P1",
       "mode": "new",
-      "status": "planned",
+      "status": "retired",
       "task": "E01-08A-A05",
       "trigger": "C広間を視認／戦闘に入った時",
       "references": [
@@ -625,7 +631,8 @@
       "location_id": "LOC-07",
       "prop_ids": [
         "PR-13"
-      ]
+      ],
+      "retired_reason": "2026-12-01 剪定でカット（バトルマップへ委譲）。SCENE_SPECS_PRUNED.md 参照"
     },
     {
       "id": "E01-ST-010",
@@ -742,7 +749,7 @@
       "title": "C 月光が届く直前",
       "priority": "P0",
       "mode": "new",
-      "status": "blocked",
+      "status": "retired",
       "task": "E01-08A-A06",
       "trigger": "Cで実際に照射前を観察",
       "references": [
@@ -761,7 +768,8 @@
       "prop_ids": [
         "PR-13",
         "PR-14"
-      ]
+      ],
+      "retired_reason": "2026-12-01 剪定で E01-ST-012 に統合。SCENE_SPECS_PRUNED.md 参照"
     },
     {
       "id": "E01-ST-026",
@@ -769,7 +777,7 @@
       "title": "C 月光で開いた若齢花",
       "priority": "P0",
       "mode": "delta",
-      "status": "blocked",
+      "status": "retired",
       "task": "E01-08A-A06",
       "trigger": "C照射後、開花を視認した時",
       "references": [
@@ -788,7 +796,8 @@
       "prop_ids": [
         "PR-13",
         "PR-14"
-      ]
+      ],
+      "retired_reason": "2026-12-01 剪定で E01-ST-013 に統合。SCENE_SPECS_PRUNED.md 参照"
     },
     {
       "id": "E01-ST-015",
@@ -825,7 +834,7 @@
       "title": "地上への帰還",
       "priority": "P1",
       "mode": "new",
-      "status": "planned",
+      "status": "retired",
       "task": "E01-08A-A01",
       "trigger": "地上に戻った時",
       "references": [
@@ -855,7 +864,8 @@
         "PR-03",
         "PR-04",
         "PR-09"
-      ]
+      ],
+      "retired_reason": "2026-12-01 剪定でカット（帰り道）。SCENE_SPECS_PRUNED.md 参照"
     },
     {
       "id": "E01-ST-017",
@@ -900,7 +910,7 @@
       "title": "花便りの作業机",
       "priority": "P2",
       "mode": "new",
-      "status": "planned",
+      "status": "retired",
       "task": "E01-08A-A07",
       "trigger": "実際に便りを準備する場面だけ",
       "references": [
@@ -919,7 +929,8 @@
         "PR-15",
         "PR-16",
         "PR-17"
-      ]
+      ],
+      "retired_reason": "2026-12-01 剪定でカット（実物カード優先）。SCENE_SPECS_PRUNED.md 参照"
     }
   ],
   "terminal_canon_commit": "8899462088c7d6cd2b0924567c60ab98c1f30653",
