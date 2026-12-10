@@ -32,7 +32,7 @@
 | E01-05 | [#63](https://github.com/Makeinu1/DaD_Ruosuen/pull/63) D100遭遇表、[#100](https://github.com/Makeinu1/DaD_Ruosuen/pull/100) 区間B「陽気な珍獣ハンター」統合済 | 地理・時計・報酬・実卓照合、DMコンソールへの反映 |
 | E01-06 | [#64](https://github.com/Makeinu1/DaD_Ruosuen/pull/64) 鯨裁定・早見表統合済 | 02地形、PC確定・実卓、09接続 |
 | E01-07 | [#65](https://github.com/Makeinu1/DaD_Ruosuen/pull/65) 終幕・カード設計統合済 | 実物カードの製作・印刷確認、実卓 |
-| E01-08 | 進行中：[静止画制作ハブ](stills/README.md)。[#88](https://github.com/Makeinu1/DaD_Ruosuen/pull/88) VISUAL_BIBLE v1.2・剪定16枚仕様、[#90](https://github.com/Makeinu1/DaD_Ruosuen/pull/90) Tier 1・2の11枚統合済。#84/#85 はDraft | 残りの投影原画、湖の枠は09→02待ち、投影リハーサル |
+| E01-08 | 進行中：[静止画制作ハブ](stills/README.md)。[#88](https://github.com/Makeinu1/DaD_Ruosuen/pull/88) VISUAL_BIBLE v1.2・剪定16枚仕様、[#90](https://github.com/Makeinu1/DaD_Ruosuen/pull/90) Tier 1・2の11枚統合済。旧系列の #84/#85 は閉じ、ラウルの絵だけ[立ち絵の参考画](../npcs/raul/README.md)として保存 | 残りの投影原画、湖の枠は09→02待ち、投影リハーサル |
 | E01-09 | 進行中：[映像入口](ending/README.md)。v18ベースライン（76.7秒）、v20試聴記録は統合済。v24（71.125秒）の試聴記録は未マージの[#107](https://github.com/Makeinu1/DaD_Ruosuen/pull/107) | 作者試聴・ピクチャーロック、1080p本番描画、音同期、上映検証 |
 | E01-10 | 統合マニュアル未完成。部品として[DMコンソール](session-console/README.md) v2.3（[#94](https://github.com/Makeinu1/DaD_Ruosuen/pull/94)/[#97](https://github.com/Makeinu1/DaD_Ruosuen/pull/97)）と[NPC情報開示早見表](npc-information-matrix-v01.md)（[#102](https://github.com/Makeinu1/DaD_Ruosuen/pull/102)）が統合済。v3.1は[#110](https://github.com/Makeinu1/DaD_Ruosuen/pull/110) Draft | 01〜07と08/09仕様の最終照合、コンソールv3.1の採否 |
 | E01-11 | 全編完成監査未完了。[2026-12-07 シミュレーション卓](playtest-notes-20261207.md)の記録あり（実卓ではない） | 実PC・机上／実卓・機材リハーサル |
