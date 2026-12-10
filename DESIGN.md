@@ -1,8 +1,12 @@
 # RUOSUEN Web — visual identity and release notes
 
-Last revised: 2026-11-29 (canon reference review)
+Last revised: 2026-12-10 (unused art moved to assets/archive)
 
 > この文書はWebの制作・リリース履歴を含む。古い名称や公開方針は当時の記録で、現行設定はworld/、現在の公開原稿はdocs/・players/・adventures/を優先する。
+
+## 未使用画像の整理（2026-12-10）
+
+サイト（`index.html`、`assets/` のJS・CSS、公開Markdown）から参照されていない旧画像45点と、使われていないレスポンシブ派生25点を `assets/archive/`（派生は `assets/archive/responsive/`）へ移した。ファイルの中身は変えていない。以下の履歴に出てくる `ruosuen-manastone-*.webp` などの旧画像は、この移動先にある。現行の公開画像は `assets/responsive/manifest.json` と `assets/site.js` の `RESPONSIVE_ART` が基準。
 
 ## 絵のリデザイン第一段階（2026-11-18）
 

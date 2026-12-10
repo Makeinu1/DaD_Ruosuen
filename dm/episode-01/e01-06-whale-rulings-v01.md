@@ -8,11 +8,11 @@
 - AC14 HP280、超巨大・野獣、全長24m。飛行120ft（ホバー）、水泳80ft、地上0ft。STR28/+9 DEX12/+1 CON24/+7 INT6/-2 WIS16/+3 CHA12/+1。セーヴ STR+9 DEX+1 CON+11 INT-2 WIS+7 CHA+1。特別な耐性・伝説的抵抗なし。感覚120ft擬似視覚は保留。明示されない技能習熟を追加しない。
 - 射撃・呪文は命中／セーヴ／ダメージ／状態を反映。通常は泳ぎ続け、危険なら離脱、追撃しない。拘束・行動不能時は効果に従う。
 - 通常経路の水滴は無害。接触・騎乗は実際に届くことが前提。鯨のターン前後で処理。空中落下の危険を事前提示。
-- 上映直前に未処理宣言、継続効果、追跡・騎乗を確認。A今日直接、B今日俯瞰、C昔の体験、D卓外の過去。どれも同一70.5秒。途中で宣言が出たら一時停止し、実際の位置・時計で処理。上映は強制行動でも時間経過でもない。
+- 上映直前に未処理宣言、継続効果、追跡・騎乗を確認。A今日直接、B今日俯瞰、C昔の体験、D卓外の過去。どれも同一の全編映像（約70〜80秒、尺は映像完成時に確定）。途中で宣言が出たら一時停止し、実際の位置・時計で処理。上映は強制行動でも時間経過でもない。
 - 余韻：落ちた散布体を安全に拾う（1個は普通の物品操作、複数は1行動案）。若齢の採集花とは別。目撃者、観察事実、採集花数、散布体数、消費、HP、時刻を記録し帰還へ。
 
 ## 1. 監査・依存資料
-Guide [0.0.9](https://app.notion.com/p/40f0691fc97a81f0bd7ac9dacddfa963)、[タスク仕様](production-tasks-v01.md)、[README](README.md)、[全体レビュー](full-session-review-v01.md)、[湖探索](lake-exploration-v01.md)、[鯨v0.5](whale-encounter-v01.md)、[WH-01](ending/v8/whale-setting-current.md)、[FL-01](ending/flower.md)、[v14.10](ending/current/previs/v14-director-rebuild/README.md)、[v14_world.py](ending/current/previs/v14-director-rebuild/v14_world.py)、[桜井式Skills（非公式要約）](https://app.notion.com/p/4230691fc97a81bcb907d5ea44f7056a) を確認。main参照時 f1912e5469e7401c6ab0f811f4d84b0be892198e。
+Guide [0.0.9](https://app.notion.com/p/40f0691fc97a81f0bd7ac9dacddfa963)、[タスク仕様](production-tasks-v01.md)、[README](README.md)、[全体レビュー](full-session-review-v01.md)、[湖探索](lake-exploration-v01.md)、[鯨v0.5](whale-encounter-v01.md)、[WH-01](ending/whale.md)、[FL-01](ending/flower.md)、[v14.10](ending/archive/v12-v16/previs/v14-director-rebuild/README.md)、[v14_world.py](ending/archive/v12-v16/previs/v14-director-rebuild/v14_world.py)、[桜井式Skills（非公式要約）](https://app.notion.com/p/4230691fc97a81bcb907d5ea44f7056a) を確認。main参照時 f1912e5469e7401c6ab0f811f4d84b0be892198e。
 [E01-02案](https://github.com/Makeinu1/DaD_Ruosuen/blob/ab19c360c7a01f0fe3055f7628e839963065d7dc/dm/episode-01/e01-02-lake-spatial-v01.md) は未承認、図面原本未登録。W=21:00（影）、S=20:35（通常到着）、A20:30、B20:47、C20:53–56、P0 20:58頃、S1は通常鯨の光で開花。S1の直射はW+46分頃から候補。地形・出発時間確定後に差分検証必須。
 問題：Vでの60ftをCに適用するとワープ、短射程呪文の誤裁定が起こる。映像尺を世界時刻にすると速度矛盾。伏せ・無力・速度0・ホバーの効果を混同すると誤裁定。映画が見えたことをPCの目撃に転用しない。
 
@@ -148,7 +148,7 @@ FL-01：成熟花の花弁1＋小果実1が一体、成熟した1輪最大5。�
 | T21 | 有効な呪文で速度0 | ホバー維持、移動不可。解除条件を追跡。時間を戻さず光路を再計算 |
 | T22 | 鯨の退避先が水面、S1照射なし | 開花・散布なし。採集済み花は保持。C/D |
 | T23 | VからCommand:Halt、DC13、WIS出目4+7=11 | 言語なしでも有効。次ターン移動・Action・Bonus Actionなし。ホバーで静止し1ターン遅延。次ターン以降の光路を再計算、成立すればA/B |
-検証は決め打ち出目による机上ウォークスルー、確率的プレイテストや実卓ではない。通常目標2〜5分＋上映70.5秒（未実測）、異常時は処理優先。実PC呪文・移動・地形・照明を事前照合。
+検証は決め打ち出目による机上ウォークスルー、確率的プレイテストや実卓ではない。通常目標2〜5分＋上映約70〜80秒（未実測・尺は映像完成時に確定）、異常時は処理優先。実PC呪文・移動・地形・照明を事前照合。
 
 ## 8. 公式ルールと引継ぎ
 公式2024 [Playing the Game](https://www.dndbeyond.com/sources/dnd/br-2024/playing-the-game)、[Rules Glossary](https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary)、[Spell Descriptions](https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions)、[Animal Friendship](https://www.dndbeyond.com/spells/2618847-animal-friendship)、[Tasha's Hideous Laughter](https://www.dndbeyond.com/spells/2619132-tashas-hideous-laughter)、[Sleep](https://www.dndbeyond.com/spells/2619064-sleep)、[Ray of Frost](https://www.dndbeyond.com/spells/2618930-ray-of-frost)、[Command](https://www.dndbeyond.com/spells/2618985-command)。本稿の距離・HP・独自防衛・DC・散布体裁定は公式モンスター規則ではない。

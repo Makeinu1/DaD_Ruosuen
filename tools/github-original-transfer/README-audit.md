@@ -11,7 +11,7 @@ GitHub Actionsのワークフロー `Verify original PNG records` により、Pu
 ```bash
 python3 tools/github-original-transfer/audit_repository_media.py \
   --repo-root . \
-  --manifest dm/episode-01/ending/v8/keyframe-test/results/C11-C19-2026-11-21/manifest.json \
+  --manifest dm/episode-01/ending/archive/v8/keyframe-test/results/C11-C19-2026-11-21/manifest.json \
   --output original-media-audit.json
 ```
 

@@ -15,7 +15,7 @@ ChatGPT等で制作した**原本のバイナリ**を、メール経由にせず
 ```bash
 python3 github_originals.py plan \
   --source /path/to/originals.zip \
-  --destination dm/episode-01/ending/v8/keyframe-test/results/C11-C19-2026-11-21 \
+  --destination dm/episode-01/ending/archive/v8/keyframe-test/results/C11-C19-2026-11-21 \
   --report ./originals-local-audit.json
 ```
 
@@ -28,7 +28,7 @@ python3 github_originals.py upload \
   --base main \
   --branch dm/ending-c11-c19-stills-20261121 \
   --pr 29 \
-  --destination dm/episode-01/ending/v8/keyframe-test/results/C11-C19-2026-11-21 \
+  --destination dm/episode-01/ending/archive/v8/keyframe-test/results/C11-C19-2026-11-21 \
   --report ./pr29-originals-verified.json
 ```
 
