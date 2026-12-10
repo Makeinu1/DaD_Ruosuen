@@ -1,14 +1,14 @@
-> **ARCHIVE / 2026-11-22**：本文は旧設計の制作履歴。現行の映像カットと原画の仮配置は [v12新カット一覧](../../current/storyboard-v12-70s-provisional-2026-11-22.md) を優先。以下の本文・数値・秒数を上映版の仕様として再採用しない。相対リンクは移動先から辿れるよう書き換え済み。
+> **ARCHIVE / 2026-11-22**：本文は旧設計の制作履歴。現行の映像カットと原画の仮配置は [v12新カット一覧](../v12-v16/storyboard-v12-70s-provisional-2026-11-22.md) を優先。以下の本文・数値・秒数を上映版の仕様として再採用しない。相対リンクは移動先から辿れるよう書き換え済み。
 
 # 第一話エンディング『空に降る雪』（仮題）
 
-> **2026-11-22 現在の立体・画角設計の第一候補**：**[v0.4：冒険者のほぼ真上を通る鯨→陸地での月光→S1開花→裂け目退場](../../v8/overhead-moonbeam-flight-camera-review-v04-2026-11-22.md)**（[平面図](../../v8/diagrams/overland-moonbeam-plan-v04.svg)／[画面比較](../../v8/diagrams/overland-camera-contact-v04.svg)）。旧v0.2の「斜め上を近接する」ズレを検出して座標修正した。**作者は新座標・撮影・正式70秒の採用をまだ決定していない**。原画・Pagesは変更しない。
+> **2026-11-22 現在の立体・画角設計の第一候補**：**[v0.4：冒険者のほぼ真上を通る鯨→陸地での月光→S1開花→裂け目退場](../v8/overhead-moonbeam-flight-camera-review-v04-2026-11-22.md)**（[平面図](../v8/diagrams/overland-moonbeam-plan-v04.svg)／[画面比較](../v8/diagrams/overland-camera-contact-v04.svg)）。旧v0.2の「斜め上を近接する」ズレを検出して座標修正した。**作者は新座標・撮影・正式70秒の採用をまだ決定していない**。原画・Pagesは変更しない。
 
-> **2026-11-22 地上カメラ撮影検証（図入り）**：**[v0.3：冒険者頭上通過→陸地で発光→S1開花→高空→裂け目退場](v8/ground-camera-overland-projection-review-v03-2026-11-22.md)**／[6構図の画面比較図](../../v8/diagrams/overland-camera-contact-v03.svg)。v0.2統一空間から画角を解析した後続案。作者はカメラ／旧原画の差替えと正式70秒尺をまだ承認していない。
+> **2026-11-22 地上カメラ撮影検証（図入り）**：**[v0.3：冒険者頭上通過→陸地で発光→S1開花→高空→裂け目退場](v8/ground-camera-overland-projection-review-v03-2026-11-22.md)**／[6構図の画面比較図](../v8/diagrams/overland-camera-contact-v03.svg)。v0.2統一空間から画角を解析した後続案。作者はカメラ／旧原画の差替えと正式70秒尺をまだ承認していない。
 
 > **2026-11-22 最新の舞台・運動検討入口**：**[湖岸・冒険者・斜めの月光・鯨の航跡・S1花の岬の統一空間v0.2（図面付き）](v8/cavern-overland-moonlight-layout-v02-2026-11-22.md)**。**頭上通過→陸地上空で初点火→S1の開花→裂け目へ退場**する新しい作者の演出方針を基礎にした。細かいXYZ値・月角・70秒はまだ未承認で、下記の旧80秒／100秒案と混同しない。
 
-> **2026-11-22 現行制作への入口**： [原画付きカット一覧](../../v8/keyframe-contact-2026-11-22.md)／[鯨の設定集](../../v8/whale-setting-current.md)／[空雪花](../../flower.md)／[洞窟・裂け目・月と光](v8/cavern-moonlight-current.md)／[鯨の動線](v8/whale-motion-v10.md)／[カメラ・カット構成](v8/camera-shot-review.md)／**[C04〜C18・図入り三次元飛行検証（2026-11-22）](v8/c04-c18-flight-spatial-verification-2026-11-22.md)**／**[19カット・100秒再設計 v11（未承認）](v8/retiming-v11-100s-review-2026-11-22.md)**。
+> **2026-11-22 現行制作への入口**： [原画付きカット一覧](../v8/keyframe-contact-2026-11-22.md)／[鯨の設定集](../../whale.md)／[空雪花](../../flower.md)／[洞窟・裂け目・月と光](v8/cavern-moonlight-current.md)／[鯨の動線](v8/whale-motion-v10.md)／[カメラ・カット構成](v8/camera-shot-review.md)／**[C04〜C18・図入り三次元飛行検証（2026-11-22）](v8/c04-c18-flight-spatial-verification-2026-11-22.md)**／**[19カット・100秒再設計 v11（未承認）](v8/retiming-v11-100s-review-2026-11-22.md)**。
 >
 > **2026-11-22 作者決定**：『空に降る雪』は**依頼内容によらない単一のエンディング映像**。依頼別の虹跳魚・オーロラ等への映像分岐案は旧案。**採用・試作原画から得た発見で先に設定を再検討し、次に原画・カットを再評価する**。これまでの採用原画は検討の基準として尊重しつつ、映像の最終設定を原画だけから自動確定しない。第一話の依頼設計は[DM全体設計](../../../README.md)を参照。
 >
@@ -25,12 +25,12 @@
 劇場アニメ水準（『竜とそばかすの姫』× 新海誠 × Final Fantasy カットシーンの荘厳さ）を目指し、**90秒（`2,160f @ 24fps`、1080p、16:9、Rec.709、`-14 LUFS`、台詞・字幕なし）** の 10 ステップ人間ゲート付き Blender 5.0 Cycles GPU（Google Colab NVIDIA L4 OptiX）制作パイプラインへ更新した。
 
 - **現行パイプライン**: `video-pipeline/v7_blender_cycles/`
-  - 空間・カメラ設計正本（全 16 カット／90 秒）: [`v7_layout_master.json`](../../video-pipeline/v7_blender_cycles/v7_layout_master.json)
-  - 輝度・コントラスト数値目標（±25% 検証基準）: [`v7_step4_target_table.json`](../../video-pipeline/v7_blender_cycles/v7_step4_target_table.json)
-  - **90秒・全 16 カット完全時系列 Lookdev 一覧シート**: [`v7_master_16cut_90s_sheet.png`](../../video-pipeline/v7_blender_cycles/out/v7_master_16cut_90s_sheet.png)（8 カット要約版: [`v7_master_90s_storyboard_sheet.png`](../../video-pipeline/v7_blender_cycles/out/v7_master_90s_storyboard_sheet.png)）
+  - 空間・カメラ設計正本（全 16 カット／90 秒）: [`v7_layout_master.json`](../video-pipeline/v7_blender_cycles/v7_layout_master.json)
+  - 輝度・コントラスト数値目標（±25% 検証基準）: [`v7_step4_target_table.json`](../video-pipeline/v7_blender_cycles/v7_step4_target_table.json)
+  - **90秒・全 16 カット完全時系列 Lookdev 一覧シート**: [`v7_master_16cut_90s_sheet.png`](../video-pipeline/v7_blender_cycles/out/v7_master_16cut_90s_sheet.png)（8 カット要約版: [`v7_master_90s_storyboard_sheet.png`](../video-pipeline/v7_blender_cycles/out/v7_master_90s_storyboard_sheet.png)）
 - **下流の個別設定・資産台帳（引き続き正本として参照）**:
-  - [制作資産の移植・照合台帳](../../production/README.md)：ENV-02 / WH-01 / FL-01 / LGT-02 / FX-01 の正本優先順位
-  - [QG2最終判定・QG3引き継ぎ（原文）](../../production/QG2_最終判定_制作基準.md)：寸法・器官数・PC行動非固定ルール等の技術正本
+  - [制作資産の移植・照合台帳](../production/README.md)：ENV-02 / WH-01 / FL-01 / LGT-02 / FX-01 の正本優先順位
+  - [QG2最終判定・QG3引き継ぎ（原文）](../production/QG2_最終判定_制作基準.md)：寸法・器官数・PC行動非固定ルール等の技術正本
   - [空雪花の詳細設定](../../flower.md)（`FL-01 v0.8`）
 
 ### V7時点のビジュアル・演出仕様（後続v10と矛盾する部分は履歴）

@@ -1,16 +1,16 @@
-> **ARCHIVE / 2026-11-22**：本文は旧設計の制作履歴。現行の映像カットと原画の仮配置は [v12新カット一覧](../../../current/storyboard-v12-70s-provisional-2026-11-22.md) を優先。以下の本文・数値・秒数を上映版の仕様として再採用しない。相対リンクは移動先から辿れるよう書き換え済み。
+> **ARCHIVE / 2026-11-22**：本文は旧設計の制作履歴。現行の映像カットと原画の仮配置は [v12新カット一覧](../../v12-v16/storyboard-v12-70s-provisional-2026-11-22.md) を優先。以下の本文・数値・秒数を上映版の仕様として再採用しない。相対リンクは移動先から辿れるよう書き換え済み。
 
 # 『空に降る雪』地底湖・陸地・月光・空雪花・年渡の鯨：統一空間 v0.2（2026-11-22）
 
-> **2026-11-22 後続の空間修正版 v0.4**：**[ほぼ真上を通る鯨の航跡・月光接触・カメラ再検証](../../../v8/overhead-moonbeam-flight-camera-review-v04-2026-11-22.md)**／[修正版の全地点JSON](../../../v8/diagrams/overland-moonbeam-spatial-v04.json)。**本v0.2の冒険者XYZと第一円弧は旧候補**。洞窟／湖の規模、裂け目基本形状とS1花岬という採用済みの大枠は維持するが、近接・入射・各XYZの正確な値は作者未承認。
+> **2026-11-22 後続の空間修正版 v0.4**：**[ほぼ真上を通る鯨の航跡・月光接触・カメラ再検証](../../v8/overhead-moonbeam-flight-camera-review-v04-2026-11-22.md)**／[修正版の全地点JSON](../../v8/diagrams/overland-moonbeam-spatial-v04.json)。**本v0.2の冒険者XYZと第一円弧は旧候補**。洞窟／湖の規模、裂け目基本形状とS1花岬という採用済みの大枠は維持するが、近接・入射・各XYZの正確な値は作者未承認。
 
 > **追加の重要な撮影ゲート**：旧v0.2の鯨中心線は冒険者の眼から**約56°の斜め上**を近接通過する幾何で、**文字どおりの真上通過までは証明していない**。地上カメラ検証v0.3に、円弧の位置を陸側へ約8m寄せる未承認の代替軌道（仰角約73°の試算）を掲載した。**この差は絵コンテの感情に直結するため、本v0.2の20項目のPASSと区別する。**
 
-> **2026-11-22 後続撮影検証**：**[地上カメラ・月光・鯨・S1の投影検証v0.3](ground-camera-overland-projection-review-v03-2026-11-22.md)**／[実画角の比較図](../../../v8/diagrams/overland-camera-contact-v03.svg)。**新Cam A候補は花P0に近い18mm固定**、B頭上通過→C別の地上角度で月光→D岬の開花→E高空→F裂け目を分担する案を検証した。**初点灯は吻先中心より頭部の右縁が先に月光へ触れ得る（E07付近）**ため、本v0.2の「E08で最初に接触」は厳密には**中心点の検証に過ぎない**。詳細座標・カメラ・70秒は作者未承認。
+> **2026-11-22 後続撮影検証**：**[地上カメラ・月光・鯨・S1の投影検証v0.3](ground-camera-overland-projection-review-v03-2026-11-22.md)**／[実画角の比較図](../../v8/diagrams/overland-camera-contact-v03.svg)。**新Cam A候補は花P0に近い18mm固定**、B頭上通過→C別の地上角度で月光→D岬の開花→E高空→F裂け目を分担する案を検証した。**初点灯は吻先中心より頭部の右縁が先に月光へ触れ得る（E07付近）**ため、本v0.2の「E08で最初に接触」は厳密には**中心点の検証に過ぎない**。詳細座標・カメラ・70秒は作者未承認。
 
 > **DM専用・プレイヤー閲覧禁止。2026-11-22再設計第一案。** 本稿は、作者の新しい方針「**鯨が冒険者の上空を横切り、その先の陸地上空で月光を浴び、光り輝き、空雪花の花吹雪とともに去る**」を成立させるための**同一XYZ座標系の技術仕様案**。細かな地理・光の角度・身体軌道はまだ**作者未承認**。**70秒は感情設計からの暫定第一編集案で、完成尺の決定ではない。**
 >
-> **現行候補の入口**：本稿（空間・光・動線）＋[感情設計（70秒の仮ビート）](emotion-line-v9.md)＋[既存の採用原画一覧](../../../v8/keyframe-contact-2026-11-22.md)。[旧v0.1飛行検証](c04-c18-flight-spatial-verification-2026-11-22.md)の座標・[100秒v11](retiming-v11-100s-review-2026-11-22.md)は**制作履歴／比較資料**であり、この新しい陸地上空演出へ無変更で継承しない。
+> **現行候補の入口**：本稿（空間・光・動線）＋[感情設計（70秒の仮ビート）](emotion-line-v9.md)＋[既存の採用原画一覧](../../v8/keyframe-contact-2026-11-22.md)。[旧v0.1飛行検証](c04-c18-flight-spatial-verification-2026-11-22.md)の座標・[100秒v11](retiming-v11-100s-review-2026-11-22.md)は**制作履歴／比較資料**であり、この新しい陸地上空演出へ無変更で継承しない。
 
 ## 1. 決まっていることと、まだ数値化しただけのこと
 
@@ -24,9 +24,9 @@
 
 ## 2. どの空間で何が起きるか
 
-![新しい地底湖の平面図と鯨の動線](../../../v8/diagrams/overland-moonbeam-plan-v02.svg)
+![新しい地底湖の平面図と鯨の動線](../../v8/diagrams/overland-moonbeam-plan-v02.svg)
 
-[平面図のSVGを原寸で開く](../../../v8/diagrams/overland-moonbeam-plan-v02.svg)
+[平面図のSVGを原寸で開く](../../v8/diagrams/overland-moonbeam-plan-v02.svg)
 
 **地上での出来事**は次の順序にする。
 
@@ -49,7 +49,7 @@
 |---|---|---|
 | 洞窟の外形 | X≈−225〜225、Y≈−140〜510 | 作者採用の概略450×650m。実地形は矩形の箱にしない |
 | 湖の主水面 | Xおおむね−150〜150、Yおおむね−30〜470 | 採用済み約300×500m。南側に自然な入り込みがあるため単純楕円にしない |
-| 南側の岸線 | [JSON制御点](../../../v8/diagrams/overland-moonbeam-spatial-v02.json)にある不規則な曲線 | 「Y＜岸線Y(X)」なら陸地。x=+70〜95m付近で陸地がさらに湖へ突き出す |
+| 南側の岸線 | [JSON制御点](../../v8/diagrams/overland-moonbeam-spatial-v02.json)にある不規則な曲線 | 「Y＜岸線Y(X)」なら陸地。x=+70〜95m付近で陸地がさらに湖へ突き出す |
 | 冒険者の観測代表点 | **(−54, −85, 2.5)** | 水際から概略20mほど陸地内側。実際のPC人数・外見・動作・密集配置は固定しない |
 | 冒頭／終幕Cam A | **(−10, −108, 5)** | 両方とも同じ位置・向き・レンズという方針を継続。**PCの実際の視点と同一ではない** |
 | P0（若い花） | **(−18, −83, 2)** | 初期から自然月光に咲く。成熟群落と違い種子・花弁は散布しない |
@@ -61,9 +61,9 @@
 
 ## 4. 月・天井の裂け目・光の角度
 
-![斜めの月光が陸側へ届く仕組み（Y-Z断面）](../../../v8/diagrams/overland-moonbeam-ray-section-v02.svg)
+![斜めの月光が陸側へ届く仕組み（Y-Z断面）](../../v8/diagrams/overland-moonbeam-ray-section-v02.svg)
 
-[断面図を原寸で開く](../../../v8/diagrams/overland-moonbeam-ray-section-v02.svg)
+[断面図を原寸で開く](../../v8/diagrams/overland-moonbeam-ray-section-v02.svg)
 
 **今回の最重要点は、月が湖の奥（+Y方向）に見えていても、光は天井の裂け目を斜めに通って湖岸より内側の地面へ届く**こと。裂け目そのものを陸地の真上に移動する必要はない。
 
@@ -90,9 +90,9 @@
 
 ## 5. 鯨の一筆書きの航跡と高度
 
-![70秒を仮置きした胴体中心高度の時系列](../../../v8/diagrams/overland-moonbeam-altitude-v02.svg)
+![70秒を仮置きした胴体中心高度の時系列](../../v8/diagrams/overland-moonbeam-altitude-v02.svg)
 
-[高度図を原寸で開く](../../../v8/diagrams/overland-moonbeam-altitude-v02.svg)
+[高度図を原寸で開く](../../v8/diagrams/overland-moonbeam-altitude-v02.svg)
 
 鯨の全長**24m**、胸びれを広げた全幅**14.8m**。頭部下面と眼の高さは**胴中心Zと同じではない**。
 
@@ -187,10 +187,10 @@
 
 ### 再現用ファイル
 
-- [座標・岸線・花・月光と22地点のJSON](../../../v8/diagrams/overland-moonbeam-spatial-v02.json)
-- [地底湖／岸／S1／鯨の飛行平面図](../../../v8/diagrams/overland-moonbeam-plan-v02.svg)
-- [月光仰角43°の概念断面図](../../../v8/diagrams/overland-moonbeam-ray-section-v02.svg)
-- [高度と70秒作業ビートの対応図](../../../v8/diagrams/overland-moonbeam-altitude-v02.svg)
-- [Python検証スクリプト](../../../v8/scripts/verify_overland_moonbeam_v02.py)（標準ライブラリのみ。実行：`python3 dm/episode-01/ending/v8/scripts/verify_overland_moonbeam_v02.py`）
+- [座標・岸線・花・月光と22地点のJSON](../../v8/diagrams/overland-moonbeam-spatial-v02.json)
+- [地底湖／岸／S1／鯨の飛行平面図](../../v8/diagrams/overland-moonbeam-plan-v02.svg)
+- [月光仰角43°の概念断面図](../../v8/diagrams/overland-moonbeam-ray-section-v02.svg)
+- [高度と70秒作業ビートの対応図](../../v8/diagrams/overland-moonbeam-altitude-v02.svg)
+- [Python検証スクリプト](../../v8/scripts/verify_overland_moonbeam_v02.py)（標準ライブラリのみ。実行：`python3 dm/episode-01/ending/archive/v8/scripts/verify_overland_moonbeam_v02.py`）
 
 > **運用**：本稿はGitHubのDM用資料。**公開Pagesへ掲載しない**。Public GitHubでのDM閲覧禁止文言はアクセス制御ではない。

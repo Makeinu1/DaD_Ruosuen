@@ -1,21 +1,22 @@
-# 『空に降る雪』｜現行制作入口 v18
+# 『空に降る雪』｜現行制作ハブ
 
-> DM専用・プレイヤー閲覧禁止。2026-12-06更新。現行の作業再開入口は **v18（10カット・約76.7秒／実測76.29秒、Windows PC `ending-v17` `prodlook`）** とする。旧 v14.10（18カット・70.5秒）および v15/v16 試作は履歴・参照扱いとし、現行タイムラインとして再開しない。
+> DM専用・プレイヤー閲覧禁止。2026-12-10更新。ベースラインは **v18（10カット・約76.7秒／実測76.29秒、Windows PC `ending-v17` `prodlook`）**。mainにある最新の試聴記録は **[v20 540p 試聴レビュー](v20-preview-review-2026-12-07.md)（79.5秒・作者試聴待ち）**。v21〜v24 の試聴版も作られ、最新の v24（71.125秒）の記録は未マージの [PR #107](https://github.com/Makeinu1/DaD_Ruosuen/pull/107)。**ピクチャーロック前で尺は未確定。** 旧 v14.10（18カット・70.5秒）および v15/v16 試作は[アーカイブ](../archive/v12-v16/README.md)にあり、現行タイムラインとして再開しない。
 
 | 対象 | 優先参照 | 状態 |
 |---|---|---|
 | 現行ベースライン・Goal（最優先） | [v18 進捗まとめ & Antigravity Goal 設定](v18-progress-and-antigravity-goal-2026-12-06.md) | C1–C11 全10カット（540p通し版出力済）。緩急・つながり・ルック磨き〜1080p・音同期を実施中（ピクチャーロック前） |
+| 最新の試聴記録 | [v20 540p 試聴レビュー](v20-preview-review-2026-12-07.md)（main）／v24 は [PR #107](https://github.com/Makeinu1/DaD_Ruosuen/pull/107)（未マージ） | 作者の試聴・承認待ち。1080p 本番描画は未着手 |
 | 花の形態・生態 | [FL-01 v0.9](../flower.md) | 採用済み正本（外萼5＋内花弁5、果実と内花弁が一体で離脱） |
 | 花の美術・モデル | [v0.9採用原画・Hero V5・Crowd V3](../production/flower/v09/README.md) | モデル参照基準として継続有効 |
-| 鯨の形態 | [WH-01造形基準](../v8/whale-setting-current.md) | 24m・解剖学的基準・C5以降の発光パールホワイト維持 |
-| 原画履歴 | [採否・来歴](../v8/keyframe-contact-2026-11-22.md)／[原画台帳](../art-manifest.md) | 原画採否と現行カットの使用は別。承認原本を無断置換しない |
-| 旧版参照（非現行） | [v14.10プリヴィズ](previs/v14-director-rebuild/README.md)／[v14絵コンテ](storyboard-v14-director-rebuild-2026-11-23.md)／[v15/v16制作](production-v15/README.md)／[Omni PoC](production-v15-omni/README.md) | 過去基準・検証履歴（現行カット番号・尺の継承元ではない） |
+| 鯨の形態 | [WH-01造形基準](../whale.md) | 24m・解剖学的基準・C5以降の発光パールホワイト維持 |
+| 原画履歴 | [採否・来歴](../archive/v8/keyframe-contact-2026-11-22.md)／[原画台帳](../archive/art-manifest.md) | 原画採否と現行カットの使用は別。承認原本を無断置換しない |
+| 旧版参照（非現行） | [v14.10プリヴィズ](../archive/v12-v16/previs/v14-director-rebuild/README.md)／[v14絵コンテ](../archive/v12-v16/storyboard-v14-director-rebuild-2026-11-23.md)／[v15/v16制作](../archive/v12-v16/production-v15/README.md)／[Omni PoC](../archive/v12-v16/production-v15-omni/README.md) | 過去基準・検証履歴（現行カット番号・尺の継承元ではない） |
 
 ## 最新演出・絶対制約
 
 静寂→異変→巨大な鯨の接近と頭上通過→月光柱での変身・点灯→一斉開花→一輪の離脱→花雪と遊泳→縦の裂け目の満月へ光を返して溶け去る→静寂と最後の一枚・波紋。金は目覚め・いのち、桜色はつながり、白は別れ。人物なし、目線演技なし、花弁の自己発光なし（月光・鯨光の透過逆光のみ）、自然な地下岩窟、エンドタイトル・文字なし（冒頭1.5s黒味＋0.8sフェードイン、末尾3〜4s静寂黒味）。プロジェクター上映前提で夜空を RGB 0 に潰さず深い月光インディゴ（暗部 `p5 ≈ 20–35` 帯）を保つ。
 
-## 再開時の作業（v18 パイプライン）
+## 再開時の作業（v18 以降のパイプライン）
 
 1. **[v18 進捗まとめ & Goal 設定](v18-progress-and-antigravity-goal-2026-12-06.md)** を起点に、Windows PC `C:\VideoStudio\projects\ruosuen\ending-v17`（branch: `prodlook`）と Drive の最新540p通し版・全10カット監査シートを確認する。
 2. **Phase 1（ピクチャーロック）**：全10カットの緩急・尺・カット間の動線／速度／カメラ／光の連続性を磨き切り、フレーム単位で尺を完全固定する（音楽・SE別スレッドへ 0.1s タイムコード表を引き渡す）。
@@ -27,4 +28,4 @@
 
 ## 旧版への入口
 
-[整理前のREADME（v12〜v14.9b）](https://github.com/Makeinu1/DaD_Ruosuen/blob/424cb25ec820b346d2c1364f13c2f50aaadf7cd6/dm/episode-01/ending/current/README.md)／[アーカイブ](../archive/README.md)。旧資料は来歴と比較用で、現行の作画・編集指示ではない。
+[整理前のREADME（v12〜v14.9b）](https://github.com/Makeinu1/DaD_Ruosuen/blob/424cb25ec820b346d2c1364f13c2f50aaadf7cd6/dm/episode-01/ending/current/README.md)／[アーカイブ索引](../archive/README.md)。2026-12-10 に v12〜v16 の資料をこのフォルダから `archive/v12-v16/` へ移した。旧資料は来歴と比較用で、現行の作画・編集指示ではない。
