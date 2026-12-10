@@ -31,6 +31,14 @@
 
 原本検証（[画像軽量化記録](../../../media-lightweight-20261129.json) の `output_path`、`v8/keyframe-test/results/*/manifest.json` の現行パス、`.github/workflows/verify-original-media.yml`）も新しい位置に合わせた。固定コミットから取り出す比較用 variants のパスは旧位置のまま。
 
+## 取り込まずに閉じた試作（2026-12-10）
+
+ブランチは残っている。必要な部分だけ取り出して現行へ持ち込む。
+
+| PR・ブランチ | 内容 | 閉じた理由 |
+|---|---|---|
+| [#86](https://github.com/Makeinu1/DaD_Ruosuen/pull/86)・`claude/project-thread-i979km` | v15 の本番描画（`render_cut.py`）で選べる鯨 WH-01 v21（琥珀の目、`wh01_v21_hero.glb`）と花 Crowd V3 の切替、v20/v21 比較、神殿遺跡 RU01 試作、資産の磨き込み計画（未承認） | v18 以降は別リポジトリの別パイプラインで制作しており、追加先の v15/v16 フォルダもアーカイブへ移したため。鯨の目の造形（作者承認済み）はこのブランチの `dm/episode-01/ending/current/production-v15/review/whale_v21/` を参照する |
+
 ## 60秒版時代の記録（2026-11-19〜20）
 
 2026-11-21 に Notion の子ページから移管した資料。旧尺（60秒）・旧カット割り・旧案を現行仕様と混同しない。

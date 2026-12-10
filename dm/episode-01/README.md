@@ -36,7 +36,7 @@ D&D 2024年版、PC4人、Lv2。主題は「自由に生き、自由に冒険す
 - 紙の探索携行図と簡素な卓上戦闘マップ、プロジェクターの情景画・映像を分ける。動くNPCは補助制作であり第一話の必須条件にしない。
 - 初DM用に場面別の入口・出口、情景、NPCの目的・知識、想定問答、判定と成功失敗・例外対応を整える。必須情報を単独の判定に依存させず、想定外の選択を無効化しない。
 - [制作タスク一覧](production-tasks-v01.md) が進捗・依存の入口。映像E01-09→地底湖詳細E01-02→湖投影素材→統合マニュアルE01-10→完成監査E01-11。PC確定後の戦闘調整・準備・実卓、非依存の美術・音楽・カードは並行可能。
-- [静止画制作ハブ](stills/README.md)／[音楽制作台帳](../music/README.md)／[ベル・タッカーの演技ガイド](../npcs/bell-tucker-roleplay.md)／[モグラの寝床Lookdev](opening-mole-inn/README.md)／[動く立ち絵（Keshin2D）](../../tools/portrait-motion-lab/README.md)。
+- [静止画制作ハブ](stills/README.md)／[音楽制作台帳](../music/README.md)／[ベル・タッカーの演技ガイド](../npcs/bell-tucker-roleplay.md)／[ラウルの立ち絵の参考画](../npcs/raul/README.md)／[モグラの寝床Lookdev](opening-mole-inn/README.md)／[動く立ち絵（Keshin2D）](../../tools/portrait-motion-lab/README.md)。
 - 卓上で使う道具：[DMコンソール](session-console/README.md)（mainは v2.3。v3.1 は未マージの [PR #110](https://github.com/Makeinu1/DaD_Ruosuen/pull/110)）／[NPC情報開示・トリガー早見表](npc-information-matrix-v01.md)。
 - [2026-11-26全体レビュー](full-session-review-v01.md) は当時の課題発見記録であり、現行の攻略手順ではない。[2026-12-07 プレイテスト所感](playtest-notes-20261207.md) と [未承認の仮案](proposals/README.md) は採用前の検討材料で、担当正本を上書きしない。
 
