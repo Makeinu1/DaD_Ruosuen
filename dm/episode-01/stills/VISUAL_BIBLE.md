@@ -1,7 +1,7 @@
 # 自由迷宮都市ルオスエン — LLM向け文字ベース統合美術設定集（Canonical Text-First Visual Bible v1.2）
 
 > **位置づけ**：本ファイルは、2026-12-01の作者との文字ベース認識合わせ（全6テーマ）を経て確定した、**LLM／画像生成／原画QC用の単一文字正本（Single Source of Truth）** である。
-> **対象**：第一話投影静止画（E01-08A / 27枠）および関連キャラクター・プロップ・背景制作。
+> **対象**：第一話投影静止画（E01-08A / 27枠。2026-12-01 に[剪定16枚](SCENE_SPECS_PRUNED.md)へ絞った）および関連キャラクター・プロップ・背景制作。
 > **基準リポジトリ**：[Makeinu1/DaD_Ruosuen](https://github.com/Makeinu1/DaD_Ruosuen) `main`
 > **公開境界**：DM専用・SPOILER WARNING。Pagesの `SECTIONS`・`llms.txt`・プレイヤー向けAI導線には登録しない。
 
