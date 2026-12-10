@@ -130,6 +130,13 @@ const bgm = new BgmEngine({
   onChange: renderBgmBar
 });
 
+// BGMの再生位置をプロジェクターへ知らせる（タイトルの生きた絵が拍に合わせて動くため）。
+setInterval(() => {
+  const el = bgm.activeSlot?.el;
+  if (!bc || !el || el.paused || !bgm.currentTrackId) return;
+  bc.postMessage({ type: "bgm-clock", payload: { track: bgm.currentTrackId, t: el.currentTime, wall: Date.now() } });
+}, 1000);
+
 function applyBgmVolume() {
   bgm.setVolume((state.bgmVolume ?? 0.65) * (state.ambientFirst ? 0.35 : 1));
 }
@@ -463,7 +470,7 @@ function buildTimeline() {
     },
     {
       chapter: "cave", group: "04. 洞窟の巨狼", mode: "combat", sceneId: "cave",
-      title: "洞窟の接近通路（巨狼）", kind: "image", mediaId: "E01-ST-008", bgm: "silent",
+      title: "洞窟の接近通路（巨狼）", kind: "image", mediaId: "E01-ST-008", bgm: "quiet_road",
       seNote: "",
       guide: "まず回避か戦闘かを判定。戦闘時は数値入力＋Enterで減算。",
       speeches: scCave.scripts

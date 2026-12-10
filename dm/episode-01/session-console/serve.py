@@ -61,25 +61,23 @@ def restore_split_audio() -> None:
             print(f"[audio] 復元完了: {track_id} -> {out_path.name} ({expected_size:,} bytes)")
         BGM_FILES[track_id] = out_path
 
-    # Detect local m06 (モグラの寝床) if placed in dm/music/m06-moles-bed/ or local-assets/bgm/
-    m06_candidates = []
-    for folder in (MUSIC_DIR / "m06-moles-bed", LOCAL_ASSETS_DIR / "bgm"):
-        if folder.exists():
-            for ext in ("*.mp3", "*.wav", "*.ogg", "*.m4a"):
-                m06_candidates.extend(sorted(folder.glob(ext)))
-    if m06_candidates:
-        BGM_FILES["m06"] = m06_candidates[0]
-        print(f"[audio] ローカル検出: m06 -> {m06_candidates[0]}")
-
-    # Detect optional main_theme in local-assets/bgm/ (e.g. main_theme.mp3 / ruosuen_main_theme*.mp3)
+    # Local overrides: local-assets/bgm/<track id>.<ext> (e.g. m06.mp3, main_theme.mp3, quiet_road.mp3)
+    # replace that slot. Only the exact file name selects a slot, so trial tracks can sit side by side.
     bgm_local = LOCAL_ASSETS_DIR / "bgm"
+    exts = (".mp3", ".m4a", ".ogg", ".wav")
     if bgm_local.exists():
-        for pat in ("*main_theme*.mp3", "*main_theme*.wav", "*cobblestone*.mp3", "*cobblestone*.wav"):
-            found = sorted(bgm_local.glob(pat))
-            if found:
-                BGM_FILES["main_theme"] = found[0]
-                print(f"[audio] ローカル検出: main_theme -> {found[0]}")
-                break
+        for path in sorted(bgm_local.iterdir()):
+            if path.suffix.lower() in exts:
+                BGM_FILES[path.stem] = path
+                print(f"[audio] ローカル検出: {path.stem} -> {path.name}")
+
+    # Legacy location for the Python-made M06 original.
+    m06_dir = MUSIC_DIR / "m06-moles-bed"
+    if "m06" not in BGM_FILES and m06_dir.exists():
+        found = sorted(p for p in m06_dir.iterdir() if p.suffix.lower() in exts)
+        if found:
+            BGM_FILES["m06"] = found[0]
+            print(f"[audio] ローカル検出: m06 -> {found[0]}")
 
 
 def scan_assets() -> dict:
@@ -143,6 +141,8 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             ctype = "image/webp"
         elif file_path.suffix == ".mp3":
             ctype = "audio/mpeg"
+        elif file_path.suffix == ".m4a":
+            ctype = "audio/mp4"
         elif not ctype:
             ctype = "application/octet-stream"
 

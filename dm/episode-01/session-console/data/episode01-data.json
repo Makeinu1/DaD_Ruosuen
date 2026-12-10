@@ -9,15 +9,15 @@
   "bgmTracks": {
     "main_theme": {
       "id": "main_theme",
-      "name": "The Cobblestone Waltz（メインテーマ）",
+      "name": "メインテーマ（仮：The Cobblestone Waltz／Suno）",
       "url": "/media/bgm/main_theme",
-      "note": "タイトル画面待機用（local-assets/bgm/ へ配置で自動再生）"
+      "note": "タイトル画面・オープニング。local-assets/bgm/main_theme.mp3 に置くと再生（リポジトリには入れない）"
     },
     "m06": {
       "id": "m06",
-      "name": "M06 / Beyond the Ridge（モグラの寝床）",
+      "name": "宿の曲（仮：The Path Through Waking Stone／Suno）",
       "url": "/media/bgm/m06",
-      "note": "開始前・モグラの寝床・帰還（ローカル配置で自動再生）"
+      "note": "開始前・モグラの寝床・帰還。2026-12-09にM06からSuno曲へ仮差し替え。local-assets/bgm/m06.m4a に置くと再生（リポジトリには入れない）"
     },
     "city_secrets": {
       "id": "city_secrets",
@@ -27,9 +27,9 @@
     },
     "quiet_road": {
       "id": "quiet_road",
-      "name": "The Quiet Road（静かな道）",
+      "name": "探索の曲（仮：Lanterns at the Plaza／Suno）",
       "url": "/media/bgm/quiet_road",
-      "note": "GATE→地下街道探索（R17-A・分割MP3自動復元）"
+      "note": "GATE→地下街道→洞窟。2026-12-09にSuno曲へ仮差し替え（local-assets/bgm/quiet_road.mp3）。無ければ採用済みR17-A（分割MP3自動復元）"
     }
   },
   "portraits": {
@@ -156,8 +156,8 @@
       "name": "洞窟の接近通路",
       "file": "E01-ST-008-r01.webp",
       "tier": 1,
-      "bgm": "silent",
-      "note": "洞窟入口〜B接近（戦闘は物理マップ）"
+      "bgm": "quiet_road",
+      "note": "洞窟入口〜B接近（戦闘は物理マップ）。BGMは2026-12-09に無音から探索の曲へ仮変更"
     },
     {
       "id": "E01-ST-010",
