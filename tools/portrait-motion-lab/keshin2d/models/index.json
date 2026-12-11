@@ -1,0 +1,6 @@
+{
+  "models": [
+    {"name": "ruosuen_bell", "label": "ベル（ルオスエン）"},
+    {"name": "ruosuen_tucker", "label": "タッカー（ルオスエン）"}
+  ]
+}

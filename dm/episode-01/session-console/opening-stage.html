@@ -50,89 +50,48 @@
   }
   #innAtmosphere.on { opacity: 1; }
 
-  #charLayer {
-    position: absolute; inset: 0; pointer-events: none;
-    opacity: 0; transition: opacity 0.55s ease;
-  }
-  #charLayer.on { opacity: 1; }
+  /* 宿の生きた絵（キュー2〜10）— assets/inn-living/inn-living.js */
+  #innLiving { position: absolute; inset: 0; overflow: hidden; }
+  body.inn-live #bgCanvas, body.inn-live #innAtmosphere { display: none; }
 
-  .actor {
-    position: absolute;
-    bottom: 6%;
-    transform-origin: 50% 100%;
-    transition:
-      left 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-      bottom 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-      height 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.45s ease,
-      filter 0.45s ease;
-    opacity: 0;
-    will-change: transform, left, opacity;
+  /* ADVの立ち絵（キュー7〜10）：画面下の左右。腰は画面の縁と台詞の欄で切る。Keshin2D を同じ出どころ（/k2d/）から出す。 */
+  #advLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .adv {
+    position: absolute; bottom: -10%; height: 100%; aspect-ratio: 3 / 4;
+    opacity: 0; transition: opacity 0.35s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .actor.visible { opacity: 1; }
-  .actor .shadow {
-    position: absolute; left: 50%; bottom: -1.5%;
-    width: 68%; height: 6.5%;
-    transform: translateX(-50%);
-    background: radial-gradient(ellipse at center, rgba(12, 7, 4, 0.72) 0%, rgba(12, 7, 4, 0.28) 55%, transparent 78%);
-    border-radius: 50%;
-    pointer-events: none;
-  }
-  .actor .sprite-wrap {
-    position: relative;
-    height: 100%;
-    transform-origin: 50% 100%;
-  }
-  .actor img {
-    display: block; height: 100%; width: auto;
-    filter:
-      sepia(0.16) saturate(0.95) brightness(0.94) contrast(1.03)
-      drop-shadow(4px -2px 6px rgba(242, 168, 86, 0.38))
-      drop-shadow(-6px 10px 14px rgba(14, 9, 6, 0.58));
+  .adv.on { opacity: 1; }
+  #advTucker { left: 1%; }
+  #advBell { right: 1%; }
+  .adv-body { width: 100%; height: 100%; }
+  .adv iframe {
+    display: block; width: 100%; height: 100%; border: 0; background: transparent; pointer-events: none;
+    color-scheme: dark;   /* 中の Keshin2D と配色の指定をそろえる。ずれると、ブラウザが iframe に不透明な下地を描く */
     transition: filter 0.35s ease;
+    /* 宿の画風に寄せる：少しくすませ、暖炉の側（画面の中央）から暖色の縁取り */
+    filter: sepia(0.14) saturate(0.94) brightness(0.97) contrast(1.03) drop-shadow(0 14px 18px rgba(12, 8, 5, 0.55));
   }
-  .actor.speaking img {
-    filter:
-      sepia(0.10) saturate(1.03) brightness(1.04) contrast(1.04)
-      drop-shadow(5px -2px 9px rgba(255, 196, 118, 0.56))
-      drop-shadow(-6px 10px 16px rgba(14, 9, 6, 0.62));
+  #advTucker iframe { filter: sepia(0.14) saturate(0.94) brightness(0.97) contrast(1.03) drop-shadow(5px -2px 6px rgba(242, 160, 80, 0.38)) drop-shadow(0 14px 18px rgba(12, 8, 5, 0.55)); }
+  #advBell iframe { filter: sepia(0.14) saturate(0.94) brightness(0.97) contrast(1.03) drop-shadow(-5px -2px 6px rgba(242, 160, 80, 0.38)) drop-shadow(0 14px 18px rgba(12, 8, 5, 0.55)); }
+  /* 聞いている方は、少し暗く */
+  #advTucker.listen iframe { filter: sepia(0.2) saturate(0.85) brightness(0.74) contrast(1.0) drop-shadow(5px -2px 6px rgba(242, 160, 80, 0.22)) drop-shadow(0 14px 18px rgba(12, 8, 5, 0.55)); }
+  #advBell.listen iframe { filter: sepia(0.2) saturate(0.85) brightness(0.74) contrast(1.0) drop-shadow(-5px -2px 6px rgba(242, 160, 80, 0.22)) drop-shadow(0 14px 18px rgba(12, 8, 5, 0.55)); }
+  /* ベルの登場：下から跳ねて入り、少し行き過ぎて戻る */
+  @keyframes advHop {
+    0%   { transform: translateY(34%) scale(0.97, 1.04); }
+    46%  { transform: translateY(-4%) scale(1.02, 0.98); }
+    74%  { transform: translateY(1.2%) scale(0.995, 1.005); }
+    100% { transform: translateY(0) scale(1, 1); }
   }
-  .actor.dimmed img {
-    filter:
-      sepia(0.24) saturate(0.84) brightness(0.76) contrast(1.0)
-      drop-shadow(2px -1px 4px rgba(217, 130, 47, 0.22))
-      drop-shadow(-4px 8px 12px rgba(10, 6, 4, 0.60));
+  @keyframes advRise {
+    0%   { transform: translateY(6%); }
+    100% { transform: translateY(0); }
   }
-  .actor.facing-left img { transform: scaleX(-1); }
-  .actor .k2d-frame {
-    display: block; height: 100%; aspect-ratio: 3 / 4; border: 0;
-    background: transparent; pointer-events: none;
-    filter:
-      sepia(0.12) saturate(0.96) brightness(0.96) contrast(1.03)
-      drop-shadow(4px -2px 6px rgba(242, 168, 86, 0.36))
-      drop-shadow(-6px 10px 14px rgba(14, 9, 6, 0.56));
-  }
-  .actor.k2d-active img { display: none; }
-
-  @keyframes breath {
-    0%, 100% { transform: scaleY(1) translateY(0); }
-    50% { transform: scaleY(1.012) translateY(-0.25%); }
-  }
-  @keyframes bellBounce {
-    0%   { transform: translateX(18vw) scale(0.92, 1.08) rotate(-4deg); }
-    42%  { transform: translateX(-1.4vw) scale(1.05, 0.94) rotate(2.2deg); }
-    70%  { transform: translateX(0.5vw) scale(0.98, 1.02) rotate(-0.8deg); }
-    100% { transform: translateX(0) scale(1, 1) rotate(0deg); }
-  }
-  @keyframes speakPop {
-    0%   { transform: translateY(0) scale(1); }
-    35%  { transform: translateY(-1.1%) scale(1.018); }
-    100% { transform: translateY(0) scale(1); }
-  }
-  .actor.visible .sprite-wrap { animation: breath 3.8s ease-in-out infinite; }
-  .actor.rush-in .sprite-wrap { animation: bellBounce 0.52s cubic-bezier(0.2, 0.9, 0.25, 1) forwards; }
-  .actor.pop .sprite-wrap { animation: speakPop 0.28s ease-out, breath 3.8s ease-in-out 0.28s infinite; }
+  .adv.hop .adv-body { animation: advHop 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+  .adv.rise .adv-body { animation: advRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  /* キュー10：2人が卓の向こうへ寄り、こちらを向く */
+  #advTucker.near { transform: translateX(13%) scale(1.06); }
+  #advBell.near { transform: translateX(-13%) scale(1.06); }
 
   /* Title living painting (Cue 0) — assets/title-living/title-living.js */
   #titleLiving {
@@ -441,20 +400,11 @@
   <div id="camera">
     <canvas id="bgCanvas"></canvas>
     <div id="innAtmosphere"></div>
-    <div id="charLayer">
-      <div class="actor" id="actorTuckerBack" style="height:36%; left:18%; bottom:24%;">
-        <div class="shadow"></div>
-        <div class="sprite-wrap"><img id="imgTuckerBack" alt="タッカー（作業中）"></div>
-      </div>
-      <div class="actor" id="actorTucker" style="height:68%; left:22%; bottom:6%;">
-        <div class="shadow"></div>
-        <div class="sprite-wrap"><img id="imgTucker" alt="タッカー"></div>
-      </div>
-      <div class="actor facing-left" id="actorBell" style="height:48%; left:62%; bottom:6%;">
-        <div class="shadow"></div>
-        <div class="sprite-wrap"><img id="imgBell" alt="ベル"></div>
-      </div>
-    </div>
+    <div id="innLiving" aria-hidden="true"></div>
+  </div>
+  <div id="advLayer">
+    <div class="adv" id="advTucker"><div class="adv-body"></div></div>
+    <div class="adv" id="advBell"><div class="adv-body"></div></div>
   </div>
 </div>
 
@@ -486,7 +436,6 @@
 <!-- CUES 2-5: MOLE INN + 4 PCs -->
 <section id="partyOverlay">
   <div class="scene-banner">
-    <div class="sb-kicker">SCENE 01 — THE MOLE'S BED</div>
     <div class="sb-title">宿屋兼酒場『モグラの寝床』</div>
   </div>
   <div class="pc-spotlight" id="pcSpotlight">
@@ -529,8 +478,6 @@
   const PARAMS = {
     titleWindAmp: 0.0024,
     innHearthFlicker: 0.14,
-    shakeDurationMs: 420,
-    shakeAmpPx: 14,
     monologueLineDelayMs: 1850
   };
 
@@ -610,38 +557,62 @@
     });
   }
 
-  function playDoorBurstSE() {
+  // キュー7 の予兆：外の石畳を駆けてくる軽い足音（4歩、だんだん近く）
+  function playFootstepsSE() {
     const ctx = getAudio();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gOsc = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(145, now);
-    osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
-    gOsc.gain.setValueAtTime(0.45, now);
-    gOsc.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-    osc.connect(gOsc).connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.28);
+    [0, 0.16, 0.31, 0.45].forEach((d, i) => {
+      const len = Math.floor(ctx.sampleRate * 0.07);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let j = 0; j < len; j++) data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (len * 0.18));
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const f = ctx.createBiquadFilter();
+      f.type = "lowpass"; f.frequency.setValueAtTime(520 + i * 90, now + d);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.10 + i * 0.05, now + d);
+      src.connect(f).connect(g).connect(ctx.destination);
+      src.start(now + d);
+    });
+  }
 
-    const bufSize = Math.floor(ctx.sampleRate * 0.18);
-    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < bufSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.22));
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buf;
-    const filt = ctx.createBiquadFilter();
-    filt.type = "bandpass";
-    filt.frequency.setValueAtTime(620, now);
-    filt.Q.setValueAtTime(0.9, now);
-    const gNoise = ctx.createGain();
-    gNoise.gain.setValueAtTime(0.32, now);
-    gNoise.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-    noise.connect(filt).connect(gNoise).connect(ctx.destination);
-    noise.start(now);
+  // 扉が開く：重い板の低い音と、扉の鈴（真鍮の小さな鐘。2つの倍音がゆっくり減る）
+  // 録音（assets/v3-living/audio/sfx_door_bell.mp3）があればそれを鳴らす。鳴らせなければ合成音。
+  const doorBellAudio = new Audio("/assets/v3-living/audio/sfx_door_bell.mp3");
+  doorBellAudio.preload = "auto";
+  function playDoorBellSE() {
+    doorBellAudio.currentTime = 0;
+    doorBellAudio.volume = 0.8;
+    doorBellAudio.play().catch(playDoorBellSynth);
+  }
+  function playDoorBellSynth() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const go = ctx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(110, now);
+    o.frequency.exponentialRampToValueAtTime(70, now + 0.22);
+    go.gain.setValueAtTime(0.16, now);
+    go.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+    o.connect(go).connect(ctx.destination);
+    o.start(now); o.stop(now + 0.32);
+    [[1318.5, 0.11, 1.4], [2637, 0.045, 0.8], [3520, 0.02, 0.5]].forEach(([f, a, dur]) => {
+      [0.02, 0.2].forEach((d, k) => {
+        const b = ctx.createOscillator();
+        const gb = ctx.createGain();
+        b.type = "sine";
+        b.frequency.setValueAtTime(f * (k ? 1.003 : 1), now + d);
+        gb.gain.setValueAtTime(0.0001, now + d);
+        gb.gain.linearRampToValueAtTime(a * (k ? 0.55 : 1), now + d + 0.006);
+        gb.gain.exponentialRampToValueAtTime(0.0001, now + d + dur);
+        b.connect(gb).connect(ctx.destination);
+        b.start(now + d); b.stop(now + d + dur + 0.05);
+      });
+    });
   }
 
   function playStepTickSE() {
@@ -666,25 +637,6 @@
     flashLayer.classList.remove("burst");
     void flashLayer.offsetWidth;
     flashLayer.classList.add("burst");
-  }
-
-  let shakeStart = -1;
-  function triggerShake(amp = PARAMS.shakeAmpPx, dur = PARAMS.shakeDurationMs) {
-    shakeStart = performance.now();
-    const step = (now) => {
-      const elapsed = now - shakeStart;
-      if (elapsed >= dur) {
-        viewportEl.style.transform = "";
-        return;
-      }
-      const decay = 1 - elapsed / dur;
-      const power = decay * decay * amp;
-      const sx = (Math.random() * 2 - 1) * power;
-      const sy = (Math.random() * 2 - 1) * power * 0.72;
-      viewportEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
   }
 
   const canvas = document.getElementById("bgCanvas");
@@ -838,10 +790,10 @@
 
   const cameraEl = document.getElementById("camera");
   const innAtmo = document.getElementById("innAtmosphere");
-  const charLayer = document.getElementById("charLayer");
-  const actorTuckerBack = document.getElementById("actorTuckerBack");
-  const actorTucker = document.getElementById("actorTucker");
-  const actorBell = document.getElementById("actorBell");
+  const advTucker = document.getElementById("advTucker");
+  const advBell = document.getElementById("advBell");
+  let inn = null;          // 宿の生きた絵（読み込めたら入る）
+  let cueTimers = [];      // キュー7の流れの中の予約（キューが変わったら取り消す）
   const titleOverlay = document.getElementById("titleOverlay");
   const startBtn = document.getElementById("btnStartGame");
   const monoOverlay = document.getElementById("monologueOverlay");
@@ -949,23 +901,20 @@
 
     bgMode = currentCue === 0 ? "title" : "inn";
     innAtmo.classList.toggle("on", currentCue >= 2);
-    charLayer.classList.toggle("on", currentCue >= 2);
+    cueTimers.forEach(clearTimeout); cueTimers = [];
 
-    actorBell.classList.remove("rush-in", "speaking", "dimmed", "pop");
-    actorTucker.classList.remove("speaking", "dimmed", "pop");
+    // 宿：キューごとの止まっている状態。モノローグから入ったとき・戻ったときは、一瞬でそろえる。
+    const instant = !!opts.silent || currentCue < prevCue || prevCue < 2;
+    if (inn && currentCue >= 2 && !(currentCue === 7 && !instant)) inn.applyCue(currentCue, { instant });
+    if (inn) inn.setFocus(currentCue >= 7);
+    // 寄りはキュー10だけ（キュー6・7で動かすと、絵の中の動きと重なる）
+    cameraEl.style.transform = currentCue === 10 ? "scale(1.05) translate(0%, -1.2%)" : "scale(1.0) translate(0%, 0%)";
 
+    if (currentCue <= 6) showAdv(null);
     if (currentCue === 0) {
-      cameraEl.style.transform = "scale(1.0) translate(0%, 0%)";
-      actorTuckerBack.classList.remove("visible");
-      actorTucker.classList.remove("visible");
-      actorBell.classList.remove("visible");
       setCaption("", "");
       setPartyFocus(-1);
     } else if (currentCue === 1) {
-      cameraEl.style.transform = "scale(1.0) translate(0%, 0%)";
-      actorTuckerBack.classList.remove("visible");
-      actorTucker.classList.remove("visible");
-      actorBell.classList.remove("visible");
       setCaption("", "");
       if (!opts.silent && !opts.alreadyPlayedStart && prevCue === 0) {
         playStartSE();
@@ -977,83 +926,41 @@
         monoTimers.push(setTimeout(() => el.classList.add("show"), 260 + idx * PARAMS.monologueLineDelayMs));
       });
     } else if (currentCue >= 2 && currentCue <= 5) {
-      cameraEl.style.transform = "scale(1.0) translate(0%, 0%)";
-      actorTuckerBack.style.left = "17%";
-      actorTuckerBack.style.bottom = "24%";
-      actorTuckerBack.style.height = "36%";
-      actorTuckerBack.classList.add("visible");
-      actorTucker.classList.remove("visible");
-      actorBell.classList.remove("visible");
       setCaption("", "");
       setPartyFocus(currentCue - 2);
       if (!opts.silent && prevCue >= 2 && prevCue <= 5) playStepTickSE();
     } else if (currentCue === 6) {
-      cameraEl.style.transform = "scale(1.05) translate(2.2%, -0.8%)";
-      actorTuckerBack.classList.remove("visible");
-      actorTucker.style.left = "20%";
-      actorTucker.style.bottom = "7%";
-      actorTucker.style.height = "66%";
-      actorTucker.classList.add("visible", "speaking");
-      actorBell.classList.remove("visible");
+      // タッカーが最後の紙票を外し、懐中時計を見る（宿の絵の中の芝居。立ち絵は出さない）
+      setPartyFocus(-1);
       setCaption("タッカー", "「さて。今年の仕事も、これでおしまいかな」");
-      if (!opts.silent) playStepTickSE();
     } else if (currentCue === 7) {
-      cameraEl.style.transform = "scale(1.03) translate(0%, 0%)";
-      actorTuckerBack.classList.remove("visible");
-      actorTucker.style.left = "20%";
-      actorTucker.style.bottom = "7%";
-      actorTucker.style.height = "66%";
-      actorTucker.classList.add("visible", "dimmed");
-      actorBell.style.left = "58%";
-      actorBell.style.bottom = "7%";
-      actorBell.style.height = "48%";
-      actorBell.classList.add("visible", "speaking", "rush-in");
-      if (!opts.silent) {
-        playDoorBurstSE();
-        triggerShake(PARAMS.shakeAmpPx, PARAMS.shakeDurationMs);
-        triggerFlash();
+      setPartyFocus(-1);
+      const enter = () => {
+        showAdv("bell", { hop: !instant });
+        setCaption("ベル", "「待って、待ってください！ まだ一件あるんです！」");
+      };
+      if (instant || !inn) { setCaption("", ""); enter(); }
+      else {
+        // 足音 → タッカーの耳 → 扉と鈴 → 冷気と客の反応 → ベルの影で0.3秒止める → 立ち絵へ切り替え
+        setCaption("", "");
+        playFootstepsSE();
+        cueTimers.push(setTimeout(playDoorBellSE, 700));
+        inn.applyCue(7);
+        inn.doorBurst(() => { if (currentCue === 7) enter(); });
       }
-      setCaption("ベル", "「待って、待ってください！ まだ一件あるんです！」");
     } else if (currentCue === 8) {
-      cameraEl.style.transform = "scale(1.04) translate(0.6%, -0.5%)";
-      actorTuckerBack.classList.remove("visible");
-      actorTucker.style.left = "23%";
-      actorTucker.style.bottom = "6%";
-      actorTucker.style.height = "68%";
-      actorTucker.classList.add("visible", "speaking", "pop");
-      actorBell.style.left = "55%";
-      actorBell.style.bottom = "6%";
-      actorBell.style.height = "50%";
-      actorBell.classList.add("visible", "dimmed");
+      showAdv("tucker");
       setCaption("タッカー", "「おや、ベル。残念だが、今年の掲示板はもうおしまいだよ」");
     } else if (currentCue === 9) {
-      cameraEl.style.transform = "scale(1.04) translate(0.6%, -0.5%)";
-      actorTuckerBack.classList.remove("visible");
-      actorTucker.style.left = "23%";
-      actorTucker.style.bottom = "6%";
-      actorTucker.style.height = "68%";
-      actorTucker.classList.add("visible", "dimmed");
-      actorBell.style.left = "55%";
-      actorBell.style.bottom = "6%";
-      actorBell.style.height = "50%";
-      actorBell.classList.add("visible", "speaking", "pop");
+      showAdv("bell");
       setCaption("ベル", "「えっ！？ ……どうしましょう。今からじゃ、誰にお願いすれば……」");
     } else if (currentCue === 10) {
-      cameraEl.style.transform = "scale(1.09) translate(-1.0%, -1.4%)";
-      actorTuckerBack.classList.remove("visible");
-      actorTucker.style.left = "26%";
-      actorTucker.style.bottom = "3%";
-      actorTucker.style.height = "75%";
-      actorTucker.classList.add("visible", "speaking");
-      actorBell.style.left = "53%";
-      actorBell.style.bottom = "3%";
-      actorBell.style.height = "56%";
-      actorBell.classList.add("visible", "speaking");
+      showAdv("both");
       if (!opts.silent) playStepTickSE();
       setCaption("タッカー ＆ ベル", "「おや、あんたら。仕事を探しているのかい？ ちょっと話を聞いてみないか」");
     }
 
-    syncKeshin2DCue(currentCue);
+
     updateStandaloneHud();
     notifyParent("cue-changed", { cue: currentCue });
   }
@@ -1098,51 +1005,73 @@
     });
   }
 
-  const k2dState = { tuckerUrl: "", bellUrl: "" };
-
-  function mountKeshinFrame(actorEl, baseUrl, modelName) {
-    if (!actorEl || !baseUrl || !modelName) return;
-    const wrap = actorEl.querySelector(".sprite-wrap");
-    if (!wrap) return;
-    const iframe = document.createElement("iframe");
-    iframe.className = "k2d-frame";
-    iframe.setAttribute("allowtransparency", "true");
-    iframe.setAttribute("title", modelName);
-    iframe.src = `${baseUrl}/index.html?model=${encodeURIComponent(modelName)}&ui=0&bg=transparent&cue=1`;
-    iframe.addEventListener("load", () => actorEl.classList.add("k2d-active"));
-    wrap.appendChild(iframe);
+  // ── ベルとタッカーの動く立ち絵（Keshin2D。main の tools/portrait-motion-lab/keshin2d を serve.py が /k2d/ で出す）
+  // 親から iframe の中の関数を直接呼ぶ：__cue('expr:…') で表情、pointermove で視線（首の向き。耳の揺れ物がついてくる）。
+  const K2D = { tucker: null, bell: null };
+  const K2D_ZOOM = 0.7;   // 腰から上が入る寄り（Keshin2D の既定は顔が大きい）
+  function mountK2D(who, model, mx) {
+    const host = (who === "tucker" ? advTucker : advBell).querySelector(".adv-body");
+    const f = document.createElement("iframe");
+    f.title = who === "tucker" ? "タッカー" : "ベル";
+    f.setAttribute("allowtransparency", "true");
+    f.src = `/k2d/index.html?model=${model}&ui=0&bg=transparent&mx=${mx}&zoom=${K2D_ZOOM}`;
+    // 読み込みの途中で表情が「通常」へ戻されるので、部品がそろって __ready になってから操る
+    f.addEventListener("load", () => {
+      const t0 = performance.now();
+      const wait = () => {
+        let w = null;
+        try { w = f.contentWindow; } catch (_) { return; }
+        const ld = w && w.__loading;
+        if (w && typeof w.__cue === "function" && w.__ready && (!ld || ld.n >= ld.total)) { K2D[who] = f; setTimeout(applyK2D, 120); }
+        else if (performance.now() - t0 < 15000) setTimeout(wait, 100);
+      };
+      wait();
+    });
+    host.appendChild(f);
   }
-
-  function initKeshin2D(cfg) {
-    if (!cfg || !cfg.available) return;
-    if (cfg.tuckerModel && cfg.baseUrl) {
-      mountKeshinFrame(actorTucker, cfg.baseUrl, cfg.tuckerModel);
-      if (/^https?:\/\//.test(cfg.baseUrl)) k2dState.tuckerUrl = cfg.baseUrl;
-    }
-    if (cfg.bellModel && cfg.bellBaseUrl) {
-      mountKeshinFrame(actorBell, cfg.bellBaseUrl, cfg.bellModel);
-      if (/^https?:\/\//.test(cfg.bellBaseUrl)) k2dState.bellUrl = cfg.bellBaseUrl;
-    }
+  function k2dLook(who, x, y = 0) {
+    const f = K2D[who];
+    if (!f) return;
+    try {
+      const w = f.contentWindow;
+      w.dispatchEvent(new w.PointerEvent("pointermove", { clientX: (x + 1) / 2 * w.innerWidth, clientY: (y + 1) / 2 * w.innerHeight }));
+    } catch (_) {}
   }
-
-  function sendK2DCue(baseUrl, cueStr) {
-    if (!baseUrl || !cueStr) return;
-    fetch(`${baseUrl}/cue?c=${encodeURIComponent(cueStr)}`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
+  function k2dExpr(who, name) {
+    try { K2D[who]?.contentWindow.__cue(`expr:${name}`); } catch (_) {}
   }
-
-  function syncKeshin2DCue(cue) {
-    if (!k2dState.tuckerUrl && !k2dState.bellUrl) return;
-    const map = {
-      6:  { tucker: "expr:笑顔" },
-      7:  { tucker: "expr:びっくり", bell: "expr:びっくり" },
-      8:  { tucker: "expr:ドヤ", bell: "expr:困り" },
-      9:  { tucker: "expr:笑顔", bell: "expr:困り" },
-      10: { tucker: "expr:笑顔", bell: "expr:笑顔" }
-    };
-    const m = map[cue];
+  // キューごとの表情と視線。7〜9は相手を見る。10はこちら（プレイヤー）を見る。
+  const K2D_CUE = {
+    7:  { tucker: ["びっくり", 0.6], bell: ["困り", -0.55] },
+    8:  { tucker: ["にこ", 0.6],     bell: ["困り", -0.5] },
+    9:  { tucker: ["にこ", 0.55],    bell: ["困り", -0.55] },
+    10: { tucker: ["笑顔", 0.05],    bell: ["笑顔", -0.05] }
+  };
+  function applyK2D() {
+    const m = K2D_CUE[currentCue];
     if (!m) return;
-    if (m.tucker && k2dState.tuckerUrl) sendK2DCue(k2dState.tuckerUrl, m.tucker);
-    if (m.bell && k2dState.bellUrl) sendK2DCue(k2dState.bellUrl, m.bell);
+    for (const who of ["tucker", "bell"]) { k2dExpr(who, m[who][0]); k2dLook(who, m[who][1], currentCue === 10 ? 0.05 : 0); }
+  }
+  // 立ち絵を出す：who＝話す方（"both"は2人とも話す、nullは隠す）。聞く方は少し暗く。
+  function showAdv(who, { hop = false } = {}) {
+    const on = who !== null;
+    for (const [el, name] of [[advTucker, "tucker"], [advBell, "bell"]]) {
+      const was = el.classList.contains("on");
+      el.classList.toggle("on", on);
+      el.classList.toggle("listen", on && who !== "both" && who !== name);
+      el.classList.toggle("near", currentCue === 10);
+      if (on && !was) {
+        el.classList.remove("hop", "rise"); void el.offsetWidth;
+        el.classList.add(hop && name === "bell" ? "hop" : "rise");
+      }
+    }
+    if (!on) return;
+    applyK2D();
+    if (hop) {
+      // 跳ねて入る間は上を見ていて、着地でタッカーへ首を振る（耳が遅れてしなる）
+      k2dLook("bell", -0.2, -0.7);
+      cueTimers.push(setTimeout(() => k2dLook("bell", -0.55, 0.05), 330));
+    }
   }
 
   async function boot() {
@@ -1153,42 +1082,38 @@
     let opening = {
       titleBg: "/media/stills/E01-ST-001-r01.webp",
       innBg: "/media/stills/E01-ST-002-r01.webp",
-      tuckerStand: "/assets/op-sprites/tucker_stand.webp",
-      tuckerBack: "/assets/op-sprites/tucker_back.webp",
-      bellRush: "/assets/op-sprites/bell_rush.webp"
     };
-    let k2dCfg = { available: false, baseUrl: "", bellBaseUrl: "", tuckerModel: "", bellModel: "" };
     try {
       const res = await fetch("/api/assets");
       if (res.ok) {
         const json = await res.json();
         if (json.openingAssets) opening = { ...opening, ...json.openingAssets };
-        if (json.keshin2d) k2dCfg = { ...k2dCfg, ...json.keshin2d };
       }
     } catch (_) {}
 
-    // URL query override: ?keshin2d=http://127.0.0.1:8770[&keshin2dBell=http://127.0.0.1:8771][&tuckerModel=ruosuen_tucker][&bellModel=ruosuen_bell]
-    if (qp.get("keshin2d")) {
-      k2dCfg.available = true;
-      k2dCfg.baseUrl = qp.get("keshin2d").replace(/\/+$/, "");
-      k2dCfg.bellBaseUrl = (qp.get("keshin2dBell") || k2dCfg.baseUrl).replace(/\/+$/, "");
-      k2dCfg.tuckerModel = qp.get("tuckerModel") || "ruosuen_tucker";
-      k2dCfg.bellModel = qp.get("bellModel") || "ruosuen_bell";
-    } else if (k2dCfg.baseUrl && !k2dCfg.bellBaseUrl) {
-      k2dCfg.bellBaseUrl = k2dCfg.baseUrl;
-    }
-
     loadBgImage("title", opening.titleBg);
     loadBgImage("inn", opening.innBg);
-    document.getElementById("imgTucker").src = opening.tuckerStand;
-    document.getElementById("imgTuckerBack").src = opening.tuckerBack;
-    document.getElementById("imgBell").src = opening.bellRush;
-    initKeshin2D(k2dCfg);
+    mountK2D("tucker", "ruosuen_tucker", 0.6);
+    mountK2D("bell", "ruosuen_bell", -0.55);
+    import("./assets/inn-living/inn-living.js")
+      .then(m => m.mountInnLiving(document.getElementById("innLiving")))
+      .then(live => {
+        inn = live;
+        window.__innLiving = live;
+        document.body.classList.add("inn-live");
+        if (currentCue >= 2) inn.applyCue(currentCue, { instant: true });
+        inn.setFocus(currentCue >= 7);
+      })
+      .catch(err => console.warn("[inn-living]", err));
     if (!IN_PROJECTOR && !qp.has("clean")) {
       standaloneHud.classList.add("show");
     }
     const initCue = qp.has("cue") ? parseInt(qp.get("cue"), 10) : 0;
+    // 途中のキューで直接開いたときは、タイトルを消すフェード（約1秒）を飛ばす。前はフェードの間タイトルの絵が残って見えた。
+    const fadeEls = [document.getElementById("titleLiving"), titleOverlay];
+    if (initCue > 0) fadeEls.forEach(el => { el.style.transition = "none"; });
     goToCue(isNaN(initCue) ? 0 : initCue);
+    if (initCue > 0) { void document.body.offsetWidth; fadeEls.forEach(el => { el.style.transition = ""; }); }
     requestAnimationFrame(renderLoop);
   }
 

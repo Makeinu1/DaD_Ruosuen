@@ -29,6 +29,8 @@ LOCAL_ASSETS_DIR = CONSOLE_DIR / "local-assets"
 LOCAL_OP3D_DIR = LOCAL_ASSETS_DIR / "op-3d"
 LOCAL_OPENING_DIR = LOCAL_ASSETS_DIR / "opening"
 LOCAL_KESHIN2D_DIR = LOCAL_ASSETS_DIR / "keshin2d"
+# ベルとタッカーの動く立ち絵（main の tools/portrait-motion-lab/keshin2d）。同じ出どころで出し、親ページから表情を直接切り替える。
+REPO_KESHIN2D_DIR = DM_DIR.parent / "tools" / "portrait-motion-lab" / "keshin2d"
 
 SPLIT_BGM_SPECS = {
     "city_secrets": (
@@ -222,6 +224,15 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
                 self._serve_file(target)
             else:
                 self.send_error(403, "Forbidden")
+            return
+
+        if req_path.startswith("/k2d/"):
+            rel = req_path.removeprefix("/k2d/")
+            target = (REPO_KESHIN2D_DIR / rel).resolve()
+            if str(target).startswith(str(REPO_KESHIN2D_DIR.resolve())) and target.is_file():
+                self._serve_file(target)
+            else:
+                self.send_error(404, "Not Found")
             return
 
         if req_path.startswith("/media/keshin2d/"):
