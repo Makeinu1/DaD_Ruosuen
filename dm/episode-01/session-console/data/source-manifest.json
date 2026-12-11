@@ -2,12 +2,12 @@
   "schemaVersion": "1.0",
   "trackedSources": {
     "dm/episode-01/stills/SCENE_SPECS_PRUNED.md": {
-      "sha256": "b055e9e5e70307fca3a8514eeaa597acfd884525539a1941667467ca6d491e74",
-      "size": 23707
+      "sha256": "15f09e86e1182f9b56b7aeb15c4186a941854caa38cad2d61fd61c37b52d68b3",
+      "size": 25917
     },
     "dm/episode-01/stills/VISUAL_BIBLE.md": {
-      "sha256": "c0593228632e5fe4fa73253ba9d5f607ec0af45ef5bcfa61c00b42f29bb5dd56",
-      "size": 40082
+      "sha256": "08c43545dfbff416e2a47f5b7412e4d99b2225b3e30d8ad5ce38c79cf5692068",
+      "size": 40729
     },
     "dm/episode-01/e01-03-rewards-economy-v01.md": {
       "sha256": "2c64b0708f44dbfb0bd1e58df43c9a516dd70a8eb9a40679efee99aee5078882",
