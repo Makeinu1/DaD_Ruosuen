@@ -17,7 +17,7 @@ D&D 2024年版、PC4人、Lv2。主題は「自由に生き、自由に冒険す
 | 5 | S34奥棚口候補から固定洞窟。単一路、はぐれ狼1頭、討伐時小粒魔石1個。戦闘回避・撤退も可能。 | [E01-01](cave-dungeon-v01.md) |
 | 6 | 地底湖：最初の一輪→群生の伝聞との違和感→蕾→二輪目→観察・知識→自然月光による開花→採集。必須判定なし、普通の採集は自動成功。具体地形・時刻は02待ち。 | [湖探索 v1.0](lake-exploration-v01.md)／[FL-01 v0.9](ending/flower.md) |
 | 7 | 採集終了間際の異変。20秒の一斉意思決定から通常のD&D裁定。鯨はPCのために現れず、基本的に構わず泳ぎ続ける。 | [遭遇の骨格](whale-encounter-v01.md)／[E01-06 特殊裁定](e01-06-whale-rulings-v01.md)（後者優先） |
-| 8 | 単一映像『空に降る雪』全編（現行プリヴィズ18カット・70.5秒）。A今日直接/B今日俯瞰/C過去の体験/D卓外の過去の光景。上映は実際の行動・目撃・時計を上書きしない。 | [映像制作入口](ending/current/README.md)／[E01-06](e01-06-whale-rulings-v01.md) |
+| 8 | 単一映像『空に降る雪』全編（v31・約71秒。BGM 合わせで微調整あり）。A今日直接/B今日俯瞰/C過去の体験/D卓外の過去の光景。上映は実際の行動・目撃・時計を上書きしない。 | [映像制作入口](ending/README.md)／[E01-06](e01-06-whale-rulings-v01.md) |
 | 9 | 余韻、最後の自由行動、成果確認、安全な既知経路を短縮。未解決危険・寄り道は処理し、D100再抽選なし。 | [帰還編①](return-journey-v01.md) |
 | 10 | ベルだけが待ち、花を見るとラウルの家へ案内。過去の仲間の花便りと新しいパーティーの冒険が重なる。 | [E01-07 終幕](epilogue-v01.md)／[E01-03 精算](e01-03-rewards-economy-v01.md) |
 
@@ -36,8 +36,9 @@ D&D 2024年版、PC4人、Lv2。主題は「自由に生き、自由に冒険す
 - 紙の探索携行図と簡素な卓上戦闘マップ、プロジェクターの情景画・映像を分ける。動くNPCは補助制作であり第一話の必須条件にしない。
 - 初DM用に場面別の入口・出口、情景、NPCの目的・知識、想定問答、判定と成功失敗・例外対応を整える。必須情報を単独の判定に依存させず、想定外の選択を無効化しない。
 - [制作タスク一覧](production-tasks-v01.md) が進捗・依存の入口。映像E01-09→地底湖詳細E01-02→湖投影素材→統合マニュアルE01-10→完成監査E01-11。PC確定後の戦闘調整・準備・実卓、非依存の美術・音楽・カードは並行可能。
-- [静止画制作ハブ](stills/README.md)／[音楽制作台帳](../music/README.md)／[ベル・タッカーの演技ガイド](../npcs/bell-tucker-roleplay.md)／[モグラの寝床Lookdev](opening-mole-inn/README.md)。
-- [2026-11-26全体レビュー](full-session-review-v01.md) は当時の課題発見記録であり、現行の攻略手順ではない。
+- [静止画制作ハブ](stills/README.md)／[世界の奥行き・D&Dフレーバー台詞集](world-flavor-snippets-v01.md)／[音楽制作台帳](../music/README.md)／[ベル・タッカーの演技ガイド](../npcs/bell-tucker-roleplay.md)／[ラウルの立ち絵の参考画](../npcs/raul/README.md)／[モグラの寝床Lookdev](opening-mole-inn/README.md)／[動く立ち絵（Keshin2D）](../../tools/portrait-motion-lab/README.md)。
+- 卓上で使う道具：[DMコンソール](session-console/README.md)（mainは v2.3。v3.1 は未マージの [PR #110](https://github.com/Makeinu1/DaD_Ruosuen/pull/110)）／[NPC情報開示・トリガー早見表](npc-information-matrix-v01.md)。
+- [2026-11-26全体レビュー](full-session-review-v01.md) は当時の課題発見記録であり、現行の攻略手順ではない。[2026-12-07 プレイテスト所感](playtest-notes-20261207.md) と [未承認の仮案](proposals/README.md) は採用前の検討材料で、担当正本を上書きしない。
 
 ## 履歴
 

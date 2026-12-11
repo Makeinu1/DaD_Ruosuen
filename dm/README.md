@@ -16,9 +16,9 @@
 
 - [ルオスエン音楽制作台帳](music/README.md)：モグラの寝床S14、地下街道R17-A、街中探索R12（作者採用・完成）、制作エンジン計画。
 
-- [第一話エンディング制作記録](episode-01/ending/README.md)：演出・設定・採用履歴・次工程
-- [空雪花の設定](episode-01/ending/flower.md)：現在値と旧案の区別
-- [原画台帳](episode-01/ending/art-manifest.md)：生成ID・採否・利用区分
+- [第一話エンディング『空に降る雪』入口](episode-01/ending/README.md)：現行制作ハブ・試聴記録・次工程。旧版（v3〜v16）は [アーカイブ](episode-01/ending/archive/README.md)。
+- [空雪花 FL-01](episode-01/ending/flower.md)／[年渡の鯨 WH-01](episode-01/ending/whale.md)：現行の造形・設定の正本。
+- [第一話の未承認の仮案](episode-01/proposals/README.md)：花ルートのプレイ設計と、地下への接続・地理の整合監査（採用前）。
 
 - [第一話のNPC導入・予定外訪問の対応案](episode-01/npc-hooks.md)：ベル・タッカーの依頼と各組織の情報収集案（未採用の詳細を区別）。
 
