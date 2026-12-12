@@ -285,6 +285,13 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
         }
 
     # Current main assets
+    if rel == "assets/npc-bell-tucker-player-20261125.webp":
+        return {
+            "freshness": "archive",
+            "category": "旧版・アーカイブ（ベル＆タッカー旧立ち絵）",
+            "role": "旧立ち絵（作画参照除外・公開ガイド用残置）",
+            "is_part": False,
+        }
     if rel.startswith("assets/"):
         return {
             "freshness": "current",
@@ -301,10 +308,10 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
         }
     if rel.startswith("dm/episode-01/session-console/assets/op-sprites/"):
         return {
-            "freshness": "current",
-            "category": "NPC・設定画",
-            "role": "OPスプライト",
-            "is_part": True,
+            "freshness": "archive",
+            "category": "旧版・アーカイブ（ベル＆タッカー旧立ち絵）",
+            "role": "旧OPスプライト（DMツール参照のため残置）",
+            "is_part": False,
         }
     if rel.startswith("notes/maps/") or rel.startswith("world/underground/maps/"):
         return {
