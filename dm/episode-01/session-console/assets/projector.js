@@ -127,14 +127,10 @@ import { createLivingBackground } from "./living-bg.js";
 
   function unloadWebapp() {
     webappFrame.classList.remove("visible");
-    if (currentWebappUrl) {
-      setTimeout(() => {
-        if (!webappFrame.classList.contains("visible")) {
-          webappFrame.src = "about:blank";
-          currentWebappUrl = "";
-        }
-      }, 360);
-    }
+    if (!currentWebappUrl) return;
+    // Invalidate immediately, including a quick return from blackout.
+    currentWebappUrl = "";
+    webappFrame.src = "about:blank";
   }
 
   function cancelPendingImage() {
@@ -155,7 +151,10 @@ import { createLivingBackground } from "./living-bg.js";
   function applyState(payload) {
     if (!payload || !payload.mode) return;
     stage.dataset.mode = payload.mode;
-    stageCue(payload);
+    stageCue(payload,name=>{
+      if(bc)bc.postMessage({type:"lift-sound",name});
+      else localStorage.setItem("e01_lift_sound",JSON.stringify({name,at:Date.now()}));
+    });
     if (payload.mode === "webapp" || payload.mode === "blackout") clearPortraits();
     else {
       const portraits = Array.isArray(payload.portraits) ? payload.portraits : [];

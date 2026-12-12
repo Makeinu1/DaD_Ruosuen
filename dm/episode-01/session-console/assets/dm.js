@@ -46,6 +46,7 @@ const PIN_STILLS_BY_CHAPTER = {
   home: [
     { id: "E01-ST-003", label: "HOME降下" },
     { id: "E01-ST-023", label: "ファーストライト大空洞" },
+    { id: "E01-ST-024", label: "中央広場" },
     { id: "E01-ST-004", label: "NODE:GATE" }
   ],
   road: [
@@ -414,15 +415,15 @@ function buildTimeline() {
       cueId: "home_descent", chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "HOME　地下への降下", kind: "image", mediaId: "E01-ST-003", bgm: "keep",
       seNote: "",
-      guide: "壁と縄が動き出したらひと息置く。暗さに目が慣れる頃に、次の景色へ。",
+      guide: "機関士に目が向いたら「炉にくべる」。合図がなくても約7秒で動く。ひと息置いて次へ。",
       speeches:[{speaker:"語り",lines:["足の裏に、短い震えが伝わります。","地上の明かりが、ゆっくり頭の上に遠ざかっていきます。"]}]
     },
     {
       chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "ファーストライト大空洞", kind: "image", mediaId: "E01-ST-023", bgm: "quiet_road",
       seNote: "",
-      guide: "まず景色を見せる。誰かが遠くに目を向けたら、魔導船を通す。",
-      speeches:[{speaker:"語り",lines:["そのとき、岩壁が、足元でふっと途切れます。","眼下いっぱいに、もうひとつの街のような灯りが広がっています。"]}]
+      guide: "ひと呼吸待つ。遠くを見る人がいたら「魔導船を通す」。降りて足を止めたら「中央広場」。",
+      speeches:[{speaker:"語り",lines:["そのとき、岩壁が、足元でふっと途切れます。","向こうの桟橋に、人がいます。……その足の下にも、まだ空間が続いています。"]}]
     },
     {
       chapter: "home", group: "02. 地下へ降下", mode: "roleplay", sceneId: "home",
@@ -815,10 +816,16 @@ function setConnBadge(connected) {
   if (TIMELINE.length && state.blackout && state.cueIndex === 0) renderWorkspace();
 }
 
+function liftSound(name){
+  if(!["scoop","grate","chain"].includes(name)||state.blackout||!state.motionEnabled)return;
+  if(ambienceFor(TIMELINE[state.cueIndex])==="E01-ST-003")ambience.playLivingCue(name);
+}
+
 if (bc) {
   bc.onmessage = (ev) => {
     const d = ev.data;
     if (!d) return;
+    if(d.type==="lift-sound"){liftSound(d.name);return}
     if(d.type==="pong"){setConnBadge(true);return}
     if(d.type==="projector-closed"){setConnBadge(false);return}
     if (d.type === "projector-ready") {
@@ -830,6 +837,9 @@ if (bc) {
 }
 
 window.addEventListener('storage',ev=>{
+  if(!bc&&ev.key==='e01_lift_sound'&&ev.newValue){
+    try{liftSound(JSON.parse(ev.newValue).name)}catch{}
+  }
   if(ev.key==='e01_ready'&&TIMELINE.length){
     setConnBadge(true);
     publishCue(TIMELINE[state.cueIndex],true);
@@ -990,7 +1000,10 @@ function buildCameraStripHtml(cur) {
 function momentsFor(cur) {
   if(state.skippedVisit||state.pinnedMediaId)return [];
   if (cur.chapter === "town" && cur.cueId !== "inn") return [];
-  if (cur.chapter === "home" && cur.mediaId !== "E01-ST-023") return [];
+  if (cur.chapter === "home") {
+    if ((state.picture||cur.mediaId) !== "E01-ST-023") return [];
+    return DATA.livingWorld.sceneMoments.home.filter(m => m.id !== "cavern_horn");
+  }
   if(cur.chapter==="epilogue")return [];
   if(cur.chapter==="return" && state.picture==="E01-ST-002")return DATA.livingWorld.sceneMoments.epilogue;
   return DATA.livingWorld?.sceneMoments?.[cur.chapter] || [];
@@ -1519,14 +1532,18 @@ function renderWorkspace() {
     `;
   // 2) SEQUENCE (OP & HOME descent — centered read-aloud hero, zero clutter)
   } else if (cur.mode === "sequence") {
+    const square=!state.pinnedMediaId && cur.mediaId==="E01-ST-023" && state.picture==="E01-ST-024";
+    const passing=!state.pinnedMediaId && cur.mediaId==="E01-ST-023" && state.art.cue==="ship";
+    const guide=passing?"船の行方を追う間は待つ。着いたら中央広場へ。急ぐならそのままGATEへ。":square?"誰に声をかけるか、どこへ向かうかを待つ。先を急ぐなら次へ。":cur.guide;
+    const speeches=passing?[{speaker:"語り",lines:["右手から、船が一隻。","遠い汽笛が、岩壁に長く響きます。"]}]:square?[{speaker:"語り",lines:["扉が開くと、すぐそこに食堂の灯り。","荷車が行き交う広場の真ん中に、大きな石がひとつ。","近づくと、刻まれた文字が読めます。『ROUTE ZERO』。"]}]:cur.speeches;
     ws.className = "workspace mode-sequence";
     ws.innerHTML = `
       <div class="stage-single">
         ${buildSceneHeadHtml(cur, sc)}
-        <div class="seq-cue-note">${esc(cur.guide)}</div>
+        <div class="seq-cue-note">${esc(guide)}</div>
         ${buildLivingMomentsHtml(cur)}
         <div class="seq-script-stage">
-          ${(cur.speeches || []).map(blk => `
+          ${(speeches || []).map(blk => `
             <div>
               <div class="speech-speaker">${esc(blk.speaker)}</div>
               ${blk.lines.map(l => `<div class="speech-line">${esc(l)}</div>`).join("")}
@@ -1666,14 +1683,10 @@ function bindWorkspaceEvents(ws) {
       const cueBox = ws.querySelector(".living-cue-box");
       cueBox.textContent = m.dmCue || "";
       cueBox.hidden = !m.dmCue;
-      if(m.id==="cavern_horn"){
-        session.action(state,"ship");
-        broadcastProjector(projectionFor(cur));saveState();
-      }
       if (m.audio) ambience.playLivingCue(m.audio);
       if (m.followAudio) setTimeout(() => {
         // the follow-up sound must not fire after a blackout or a scene change
-        if (!state.blackout && TIMELINE[state.cueIndex] === cur) ambience.playLivingCue(m.followAudio, 0.85);
+        if (!state.blackout && TIMELINE[state.cueIndex] === cur && momentsFor(cur).includes(m)) ambience.playLivingCue(m.followAudio);
       }, m.followDelayMs || 400);
       if (m.projectorFx && bc) bc.postMessage({ type: "living-fx", payload: { kind: m.projectorFx } });
     });
@@ -2340,7 +2353,7 @@ function saveAndKeepPosition(ws){
   ws.querySelectorAll(selector).forEach((n,i)=>n.scrollTop=positions[i]||0);
 }
 function performSound(action){
-  const sound={ship:"horn",fold:"fold",give:"page",weight:"pulley",lift:"pulley",cloth:"fold",fuel:"log"}[action];
+  const sound={ship:"horn",fold:"crease",give:"page",lift:"pulley",cloth:"fold"}[action];
   if(sound&&!state.blackout){
     unlockAudio();
     ambience.playLivingCue(sound);

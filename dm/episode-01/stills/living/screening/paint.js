@@ -31,6 +31,17 @@ function separate(front,back,x,y,w,h,min=7,max=25){
 function prepare(id){
  if(extras[id])return;
  const d=extras[id]={};
+ if(id==='024'){
+  // Sample two clear strips of the same cliff behind the plaza's spindle.
+  const sky=surface(72,78).getContext('2d');
+  const wall=cache['024_M'];
+  sky.drawImage(wall,1066,83,28,78,0,0,72,78);
+  for(let i=0;i<72;i++){
+   sky.globalAlpha=ramp(i/72);
+   sky.drawImage(wall,1166+i%31,83,1,78,i,0,1,78);
+  }
+  d.sky=sky.canvas;
+ }
  if(id==='023'){
   // Blend neighboring columns of sky across the spindle. Fade into the rail below.
   const sky=surface(224,194).getContext('2d'), m=cache['023_M'];
@@ -150,6 +161,29 @@ function render(ctx,id,t,mode){
   walkRoad(ctx,d,t);
   break;
  }
+ case '024':{
+  ctx.drawImage(d.sky,1096,83);
+  ctx.drawImage(main,1128,84,7,87,1128,84,7,87);
+  const blades=[0,1,2].map(i=>{
+   const a=t*tau/14+i*tau/3;
+   return {x:1131+28*cos(a),z:sin(a)};
+  }).sort((a,b)=>a.z-b.z);
+  for(const {x,z} of blades){
+   const w=2+7*Math.abs(z);
+   for(const h of [104,139]){
+    ctx.beginPath();ctx.moveTo(1131,h);ctx.lineTo(x,h+5*z);
+    ctx.lineWidth=1.6;ctx.strokeStyle='#353739';ctx.stroke();
+   }
+   ctx.drawImage(main,1103,95,9,56,x-w/2,96+4*z,w,55);
+  }
+  lamp(171,141,168,2,false,1.42);lamp(607,276,62,1);
+  lamp(798,578,87,3,false,1.25);
+  light(790,634,116,27,.17+.047*sin(t*2),'#ffc46a');
+  light(361,316,184,146,.084+.026*cos(2.2*t),'#ffc98b');
+  steam(201,391,9,54,'#ffe3c6');steam(334,362,8,72,'#f5e1c7');
+  air(1390,232,263,.2,.055);
+  break;
+ }
  case '023':{
   // The tower is fixed. Three straight boards orbit a vertical spindle, 120° apart.
   // Use the broad face from the 40-degree drawing on each board; depth sorts the arms.
@@ -176,12 +210,32 @@ function render(ctx,id,t,mode){
   for(const x of [146,214,330,352,513,676])lamp(x,({146:448,214:468,330:504,352:483,513:572,676:452})[x],76,x,false,.84);
   light(239,508,203,77,.14+.037*sin(t*.87));
   light(1200+120*cos(t*.16),361+130*sin(t*.18),354,354,.078,'#d0e9ff');
-  const u=t%79/79;
-  layer(d.boat,.87*span(u,0,1,.1),1390-584*u,381+25*sin(4*u),58,40);
+  // Hold the middle distance clear for the DM's ship. Far traffic establishes
+  // the height of the chasm before the player sees a vessel at eye level.
+  const u=(t+19)%79/79;
+  layer(d.boat,.87*span(u,0,1,.12),1390-584*u,381+25*sin(4*u),58,40);
+  const v=(t+14)%61/61,w=(t+35)%97/97;
+  layer(d.ship,.46*span(v,0,1,.17),1513-764*v,349-113*v,87-47*v,38-20*v);
+  ctx.save();ctx.scale(-1,1);
+  layer(d.ship,.39*span(w,0,1,.2),-785-610*w,717-229*w,66+23*w,29+10*w);
+  ctx.restore();
   if(cue==='ship'&&age<12){
    const s=age/12,k=1.1-.99*ramp((s-.31)/.74);
    const x=1875-1150*s+134*s*s,y=658-255*s*s+18*sin(t*.92);
    layer(d.ship,(1-.55*s)*ramp((1-s)*6),x-173*k,y-75*k,346*k,151*k);
+   // Three rotating spokes on each projected elliptical ring.
+   ctx.save();ctx.translate(x-173*k,y-75*k);ctx.scale(k,k);
+   ctx.globalAlpha=(1-.55*s)*ramp((1-s)*6);
+   for(const [cx,cy,r,dir] of [[110,43,66,1],[259,22,70,-1]]){
+    ctx.save();ctx.translate(cx,cy);ctx.scale(1,.157);
+    ctx.rotate(dir*age*3.74);
+    for(let i=0;i<3;i++){
+     ctx.rotate(tau/3);ctx.fillStyle='#433b31cf';ctx.fillRect(5,-4,r-5,7);
+     ctx.fillStyle='#c5ae86c9';ctx.fillRect(23,-4,r-24,2.3);
+    }
+    ctx.restore();
+   }
+   ctx.restore();
    lamp(x-147*k,y+39*k,37*k,1,false,(1-s)*1.7);
   }
   break;

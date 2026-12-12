@@ -232,8 +232,9 @@ def cmd_check(strict: bool = False) -> int:
 
     try:
         import serve
-        if len(list(STILLS_DIR.glob("*.webp")))!=21:
-            errors.append("投影画の登録数を確認（21枚）")
+        registered = {m["file"] for m in data["mediaItems"] if m["type"] == "image"}
+        if len(registered)!=22 or registered!={p.name for p in STILLS_DIR.glob("*.webp")}:
+            errors.append("投影画22枚と登録ファイルの一致を確認")
         for name,path in serve.PAINTINGS.items():
             if not path.is_file():errors.append(f"演出レイヤー欠落 {name}")
         serve.live_module()

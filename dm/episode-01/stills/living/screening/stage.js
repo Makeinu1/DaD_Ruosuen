@@ -126,9 +126,11 @@ function raulDraw(ctx,d,m,layer,light,lamp){
  const breath=sin(1.47*t+.18*sin(.52*t))+.19*sin(t*2.94+.45);
  // Eyes find the visitor first, then the chin dips and gently settles.
  const dip=cue==='thank'?span(age,.13,1.1,.42)-.16*span(age,.83,1.76,.38):0;
+ const focus=cue==='give'?span(age,0,1.14,.37):cue==='listen'?span(age,.7,4.87,.72):0;
+ const smile=span(age,.25,2.84,.83)*(cue==='thank'||cue==='give'?1:0);
  const ease=cue==='thank'?span(age,.52,2.08,.71):0;
  if(cue!=='absent'){
-  const nod=.075*b+.10*dip+.082*a-.117*c+.09*soft+.021*sin(.97*t);
+  const nod=.072*focus+.075*b+.10*dip+.082*a-.117*c+.09*soft+.021*sin(.97*t);
   const gaze=.113*a+.024*sin(.73*t)+.016*sin(1.64*t)-.049*c;
   const roll=.037*ease+.010*b-.061*c+.02*sin(.82*t)+.009*breath;
   const z0=(t+.28*sin(t*.37))%8.73,blink=Math.max(span(z0,2.7,2.91,.079),span(z0,6.45,6.63,.075),
@@ -138,11 +140,22 @@ function raulDraw(ctx,d,m,layer,light,lamp){
    const chest=ramp((y-280)/100)*ramp((595-y)/130)*ramp((x-800)/119);
    const z=lens(x,y,905,250,114,126,87)+lens(x,y,900,265,21,24,14);
    const p=turn(x,y,z,866,307,42,roll*w,-nod*w,gaze*w);
-   return [p[0]+chest*breath*1.54,p[1]-breath*(2.9*chest+1.25*w),p[2]];
+   // A smile starts at the cheeks. Leave the heel of his supporting palm at rest.
+   const cheek=bell(x,y,937,279,18,14)+bell(x,y,895,294,14,13);
+   const brow=bell(x,y,921,218,29,10)+bell(x,y,868,242,21,11);
+   const contact=1-.86*bell(x,y,845,301,42,36);
+   return [x+contact*(p[0]-x)+chest*breath*1.54,
+    y+contact*(p[1]-y-breath*(2.9*chest+1.25*w))-2.4*smile*cheek-2.8*(c+.43*a)*brow,p[2]];
   },pen=>{
    pen.drawImage(cache['017_reference'],838,215,111,64,838,215,111,64);
    for(const [x,y,rot] of [[872,259,-.45],[928,234,-.33]]){
     pen.save();pen.translate(x,y);pen.rotate(rot);
+    const glance=cue==='give'?span(age,0,.85,.13):cue==='listen'?span(age,.46,3.48,.13):0;
+    if(glance>0){
+     pen.save();pen.beginPath();pen.ellipse(0,0,8.4,3.8,0,0,tau);pen.clip();
+     pen.translate(-1.46*glance,1.2*glance);pen.rotate(-rot);
+     pen.drawImage(cache['017_reference'],x-15,y-12,30,24,-15,-12,30,24);pen.restore();
+    }
     if(blink>0){
      pen.globalAlpha=blink;pen.fillStyle='#bc7e53';
      pen.beginPath();pen.ellipse(0,-.3,12.25,5.8,0,0,tau);pen.fill();
@@ -160,6 +173,22 @@ function raulDraw(ctx,d,m,layer,light,lamp){
  plume(t,1332,546,133,light,-.13,.046);
 }
 function prepareCrowd(d){
+ // Integrate the hanging load at a fixed rate so a slow projector cannot change its swing.
+ const hz=120,period=15.4,count=Math.round(period*hz);
+ const motion=t=>.018*sin(t*tau*5/period)-.197*span(t,.34,3.11,.67)+.408*span(t,3.18,8.22,1.17);
+ const pivot=t=>turn(343,288,28,291,350,0,motion((period+t)%period),0,-motion((period+t)%period)*.38);
+ const angles=new Float32Array(count);
+ let angle=0,velocity=0;
+ for(let i=-count;i<count;i++){
+  const t=i/hz,x=pivot(t)[0],ax=(pivot(t+1/hz)[0]+pivot(t-1/hz)[0]-2*x)*hz*hz;
+  velocity+=(ax*cos(angle)/94-31*sin(angle)-3.18*velocity)/hz;
+  angle+=velocity/hz;
+  if(i>=0)angles[i]=angle;
+ }
+ d.sale=t=>{
+  const u=(t%period)*hz,i=Math.floor(u);
+  return [motion(t%period),angles[i]+(angles[(i+1)%count]-angles[i])*(u-i)];
+ };
  d.vacant=matte('027_clear','M278 325L301 183L376 189 411 385 388 466 312 462 286 387Z',5);
  d.arm=skin('027_M','M273 223L292 207L311 186 316 177 313 162 319 144 327 151 334 142 346 149 355 156 361 174 356 187 345 196 332 233 312 275 284 257Z',[259,230,128,180],4,[0,105]);
  d.fish=skin('027_M','M343 180L369 209 388 252 394 304 381 309 372 282 372 314 360 331 348 309 346 282 338 322 323 335 317 301 320 251 339 212Z',[296,274,111,181],4,[0,105]);
@@ -168,8 +197,7 @@ function prepareCrowd(d){
 function hawker(ctx,d,m,layer){
  layer(d.vacant);
  const t=m.t;
- const motion=t=>.034*sin(2.24*t)-.203*span(t%15.4,.34,3.18,.72)+.45*span(t%15.4,3.33,8.7,1.22);
- const a=motion(t),hang=(motion(t)-motion(t-.32))*.76+.043*sin(t*3.48);
+ const [a,hang]=d.sale(t);
  const hand=turn(343,288,28,291,350,0,a,0,-a*.38);
  d.fish(ctx,(x,y)=>{
   const p=turn(x,y,12,343,288,12,hang,0,0);
@@ -190,32 +218,78 @@ function prepareLift(d){
 function crew(ctx,d,m,light){
  const t=m.t;
  for(const [x,y] of [[427,724],[655,703],[966,721]])light(x,y,104,21,.66,'#201914','multiply');
+ // Balance begins at the ankles, the head follows the eyes, then the coat settles.
+ const weight=m.weightAge??(m.cue==='weight'?m.age:t-14);
+ const look=span(t,1.76,8.3,1.42),tilt=span(t,1.38,7.84,.88);
+ const check=span(weight,1.34,3.68,.67);
+ const rise=u=>u<0?0:sin(5.35*u)*Math.exp(-1.48*u);
+ const sway=rise(t-.31)+.44*rise(t-2.24);
  d.woman(ctx,(x,y)=>{
-  const a=.117*span(t,2.14,8.3,1.86)+.012*sin(t*1.87);
-  return turn(x,y,lens(x,y,425,479,58,81,47),422,612,0,a*ramp((681-y)/130),-a,0);
+  const feet=ramp((703-y)/146),neck=ramp((466-y)/25);
+  const hem=ramp((y-546)/96)*ramp((683-y)/20);
+  const a=(.095*look+.022*sway+.009*sin(t*1.87))*feet;
+  const p=turn(x,y,lens(x,y,425,479,58,81,47),422,617,0,a,-a,0);
+  const head=turn(x,y,34,420,459,0,.087*tilt*neck,-.23*tilt*neck,-.34*check*neck);
+  return [p[0]+head[0]-x+hem*3*rise(t-2.86),p[1]+head[1]-y+1.9*feet*look,p[2]+head[2]];
  });
  d.man(ctx,(x,y)=>{
-  const a=span(t,3.3,10,2);
-  return turn(x,y,lens(x,y,644,452,69,96,44),650,575,0,-.057*a*ramp((673-y)/135)+.009*sin(t*1.51),-.044*a,.21*a*ramp((464-y)/40));
+  const a=span(t,3.3,10,2),neck=ramp((450-y)/21);
+  const feet=ramp((682-y)/135),watch=span(t,2.79,9.35,1.3);
+  const p=turn(x,y,lens(x,y,644,452,69,96,44),650,575,0,(-.057*a+.009*sin(t*1.51)-.018*sway)*feet,-.044*a*feet);
+  const head=turn(x,y,31,641,437,0,-.065*neck*watch,-.14*watch*neck,.24*neck*watch);
+  return [p[0]+head[0]-x,p[1]+head[1]-y,p[2]+head[2]];
  });
- const q=m.cue==='fuel'?m.age:t%72-7;
- const dip=.092*span(q,0,1.12,.49);
- const pour=span(q,1,4.73,1.33);
+ const q=m.fuelAge??(m.cue==='fuel'?m.age:t%72-7);
+ const dip=.086*span(q,0,1.15,.49);
+ const pour=span(q,.84,4.73,1.42),tip=span(q,2.3,3.19,.34);
+ const shift=span(q,.46,4.58,1.12);
  const pose=(x,y)=>{
   const arm=ramp((660-y)/60)*ramp((y-420)/61)*ramp((x-988)/54)*Math.max(ramp((573-y)/44),ramp((x-1030)/38));
   const wt=Math.max(ramp((708-y)/181),ramp((x-1030)/38)*ramp((660-y)/60));
-  const body=turn(x,y,30,959,622,0,(.092*pour+.011*sin(t*1.68))*wt,-.062*pour*wt);
-  const p=turn(x,y,30,1026,509,0,arm*(.331+dip-.56*pour),.052*arm*pour);
-  return [body[0]+p[0]-x,body[1]+p[1]-y,body[2]+p[2]];
+  const body=turn(x,y,30,959,622,0,(.092*shift+.011*sin(t*1.68))*wt,-.062*shift*wt);
+  const neck=ramp((447-y)/34)*span(q,.12,3.9,.85);
+  const gaze=turn(x,y,29,990,425,0,-.13*neck,.08*neck,.19*neck);
+  const p=turn(x,y,30,1026,509,0,arm*(.331+dip-.582*pour+.058*tip),.052*arm*pour);
+  return [body[0]+p[0]+gaze[0]-2*x,body[1]+p[1]+gaze[1]-2*y,body[2]+p[2]];
  };
  d.worker(ctx,pose);
- ctx.save();ctx.globalAlpha=1-span(q,2.42,4.98,.35);d.ore(ctx,pose);ctx.restore();
- light(1216,544,161,146,.095+.35*span(q,2.51,7.26,1.48),'#87d8fc');
+ // The load is hidden by the lip as it tips into the grate. Refill down at the pile.
+ if(q<2.84||q>4.52){
+  const drop=ramp((q-2.37)/.47);
+  ctx.save();
+  if(drop>0&&q<2.84){ctx.beginPath();ctx.rect(1140,499,99,65);ctx.clip()}
+  d.ore(ctx,(x,y)=>{
+   const p=pose(x,y);
+   if(q>4.52)return [p[0],p[1]+(1-ramp((q-4.52)/.48))*12,p[2]];
+   const u=turn(p[0],p[1],8,1217,541,0,.41*drop,-.62*drop,.52*drop);
+   return [u[0]+44*drop,u[1]+19*drop*drop,u[2]];
+  });
+  ctx.restore();
+ }
+ const fire=span(q,2.58,7.26,1.18),flash=span(q,2.66,3.42,.17);
+ light(1216,544,161,146,.095+.3*fire+.17*flash,'#87d8fc');
+ if(fire){
+  light(1208,547,47,41,.45*flash+.24*fire,'#cef8ff');
+  light(1158,644,119,46,.17*fire,'#84c5e6');
+  light(1051,503,107,150,.092*fire,'#84c5e6');
+  for(let i=0;i<13;i++){
+   const u=q-2.69-(i*19%13)*.031;
+   if(u<=0||u>.8)continue;
+   const x=1208+sin(i*38)*(12+66*u)-24*u,y=548-(77+47*cos(i*5))*u+98*u*u;
+   light(x,y,2.3,3.3,.88*span(u,0,.8,.24),'#d6fbff');
+  }
+ }
 }
 
 // Small performances for figures in the distance. Each joint has a centre of
 // rotation and an ellipsoid. The stonework and furniture at the edges stay put.
 const cast={
+ '024':[[1055,377,154,151,[1114,431,39,41,1110,459,-.093,1],[1184,460,26,28,1161,488,-.246,1]],
+        [1199,295,145,199,[1266,366,44,45,1271,392,-.116,2],[1224,430,21,27,1241,451,.28,2]],
+        [247,364,232,174,[350,441,59,54,378,478,.128,3]]],
+ // A call from the seller, then an answer from the shopper's raised hand.
+ '027':[[132,239,162,172,[231,323,50,61,197,343,-.099,1],[256,353,29,33,226,327,.12,3]],
+        [273,428,112,140,[329,496,36,48,353,536,.22,2]]],
  '001':[[490,516,164,155,[566,567,29,31,579,582,-.15,1],[573,598,24,25,594,582,.09,2]]],
  '004':[[296,384,161,307,[380,444,48,50,369,472,-.134,1],[388,514,46,60,383,550,.05,2]]],
  '005':[[211,472,247,239,[316,539,59,55,342,571,-.118,1],[277,648,53,36,312,630,-.095,2]]],
@@ -230,11 +304,23 @@ function castScene(id,d){
   return (ctx,m)=>{
    const pulse=lag=>{
     const t=m.t-lag;
+    if(id==='027')return span(t%15.4,.18,2.79,.56)+.65*span(t%15.4,3.76,5.7,.79);
     if(id==='028')return span(t%23,2,9,1)*sin(t*3.2);
     if(id==='005')return span(t%16,1,6,1.5)*(.77+.22*sin(5*t));
     return span(t%19,1.4,6.8,1.34)+.36*span(t%19,8.8,11,.9);
    };
    const a=[0,pulse(.04)+.086*sin(m.t*1.43),pulse(.48),m.cue==='lit'?span(m.age,0,3,1):0];
+   if(id==='024'){
+    const t=m.t%28;
+    a[1]=span(t,.28,2.38,.59)+.21*span(t,.76,1.89,.31)*sin(9*t);
+    a[2]=span(t,1.14,3.33,.61)+.24*span(t,1.51,2.78,.37)*sin(8*t);
+    a[3]=span(t,3.35,7.84,1.43)+.4*span(t,17,19,.7);
+   }
+   if(id==='027'){
+    const t=m.t%15.4;
+    a[2]=span(t,1.41,3.62,.74)-.44*span(t,4.18,6.85,.88);
+    a[3]=span(t,.32,2.42,.39)*(.56+.39*sin(12*t)+.15*cos(t*19));
+   }
    draw(ctx,(u,v)=>{
     const edge=ramp(Math.min(u-x,x+w-u,v-y,y+h-v)/19);
     let dx=0,dy=0,dz=0;

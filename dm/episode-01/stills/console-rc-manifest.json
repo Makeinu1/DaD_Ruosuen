@@ -1,5 +1,5 @@
 {
-  "version": "3.3-rc1",
+  "version": "3.4-rc1",
   "note": "DM試演用。承認台帳の採否と区別。原版は main e10131a、#110 1642b2a、#133 b205e8c。011〜013は新規試作。",
   "entries": [
     {
@@ -49,6 +49,14 @@
       "baseline": "in-review",
       "projection": "projection/E01-ST-023-r01.webp",
       "sha256": "4630924bdc1e532ec8a2ba33217f3293b9fae2b45f4b6331f0906d65d36b888e"
+    },
+    {
+      "id": "E01-ST-024",
+      "title": "ROUTE ZERO 中央広場",
+      "status": "in-review",
+      "baseline": "references/E01-ST-024-draft.webp",
+      "projection": "projection/E01-ST-024-draft.webp",
+      "sha256": "edbccf87330853a508eddc84f328515e2c0b2af4c9189d8692c5de9a9f52eee9"
     },
     {
       "id": "E01-ST-004",

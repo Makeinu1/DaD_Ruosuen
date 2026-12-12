@@ -81,7 +81,7 @@ function hoist(ctx,d,mode,light,lamp,layer,patch){
   ctx.fillStyle=edge;ctx.fillRect(x,669,x?39:34,68);
  }
  light(814,145,770,538,.32*(1-ramp(t/11)),'#bcd5fb');
- const weight=cue==='weight'?age:t-14;
+ const weight=mode.weightAge??(cue==='weight'?age:t-14);
  const beat=weight>=0&&weight<6?Math.sin(weight*Math.PI/6)**6:0;
  const jerk=.076*sin(t*3.67)*Math.exp(-.62*t)+.013*sin(1.22*t)+beat*.032*sin(t*5);
  for(const {x,y,cy,img} of d.lamps){

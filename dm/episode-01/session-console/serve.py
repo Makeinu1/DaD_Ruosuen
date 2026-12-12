@@ -55,6 +55,7 @@ def painting_library():
     for i in json.loads((SCREENING/'art/manifest.json').read_text()):
         files[i["id"]] = SCREENING/'art'/(i["id"]+'.webp')
     files['017_reference'] = DM_DIR/'npcs/raul/raul-reference-20261130.webp'
+    files['024_M'] = STILLS_DIR / 'E01-ST-024-draft.webp'
     return files
 
 

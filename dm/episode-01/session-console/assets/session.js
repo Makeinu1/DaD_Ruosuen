@@ -96,7 +96,8 @@ export function take(s,c,esc){
  if(['004','005','006','007v','008','009v','012v'].includes(id))options.push(['mossOff',s.mossOff?'光苔を戻す':'追加の光苔を消す']);
  const art=s.art;
  const active=k=>k==='mossOff'?s.mossOff:k==='none'?!art.clues:k==='bone'?art.clues===1:k==='trace'?art.clues===2:!!art[k]||art.cue===k;
- const choices=(shots[c.chapter]||[]).map(([v,t])=>button('shot',v,t,v===id)).join('');
+ const home=c.mediaId==='E01-ST-023'&&!s.pinnedMediaId?[['023','大空洞'],['024','中央広場']]:[];
+ const choices=(shots[c.chapter]||home).map(([v,t])=>button('shot',v,t,v===id)).join('');
  if(s.pinnedMediaId)options=[];
  const acts=options.map(([k,t])=>button('art',k,t,active(k))).join('');
  const w=s.minutes===null?'':clock(s).split(' ').at(-1);

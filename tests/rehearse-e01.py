@@ -31,7 +31,7 @@ with sync_playwright() as pw:
  def black():q.wait_for_selector('#stage[data-mode=blackout]',state='attached',timeout=4000)
  try:
   assets=p.request.get(base+'/api/assets').json()
-  assert len(assets['bgm'])==6 and len(assets['stills'])==21
+  assert len(assets['bgm'])==6 and len(assets['stills'])==22
   for url in assets['bgm'].values():
    assert p.request.get(base+url,headers={'Range':'bytes=0-123'}).status==206
    assert p.evaluate("""url=>new Promise(res=>{const a=new Audio();a.onloadedmetadata=()=>res(a.duration>100);a.onerror=()=>res(false);a.src=url})""",url)
@@ -52,7 +52,9 @@ with sync_playwright() as pw:
   for k,id in [('church','028'),('map_hall','019'),('garland_tower','021')]:
    p.locator('[data-beat-select]').last.click()
    key('jump-cue-id',k);seen(id)
-  chapter('home');seen('003');key('art','weight');nxt();seen('023');key('art','ship');nxt();seen('004')
+  chapter('home');seen('003');key('art','weight');nxt();seen('023');key('art','ship')
+  shot('024');assert 'ROUTE ZERO' in p.inner_text('.seq-script-stage') and not p.locator('[data-art=ship]').count()
+  click('#btnPrev');seen('023');shot('024');nxt();seen('004')
   chapter('road');seen('005');nxt();seen('006')
   chapter('cave');seen('007v');shot('008');key('art','bone');key('art','trace')
   assert state()['art']['clues']==2
