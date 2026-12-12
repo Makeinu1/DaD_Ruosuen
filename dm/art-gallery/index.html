@@ -757,9 +757,9 @@
   <script>
     const STORAGE_KEY = 'ruosuen_art_triage_v1';
     const FRESHNESS_LABELS = {
-      latest: '最新・採用',
-      current: '現行 (main)',
-      wip: '試作・作業中',
+      latest: '第1話・本番',
+      current: '世界観・設定資料',
+      wip: '試作',
       archive: '旧版・アーカイブ',
     };
     const TRIAGE_LABELS = {
@@ -893,9 +893,9 @@
       };
       const defs = [
         ['all', 'すべて'],
-        ['latest', '最新・採用'],
-        ['current', '現行 (main)'],
-        ['wip', '試作・作業中'],
+        ['latest', '第1話・本番'],
+        ['current', '世界観・設定資料'],
+        ['wip', '試作'],
         ['archive', '旧版・アーカイブ'],
         ['has_newer', '新版あり'],
         ['marked', 'マーク済'],
@@ -982,7 +982,16 @@
       const area = document.getElementById('contentArea');
       const withScene = currentFiltered.filter(it => it.scene);
       if (!withScene.length) {
-        area.innerHTML = `<div class="empty">シーン番号（001〜028）が付いた原画が現在の絞り込みにありません。</div>`;
+        area.innerHTML = `<div class="empty">
+          <div style="margin-bottom:12px;">現在の絞り込みにはシーン番号（001〜028）が付いた原画がありません。</div>
+          <button class="btn-primary" id="jumpAllScenes">すべてのシーン比較を表示</button>
+        </div>`;
+        document.getElementById('jumpAllScenes')?.addEventListener('click', () => {
+          state.tab = 'all';
+          state.category = '';
+          document.getElementById('categorySelect').value = '';
+          render();
+        });
         return;
       }
       const groups = new Map();
@@ -1160,6 +1169,10 @@
         state.mode = 'compare';
         document.getElementById('modeCompare').classList.add('active');
         document.getElementById('modeGrid').classList.remove('active');
+        if (!getFilteredItems().some(it => it.scene) && state.tab !== 'all') {
+          state.tab = 'all';
+          showToast('シーン番号付き原画を表示するため「すべて」に切り替えました');
+        }
         render();
       });
 
