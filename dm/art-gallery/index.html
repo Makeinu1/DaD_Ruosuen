@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ルオスエン原画カタログ（DM整理用）</title>
+  <style>
+    :root {
+      --bg: #0f1116;
+      --surface: #171a22;
+      --surface-2: #1f2430;
+      --surface-hover: #252b39;
+      --text: #eef1f6;
+      --text-muted: #98a2b3;
+      --text-dim: #667085;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #e0a458;
+      --accent-bg: rgba(224, 164, 88, 0.14);
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.13);
+      --blue: #60a5fa;
+      --blue-bg: rgba(96, 165, 250, 0.13);
+      --purple: #c084fc;
+      --purple-bg: rgba(192, 132, 252, 0.13);
+      --gray: #94a3b8;
+      --gray-bg: rgba(148, 163, 184, 0.13);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    button, select, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 17, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+
+    .stat-chip.warn {
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .stat-chip.marked {
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .seg button {
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: background 160ms, color 160ms;
+    }
+
+    .seg button.active {
+      background: var(--surface-hover);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      padding: 6px 12px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #111318;
+      font-weight: 600;
+      font-size: 13px;
+      transition: opacity 160ms;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+
+    .btn-ghost {
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 12px;
+      transition: background 160ms, color 160ms;
+    }
+    .btn-ghost:hover { background: var(--surface-hover); color: var(--text); }
+
+    /* Filter row */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: transparent;
+      transition: background 150ms, color 150ms;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab:hover { background: var(--surface-2); color: var(--text); }
+    .tab.active {
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tab .cnt {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-input, .select-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .search-input { width: 220px; }
+    .search-input::placeholder { color: var(--text-dim); }
+    .select-input { max-width: 230px; }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .toggle-label input { accent-color: var(--accent); margin: 0; }
+
+    /* Main layout */
+    main {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .result-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Grid view */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 150ms, background 150ms;
+    }
+
+    .card:hover { background: var(--surface-2); }
+    .card.triage-keep { box-shadow: inset 0 0 0 1.5px rgba(74, 222, 128, 0.55); }
+    .card.triage-archive { box-shadow: inset 0 0 0 1.5px rgba(245, 158, 11, 0.55); }
+    .card.triage-delete { box-shadow: inset 0 0 0 1.5px rgba(248, 113, 113, 0.65); }
+
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #0a0c10;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 200ms;
+    }
+
+    .thumb-wrap.portrait img { object-fit: contain; }
+    .thumb-wrap:hover img { transform: scale(1.02); }
+
+    .badge-row {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .badge {
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      line-height: 1.4;
+    }
+
+    .b-latest { background: rgba(16, 44, 28, 0.88); color: var(--green); }
+    .b-current { background: rgba(18, 36, 62, 0.88); color: var(--blue); }
+    .b-wip { background: rgba(46, 22, 66, 0.88); color: var(--purple); }
+    .b-archive { background: rgba(34, 38, 48, 0.88); color: var(--gray); }
+    .b-pr { background: rgba(15, 17, 22, 0.82); color: #e2e8f0; }
+    .b-newer { background: rgba(68, 42, 8, 0.92); color: var(--amber); }
+
+    .card-body {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+      gap: 8px;
+    }
+
+    .triage-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .triage-btn {
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      transition: background 140ms, color 140ms;
+      text-align: center;
+    }
+    .triage-btn:hover { background: rgba(255, 255, 255, 0.09); color: var(--text); }
+    .triage-btn.on-keep { background: var(--green-bg); color: var(--green); font-weight: 600; }
+    .triage-btn.on-archive { background: var(--amber-bg); color: var(--amber); font-weight: 600; }
+    .triage-btn.on-delete { background: var(--red-bg); color: var(--red); font-weight: 600; }
+
+    /* Compare (Scene side-by-side) view */
+    .scene-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .scene-group {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .scene-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .scene-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scene-code {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      font-size: 13px;
+      background: var(--accent-bg);
+      padding: 1px 7px;
+      border-radius: 5px;
+    }
+
+    .scene-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .mini-card {
+      background: var(--bg);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mini-card .card-body { padding: 8px 10px 10px; }
+
+    /* Dialog / Lightbox */
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0;
+      width: min(1140px, 95vw);
+      max-height: 92vh;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    }
+
+    dialog::backdrop {
+      background: rgba(5, 7, 10, 0.84);
+      backdrop-filter: blur(4px);
+    }
+
+    .lb-wrap {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      max-height: 92vh;
+    }
+
+    @media (max-width: 860px) {
+      .lb-wrap { grid-template-columns: 1fr; overflow-y: auto; }
+    }
+
+    .lb-stage {
+      background: #080a0e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 360px;
+      max-height: 92vh;
+      padding: 16px;
+    }
+
+    .lb-stage img {
+      max-width: 100%;
+      max-height: calc(92vh - 32px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: rgba(15, 17, 22, 0.78);
+      color: var(--text);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lb-nav:hover { background: var(--surface-hover); }
+    .lb-prev { left: 12px; }
+    .lb-next { right: 12px; }
+
+    .lb-side {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      border-left: 1px solid var(--border);
+    }
+
+    .lb-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lb-title {
+      font-size: 15px;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .lb-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .lb-close:hover { color: var(--text); background: var(--surface-hover); }
+
+    .meta-list {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 6px 10px;
+      font-size: 12.5px;
+      margin: 0;
+    }
+
+    .meta-list dt { color: var(--text-dim); }
+    .meta-list dd {
+      margin: 0;
+      color: var(--text);
+      word-break: break-all;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lb-warn {
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .memo-input {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px;
+      color: var(--text);
+      font: inherit;
+      font-size: 12.5px;
+      resize: vertical;
+    }
+
+    .lb-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    /* Footer details */
+    footer {
+      max-width: 1600px;
+      margin: 28px auto 48px;
+      padding: 0 20px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    footer details {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+
+    footer summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .excluded-list {
+      margin: 10px 0 4px;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 180ms, transform 180ms;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="header-row">
+        <div class="brand">
+          <h1>ルオスエン原画カタログ</h1>
+          <div class="stats" id="statsBar"></div>
+        </div>
+        <div class="header-actions">
+          <div class="seg" role="tablist" aria-label="表示モード">
+            <button id="modeGrid" class="active" role="tab" aria-selected="true">一覧グリッド</button>
+            <button id="modeCompare" role="tab" aria-selected="false">シーン別・新旧比較</button>
+          </div>
+          <button id="exportBtn" class="btn-primary">整理リストをコピー</button>
+          <button id="clearMarksBtn" class="btn-ghost">マーク解除</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="tabs" id="freshnessTabs"></div>
+        <div class="controls">
+          <input id="searchInput" class="search-input" type="search" placeholder="シーン番号・名前・パス検索…" />
+          <select id="categorySelect" class="select-input" aria-label="カテゴリ絞り込み">
+            <option value="">すべてのカテゴリ</option>
+          </select>
+          <select id="sortSelect" class="select-input" aria-label="並び替え">
+            <option value="recommended">おすすめ順（新しい順）</option>
+            <option value="date_desc">更新日：新しい順</option>
+            <option value="date_asc">更新日：古い順</option>
+            <option value="scene">シーン番号順</option>
+            <option value="name">ファイル名順</option>
+          </select>
+          <label class="toggle-label">
+            <input id="includeParts" type="checkbox" />
+            パーツ・3D比較も表示
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="result-bar">
+      <span id="resultCount">読み込み中…</span>
+      <span id="generatedAt"></span>
+    </div>
+    <section id="contentArea"></section>
+  </main>
+
+  <footer>
+    <details>
+      <summary>一覧から除外している自動生成・分割パーツフォルダ</summary>
+      <ul class="excluded-list" id="excludedList"></ul>
+    </details>
+  </footer>
+
+  <dialog id="lightbox">
+    <div class="lb-wrap">
+      <div class="lb-stage">
+        <button class="lb-nav lb-prev" id="lbPrev" aria-label="前へ">‹</button>
+        <img id="lbImg" alt="" />
+        <button class="lb-nav lb-next" id="lbNext" aria-label="次へ">›</button>
+      </div>
+      <div class="lb-side">
+        <div class="lb-top">
+          <div class="lb-title" id="lbTitle"></div>
+          <button class="lb-close" id="lbClose" aria-label="閉じる">✕</button>
+        </div>
+        <div id="lbWarn" class="lb-warn" hidden></div>
+        <dl class="meta-list" id="lbMeta"></dl>
+        <div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">整理ステータス</div>
+          <div class="triage-bar" id="lbTriage"></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">メモ（ブラウザ保存）</div>
+          <textarea id="lbMemo" class="memo-input" placeholder="差し替え指示や残す理由など…"></textarea>
+        </div>
+        <div class="lb-links">
+          <a id="lbGitHub" class="btn-ghost" target="_blank" rel="noopener">GitHubで開く</a>
+          <button id="lbCopyPath" class="btn-ghost">パスをコピー</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'ruosuen_art_triage_v1';
+    const FRESHNESS_LABELS = {
+      latest: '試作PR',
+      current: '現行 (main)',
+      wip: '作業中 (main)',
+      archive: '旧版・アーカイブ',
+    };
+    const TRIAGE_LABELS = {
+      keep: '残す',
+      archive: 'アーカイブ',
+      delete: '削除候補',
+    };
+
+    let catalog = null;
+    let triage = loadTriage();
+    let state = {
+      mode: 'grid',       // 'grid' | 'compare'
+      tab: 'all',         // 'all' | 'latest' | 'current' | 'wip' | 'archive' | 'has_newer' | 'marked'
+      search: '',
+      category: '',
+      sort: 'recommended',
+      includeParts: false,
+    };
+    let currentFiltered = [];
+    let lbIndex = -1;
+
+    function loadTriage() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+      catch { return {}; }
+    }
+    function saveTriage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(triage));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function setTriageStatus(id, status) {
+      const cur = triage[id] || {};
+      if (cur.status === status) {
+        delete cur.status;
+      } else {
+        cur.status = status;
+      }
+      if (!cur.status && !cur.memo) delete triage[id];
+      else triage[id] = cur;
+      saveTriage();
+      render();
+      if (lbIndex >= 0 && currentFiltered[lbIndex]?.id === id) {
+        renderLightbox(lbIndex);
+      }
+    }
+
+    function setTriageMemo(id, memo) {
+      const cur = triage[id] || {};
+      const clean = memo.trim();
+      if (clean) cur.memo = clean;
+      else delete cur.memo;
+      if (!cur.status && !cur.memo) delete triage[id];
+      else triage[id] = cur;
+      saveTriage();
+      renderStats();
+    }
+
+    function getBaseItems() {
+      if (!catalog) return [];
+      return catalog.items.filter(it => state.includeParts || !it.is_part);
+    }
+
+    function getFilteredItems() {
+      let list = getBaseItems();
+      if (state.tab === 'has_newer') {
+        list = list.filter(it => it.has_newer);
+      } else if (state.tab === 'marked') {
+        list = list.filter(it => triage[it.id]?.status || triage[it.id]?.memo);
+      } else if (state.tab !== 'all') {
+        list = list.filter(it => it.freshness === state.tab);
+      }
+
+      if (state.category) {
+        list = list.filter(it => it.category === state.category);
+      }
+
+      if (state.search) {
+        const q = state.search.toLowerCase();
+        list = list.filter(it =>
+          it.name.toLowerCase().includes(q) ||
+          it.path.toLowerCase().includes(q) ||
+          (it.scene || '').toLowerCase().includes(q) ||
+          (it.scene_title || '').toLowerCase().includes(q) ||
+          (it.category || '').toLowerCase().includes(q) ||
+          (it.role || '').toLowerCase().includes(q) ||
+          (it.pr_label || '').toLowerCase().includes(q) ||
+          (triage[it.id]?.memo || '').toLowerCase().includes(q)
+        );
+      }
+
+      const rank = { latest: 0, current: 1, wip: 2, archive: 3 };
+      list = [...list].sort((a, b) => {
+        if (state.sort === 'date_desc') return (b.date || '').localeCompare(a.date || '') || a.name.localeCompare(b.name);
+        if (state.sort === 'date_asc') return (a.date || '9999').localeCompare(b.date || '9999') || a.name.localeCompare(b.name);
+        if (state.sort === 'scene') return (a.scene || 'zzz').localeCompare(b.scene || 'zzz') || (rank[a.freshness] - rank[b.freshness]);
+        if (state.sort === 'name') return a.name.localeCompare(b.name);
+        // recommended
+        return (rank[a.freshness] - rank[b.freshness]) || (b.date || '').localeCompare(a.date || '') || a.path.localeCompare(b.path);
+      });
+      return list;
+    }
+
+    function renderStats() {
+      const base = getBaseItems();
+      const newerCnt = base.filter(x => x.has_newer).length;
+      const markedCnt = Object.keys(triage).length;
+      document.getElementById('statsBar').innerHTML = `
+        <span class="stat-chip">対象 ${base.length} 点</span>
+        ${newerCnt ? `<span class="stat-chip warn">新版あり ${newerCnt} 点</span>` : ''}
+        ${markedCnt ? `<span class="stat-chip marked">マーク済 ${markedCnt} 点</span>` : ''}
+      `;
+    }
+
+    function renderTabs() {
+      const base = getBaseItems();
+      const counts = {
+        all: base.length,
+        latest: base.filter(x => x.freshness === 'latest').length,
+        current: base.filter(x => x.freshness === 'current').length,
+        wip: base.filter(x => x.freshness === 'wip').length,
+        archive: base.filter(x => x.freshness === 'archive').length,
+        has_newer: base.filter(x => x.has_newer).length,
+        marked: base.filter(x => triage[x.id]?.status || triage[x.id]?.memo).length,
+      };
+      const defs = [
+        ['all', 'すべて'],
+        ['latest', '試作PR'],
+        ['current', '現行 (main)'],
+        ['wip', '作業中 (main)'],
+        ['archive', '旧版・アーカイブ'],
+        ['has_newer', '新版あり'],
+        ['marked', 'マーク済'],
+      ];
+      document.getElementById('freshnessTabs').innerHTML = defs.map(([k, label]) => `
+        <button class="tab ${state.tab === k ? 'active' : ''}" data-tab="${k}">
+          ${label}<span class="cnt">${counts[k]}</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('#freshnessTabs .tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tab = btn.dataset.tab;
+          render();
+        });
+      });
+    }
+
+    function renderCategorySelect() {
+      const sel = document.getElementById('categorySelect');
+      const base = getBaseItems();
+      const cats = [...new Set(base.map(x => x.category))].sort();
+      const prev = state.category;
+      sel.innerHTML = `<option value="">すべてのカテゴリ</option>` +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      sel.value = cats.includes(prev) ? prev : '';
+      state.category = sel.value;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function makeCardHtml(it, idx, compact = false) {
+      const tr = triage[it.id] || {};
+      const stClass = tr.status ? `triage-${tr.status}` : '';
+      const isPortrait = it.category.includes('立ち絵') || (it.height && it.width && it.height > it.width * 1.1);
+      const titleText = it.scene
+        ? `[${it.scene}] ${it.scene_title || it.name}`
+        : it.name;
+      const dimText = (it.width && it.height) ? `${it.width}×${it.height}` : '';
+
+      return `
+        <article class="${compact ? 'mini-card' : 'card'} ${stClass}" data-idx="${idx}">
+          <div class="thumb-wrap ${isPortrait ? 'portrait' : ''}" data-open="${idx}">
+            <img src="${it.img_url}" data-fb="${it.fallback_url}" alt="${escapeHtml(it.name)}" loading="lazy"
+                 onerror="if(this.src!==this.dataset.fb){this.src=this.dataset.fb;}" />
+            <div class="badge-row">
+              <div class="badge-group">
+                <span class="badge b-${it.freshness}">${FRESHNESS_LABELS[it.freshness]}</span>
+                ${it.has_newer ? `<span class="badge b-newer">新版あり</span>` : ''}
+              </div>
+              <span class="badge b-pr">${escapeHtml(it.pr_label)}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-title" title="${escapeHtml(titleText)}">${escapeHtml(titleText)}</div>
+            <div class="card-sub" title="${escapeHtml(it.path)}">${escapeHtml(it.role)} · ${escapeHtml(it.name)}</div>
+            <div class="card-meta">
+              <span>${it.date || '日付不明'}</span>
+              <span>${dimText}${dimText ? ' · ' : ''}${it.size_kb} KB</span>
+            </div>
+            <div class="triage-bar">
+              <button class="triage-btn ${tr.status === 'keep' ? 'on-keep' : ''}" data-triage="keep" data-id="${escapeHtml(it.id)}">残す</button>
+              <button class="triage-btn ${tr.status === 'archive' ? 'on-archive' : ''}" data-triage="archive" data-id="${escapeHtml(it.id)}">アーカイブ</button>
+              <button class="triage-btn ${tr.status === 'delete' ? 'on-delete' : ''}" data-triage="delete" data-id="${escapeHtml(it.id)}">削除候補</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderGrid() {
+      const area = document.getElementById('contentArea');
+      if (!currentFiltered.length) {
+        area.innerHTML = `<div class="empty">条件に一致する原画がありません。</div>`;
+        return;
+      }
+      area.innerHTML = `<div class="grid">${currentFiltered.map((it, idx) => makeCardHtml(it, idx)).join('')}</div>`;
+      bindCardEvents();
+    }
+
+    function renderCompare() {
+      const area = document.getElementById('contentArea');
+      const withScene = currentFiltered.filter(it => it.scene);
+      if (!withScene.length) {
+        area.innerHTML = `<div class="empty">シーン番号（001〜028）が付いた原画が現在の絞り込みにありません。</div>`;
+        return;
+      }
+      const groups = new Map();
+      withScene.forEach(it => {
+        const key = it.scene.replace(/v$/, '');
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(it);
+      });
+
+      const orderPriority = (it) => {
+        if (it.freshness === 'archive') return 0;
+        if (it.path.includes('/references/')) return 1;
+        if (it.branch === 'main' && it.path.includes('/projection/')) return 2;
+        if (it.pr === 135 && it.path.includes('/projection/')) return 3;
+        if (it.pr === 133 && !it.is_part) return 4;
+        if (it.pr === 135 && it.path.includes('/screening/')) return 5;
+        if (it.pr === 136 || it.pr === 131) return 6;
+        return 7;
+      };
+
+      const sortedKeys = [...groups.keys()].sort((a, b) => a.localeCompare(b));
+      const idxMap = new Map(currentFiltered.map((it, i) => [it.id, i]));
+
+      area.innerHTML = `<div class="scene-list">` + sortedKeys.map(k => {
+        const list = groups.get(k).sort((a, b) => orderPriority(a) - orderPriority(b));
+        const title = catalog.scene_titles[k] || list.find(x => x.scene_title)?.scene_title || '';
+        const hasDup = list.length >= 2;
+        return `
+          <div class="scene-group">
+            <div class="scene-head">
+              <h2><span class="scene-code">E01-${k}</span> ${escapeHtml(title)}</h2>
+              <span class="stats">${list.length} 点${hasDup ? ' · 旧→新の並び' : ''}</span>
+            </div>
+            <div class="scene-strip">
+              ${list.map(it => makeCardHtml(it, idxMap.get(it.id), true)).join('')}
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+      bindCardEvents();
+    }
+
+    function bindCardEvents() {
+      document.querySelectorAll('[data-open]').forEach(el => {
+        el.addEventListener('click', () => openLightbox(Number(el.dataset.open)));
+      });
+      document.querySelectorAll('[data-triage]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setTriageStatus(btn.dataset.id, btn.dataset.triage);
+        });
+      });
+    }
+
+    function openLightbox(idx) {
+      lbIndex = idx;
+      renderLightbox(idx);
+      const dlg = document.getElementById('lightbox');
+      if (!dlg.open) dlg.showModal();
+    }
+
+    function renderLightbox(idx) {
+      const it = currentFiltered[idx];
+      if (!it) return;
+      const img = document.getElementById('lbImg');
+      img.src = it.img_url;
+      img.onerror = () => { if (img.src !== it.fallback_url) img.src = it.fallback_url; };
+      img.alt = it.name;
+
+      document.getElementById('lbTitle').textContent = it.scene
+        ? `[${it.scene}] ${it.scene_title || it.name}`
+        : it.name;
+
+      const warn = document.getElementById('lbWarn');
+      if (it.has_newer) {
+        warn.hidden = false;
+        warn.textContent = `新版あり: ${it.newer_note}`;
+      } else {
+        warn.hidden = true;
+      }
+
+      const dim = (it.width && it.height) ? `${it.width} × ${it.height} px` : '不明';
+      document.getElementById('lbMeta').innerHTML = `
+        <dt>鮮度</dt><dd>${FRESHNESS_LABELS[it.freshness]}</dd>
+        <dt>カテゴリ</dt><dd>${escapeHtml(it.category)}</dd>
+        <dt>役割</dt><dd>${escapeHtml(it.role)}</dd>
+        <dt>ブランチ</dt><dd>${escapeHtml(it.branch)} (${escapeHtml(it.pr_label)})</dd>
+        <dt>更新日</dt><dd>${it.date || '不明'}</dd>
+        <dt>解像度</dt><dd>${dim} · ${it.size_kb} KB</dd>
+        <dt>パス</dt><dd>${escapeHtml(it.path)}</dd>
+      `;
+
+      const tr = triage[it.id] || {};
+      document.getElementById('lbTriage').innerHTML = ['keep', 'archive', 'delete'].map(k => `
+        <button class="triage-btn ${tr.status === k ? 'on-' + k : ''}" data-lb-triage="${k}">
+          ${TRIAGE_LABELS[k]}
+        </button>
+      `).join('');
+      document.querySelectorAll('[data-lb-triage]').forEach(btn => {
+        btn.addEventListener('click', () => setTriageStatus(it.id, btn.dataset.lbTriage));
+      });
+
+      const memoEl = document.getElementById('lbMemo');
+      memoEl.value = tr.memo || '';
+      memoEl.oninput = () => setTriageMemo(it.id, memoEl.value);
+
+      document.getElementById('lbGitHub').href = it.github_url;
+      document.getElementById('lbCopyPath').onclick = () => {
+        navigator.clipboard.writeText(`${it.branch}:${it.path}`).then(() => showToast('パスをコピーしました'));
+      };
+    }
+
+    function exportTriageMarkdown() {
+      const entries = Object.entries(triage);
+      if (!entries.length) {
+        showToast('まだマークされた原画がありません');
+        return;
+      }
+      const byId = new Map(catalog.items.map(it => [it.id, it]));
+      const buckets = { keep: [], archive: [], delete: [], memoOnly: [] };
+      entries.forEach(([id, val]) => {
+        const it = byId.get(id);
+        if (!it) return;
+        const line = `- \`${it.path}\` (${it.pr_label}${it.scene ? ` / E01-${it.scene}` : ''})${val.memo ? ` — ${val.memo}` : ''}`;
+        if (val.status && buckets[val.status]) buckets[val.status].push(line);
+        else buckets.memoOnly.push(line);
+      });
+      const sections = [
+        ['## 削除候補', buckets.delete],
+        ['## アーカイブ候補', buckets.archive],
+        ['## 残す（採用）', buckets.keep],
+        ['## メモのみ', buckets.memoOnly],
+      ].filter(([, arr]) => arr.length);
+
+      const md = `# ルオスエン原画 整理リスト\n\n` +
+        sections.map(([h, arr]) => `${h} (${arr.length})\n${arr.join('\n')}`).join('\n\n');
+
+      navigator.clipboard.writeText(md).then(() => showToast(`整理リスト（${entries.length}件）をコピーしました`));
+    }
+
+    function render() {
+      if (!catalog) return;
+      renderStats();
+      renderTabs();
+      currentFiltered = getFilteredItems();
+      document.getElementById('resultCount').textContent = `${currentFiltered.length} 件表示中`;
+      if (state.mode === 'compare') renderCompare();
+      else renderGrid();
+    }
+
+    async function init() {
+      try {
+        const res = await fetch('./catalog.json');
+        catalog = await res.json();
+      } catch (e) {
+        document.getElementById('contentArea').innerHTML = `<div class="empty">catalog.json の読み込みに失敗しました。</div>`;
+        return;
+      }
+
+      document.getElementById('generatedAt').textContent = `カタログ生成: ${catalog.generated_at}`;
+      document.getElementById('excludedList').innerHTML = Object.entries(catalog.excluded_summary || {})
+        .map(([k, v]) => `<li>${escapeHtml(k)}: <strong>${v}</strong> 点</li>`).join('');
+
+      renderCategorySelect();
+      render();
+
+      document.getElementById('modeGrid').addEventListener('click', () => {
+        state.mode = 'grid';
+        document.getElementById('modeGrid').classList.add('active');
+        document.getElementById('modeCompare').classList.remove('active');
+        render();
+      });
+      document.getElementById('modeCompare').addEventListener('click', () => {
+        state.mode = 'compare';
+        document.getElementById('modeCompare').classList.add('active');
+        document.getElementById('modeGrid').classList.remove('active');
+        render();
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value.trim();
+        render();
+      });
+      document.getElementById('categorySelect').addEventListener('change', (e) => {
+        state.category = e.target.value;
+        render();
+      });
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        render();
+      });
+      document.getElementById('includeParts').addEventListener('change', (e) => {
+        state.includeParts = e.target.checked;
+        renderCategorySelect();
+        render();
+      });
+      document.getElementById('exportBtn').addEventListener('click', exportTriageMarkdown);
+      document.getElementById('clearMarksBtn').addEventListener('click', () => {
+        if (!Object.keys(triage).length) return;
+        if (confirm('ブラウザに保存された整理マークとメモをすべて解除しますか？')) {
+          triage = {};
+          saveTriage();
+          render();
+          showToast('マークを解除しました');
+        }
+      });
+
+      const dlg = document.getElementById('lightbox');
+      document.getElementById('lbClose').addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+      document.getElementById('lbPrev').addEventListener('click', () => {
+        if (lbIndex > 0) { lbIndex--; renderLightbox(lbIndex); }
+      });
+      document.getElementById('lbNext').addEventListener('click', () => {
+        if (lbIndex < currentFiltered.length - 1) { lbIndex++; renderLightbox(lbIndex); }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (!dlg.open) return;
+        if (e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowLeft' && lbIndex > 0) { lbIndex--; renderLightbox(lbIndex); }
+        if (e.key === 'ArrowRight' && lbIndex < currentFiltered.length - 1) { lbIndex++; renderLightbox(lbIndex); }
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>タイトル試写（生きた絵）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #host { position: absolute; inset: 0; }
+  #ui { position: fixed; left: 12px; bottom: 12px; display: flex; gap: 8px; font: 13px sans-serif; z-index: 2; opacity: .25; }
+  #ui:hover { opacity: 1; }
+  #ui button { padding: 6px 10px; }
+</style>
+</head>
+<body>
+<div id="host"></div>
+<div id="ui">
+  <button id="fly" type="button">翼の影をいま飛ばす</button>
+  <button id="gust" type="button">いま風を吹かせる</button>
+  <button id="bgm" type="button">BGMを鳴らす</button>
+</div>
+<script type="module">
+  import { mountTitleLiving } from "./assets/title-living/title-living.js";
+  const live = await mountTitleLiving(document.getElementById("host"));
+  document.getElementById("fly").onclick = () => live.flyNow();
+  document.getElementById("gust").onclick = () => live.gustNow();
+  const audio = new Audio("/media/bgm/main_theme");
+  audio.loop = true;
+  document.getElementById("bgm").onclick = () => (audio.paused ? audio.play() : audio.pause());
+</script>
+</body>
+</html>

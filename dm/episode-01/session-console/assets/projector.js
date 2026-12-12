@@ -1,3 +1,4 @@
+import {stageCue} from "/paint.js";
 import { createLivingBackground } from "./living-bg.js";
 
 (() => {
@@ -6,42 +7,130 @@ import { createLivingBackground } from "./living-bg.js";
 
   const imgA = document.getElementById("imgA");
   const imgB = document.getElementById("imgB");
+  const loopVideo = document.getElementById("loopVideo");
+  const cameraRig = document.getElementById("cameraRig");
+  const lightDoor = document.getElementById("lightDoor");
+  const lightHearth = document.getElementById("lightHearth");
   const webappFrame = document.getElementById("webappFrame");
-
+  const stage = document.getElementById("stage");
+  const portraitLayer = document.getElementById("portraitLayer");
   const frame = document.getElementById("stillFrame");
+
   const showMotion = createLivingBackground(frame, document.getElementById("stillPlane"),
     document.getElementById("livingCanvas"), document.getElementById("livingFallback"));
   let activeImage = imgA;
   let pendingImage = null;
   let currentWebappUrl = "";
+  let cast = [];
+  const leaving = new Map();
+  let currentVideoMediaId = null;
+  const missingVideoIds = new Set();
 
   // Projector is 100% display-only: block clicks, contextmenu, and stray key inputs
-  const swallow = (e) => { e.preventDefault(); e.stopPropagation(); };
-  window.addEventListener("contextmenu", swallow, true);
-  window.addEventListener("mousedown", swallow, true);
-  window.addEventListener("click", swallow, true);
-  window.addEventListener("dblclick", swallow, true);
-  window.addEventListener("keydown", (e) => {
-    // Only allow F key for OS/browser fullscreen convenience; block all other input
-    if (e.key === "f" || e.key === "F") {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-      else document.exitFullscreen?.().catch(() => {});
+  const swallow = event => { event.preventDefault(); event.stopImmediatePropagation(); };
+  for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "auxclick",
+    "dblclick", "contextmenu", "keydown", "keyup", "dragstart", "wheel", "touchstart", "touchend"]) {
+    window.addEventListener(type, swallow, { capture: true, passive: false });
+  }
+
+  function clearPortraits() {
+    cast = [];
+    for (const timer of leaving.values()) clearTimeout(timer);
+    leaving.clear();
+    portraitLayer.replaceChildren();
+  }
+
+  function syncPortraits() {
+    for (const img of portraitLayer.children) {
+      if (cast.some(p => p.id === img.dataset.id) || leaving.has(img)) continue;
+      img.classList.remove("on-stage", "speaker");
+      const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280;
+      leaving.set(img, setTimeout(() => {
+        leaving.delete(img);
+        img.remove();
+        syncPortraits();
+      }, duration));
+    }
+    cast.forEach((person, i) => {
+      let img = Array.from(portraitLayer.children).find(el => el.dataset.id === person.id);
+      if (!img) {
+        // A replacement waits for a free layer, including during rapid repeated taps.
+        if (portraitLayer.childElementCount >= 2) return;
+        img = document.createElement("img");
+        img.alt = "";
+        img.dataset.id = person.id;
+        img.classList.toggle("mob", person.id.startsWith("mob_"));
+        img.onload = () => {
+          if (!img.isConnected || leaving.has(img)) return;
+          img.getBoundingClientRect(); // Commit the starting pose even for a cached image.
+          img.classList.add("on-stage");
+        };
+        portraitLayer.append(img);
+      }
+      if (leaving.has(img)) {
+        clearTimeout(leaving.get(img));
+        leaving.delete(img);
+        if (img.complete && img.naturalWidth) img.classList.add("on-stage");
+      }
+      img.dataset.position = person.position;
+      img.dataset.flip = person.flip ? "true" : "false";
+      img.classList.toggle("speaker", i === cast.length - 1);
+      if (img.dataset.face !== person.face) {
+        img.dataset.face = person.face;
+        img.src = "/assets/portraits/" + encodeURIComponent(person.face) + ".webp";
+      }
+    });
+  }
+
+  function stopLoopVideo() {
+    currentVideoMediaId = null;
+    if (!loopVideo) return;
+    loopVideo.classList.remove("visible");
+    loopVideo.pause();
+    loopVideo.removeAttribute("src");
+    loopVideo.load();
+  }
+
+  function tryAttachLoopVideo(mediaId, motionEnabled) {
+    if (!loopVideo || !mediaId || !motionEnabled || missingVideoIds.has(mediaId)) {
+      stopLoopVideo();
       return;
     }
-    e.preventDefault();
-    e.stopPropagation();
-  }, true);
+    if (currentVideoMediaId === mediaId && loopVideo.classList.contains("visible")) return;
+    stopLoopVideo();
+    currentVideoMediaId = mediaId;
+    const url = `/assets/v3-living/video/${mediaId}.mp4`;
+    loopVideo.oncanplay = () => {
+      if (currentVideoMediaId !== mediaId) return;
+      showMotion(null, false);
+      loopVideo.classList.add("visible");
+      loopVideo.play().catch(() => {});
+    };
+    loopVideo.onerror = () => {
+      missingVideoIds.add(mediaId);
+      if (currentVideoMediaId === mediaId) stopLoopVideo();
+    };
+    loopVideo.src = url;
+  }
+
+  function triggerLightFx(kind) {
+    const el = kind === "door" ? lightDoor : (kind === "hearth" ? lightHearth : null);
+    if (!el) return;
+    el.classList.add("on");
+    setTimeout(() => el.classList.remove("on"), kind === "door" ? 1500 : 1200);
+  }
+
+  function setCameraTransform(transformCss) {
+    if (!cameraRig) return;
+    cameraRig.style.transform = transformCss || "scale(1) translate(0%, 0%)";
+  }
 
   function unloadWebapp() {
     webappFrame.classList.remove("visible");
-    if (currentWebappUrl) {
-      setTimeout(() => {
-        if (!webappFrame.classList.contains("visible")) {
-          webappFrame.src = "about:blank";
-          currentWebappUrl = "";
-        }
-      }, 360);
-    }
+    if (!currentWebappUrl) return;
+    // Invalidate immediately, including a quick return from blackout.
+    currentWebappUrl = "";
+    webappFrame.src = "about:blank";
   }
 
   function cancelPendingImage() {
@@ -52,6 +141,8 @@ import { createLivingBackground } from "./living-bg.js";
 
   function hideImages() {
     cancelPendingImage();
+    stopLoopVideo();
+    setCameraTransform("");
     showMotion(null, false);
     imgA.classList.remove("visible");
     imgB.classList.remove("visible");
@@ -59,8 +150,23 @@ import { createLivingBackground } from "./living-bg.js";
 
   function applyState(payload) {
     if (!payload || !payload.mode) return;
+    stage.dataset.mode = payload.mode;
+    stageCue(payload,name=>{
+      if(bc)bc.postMessage({type:"lift-sound",name});
+      else localStorage.setItem("e01_lift_sound",JSON.stringify({name,at:Date.now()}));
+    });
+    if (payload.mode === "webapp" || payload.mode === "blackout") clearPortraits();
+    else {
+      const portraits = Array.isArray(payload.portraits) ? payload.portraits : [];
+      cast = portraits
+        .filter(p => p && typeof p.id === "string" && typeof p.face === "string" &&
+          ["left", "center", "right"].includes(p.position))
+        .map(p => ({ id: p.id, position: p.position, face: p.face, flip: Boolean(p.flip) }))
+        .slice(-2);
+      syncPortraits();
+    }
 
-    if (payload.mode === "blackout") {
+    if (payload.mode === "blackout" || payload.mode === "portraits") {
       hideImages();
       unloadWebapp();
       return;
@@ -68,14 +174,15 @@ import { createLivingBackground } from "./living-bg.js";
 
     if (payload.mode === "image" && payload.src) {
       unloadWebapp();
-      // BroadcastChannel and storage can deliver the same request before decoding finishes.
       if (pendingImage?.src === payload.src) {
         pendingImage.payload = payload;
         return;
       }
       cancelPendingImage();
       if (activeImage.getAttribute("src") === payload.src && activeImage.classList.contains("visible")) {
-        showMotion(payload.mediaId, payload.motion, activeImage);
+        setCameraTransform(payload.cameraTransform);
+        if (!loopVideo.classList.contains("visible")) showMotion(payload.mediaId, payload.motion, activeImage);
+        tryAttachLoopVideo(payload.mediaId, payload.motion && payload.video);
         return;
       }
       const nextEl = activeImage === imgA ? imgB : imgA;
@@ -84,11 +191,13 @@ import { createLivingBackground } from "./living-bg.js";
       const reveal = () => {
         if (pendingImage !== request || !nextEl.complete || !nextEl.naturalWidth) return;
         cancelPendingImage();
-        frame.style.setProperty("--ratio", nextEl.naturalWidth / nextEl.naturalHeight);
+        stage.style.setProperty("--ratio", nextEl.naturalWidth / nextEl.naturalHeight);
         activeImage.classList.remove("visible");
         nextEl.classList.add("visible");
         activeImage = nextEl;
+        setCameraTransform(request.payload.cameraTransform || "");
         showMotion(request.payload.mediaId, request.payload.motion, nextEl, true);
+        tryAttachLoopVideo(request.payload.mediaId, request.payload.motion && request.payload.video);
       };
       nextEl.onload = reveal;
       nextEl.onerror = () => { if (pendingImage === request) hideImages(); };
@@ -99,10 +208,15 @@ import { createLivingBackground } from "./living-bg.js";
 
     if (payload.mode === "webapp" && payload.url) {
       hideImages();
+      if (payload.party) {
+        localStorage.setItem("e01_cast",JSON.stringify(payload.party));
+        webappFrame.contentWindow?.postMessage({type:"party", party:payload.party},location.origin);
+      }
       if (currentWebappUrl !== payload.url) {
         currentWebappUrl = payload.url;
-        webappFrame.src = payload.url;
+        webappFrame.src = payload.url+"?cue="+(payload.opCue||0);
       }
+      else if(!bc)forwardOpCommand({command:"cue",cue:payload.opCue,silent:true});
       webappFrame.classList.add("visible");
     }
   }
@@ -127,19 +241,23 @@ import { createLivingBackground } from "./living-bg.js";
       if (!data) return;
       if (data.type === "set-state") applyState(data.payload);
       else if (data.type === "op-command") forwardOpCommand(data.payload);
+      else if (data.type === "living-fx" && data.payload?.kind) triggerLightFx(data.payload.kind);
       else if (data.type === "ping") bc.postMessage({ type: "pong" });
     };
     bc.postMessage({ type: "projector-ready" });
   }
 
   window.addEventListener("storage", (ev) => {
+    if(ev.key==='e01_ping'&&!bc)localStorage.setItem('e01_pong',String(Date.now()));
     if (ev.key === STORAGE_KEY && ev.newValue) {
       try { applyState(JSON.parse(ev.newValue)); } catch (_) {}
     }
   });
 
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) applyState(JSON.parse(saved));
-  } catch (_) {}
+  // Start black until the current DM replies. Do not replay an abandoned table.
+  if(!bc)localStorage.setItem('e01_ready',String(Date.now()));
+  addEventListener('pagehide',()=>{
+    if(bc)bc.postMessage({type:'projector-closed'});
+    else localStorage.setItem('e01_pong','closed');
+  });
 })();

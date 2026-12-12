@@ -1,0 +1,74 @@
+{
+  "waltz": {
+    "source": "01_The_Cobblestone_Waltz.mp3",
+    "seconds": 142.8953,
+    "splice": [
+      3.65,
+      146.5453,
+      2.7
+    ],
+    "lufs": -18.0,
+    "truePeak": -5.2,
+    "sha256": "6c5a4fabcaa004e1bf7604e8d402a6dcb8a5a37657bf9c6c85e6faec39c26a50"
+  },
+  "theme": {
+    "source": "02_Ruosuen_Main_Theme_Cover_v1.mp3",
+    "seconds": 181.2308,
+    "splice": [
+      0.8,
+      182.0308,
+      2.7
+    ],
+    "lufs": -18.0,
+    "truePeak": -5.1,
+    "sha256": "d8761b9a6b09f9488dd0660664a6f3c5ffd8d98ad9d8d6d41ec2c30ac4084c62"
+  },
+  "plaza": {
+    "source": "03_Lanterns_at_the_Plaza.mp3",
+    "seconds": 138.9601,
+    "splice": [
+      0.95,
+      139.9101,
+      2.7
+    ],
+    "lufs": -18.0,
+    "truePeak": -6.1,
+    "sha256": "6fc121dab4975a93c0c1bc6c6f32bb0806a6873ef003675598021794e43a00d7"
+  },
+  "underfield": {
+    "source": "04_Ruosen_UnderField.mp3",
+    "seconds": 189.1486,
+    "splice": [
+      5.45,
+      194.5986,
+      2.7
+    ],
+    "lufs": -18.0,
+    "truePeak": -3.6,
+    "sha256": "1b359e26b6eb94798e9e5a5b67a8eeac9fd97cc251048dfb0fd82d1e40f30894"
+  },
+  "dungeon": {
+    "source": "05_dungeon1.mp3",
+    "seconds": 165.7742,
+    "splice": [
+      0.2,
+      165.9742,
+      2.7
+    ],
+    "lufs": -18.0,
+    "truePeak": -2.9,
+    "sha256": "95ed54111e38971dbb7ba8147995fb2beb3a4628d09d9d307ad3cf3d2529cfe0"
+  },
+  "duel": {
+    "source": "06_Baroque_Duel.mp3",
+    "seconds": 150.5496,
+    "splice": [
+      9.95,
+      160.4996,
+      2.7
+    ],
+    "lufs": -18.0,
+    "truePeak": -1.6,
+    "sha256": "56da0c7d585022a5e1f1660e9369d18cb5790a487ecfd864620879ed97e7c295"
+  }
+}
