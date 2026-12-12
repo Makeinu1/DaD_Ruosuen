@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ルオスエン第一話 DM コンソール 品質ゲート & 正本同期マニフェスト生成ツール
-- --build : GitHub正本(Markdown/静止画/OPスプライト/BGM)のハッシュを data/source-manifest.json へ記録
+- --build : GitHub正本(Markdown/静止画/OPスプライト/ADV立ち絵)のハッシュを data/source-manifest.json へ記録
 - --check : 1) 正本同期ズレ検知  2) 参照整合性チェック  3) 孤立ファイル(ゴミ)検知  4) 構文検証
 """
 
@@ -26,6 +26,7 @@ DATA_JSON = CONSOLE_DIR / "data" / "episode01-data.json"
 MANIFEST_JSON = CONSOLE_DIR / "data" / "source-manifest.json"
 STILLS_DIR = EP01_DIR / "stills" / "projection"
 OP_SPRITES_DIR = CONSOLE_DIR / "assets" / "op-sprites"
+PORTRAITS_DIR = CONSOLE_DIR / "assets" / "portraits"
 
 TRACKED_SOURCES = [
     "dm/episode-01/stills/SCENE_SPECS_PRUNED.md",
@@ -40,6 +41,7 @@ TRACKED_SOURCES = [
     "dm/episode-01/return-journey-v01.md",
     "dm/episode-01/epilogue-v01.md",
     "dm/episode-01/npc-hooks.md",
+    "dm/episode-01/npc-information-matrix-v01.md",
     "dm/npcs/bell-tucker-roleplay.md",
 ]
 
@@ -47,15 +49,27 @@ JS_FILES = (
     "assets/ambience.js",
     "assets/audio.js",
     "assets/dm.js",
+    "assets/live-stage.js",
+    "assets/session.js",
     "assets/living-bg.js",
     "assets/op-director.js",
+    "assets/portraits.js",
     "assets/projector.js",
+    "assets/title-living/title-living.js",
+    "assets/inn-living/inn-living.js",
+)
+
+CJS_FILES = (
+    "portraits.browser.cjs",
 )
 
 ALLOWED_CONSOLE_FILES = {
     ".gitignore",
     "AGENTS.md",
     "DM_CONSOLE_SPEC.md",
+    "E01_ASSET_MAP.md",
+    "V3_HD2D_PRODUCTION_PLAN.md",
+    "HD2D_PIXELCORE_WORKFLOW.md",
     "OPENING_ART_BRIEF.md",
     "OPENING_SPEC.md",
     "README.md",
@@ -66,10 +80,68 @@ ALLOWED_CONSOLE_FILES = {
     "serve.py",
     "threejs-op-demo.html",
     *JS_FILES,
+    *CJS_FILES,
     "assets/console.css",
+    "assets/session.css",
+    "field-guide.html",
+    "title-living.html",
+    "assets/fonts/kaisei-decol-title.woff2",
+    "assets/fonts/OFL-KaiseiDecol.txt",
+    "assets/title-living/plate.webp",
+    "assets/title-living/mana_glow.webp",
+    "assets/title-living/dragon_Body.webp",
+    "assets/title-living/dragon_FW.webp",
+    "assets/title-living/dragon_NW.webp",
+    "assets/title-living/parts.json",
+    "assets/title-living/girl.webp",
+    "assets/title-living/kenku.webp",
+    "assets/title-living/dwarf.webp",
+    "assets/title-living/ear.webp",
+    "assets/title-living/map.webp",
+    "assets/title-living/legA.webp",
+    "assets/title-living/legB.webp",
+    "assets/title-living/tail.webp",
+    "assets/title-living/moss_pts.txt",
+    "inn-living.html",
+    "assets/inn-living/bellsil.webp",
+    "assets/inn-living/board.webp",
+    "assets/inn-living/chatL.webp",
+    "assets/inn-living/chatLean.webp",
+    "assets/inn-living/chatR.webp",
+    "assets/inn-living/chatTalk.webp",
+    "assets/inn-living/gear.webp",
+    "assets/inn-living/gearbed.webp",
+    "assets/inn-living/door.webp",
+    "assets/inn-living/left1.webp",
+    "assets/inn-living/left2.webp",
+    "assets/inn-living/parts.json",
+    "assets/inn-living/plate.webp",
+    "assets/inn-living/right1.webp",
+    "assets/inn-living/right2.webp",
+    "assets/inn-living/slip_s1.webp",
+    "assets/inn-living/slip_s10.webp",
+    "assets/inn-living/slip_s11.webp",
+    "assets/inn-living/slip_s12.webp",
+    "assets/inn-living/slip_s13.webp",
+    "assets/inn-living/slip_s2.webp",
+    "assets/inn-living/slip_s3.webp",
+    "assets/inn-living/slip_s4.webp",
+    "assets/inn-living/slip_s5.webp",
+    "assets/inn-living/slip_s6.webp",
+    "assets/inn-living/slip_s7.webp",
+    "assets/inn-living/slip_s8.webp",
+    "assets/inn-living/slip_s9.webp",
+    "assets/inn-living/tortle1.webp",
+    "assets/inn-living/tortle2.webp",
+    "assets/inn-living/tuckerT0.webp",
+    "assets/inn-living/tuckerT1.webp",
+    "assets/inn-living/tuckerT2.webp",
+    "assets/inn-living/tuckerT3.webp",
+    "assets/inn-living/tuckerT5.webp",
     "assets/op-sprites/bell_rush.webp",
     "assets/op-sprites/tucker_back.webp",
     "assets/op-sprites/tucker_stand.webp",
+    "assets/portraits/*.webp",
     "data/episode01-data.json",
     "data/source-manifest.json",
 }
@@ -102,11 +174,17 @@ def collect_current_manifest() -> dict:
         for p in sorted(OP_SPRITES_DIR.glob("*.webp")):
             sprites[p.name] = sha256_file(p)
 
+    portraits = {}
+    if PORTRAITS_DIR.exists():
+        for p in sorted(PORTRAITS_DIR.glob("*.webp")):
+            portraits[p.name] = sha256_file(p)
+
     return {
         "schemaVersion": "1.0",
         "trackedSources": sources,
         "stills": stills,
         "opSprites": sprites,
+        "portraits": portraits,
     }
 
 
@@ -114,7 +192,8 @@ def cmd_build() -> int:
     manifest = collect_current_manifest()
     MANIFEST_JSON.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"[BUILD OK] {MANIFEST_JSON.relative_to(REPO_ROOT)} を更新しました"
-          f"（正本MD: {len(manifest['trackedSources'])}件, 静止画: {len(manifest['stills'])}枚, スプライト: {len(manifest['opSprites'])}枚）")
+          f"（正本MD: {len(manifest['trackedSources'])}件, 静止画: {len(manifest['stills'])}枚, "
+          f"OPスプライト: {len(manifest['opSprites'])}枚, ADV立ち絵: {len(manifest['portraits'])}枚）")
     return 0
 
 
@@ -144,12 +223,28 @@ def cmd_check(strict: bool = False) -> int:
             errors.append(f"mediaItem '{mid}' が未定義の BGM '{m['bgm']}' を参照しています")
         if m.get("type") == "image":
             fp = STILLS_DIR / m.get("file", "")
-            if not fp.exists() and m.get("tier") != 3:
+            if not fp.is_file():
                 errors.append(f"mediaItem '{mid}' の静止画が見つかりません: {fp}")
         elif m.get("type") == "webapp":
             fb = m.get("fallbackUrl", "").lstrip("/")
             if fb and not (CONSOLE_DIR / fb).exists():
                 errors.append(f"mediaItem '{mid}' の fallbackUrl '{fb}' が存在しません")
+
+    try:
+        import serve
+        if len(list(STILLS_DIR.glob("*.webp")))!=21:
+            errors.append("投影画の登録数を確認（21枚）")
+        for name,path in serve.PAINTINGS.items():
+            if not path.is_file():errors.append(f"演出レイヤー欠落 {name}")
+        serve.live_module()
+        mix=json.loads((serve.MIX_DIR/"mix.json").read_text(encoding="utf-8"))
+        if set(mix)!=set(data["bgmTracks"]) or len(mix)!=6:
+            errors.append("6曲のBGM登録を確認")
+        for name,item in mix.items():
+            if sha256_file(serve.MIX_DIR/(name+".mp3")) != item["sha256"]:
+                errors.append(f"BGMのハッシュ不一致 {name}")
+    except Exception as exc:
+        errors.append(f"投影レイヤーまたはBGMの検証失敗 {exc}")
 
     for sc in data.get("scenes", []):
         sid = sc.get("id", "?")
@@ -158,11 +253,22 @@ def cmd_check(strict: bool = False) -> int:
                 errors.append(f"scene '{sid}' の recMedia '{rid}' が mediaItems に存在しません")
 
     current = collect_current_manifest()
+    expected_portraits = {
+        f"{face}.webp" for actor in data.get("portraits", {}).values() for face in actor["faces"]
+    }
+    actual_portraits = set(current["portraits"])
+    for name in sorted(expected_portraits - actual_portraits):
+        errors.append(f"立ち絵が見つかりません: {name}")
+    for name in sorted(actual_portraits - expected_portraits):
+        errors.append(f"配役・表情に未登録の立ち絵: {name}")
+
     for rel in sorted(set(TRACKED_SOURCES) - current["trackedSources"].keys()):
         warnings.append(f"正本 '{rel}' が見つかりません")
     if MANIFEST_JSON.exists():
         try:
             saved = json.loads(MANIFEST_JSON.read_text(encoding="utf-8"))
+            if saved.get("portraits") != current["portraits"]:
+                errors.append("立ち絵が source-manifest.json と一致しません（--build で同期してください）")
             for section in ("stills", "opSprites"):
                 if saved.get(section) != current[section]:
                     warnings.append(f"{section} のファイル一覧またはハッシュが source-manifest.json と異なります")
@@ -179,6 +285,7 @@ def cmd_check(strict: bool = False) -> int:
     else:
         warnings.append("data/source-manifest.json が未生成です（初回は `python3 check_console.py --build` を実行してください）")
 
+    allowed_paths = {p for pattern in ALLOWED_CONSOLE_FILES for p in CONSOLE_DIR.glob(pattern)}
     for path in sorted(CONSOLE_DIR.rglob("*")):
         if path.is_dir():
             continue
@@ -186,7 +293,7 @@ def cmd_check(strict: bool = False) -> int:
         if any(part in IGNORED_DIRS for part in rel_parts):
             continue
         rel_str = "/".join(rel_parts)
-        if rel_str not in ALLOWED_CONSOLE_FILES:
+        if path not in allowed_paths:
             errors.append(f"未登録の孤立ファイル（ゴミ候補）を検出: dm/episode-01/session-console/{rel_str}")
 
     for py_file in (CONSOLE_DIR / "serve.py", CONSOLE_DIR / "check_console.py"):
@@ -207,6 +314,15 @@ def cmd_check(strict: bool = False) -> int:
             if res.returncode != 0:
                 errors.append(f"JS 構文エラー ({js_rel}): {res.stderr.strip()}")
 
+        for cjs_rel in CJS_FILES:
+            cjs_path = CONSOLE_DIR / cjs_rel
+            if not cjs_path.is_file():
+                errors.append(f"CJS ファイルが見つかりません: {cjs_rel}")
+                continue
+            res = subprocess.run([node_bin, "--check", str(cjs_path)], capture_output=True, text=True)
+            if res.returncode != 0:
+                errors.append(f"JS 構文エラー ({cjs_rel}): {res.stderr.strip()}")
+
         op_html = CONSOLE_DIR / "opening-stage.html"
         if op_html.exists():
             m = re.search(r"<script>(.*?)</script>", op_html.read_text(encoding="utf-8"), re.S)
@@ -214,7 +330,6 @@ def cmd_check(strict: bool = False) -> int:
                 res = subprocess.run([node_bin, "--check"], input=m.group(1), capture_output=True, text=True)
                 if res.returncode != 0:
                     errors.append(f"JS 構文エラー (opening-stage.html): {res.stderr.strip()}")
-
     else:
         warnings.append("Node.js が見つからず JS 構文を検証できません")
 

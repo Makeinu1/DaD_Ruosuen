@@ -2,12 +2,12 @@
   "schemaVersion": "1.0",
   "trackedSources": {
     "dm/episode-01/stills/SCENE_SPECS_PRUNED.md": {
-      "sha256": "b055e9e5e70307fca3a8514eeaa597acfd884525539a1941667467ca6d491e74",
-      "size": 23707
+      "sha256": "15f09e86e1182f9b56b7aeb15c4186a941854caa38cad2d61fd61c37b52d68b3",
+      "size": 25917
     },
     "dm/episode-01/stills/VISUAL_BIBLE.md": {
-      "sha256": "3ae9c9f3f865186e79c571a672932a7a15864eb1b96027dd603d2031a7e373c7",
-      "size": 38361
+      "sha256": "08c43545dfbff416e2a47f5b7412e4d99b2225b3e30d8ad5ce38c79cf5692068",
+      "size": 40729
     },
     "dm/episode-01/e01-03-rewards-economy-v01.md": {
       "sha256": "2c64b0708f44dbfb0bd1e58df43c9a516dd70a8eb9a40679efee99aee5078882",
@@ -22,8 +22,8 @@
       "size": 26749
     },
     "dm/episode-01/road-encounters.md": {
-      "sha256": "7aecd43b4024022dc04d4a0ecfb9c9e5acad6926b83fd390038593f6be44670f",
-      "size": 37245
+      "sha256": "7753b3ead1d0c36e6d47d9759d4774b34af6f7ff5a044364f1e7f14ec70f4bf5",
+      "size": 38783
     },
     "dm/episode-01/cave-dungeon-v01.md": {
       "sha256": "9b25d43ebff1c84033ba23c6937ae5fdb6157dc473732a87c4edfeda982a5da5",
@@ -49,27 +49,55 @@
       "sha256": "78d93c933372c0cbaccd4f45c01000f4fd745103dfc7ef865a3732f5ba8a5267",
       "size": 27723
     },
+    "dm/episode-01/npc-information-matrix-v01.md": {
+      "sha256": "eeebbb6cd07abd863448fce1e21f50e8275128ddf461c345d190f196f99b0768",
+      "size": 15412
+    },
     "dm/npcs/bell-tucker-roleplay.md": {
       "sha256": "d0262bb69f54d9c16eb2a18c02faeaab157203ee65a2397c79cce025adfa03e1",
       "size": 6986
     }
   },
   "stills": {
-    "E01-ST-001-r01.webp": "0c3014c10aea2a75d27b98e90d74434bcea0b4b8099bd49550500d6c77f8204f",
+    "E01-ST-001-r01.webp": "e04238a63b4d7c2bf41168210bbadcdb0eaaea31045046f9a6a31b9c689fbb52",
     "E01-ST-002-r01.webp": "04cbc990e9b6fbd7aee63a418a1d380749b46e3b23e6181a40fffb47fac37b96",
-    "E01-ST-003-r01.webp": "55f09bcfc0349c986b596591019e533ce78bb9a53a63d8dc6280755d427fefa3",
-    "E01-ST-004-r01.webp": "399ae53ce11fc23e8940cd6da6112845c92dc7377ffaab11ca3566473667427c",
-    "E01-ST-005-r01.webp": "83483978c867130246197419c6aa8fa11bc1dd990ab25469a20610c02b99d250",
-    "E01-ST-006-r01.webp": "c626ea5adda0026c760831fdaf66d45f1cc575cd8dc2d58fbbf6dc94df8b24de",
-    "E01-ST-008-r01.webp": "e4625627fd8d2fa924435313fe6e16564f082aefb369986ce17090b414ce9d22",
-    "E01-ST-017-r01.webp": "71597153f4254a17f4a914f235b4621c0ddff32a2bee8ce9a8296a10fc95ba79",
-    "E01-ST-019-r01.webp": "747616173575fe9fa78a36a74d1213d12667c53640a6f7f6907e944488341a0c",
-    "E01-ST-021-r01.webp": "fbb205fc6345321955e1a1fe63538127f3d4e6075119bad13428f06155e3772f",
-    "E01-ST-023-r01.webp": "410757c974d3c2abab137575f1b36a5daefd163ed96a7202346fa70f9422a9de"
+    "E01-ST-003-r01.webp": "b6dc82fd4a2b2ad5c3e0b76b6c9447b62ba7eb75602febcb4025323063c9b93d",
+    "E01-ST-004-r01.webp": "b2406967f7168b3c96451b03be9b603d6f6a66462d986d08e7ab3b54815bb6a4",
+    "E01-ST-005-r01.webp": "11a747f3f79864252597eccb95f01101ac24676a18eaf721399665bd89742b90",
+    "E01-ST-006-r01.webp": "4e7cbf240e22bb86108b75a8a73c501d059f0e38a82b27152e670d093185ab45",
+    "E01-ST-007v-r01.webp": "9624769b5439768ad81d4f48c65abef2b8a37e7eb49a4c2b8a92ee602f070d8b",
+    "E01-ST-008-r01.webp": "b0c44ebe2e0aca5c7e8b725c3fdb6302ece904c26a02351b4afe836ef0be9a8c",
+    "E01-ST-009v-r01.webp": "4974c4cdb31398552dc4609916a637589795373d6c8e010c033146c8636efbf4",
+    "E01-ST-010-r01.webp": "dd9a94a0b46aafc0d58eec7a11879b9ca55d165c5d154728e9868747222ee503",
+    "E01-ST-011-r01.webp": "cae869f4f85a658e89511edc833651e9af539df7dca0173cc89df497c93235ee",
+    "E01-ST-012-r01.webp": "db24b8adf325d5b8a06508ac65afffdd2f096869fcf94808265e80bdc10c9bd9",
+    "E01-ST-012v-r01.webp": "5cd5f8f593ceb139eb3243303bac829f6cb5e2ae278fb8d5f7b9f950863f59fa",
+    "E01-ST-013-r01.webp": "caea51378f46a02e746149cfbe93996250ce8934982293236b7cc746aab2b29c",
+    "E01-ST-015-r01.webp": "dd9a94a0b46aafc0d58eec7a11879b9ca55d165c5d154728e9868747222ee503",
+    "E01-ST-017-r01.webp": "cf980fe6f28a0fcd74d7d476c0c17774afee2d7110828ab47b7103b54c1206b8",
+    "E01-ST-019-r01.webp": "fd58aa3210c497746284f9f85582047edf98c926710a4f78756727cd36147089",
+    "E01-ST-021-r01.webp": "1ad4f9fa2ba1416364ade950267641e934028765c077c5bba93e0e615fed7f28",
+    "E01-ST-023-r01.webp": "4630924bdc1e532ec8a2ba33217f3293b9fae2b45f4b6331f0906d65d36b888e",
+    "E01-ST-027-r01.webp": "3eaa34ea2e77aef47464495a4be35f549b160d12ef150ce4089137fb9358196f",
+    "E01-ST-028-r01.webp": "741ef36428c02434f29c4a1089406a741e8f65d6e488ee2ed25478d57da31e20"
   },
   "opSprites": {
     "bell_rush.webp": "7a66586a23c8aa539b4b2aef6edb46a50779d6be29b4edb8d230bc201f2ac282",
     "tucker_back.webp": "ad9b78bb5b3562a0aac7c3271ac46fa19ae9c2fe17a2a3c8d8e8afffa9097c08",
     "tucker_stand.webp": "4343fb43bbdf4be31b0d5c81045ee20c1bc799e2f78208cdd50a9b0843668469"
+  },
+  "portraits": {
+    "bell_normal.webp": "52b681e37da2b83d492b40286b0448686a0d210b8d88082620f185691de30dc3",
+    "bell_rush.webp": "b35cad29e5e648fd8ffb05b79ab14709e088a97c85753a21553b8c453ea1ea2f",
+    "bell_smile.webp": "4c56fa1db4eea6665bc7fc26e209e1b0869cf557ac372e548ba123dfbd54f289",
+    "mob_citizen.webp": "241820b78a665b099bfe80646d6dff7aa96ca72f669bbe33eb3ed5c2ed480dee",
+    "mob_explorer.webp": "9e84fdfa091a01e547a9b1d04d38a1efc25574a76ad15a7cf375eb41d7a6f680",
+    "mob_innkeeper.webp": "b05c363e623f511ab049c4a954a886cd0f6c1b10523593dec4bc930db7d1f33b",
+    "mob_lamplighter.webp": "14f9fbd3b6c07c7a435c2e11ebc1a925e580f785bf00b83b985e1178f97e3fcd",
+    "mob_scholar.webp": "a5f34002c77348be7a6978daf8f4206d2a4ed864c3a22bd1187dca1968e55c0b",
+    "raul_normal.webp": "ef1abfbb31a7c7a9211ff1cfd54e95e20d0f1a8448b8d101864f0e8ebe6867cc",
+    "raul_smile.webp": "8356cf1e486647ed162be5ac5189dce3d1d541e41a9fb871e1893ab412c0c06f",
+    "tucker_normal.webp": "ce6518144aaf60e93ea927e82a50c2f08ec76055af975ae008e9789af36880fd",
+    "tucker_talk.webp": "deb4eecd54c1ae39b96caae30b60b7b55e3380b9d310530af5363fdcfd201273"
   }
 }

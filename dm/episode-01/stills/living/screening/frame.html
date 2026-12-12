@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ルオスエン｜第一話・生きた絵 第三稿</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#e6c593;--line:#39424a;--muted:#b2bdc6}
+body{margin:0;color:#f5efdf;background:#10161c;font:14px/1.65 system-ui,sans-serif}
+h1,h2{font-family:"Yu Mincho","Noto Serif CJK JP",serif;margin:0;font-weight:500}
+button,a{background:#1c262e;border:1px solid var(--line);border-radius:5px;color:inherit;text-decoration:none;font:inherit;padding:7px 14px;cursor:pointer}
+button:hover,a:hover,button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold)}
+header,footer,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:15px 2.6vw}
+h1{font-size:21px;letter-spacing:.09em}
+small,.id{letter-spacing:.12em;color:var(--gold);font-size:12px}
+.gap{flex:1}main{max-width:1740px;margin:auto;display:grid;grid-template-columns:220px 1fr;gap:2.2vw;padding:22px 2.6vw}
+nav{display:flex;flex-direction:column;gap:3px}
+nav button{font-size:14px;text-align:left;padding:6px 10px;background:none;border-color:transparent}
+nav button span{display:inline-block;width:48px;color:#91a5b1;font:13px monospace}
+nav button[aria-pressed=true]{background:#302e29}
+h2{font-size:24px;letter-spacing:.08em}
+article{min-width:0}.screen{position:relative;aspect-ratio:16/9;margin:13px auto;background:#000;width:100%;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+.active{background:#e4c696;color:#17212b;border-color:#e4c696;font-weight:600}
+.active:hover{background:#f9dcab;color:#111}
+p,footer{color:var(--muted)}p{font-size:15px;margin:10px 0}
+footer{border-top:1px solid var(--line);margin-top:17px;padding:12px 0;font-size:13px}
+#hint{color:var(--gold)}#acts:empty{display:none}
+body.show{display:grid;place-items:center;height:100dvh;background:black;overflow:hidden;cursor:none}
+.show header,.show nav,.show article>:not(.screen){display:none}
+.show main,.show article{display:contents}
+.show .screen{width:min(100vw,177.77778dvh);margin:0}
+@media(max-width:860px){main{display:flex;flex-direction:column;padding:12px}article{order:-1}nav{display:grid;grid-template-columns:1fr 1fr}header{padding:10px}h1{font-size:17px}button,a{padding:6px 9px;font-size:13px}h2{font-size:19px}.gap{display:none}nav button{font-size:13px;padding:6px 2px}nav button span{width:39px}small{font-size:11px}}
+</style>
+<body>
+<script>if(location.hash==="#screen"){document.body.className="show";document.title="ルオスエン"}</script>
+<header><small>RUOSUEN　/　01　・　第三稿</small><h1>ある年の瀬、ルオスエンにて</h1><div class="gap"></div><small>DM専用</small><a id="download" download="Ruosuen-E01-v3.html" href="index.html">オフライン版を保存</a><button id="project" class="active">投影窓を開く ↗</button></header>
+<main>
+<nav id="choices" aria-label="場面選択"></nav>
+<article>
+<div class="bar"><span class="id" id="num"></span><h2 id="name"></h2><div class="gap"></div><button id="pause">一時停止</button><button id="reset">場面をリセット</button></div>
+<div class="screen"><canvas id="painting" width="1920" height="1080"></canvas></div>
+<div class="bar" id="acts"></div>
+<p id="note"></p><div id="hint" aria-live="polite"></div>
+<footer><button id="black">暗転</button><button id="lift">暗部を補正</button><button id="mono">白黒で確認</button><div class="gap"></div>投影窓はダブルクリックで全画面。場面は手動で切り替えます。</footer>
+</article>
+</main>
+<script>
+/*BUNDLE*/
+</script>
+</body>
+</html>

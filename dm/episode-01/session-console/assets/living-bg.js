@@ -353,6 +353,7 @@ export function createLivingBackground(frame, plane, gpuCanvas, fallbackCanvas) 
     renderer.canvas.height = height;
   }
   function draw(now) {
+    if(document.getElementById("e01Stage")?.hidden===false){raf=requestAnimationFrame(draw);return}
     const t = Math.max(0, now - started) * 0.001 * scene.tempo;
     field.wind = noise(scene.seed, t * 0.22);
     field.light = 0.5 + 0.16 * field.wind + 0.22 * noise(scene.seed, t * 2.9) + 0.11 * noise(scene.seed, t * 5.1);

@@ -262,6 +262,7 @@ export class AmbienceEngine {
     this.timer = null;
     this.lastEvent = null;
     this.mix = { presetId: null, enabled: true, volume: 0.35, muted: false, ducked: false };
+    this._lastLivingMs = 0;
   }
 
   attach(ctx) {
@@ -306,7 +307,9 @@ export class AmbienceEngine {
     const bus = ctx.createGain();
     bus.gain.value = 0;
     bus.connect(this.master);
-    this.scene = { id, bus, profile, remaining: [], stopBed: startBed(ctx, this.buffer, profile, bus), manualUntil: 0 };
+    const stopProc = startBed(ctx, this.buffer, profile, bus);
+    const sceneObj = { id, bus, profile, remaining: [], stopBed: stopProc, manualUntil: 0 };
+    this.scene = sceneObj;
     ramp(ctx, bus.gain, profile.level || 1, 1.2);
     this.schedule(this.scene);
   }
@@ -333,5 +336,17 @@ export class AmbienceEngine {
     const scene = this.scene;
     if (scene?.id !== id || this.ctx.currentTime < scene.manualUntil) return;
     scene.manualUntil = playSound(this.ctx, this.buffer, scene.bus, manual[id].sound);
+  }
+
+  async playLivingCue(name) {
+    if (!Object.hasOwn(sounds,name) || !this.ctx) return;
+    const now=performance.now();
+    if(now-this._lastLivingMs<120)return;
+    this._lastLivingMs=now;
+    if (this.ctx.state !== "running") {
+      try { await this.ctx.resume(); } catch (_) { return; }
+    }
+    this.sync();
+    if(this.scene)playSound(this.ctx,this.buffer,this.scene.bus,name);
   }
 }

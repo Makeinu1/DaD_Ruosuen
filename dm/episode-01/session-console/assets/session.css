@@ -1,0 +1,24 @@
+.take,.take fieldset,.log-body{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.take{font-size:14px;color:var(--text-soft);padding:8px 2px;line-height:1.55}
+.take fieldset{border:0;min-width:0;padding:0;margin:0}
+.take b,.journal summary,.gift a,.modal a{color:var(--gold-bright)}
+.take b{font-size:13px;margin:0 4px}.take button,.launch-card button{font-size:14px;padding:7px 11px}
+.take button[aria-pressed=true]{border-color:var(--gold);background:#49361e;color:#ffdfa2}
+.take label{display:inline-flex;gap:6px;align-items:center}
+.take input,.log-body textarea{color:var(--text);font:inherit;background:#101928;border:1px solid #3d4e64;border-radius:5px;padding:5px;color-scheme:dark}
+.take input[type=checkbox]{accent-color:var(--gold);width:17px;height:17px}.take input[type=number]{width:78px}
+.journal summary{cursor:pointer;min-width:122px;padding:6px}
+.journal[open],.log-body textarea{width:100%}.log-body{padding:10px;background:#152234;border-left:2px solid var(--gold)}
+.gift{border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:8px}
+.seq-script-stage:has(.session-tools){display:flex;flex-flow:column nowrap;align-items:stretch}
+#pendingBody a{color:#ffdfa2}.scroll-pane{scrollbar-color:#536881 #101721}
+#e01Stage[hidden]{display:none}
+@media(max-height:780px){.take,.take fieldset{gap:4px}.take button{padding:5px 8px}}
+
+.overture{max-width:850px;background:#121b27;padding:18px;box-shadow:0 18px 64px #0006}
+.frontispiece{border-radius:9px;padding:34px 30px 28px;background:linear-gradient(90deg,#0a131ef7,#091423a8 45%,#09142314),url('/media/stills/E01-ST-001-r01.webp') center 52%/cover;color:#f2eadc;font-size:14px}
+.frontispiece small{letter-spacing:.16em;font-size:14px;color:#f9d397}
+.frontispiece a{color:#ffdc9b;text-underline-offset:4px}
+.frontispiece h1{font:700 clamp(28px,3.1vw,45px)/1.25 'Yu Mincho','Noto Serif CJK JP',serif;letter-spacing:.06em;margin:12px 0 24px}
+.overture .launch-step-name,.overture button{font-size:16px}.overture .launch-step-num{font-size:12px}
+@media(max-height:640px){.frontispiece{padding:12px 22px}.frontispiece h1{margin:6px 0}}
