@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>宿の試写（モグラの寝床・生きた絵）</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #host { position: absolute; inset: 0; overflow: hidden; }
+  #ui { position: fixed; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; font: 13px sans-serif; z-index: 2; opacity: .25; }
+  #ui:hover { opacity: 1; }
+  #ui button { padding: 6px 10px; }
+  #ui button.on { outline: 2px solid #e0a050; }
+</style>
+</head>
+<body>
+<div id="host"></div>
+<div id="ui">
+  <span style="color:#ccc;align-self:center">キュー</span>
+  <button data-cue="2" type="button">2</button>
+  <button data-cue="3" type="button">3</button>
+  <button data-cue="4" type="button">4</button>
+  <button data-cue="5" type="button">5</button>
+  <button data-cue="6" type="button">6 最後の紙票</button>
+  <button id="door" type="button">7 扉が開く</button>
+  <button id="take" type="button">紙票を外す</button>
+  <button id="log" type="button">薪が崩れる</button>
+  <button id="doze" type="button">トータルが船を漕ぐ</button>
+  <button id="mob" type="button">客のしぐさ</button>
+  <button id="focus" type="button">ぼかす（会話中）</button>
+</div>
+<script type="module">
+  import { mountInnLiving } from "./assets/inn-living/inn-living.js";
+  const live = await mountInnLiving(document.getElementById("host"));
+  live.applyCue(2, { instant: true });
+  let focus = false;
+  for (const b of document.querySelectorAll("[data-cue]")) b.onclick = () => { live.setFocus(focus = false); live.applyCue(+b.dataset.cue); };
+  document.getElementById("door").onclick = () => { live.setFocus(focus = false); live.doorBurst(() => live.setFocus(focus = true)); };
+  document.getElementById("take").onclick = () => live.takeNow();
+  document.getElementById("log").onclick = () => live.logNow();
+  document.getElementById("doze").onclick = () => live.dozeNow();
+  document.getElementById("mob").onclick = () => live.mobNow();
+  document.getElementById("focus").onclick = () => live.setFocus(focus = !focus);
+</script>
+</body>
+</html>

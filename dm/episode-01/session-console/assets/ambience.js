@@ -7,17 +7,22 @@ const presets = {
   "E01-ST-021": { cutoff: 129, air: 0.004, hum: 72, events: ["glass", "page", "distantDrop"] },
   "E01-ST-003": { cutoff: 102, air: 0.002, hum: 47, pulse: 3.8, events: ["pulley", "coldDraft"] },
   "E01-ST-023": { cutoff: 139, air: 0.006, hum: 59, events: ["horn", "timber", "highWind"] },
+  "E01-ST-024": { cutoff: 134, air: 0.004, events: ["cart", "mug", "hallSteps"] },
   "E01-ST-004": { cutoff: 164, air: 0.005, events: ["drop", "hallSteps", "lantern"] },
   "E01-ST-005": { cutoff: 147, air: 0.004, hum: 66, events: ["gravelSteps", "cart", "distantDrop"] },
   "E01-ST-006": { cutoff: 105, air: 0.003, level: 0.45, minGap: 46, events: ["pebbles", "distantDrop", "draft"] },
-  "E01-ST-008": { cutoff: 84, air: 0.005, hum: 48, torch: true, events: ["heavyDrop", "pebbles", "breath"] },
+  "E01-ST-007v": { cutoff:105, air:0.004, events:["draft","pebbles"] },
+  "E01-ST-008": { cutoff:84, air:0.005, hum:48, torch:true, events:["heavyDrop","pebbles"] },
+  "E01-ST-009v": { cutoff:84, air:0.005, hum:48, torch:true, events:["heavyDrop","distantDrop"] },
+  "E01-ST-012v": { cutoff:100, air:0.003, events:["heavyDrop","drop","distantDrop"] },
   lake:          { cutoff: 116, air: 0.003, events: ["lakeDrop", "ripple"] },
   "E01-ST-017": { cutoff: 96, air: 0.002, events: ["fold", "clock", "floorboard"] }
 };
 
 const manual = {
-  "E01-ST-023": { sound: "horn", label: "🚢 魔導船の遠い汽笛" },
-  "E01-ST-008": { sound: "growl", label: "🐺 巨狼の低い唸り声" },
+  "E01-ST-023": { sound: "horn", label: "汽笛だけ鳴らす" },
+  "E01-ST-008": { sound: "labored", label: "奥の息遣い" },
+  "E01-ST-009v": { sound: "growl", label: "🐺 巨狼の低い唸り声" },
   lake: { sound: "whale", label: "🐋 鯨の低い遠鳴り" }
 };
 export function manualSoundLabel(presetId) {
@@ -99,6 +104,31 @@ const sounds = {
     v.noise(0, 2.9, 690, 0.20, { end: 1120, attack: 1.1 });
     v.noise(1.82, 1.5, 1420, 0.12, { end: 660, attack: 0.42 });
   },
+  scoop(v) {
+    v.noise(0,.36,861,.23,{end:362,attack:.09});
+    v.tone(.11,.23,185,.096,{end:134,wave:"triangle"});
+  },
+  grate(v) {
+    for (const [at,hz,level] of [[0,318,.186],[.073,481,.128],[.19,264,.093]]) {
+      v.tone(at,.29,hz,level,{end:hz*.81,wave:"triangle"});
+      v.noise(at,.14,hz*4.1,level*.92);
+    }
+    v.noise(.08,1.43,217,.28,{end:609,attack:.24});
+    v.tone(.09,1.1,99,.15,{end:58,attack:.17});
+  },
+  chain(v) {
+    v.noise(0,2.13,397,.29,{end:217,attack:.62});
+    for (let i=0;i<6;i++) {
+      const k=Math.sin(Math.PI*(i+1)/7);
+      v.tone(i*.196,.22,372-i*12,.09*k,{end:246,wave:"triangle"});
+      v.noise(i*.196,.145,1387,.17*k);
+    }
+  },
+  crease(v) {
+    v.noise(.14,1.04,2470,.19,{end:1120,attack:.43});
+    v.noise(1.12,.085,811,.10);
+    v.noise(1.83,1.3,1490,.105,{end:2260,attack:.42});
+  },
   pulley(v) {
     v.noise(0, 0.12, 390, 0.34);
     v.tone(0, 0.22, 98, 0.18, { end: 69 });
@@ -125,6 +155,16 @@ const sounds = {
     }
   },
   breath(v) { v.noise(0, 1.4, 177, 0.37, { end: 294, attack: 0.43 }); },
+  labored(v) {
+    // An uneven breath, a catch in the throat, then a claw on stone.
+    v.noise(0,1.24,216,.36,{end:373,attack:.42});
+    v.noise(1.36,.83,303,.31,{end:142,attack:.14});
+    for(const t of [2.36,2.58]) {
+      v.noise(t,.21,361,.16,{end:178,attack:.027,q:1.2});
+      v.tone(t,.17,112,.064,{end:74,wave:"triangle"});
+    }
+    v.noise(3.15,.42,1250,.08,{end:715,attack:.08,q:2.6});
+  },
   growl(v) {
     v.tone(0, 1.8, 75, 0.19, { end: 49, wave: "triangle", attack: 0.36 });
     v.noise(0, 1.72, 193, 0.48, { end: 116, attack: 0.41 });
@@ -211,7 +251,10 @@ function startBed(ctx, buffer, profile, bus) {
 function playSound(ctx, buffer, bus, name) {
   const pan = ctx.createStereoPanner(), gain = ctx.createGain();
   const pitch = between(0.90, 1.10), start = ctx.currentTime;
-  pan.pan.value = between(-0.58, 0.58);
+  // Place foreground sounds at their point of origin on the projected painting.
+  const position={scoop:.35,grate:.47,chain:-.64,crease:-.12,horn:.56}[name];
+  pan.pan.setValueAtTime(position??between(-.58,.58), start);
+  if(name==="horn")pan.pan.linearRampToValueAtTime(.27,start+3.4);
   gain.gain.value = between(0.65, 0.93);
   gain.connect(pan).connect(bus);
   let voices = 0, endTime = start;
@@ -262,6 +305,7 @@ export class AmbienceEngine {
     this.timer = null;
     this.lastEvent = null;
     this.mix = { presetId: null, enabled: true, volume: 0.35, muted: false, ducked: false };
+    this.lastPlayed = new Map();
   }
 
   attach(ctx) {
@@ -306,7 +350,9 @@ export class AmbienceEngine {
     const bus = ctx.createGain();
     bus.gain.value = 0;
     bus.connect(this.master);
-    this.scene = { id, bus, profile, remaining: [], stopBed: startBed(ctx, this.buffer, profile, bus), manualUntil: 0 };
+    const stopProc = startBed(ctx, this.buffer, profile, bus);
+    const sceneObj = { id, bus, profile, remaining: [], stopBed: stopProc, manualUntil: 0 };
+    this.scene = sceneObj;
     ramp(ctx, bus.gain, profile.level || 1, 1.2);
     this.schedule(this.scene);
   }
@@ -333,5 +379,18 @@ export class AmbienceEngine {
     const scene = this.scene;
     if (scene?.id !== id || this.ctx.currentTime < scene.manualUntil) return;
     scene.manualUntil = playSound(this.ctx, this.buffer, scene.bus, manual[id].sound);
+  }
+
+  async playLivingCue(name) {
+    if (!Object.hasOwn(sounds,name) || !this.ctx) return;
+    const now=performance.now();
+    if(now-this.lastPlayed.get(name)<160)return;
+    this.lastPlayed.set(name,now);
+    const target=this.mix.presetId;
+    if (this.ctx.state !== "running") {
+      try { await this.ctx.resume(); } catch (_) { return; }
+    }
+    this.sync();
+    if(this.scene?.id===target&&target)playSound(this.ctx,this.buffer,this.scene.bus,name);
   }
 }

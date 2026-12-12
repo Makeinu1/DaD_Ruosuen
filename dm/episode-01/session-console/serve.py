@@ -2,7 +2,7 @@
 """
 自由迷宮都市ルオスエン 第一話 オフラインセッション用 DM コンソール ローカルサーバー
 - 依存ゼロ（Python 3 標準ライブラリのみ）
-- 起動時に分割 MP3（dm/music/*/*.mp3.part*）を .audio-cache/ へ自動結合復元
+- 起動時に卓用6曲の SHA-256 を照合
 - 静止画（dm/episode-01/stills/projection/*.webp）およびローカル配置の Three.js OP / BGM を自動検出
 """
 
@@ -29,57 +29,45 @@ LOCAL_ASSETS_DIR = CONSOLE_DIR / "local-assets"
 LOCAL_OP3D_DIR = LOCAL_ASSETS_DIR / "op-3d"
 LOCAL_OPENING_DIR = LOCAL_ASSETS_DIR / "opening"
 LOCAL_KESHIN2D_DIR = LOCAL_ASSETS_DIR / "keshin2d"
+# ベルとタッカーの動く立ち絵（main の tools/portrait-motion-lab/keshin2d）。同じ出どころで出し、親ページから表情を直接切り替える。
+REPO_KESHIN2D_DIR = DM_DIR.parent / "tools" / "portrait-motion-lab" / "keshin2d"
 
-SPLIT_BGM_SPECS = {
-    "city_secrets": (
-        MUSIC_DIR / "the-citys-little-secrets" / "audio",
-        "city_secrets_R12_96s.mp3.part*",
-        "city_secrets_R12_96s.mp3",
-    ),
-    "quiet_road": (
-        MUSIC_DIR / "the-quiet-road" / "audio",
-        "A_upright_4min.mp3.part*",
-        "A_upright_4min.mp3",
-    ),
-}
-
+MIX_DIR = MUSIC_DIR / "table-mix"
+LIVING = EP01_DIR / "stills/living"
+SCREENING = LIVING / "screening"
 BGM_FILES: dict[str, Path] = {}
 
+def load_music() -> None:
+    import hashlib
+    # The rehearsal mixes are independent of the unedited archive.
+    for name, info in json.loads((MIX_DIR/"mix.json").read_text()).items():
+        path = MIX_DIR/(name+".mp3")
+        if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == info["sha256"]:
+            BGM_FILES[name] = path
+        else:
+            print("音源が未配置または破損", name)
 
-def restore_split_audio() -> None:
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    for track_id, (src_dir, pattern, out_name) in SPLIT_BGM_SPECS.items():
-        out_path = CACHE_DIR / out_name
-        parts = sorted(src_dir.glob(pattern))
-        if not parts:
-            continue
-        expected_size = sum(p.stat().st_size for p in parts)
-        if not out_path.exists() or out_path.stat().st_size != expected_size:
-            with out_path.open("wb") as wf:
-                for p in parts:
-                    wf.write(p.read_bytes())
-            print(f"[audio] 復元完了: {track_id} -> {out_path.name} ({expected_size:,} bytes)")
-        BGM_FILES[track_id] = out_path
 
-    # Detect local m06 (モグラの寝床) if placed in dm/music/m06-moles-bed/ or local-assets/bgm/
-    m06_candidates = []
-    for folder in (MUSIC_DIR / "m06-moles-bed", LOCAL_ASSETS_DIR / "bgm"):
-        if folder.exists():
-            for ext in ("*.mp3", "*.wav", "*.ogg", "*.m4a"):
-                m06_candidates.extend(sorted(folder.glob(ext)))
-    if m06_candidates:
-        BGM_FILES["m06"] = m06_candidates[0]
-        print(f"[audio] ローカル検出: m06 -> {m06_candidates[0]}")
+def painting_library():
+    data = json.loads((LIVING/"manifest.json").read_text())
+    files = {Path(i['file']).stem: DM_DIR.parent/i['file'] for i in data['items']
+             if i['scene'] not in ('017','027','007v','008','009v','012v')}
+    for i in json.loads((SCREENING/'art/manifest.json').read_text()):
+        files[i["id"]] = SCREENING/'art'/(i["id"]+'.webp')
+    files['017_reference'] = DM_DIR/'npcs/raul/raul-reference-20261130.webp'
+    files['024_M'] = STILLS_DIR / 'E01-ST-024-draft.webp'
+    return files
 
-    # Detect optional main_theme in local-assets/bgm/ (e.g. main_theme.mp3 / ruosuen_main_theme*.mp3)
-    bgm_local = LOCAL_ASSETS_DIR / "bgm"
-    if bgm_local.exists():
-        for pat in ("*main_theme*.mp3", "*main_theme*.wav", "*cobblestone*.mp3", "*cobblestone*.wav"):
-            found = sorted(bgm_local.glob(pat))
-            if found:
-                BGM_FILES["main_theme"] = found[0]
-                print(f"[audio] ローカル検出: main_theme -> {found[0]}")
-                break
+
+PAINTINGS = painting_library()
+
+
+def live_module():
+    urls = {k:'/paint/'+k+'.webp' for k in PAINTINGS}
+    code = "const images=" + json.dumps(urls) + ";\n"
+    for name in ['paint.js','hoist.js','living.js','moss.js','stage.js']:
+        code += (SCREENING/name).read_text() + "\n"
+    return (code+(CONSOLE_DIR/'assets/live-stage.js').read_text()).encode()
 
 
 def scan_assets() -> dict:
@@ -139,10 +127,14 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             self.send_error(404, "Not Found")
             return
         ctype, _ = mimetypes.guess_type(str(file_path))
-        if file_path.suffix == ".webp":
+        if file_path.suffix == ".js":
+            ctype = "text/javascript; charset=utf-8"
+        elif file_path.suffix == ".webp":
             ctype = "image/webp"
         elif file_path.suffix == ".mp3":
             ctype = "audio/mpeg"
+        elif file_path.suffix == ".m4a":
+            ctype = "audio/mp4"
         elif not ctype:
             ctype = "application/octet-stream"
 
@@ -179,6 +171,25 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         req_path = unquote(parsed.path)
 
+        if req_path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+            return
+        if req_path == "/paint.js":
+            data = live_module()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/javascript; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if req_path.startswith("/paint/"):
+            path = PAINTINGS.get(Path(req_path).stem)
+            if path:
+                self._serve_file(path)
+            else:
+                self.send_error(404)
+            return
         if req_path in ("/", "/index.html"):
             self._serve_file(CONSOLE_DIR / "dm.html")
             return
@@ -209,7 +220,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
         if req_path.startswith("/media/opening/"):
             rel = req_path.removeprefix("/media/opening/")
             target = (LOCAL_OPENING_DIR / rel).resolve()
-            if str(target).startswith(str(LOCAL_OPENING_DIR.resolve())):
+            if target.is_relative_to(LOCAL_OPENING_DIR.resolve()):
                 self._serve_file(target)
             else:
                 self.send_error(403, "Forbidden")
@@ -218,16 +229,25 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
         if req_path.startswith("/media/op-3d/"):
             rel = req_path.removeprefix("/media/op-3d/")
             target = (LOCAL_OP3D_DIR / rel).resolve()
-            if str(target).startswith(str(LOCAL_OP3D_DIR.resolve())):
+            if target.is_relative_to(LOCAL_OP3D_DIR.resolve()):
                 self._serve_file(target)
             else:
                 self.send_error(403, "Forbidden")
             return
 
+        if req_path.startswith("/k2d/"):
+            rel = req_path.removeprefix("/k2d/")
+            target = (REPO_KESHIN2D_DIR / rel).resolve()
+            if target.is_relative_to(REPO_KESHIN2D_DIR.resolve()) and target.is_file():
+                self._serve_file(target)
+            else:
+                self.send_error(404, "Not Found")
+            return
+
         if req_path.startswith("/media/keshin2d/"):
             rel = req_path.removeprefix("/media/keshin2d/")
             target = (LOCAL_KESHIN2D_DIR / rel).resolve()
-            if str(target).startswith(str(LOCAL_KESHIN2D_DIR.resolve())):
+            if target.is_relative_to(LOCAL_KESHIN2D_DIR.resolve()):
                 self._serve_file(target)
             else:
                 self.send_error(403, "Forbidden")
@@ -236,7 +256,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
         # Static files under session-console/
         rel_static = req_path.lstrip("/")
         target = (CONSOLE_DIR / rel_static).resolve()
-        if str(target).startswith(str(CONSOLE_DIR.resolve())) and target.is_file():
+        if target.is_relative_to(CONSOLE_DIR.resolve()) and target.is_file():
             self._serve_file(target)
             return
 
@@ -254,7 +274,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8765, help="ポート番号 (既定: 8765)")
     args = parser.parse_args()
 
-    restore_split_audio()
+    load_music()
     assets = scan_assets()
     print("=" * 60)
     print(f" ルオスエン第一話 DMコンソール 起動完了")
@@ -262,7 +282,7 @@ def main() -> None:
     print(f" プロジェクター: http://{args.host}:{args.port}/projector.html")
     print(f" 静止画検出    : {len(assets['stills'])} 枚")
     print(f" BGM検出       : {', '.join(assets['bgm'].keys()) or 'なし'}")
-    print(f" Three.js OP   : {'ローカル本番' if assets['op3dLocalAvailable'] else '同梱テスト演出'}")
+    print(f" 追加OP (任意)   : {'ローカル本番' if assets['op3dLocalAvailable'] else '同梱テスト演出'}")
     print(" 終了するには Ctrl+C を押してください")
     print("=" * 60)
 

@@ -1,0 +1,182 @@
+{
+  "version": "3.4-rc1",
+  "note": "DM試演用。承認台帳の採否と区別。原版は main e10131a、#110 1642b2a、#133 b205e8c。011〜013は新規試作。",
+  "entries": [
+    {
+      "id": "E01-ST-001",
+      "title": "年の瀬のルオスエン",
+      "status": "in-review",
+      "baseline": "in-review",
+      "projection": "projection/E01-ST-001-r01.webp",
+      "sha256": "e04238a63b4d7c2bf41168210bbadcdb0eaaea31045046f9a6a31b9c689fbb52"
+    },
+    {
+      "id": "E01-ST-002",
+      "title": "モグラの寝床 内観",
+      "status": "in-review",
+      "baseline": "in-review",
+      "projection": "projection/E01-ST-002-r01.webp",
+      "sha256": "04cbc990e9b6fbd7aee63a418a1d380749b46e3b23e6181a40fffb47fac37b96"
+    },
+    {
+      "id": "E01-ST-019",
+      "title": "王立地図院",
+      "status": "in-review",
+      "baseline": "in-review",
+      "projection": "projection/E01-ST-019-r01.webp",
+      "sha256": "fd58aa3210c497746284f9f85582047edf98c926710a4f78756727cd36147089"
+    },
+    {
+      "id": "E01-ST-021",
+      "title": "伽藍の塔",
+      "status": "in-review",
+      "baseline": "in-review",
+      "projection": "projection/E01-ST-021-r01.webp",
+      "sha256": "1ad4f9fa2ba1416364ade950267641e934028765c077c5bba93e0e615fed7f28"
+    },
+    {
+      "id": "E01-ST-003",
+      "title": "HOME 地下への降下",
+      "status": "in-review",
+      "baseline": "in-review",
+      "projection": "projection/E01-ST-003-r01.webp",
+      "sha256": "b6dc82fd4a2b2ad5c3e0b76b6c9447b62ba7eb75602febcb4025323063c9b93d"
+    },
+    {
+      "id": "E01-ST-023",
+      "title": "ファーストライト大空洞",
+      "status": "in-review",
+      "baseline": "in-review",
+      "projection": "projection/E01-ST-023-r01.webp",
+      "sha256": "4630924bdc1e532ec8a2ba33217f3293b9fae2b45f4b6331f0906d65d36b888e"
+    },
+    {
+      "id": "E01-ST-024",
+      "title": "ROUTE ZERO 中央広場",
+      "status": "in-review",
+      "baseline": "references/E01-ST-024-draft.webp",
+      "projection": "projection/E01-ST-024-draft.webp",
+      "sha256": "edbccf87330853a508eddc84f328515e2c0b2af4c9189d8692c5de9a9f52eee9"
+    },
+    {
+      "id": "E01-ST-004",
+      "title": "NODE:GATE 出入口",
+      "status": "in-review",
+      "baseline": "in-review",
+      "projection": "projection/E01-ST-004-r01.webp",
+      "sha256": "b2406967f7168b3c96451b03be9b603d6f6a66462d986d08e7ab3b54815bb6a4"
+    },
+    {
+      "id": "E01-ST-005",
+      "title": "アルデン大街道 R3",
+      "status": "in-review",
+      "baseline": "in-review",
+      "projection": "projection/E01-ST-005-r01.webp",
+      "sha256": "11a747f3f79864252597eccb95f01101ac24676a18eaf721399665bd89742b90"
+    },
+    {
+      "id": "E01-ST-006",
+      "title": "R65 文明の外縁",
+      "status": "in-review",
+      "baseline": "in-review",
+      "projection": "projection/E01-ST-006-r01.webp",
+      "sha256": "4e7cbf240e22bb86108b75a8a73c501d059f0e38a82b27152e670d093185ab45"
+    },
+    {
+      "id": "E01-ST-008",
+      "title": "洞窟の接近通路",
+      "status": "in-review",
+      "baseline": "in-review",
+      "projection": "projection/E01-ST-008-r01.webp",
+      "sha256": "b0c44ebe2e0aca5c7e8b725c3fdb6302ece904c26a02351b4afe836ef0be9a8c"
+    },
+    {
+      "id": "E01-ST-010",
+      "title": "地底湖 全景",
+      "status": "in-review",
+      "baseline": "blocked",
+      "projection": "projection/E01-ST-010-r01.webp",
+      "sha256": "dd9a94a0b46aafc0d58eec7a11879b9ca55d165c5d154728e9868747222ee503"
+    },
+    {
+      "id": "E01-ST-011",
+      "title": "最初の一輪（A）",
+      "status": "in-review",
+      "baseline": "blocked",
+      "projection": "projection/E01-ST-011-r01.webp",
+      "sha256": "cae869f4f85a658e89511edc833651e9af539df7dca0173cc89df497c93235ee"
+    },
+    {
+      "id": "E01-ST-012",
+      "title": "閉蕾と違和感（B）",
+      "status": "in-review",
+      "baseline": "blocked",
+      "projection": "projection/E01-ST-012-r01.webp",
+      "sha256": "db24b8adf325d5b8a06508ac65afffdd2f096869fcf94808265e80bdc10c9bd9"
+    },
+    {
+      "id": "E01-ST-013",
+      "title": "月光による開花",
+      "status": "in-review",
+      "baseline": "blocked",
+      "projection": "projection/E01-ST-013-r01.webp",
+      "sha256": "caea51378f46a02e746149cfbe93996250ce8934982293236b7cc746aab2b29c"
+    },
+    {
+      "id": "E01-ST-015",
+      "title": "鯨退場後の静寂",
+      "status": "in-review",
+      "baseline": "blocked",
+      "projection": "projection/E01-ST-015-r01.webp",
+      "sha256": "dd9a94a0b46aafc0d58eec7a11879b9ca55d165c5d154728e9868747222ee503"
+    },
+    {
+      "id": "E01-ST-017",
+      "title": "ラウルの製本工房",
+      "status": "in-review",
+      "baseline": "in-review",
+      "projection": "projection/E01-ST-017-r01.webp",
+      "sha256": "cf980fe6f28a0fcd74d7d476c0c17774afee2d7110828ab47b7103b54c1206b8"
+    },
+    {
+      "id": "E01-ST-027",
+      "title": "年末市場",
+      "status": "in-review",
+      "baseline": "retired",
+      "projection": "projection/E01-ST-027-r01.webp",
+      "sha256": "3eaa34ea2e77aef47464495a4be35f549b160d12ef150ce4089137fb9358196f"
+    },
+    {
+      "id": "E01-ST-028",
+      "title": "星路教会",
+      "status": "in-review",
+      "baseline": "new",
+      "projection": "projection/E01-ST-028-r01.webp",
+      "sha256": "741ef36428c02434f29c4a1089406a741e8f65d6e488ee2ed25478d57da31e20"
+    },
+    {
+      "id": "E01-ST-007v",
+      "title": "洞窟の入口",
+      "status": "in-review",
+      "baseline": "new",
+      "projection": "projection/E01-ST-007v-r01.webp",
+      "sha256": "9624769b5439768ad81d4f48c65abef2b8a37e7eb49a4c2b8a92ee602f070d8b"
+    },
+    {
+      "id": "E01-ST-009v",
+      "title": "岩柱の広間",
+      "status": "in-review",
+      "baseline": "new",
+      "projection": "projection/E01-ST-009v-r01.webp",
+      "sha256": "4974c4cdb31398552dc4609916a637589795373d6c8e010c033146c8636efbf4"
+    },
+    {
+      "id": "E01-ST-012v",
+      "title": "湖への通路",
+      "status": "in-review",
+      "baseline": "new",
+      "projection": "projection/E01-ST-012v-r01.webp",
+      "sha256": "5cd5f8f593ceb139eb3243303bac829f6cb5e2ae278fb8d5f7b9f950863f59fa"
+    }
+  ]
+}

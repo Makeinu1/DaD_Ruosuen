@@ -1,0 +1,170 @@
+[
+  {
+    "id": "007v_M",
+    "src": "mouth.png",
+    "original": {
+      "bytes": 2395751,
+      "sha256": "6692e3c69d2ffe42e12df6792577aa723057ccc64a37805abc7e589e4e320642",
+      "dimensions": "1672x941"
+    },
+    "webp": {
+      "bytes": 163484,
+      "sha256": "de781f1221f4914e07b7e05dab7a86d31c53ff956650812fe1cba8c7915de531",
+      "dimensions": "1672x941"
+    }
+  },
+  {
+    "id": "008_M",
+    "src": "bend.png",
+    "original": {
+      "bytes": 2248751,
+      "sha256": "168dc2d27e7e12e16b8506fdd9b518176b71743d541c44f5e800387c7cf0050b",
+      "dimensions": "1672x941"
+    },
+    "webp": {
+      "bytes": 131738,
+      "sha256": "3b01e455a2b8eef9a3acbf8d9c77f8aa2c9ee80c726c31a83cbaa1ef7b793666",
+      "dimensions": "1672x941"
+    }
+  },
+  {
+    "id": "008_find",
+    "src": "find.png",
+    "original": {
+      "bytes": 2143214,
+      "sha256": "fec1ffca4a86febb69ea4323742ff620eb3ecfa8863933a0823f1891e75b90ed",
+      "dimensions": "1672x941"
+    },
+    "webp": {
+      "bytes": 131358,
+      "sha256": "852b2ffb92b94ef6e4d53a0a9773125860f6f17fcd0bfcf4a7ec15b678b73a83",
+      "dimensions": "1672x941"
+    }
+  },
+  {
+    "id": "009v_M",
+    "src": "hall.png",
+    "original": {
+      "bytes": 2071331,
+      "sha256": "104b3e9e5742bc7ca3f5b46ccfe3a83fab4433f67baa1c33c5d94ad908cffcc3",
+      "dimensions": "1672x941"
+    },
+    "webp": {
+      "bytes": 118728,
+      "sha256": "9f32532b15f794ec8fe77f36d63a60b19e518968cf9cd2279d9c70bf1302073a",
+      "dimensions": "1672x941"
+    }
+  },
+  {
+    "id": "012v_M",
+    "src": "brook.png",
+    "original": {
+      "bytes": 2507323,
+      "sha256": "338ac42a1b714649747e43fffe7cb9fc9c9739ad684fe3e50172712b227eae6e",
+      "dimensions": "1672x941"
+    },
+    "webp": {
+      "bytes": 183906,
+      "sha256": "b0ac2868a47c97aecf1a2d8bea6c38ace102592132b6ab12c74bed2f08fcd5af",
+      "dimensions": "1672x941"
+    }
+  },
+  {
+    "id": "027_M",
+    "src": "bazaar.png",
+    "original": {
+      "bytes": 3270846,
+      "sha256": "d3649e0ee4d62dc8841b7e8c023d6cb4ae8e0aae9df142cc09d7aacd5ce723aa",
+      "dimensions": "1672x941"
+    },
+    "webp": {
+      "bytes": 435610,
+      "sha256": "c89a88aa62a309c63f0639353ca49d0501cf3ac0c9de95dbb3b7ccb8362d0370",
+      "dimensions": "1672x941"
+    }
+  },
+  {
+    "id": "027_trade",
+    "src": "trade.png",
+    "original": {
+      "bytes": 2951981,
+      "sha256": "ab31819f4c95bf924402c32d6ea7d2610280a0bd707ab270df62763146b81ff8",
+      "dimensions": "1672x941"
+    },
+    "webp": {
+      "bytes": 368240,
+      "sha256": "968520819fc19d123e601af7eed9fced9a8b521d50a4382d185392ed32eccc89",
+      "dimensions": "1672x941"
+    }
+  },
+  {
+    "id": "017_M",
+    "src": "empty.png",
+    "original": {
+      "bytes": 2478695,
+      "sha256": "2ff33e8d5a60b68cc92b24891b4617480f80b63d53f9c1917734d610cb6cf0e1",
+      "dimensions": "1672x941"
+    },
+    "webp": {
+      "bytes": 269340,
+      "sha256": "0650f6a213baa68fbd54fb2830665c8ed8895ee20a6f04d38b8012bdce123e2c",
+      "dimensions": "1672x941"
+    }
+  },
+  {
+    "id": "017_work",
+    "src": "hands.png",
+    "original": {
+      "bytes": 2715395,
+      "sha256": "629653d4fdbf71f0d60c4bdf67f689f3397666d2a2596e172b85b606b6995f14",
+      "dimensions": "1672x941"
+    },
+    "webp": {
+      "bytes": 277254,
+      "sha256": "44d189d0fae497de3babb36185d120e1f0e1470b6375f58137b3db9199dbb833",
+      "dimensions": "1672x941"
+    }
+  },
+  {
+    "id": "017_paper",
+    "src": "paperback.png",
+    "original": {
+      "bytes": 2490022,
+      "sha256": "3989b868a31094fad3286ab877e64f5f453d95fd106deea24625d067aa12f1b0",
+      "dimensions": "1672x941"
+    },
+    "webp": {
+      "bytes": 240274,
+      "sha256": "8c0e9ba596b8f1a735de61be4b71ed17110e1944758433524c618b3d3ad2a7f5",
+      "dimensions": "1672x941"
+    }
+  },
+  {
+    "id": "003_clear",
+    "src": "clearLift.png",
+    "original": {
+      "bytes": 1927839,
+      "sha256": "3a2d1488afeabe6a9274ca63c2248bd0a8a57c004eaef1e284efd0648174c5cc",
+      "dimensions": "1672x941"
+    },
+    "webp": {
+      "bytes": 86960,
+      "sha256": "66ef474cc3361f630d87d332b18b2e0ec0abb34ecbbb8ea3cb608f6dac5b2cf1",
+      "dimensions": "1672x941"
+    }
+  },
+  {
+    "id": "027_clear",
+    "src": "fishplate.png",
+    "original": {
+      "bytes": 3009096,
+      "sha256": "a83c67b7d0314224a19dc8b8c3f8c109bdb8c88ee5c3f6c4b8c97230e8a0208e",
+      "dimensions": "1671x941"
+    },
+    "webp": {
+      "bytes": 383414,
+      "sha256": "c3204c859fa13b08b9fe591252869953d2b4fbabdede03e0fd3bb95b39e8f879",
+      "dimensions": "1671x941"
+    }
+  }
+]
