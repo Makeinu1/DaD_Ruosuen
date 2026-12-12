@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>ルオスエン ｜ 地下への降下</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #080e14;
+      color: #eee7d7;
+      margin: 0;
+      font:
+        14px system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1800px;
+      width: min(96vw, calc((100dvh - 130px) * 1.775));
+      margin: auto;
+    }
+    header,
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      height: 59px;
+      justify-content: space-between;
+    }
+    h1 {
+      font-size: 17px;
+      letter-spacing: 0.12em;
+      font-family: serif;
+      font-weight: 500;
+      margin: 0;
+    }
+    small {
+      color: #cfa670;
+      letter-spacing: 0.08em;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      background: #0b151e;
+      aspect-ratio: 1670/941;
+      box-shadow: 0 2px 22px #0008;
+    }
+    nav {
+      margin-top: 12px;
+    }
+    button {
+      cursor: pointer;
+      background: #101c26;
+      border: 1px solid #334450;
+      border-radius: 4px;
+      color: #d1dce4;
+      font: inherit;
+      padding: 8px 14px;
+    }
+    button:hover {
+      border-color: #ffe3bb;
+    }
+    button[aria-pressed="true"] {
+      color: #f4d7a3;
+      background: #31281d;
+      border-color: #ac8859;
+    }
+    nav span {
+      margin-left: auto;
+      color: #9eafb9;
+      font-size: 12px;
+    }
+    button:focus-visible {
+      outline: 2px solid #bdd6f5;
+    }
+    @media (max-width: 820px) {
+      main {
+        width: 100%;
+      }
+      header,
+      nav {
+        padding: 0 8px;
+      }
+      button {
+        padding: 8px;
+        font-size: 12px;
+      }
+      nav {
+        gap: 6px;
+      }
+      nav span {
+        display: none;
+      }
+      h1 {
+        font-size: 15px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>ルオスエン　地下への降下</h1>
+      <small>第１話　構図試写 B</small>
+    </header>
+    <canvas
+      width="1670"
+      height="941"
+      aria-label="昇降機の手すりから見た風景"
+    ></canvas>
+    <nav>
+      <button>003　岩壁</button><button>023　大空洞・試作</button
+      ><button>023　既存画で比較</button
+      ><button id="pick">手元の背景を試す</button
+      ><input
+        hidden
+        type="file"
+        accept="image/png,image/webp,image/jpeg"
+      /><span>← →　景色を切替</span>
+    </nav>
+    <p id="notice" role="status"></p>
+  </main>
+  <script>
+    const canvas = document.querySelector("canvas"),
+      c = canvas.getContext("2d"),
+      buttons = [...document.querySelectorAll("button")],
+      file = document.querySelector("input");
+    const paths = ["003.webp", "023.webp", "023-reference.webp"],
+      frames = [];
+    let current = 0;
+    const notice = document.getElementById("notice");
+    buttons.forEach((button) => (button.disabled = true));
+    async function load(url) {
+      const im = new Image();
+      im.src = url;
+      await im.decode();
+      return im;
+    }
+    // The windows through the front of the car, in the coordinates of plate B.
+    const opening = new Path2D(
+      "M129 0H1612V122L1597 113L1586 99L1574 96L1551 107L1532 129L1534 145L1541 150V196L1534 204L1539 215L1555 221L1577 248L1598 220L1612 216V564L1592 553L1581 560L1570 565L1550 548L1543 542L1558 536L1564 524L1571 524L1578 506L1591 491L1592 467Q1572 429 1534 439L1520 448L1498 444L1501 458L1489 464L1506 478L1493 482L1487 490L1455 503Q1412 529 1414 580L1429 629L1437 648L1424 650L1416 701L1421 707L1402 770H1305L1301 765L1297 764Q1313 738 1288 737Q1264 741 1279 763L1271 768V771H914L910 765H906Q921 740 898 737Q874 740 887 764L880 770H530L521 763Q536 739 512 737Q489 740 503 764L495 770H417L407 755L392 748L380 747L357 732L345 714L331 711L333 696L321 691L322 671L328 661L313 634L301 601L285 583L254 560L231 545L236 517L250 505L256 479L239 458L228 445L202 437L177 445L159 452L146 461L129 487V140L135 198L128 214L149 222L166 249L187 223L209 212L202 195V149L213 138L205 120L183 108L174 96L153 100L133 118L129 120Z " +
+        "M288 794H497V916H337Z M527 794H883V916H527Z M912 794H1274V916H912Z M1304 794H1392L1379 827L1374 916H1304Z M1414 913L1438 840L1455 826V883H1435V915Z M1543 584L1562 582L1586 590L1580 600L1614 648L1614 674Q1573 674 1541 694L1537 663L1543 646L1541 634Z",
+    );
+    let stencil;
+    function template() {
+      const p = document.createElement("canvas");
+      p.width = 1670;
+      p.height = 941;
+      const m = p.getContext("2d", { willReadFrequently: true });
+      m.drawImage(frames[0], 0, 0);
+      let v;
+      try {
+        v = m.getImageData(0, 0, 1670, 941).data;
+      } catch (error) {
+        if (error.name !== "SecurityError") throw error;
+        // Some browsers isolate file URLs. Keep the geometric mask in that case.
+        p.width = canvas.width;
+        m.fill(opening);
+        notice.textContent =
+          "簡易マスクで表示しています。髪や鎖の輪郭を確認するにはREADMEの起動手順をお使いください。";
+        return p;
+      }
+      m.clearRect(0, 0, 1670, 941);
+      m.fill(opening);
+      m.lineWidth = 14;
+      const st = m.getImageData(0, 0, 1670, 941);
+      for (let y = 0; y < 941; y++)
+        for (let x = 0; x < 1670; x++) {
+          const i = 4 * (1670 * y + x),
+            r = v[i],
+            b = v[i + 2];
+          if (
+            ((y > 424 && y < 550 && x < 261 && x > 129) ||
+              (y >= 550 && y < 764 && x > 230 && x < 419) ||
+              (y > 427 && y < 536 && x > 1470 && x < 1608)) &&
+            m.isPointInStroke(opening, x, y)
+          ) {
+            st.data[i + 3] = Math.max(0, Math.min(255, 42 * (b - r - 3)));
+          }
+          if (((x > 128 && x < 222) || (x > 1528 && x < 1612)) && y < 263) {
+            const dx = x < 222 ? x - 166 : x - 1577;
+            if (y < 99) {
+              const d = Math.min(
+                ...[0, 29, 57, 85].map((pos) =>
+                  Math.abs(Math.hypot(dx * 0.99, (y - pos) * 0.86) - 11),
+                ),
+              );
+              st.data[i + 3] =
+                d < 2.6 ||
+                (Math.abs(dx) < 2.6 && Math.abs(((y + 14) % 28) - 14) > 6) ||
+                (y > 93 && Math.abs(dx) < 14)
+                  ? 0
+                  : 255;
+            }
+          }
+        }
+      m.putImageData(st, 0, 0);
+      return p;
+    }
+    function show(n) {
+      if (!frames[n]) return;
+      current = n;
+      c.drawImage(frames[0], 0, 0);
+      if (n) {
+        if (!stencil) stencil = template();
+        const sc = document.createElement("canvas");
+        sc.width = 1670;
+        sc.height = 941;
+        const layer = sc.getContext("2d");
+        let im = frames[n];
+        if (n === 1) layer.drawImage(im, 119, 0, 1496, 919);
+        else if (n === 2)
+          layer.drawImage(
+            im,
+            0,
+            0,
+            im.width,
+            im.height * 0.845,
+            119,
+            0,
+            1496,
+            919,
+          );
+        else {
+          let f = Math.max(1670 / im.width, 941 / im.height);
+          layer.drawImage(
+            im,
+            (1670 - im.width * f) / 2,
+            (941 - im.height * f) / 2,
+            im.width * f,
+            im.height * f,
+          );
+        }
+        const dim = layer.createLinearGradient(0, 0, 0, 925);
+        dim.addColorStop(0, "#0614220d");
+        dim.addColorStop(0.6, "#03132800");
+        dim.addColorStop(1, "#06122283");
+        layer.fillStyle = dim;
+        layer.fillRect(0, 0, 1670, 941);
+        layer.globalCompositeOperation = "destination-in";
+        layer.drawImage(stencil, 0, 0);
+        layer.globalCompositeOperation = "source-over";
+        for (let [x, y] of [
+          [164, 171],
+          [1578, 171],
+        ]) {
+          let light = layer.createRadialGradient(x, y, 30, x, y, 110);
+          light.addColorStop(0, "#ff962833");
+          light.addColorStop(1, "#ffa23800");
+          layer.fillStyle = light;
+          layer.fillRect(x - 110, y - 110, 220, 220);
+        }
+        c.drawImage(sc, 0, 0);
+      }
+      canvas.setAttribute(
+        "aria-label",
+        n === 0
+          ? "昇降機から望む光ごけの岩壁"
+          : n === 3
+            ? "選択した背景と昇降機"
+            : "昇降機から望むファーストライト大空洞",
+      );
+      buttons.forEach((b, i) => b.setAttribute("aria-pressed", i === n));
+    }
+    buttons.forEach(
+      (b, i) => (b.onclick = () => (i === 3 ? file.click() : show(i))),
+    );
+    file.onchange = async () => {
+      if (!file.files[0]) return;
+      const url = URL.createObjectURL(file.files[0]);
+      try {
+        frames[3] = await load(url);
+        show(3);
+      } catch {
+        alert("画像を読み込めませんでした。");
+      } finally {
+        URL.revokeObjectURL(url);
+        file.value = "";
+      }
+    };
+    document.addEventListener("keydown", (e) => {
+      if (
+        !e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        ["ArrowLeft", "ArrowRight"].includes(e.key) &&
+        frames.length
+      )
+        show(
+          (current + frames.length + (e.key === "ArrowLeft" ? -1 : 1)) %
+            frames.length,
+        );
+    });
+    Promise.all(paths.map(load))
+      .then((arr) => {
+        frames.push(...arr);
+        show(0);
+        buttons.forEach((button) => (button.disabled = false));
+      })
+      .catch(
+        () =>
+          (notice.textContent =
+            "原画を読み込めません。WebP 3点をこのHTMLと同じフォルダに置いてください。"),
+      );
+  </script>
+</html>
