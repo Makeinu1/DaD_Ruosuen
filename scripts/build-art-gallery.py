@@ -194,6 +194,20 @@ def classify_main_file(rel: str, ref_manifest: dict[str, dict]) -> dict | None:
             "role": "コンタクトシート",
             "is_part": False,
         }
+    if rel.startswith("dm/art-archive/ending-previs/"):
+        return {
+            "freshness": "archive",
+            "category": "旧版・アーカイブ（他ブランチ回収・ED旧プリビズ）",
+            "role": "他ブランチ回収アーカイブ",
+            "is_part": True,
+        }
+    if rel.startswith("dm/art-archive/"):
+        return {
+            "freshness": "archive",
+            "category": "旧版・アーカイブ（他ブランチ回収）",
+            "role": "他ブランチ回収アーカイブ",
+            "is_part": False,
+        }
     if rel.startswith("assets/archive/"):
         return {
             "freshness": "archive",
@@ -261,7 +275,7 @@ def classify_main_file(rel: str, ref_manifest: dict[str, dict]) -> dict | None:
 def main() -> None:
     scene_titles = load_scene_titles()
     ref_manifest = load_ref_manifest()
-    main_dates = build_git_dates("main")
+    main_dates = build_git_dates("HEAD")
 
     items: list[dict] = []
     excluded_counts = {
@@ -271,7 +285,7 @@ def main() -> None:
     }
 
     # 1. Scan main branch tracked images
-    main_files = run_git(["ls-tree", "-r", "--name-only", "main"]).splitlines()
+    main_files = run_git(["ls-tree", "-r", "--name-only", "HEAD"]).splitlines()
     for rel in sorted(main_files):
         ext = Path(rel).suffix.lower()
         if ext not in IMG_EXTS:
