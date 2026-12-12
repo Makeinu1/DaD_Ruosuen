@@ -1,0 +1,227 @@
+{
+  "schema_version": "1.0",
+  "episode": "episode-01",
+  "status": "approved_source_archive_pending_loop_mastering",
+  "updated_date": "2026-12-12",
+  "related_issues": [
+    132,
+    124,
+    114
+  ],
+  "total_bytes": 24430251,
+  "chunk_size_bytes": 1880064,
+  "tracks": [
+    {
+      "id": "01_the_cobblestone_waltz",
+      "scene": "タイトル待機 / 鯨エンディング（v31・71.375秒は #114 で同期版制作）",
+      "stored_name": "01_The_Cobblestone_Waltz.mp3",
+      "original_upload_name": "The Cobblestone Waltz (Seamless Loop).mp3",
+      "bytes": 3310672,
+      "sha256": "15d94c64421c97bf39d4f4e643903b9e03d2e6aa8a257c2494b10136eb047e67",
+      "duration_seconds": 151.032,
+      "sample_rate_hz": 48000,
+      "bitrate_kbps": 175,
+      "key": "C minor",
+      "bpm": "81.0 BPM (3/4)",
+      "integrated_lufs": -12.8,
+      "true_peak_dbfs": 0.0,
+      "lra_lu": 11.8,
+      "storage": "split_binary",
+      "reencoding": "none (preserved original MP3 to avoid double-lossy degradation before mastering)",
+      "parts": [
+        {
+          "path": "audio/01_The_Cobblestone_Waltz.mp3.part00",
+          "bytes": 1880064,
+          "sha256": "f6a1490c034e3b8a6b710c2f1c6d1356b82151d9decadce106b868361a8c7d9a"
+        },
+        {
+          "path": "audio/01_The_Cobblestone_Waltz.mp3.part01",
+          "bytes": 1430608,
+          "sha256": "e10ede622f3aff134323782a55bb3308e367324f6cea41b5a7ad2b94212a6e04"
+        }
+      ],
+      "note": "タイトル待機用およびエンディング原曲"
+    },
+    {
+      "id": "02_ruosuen_main_theme",
+      "scene": "OP（PC自己紹介）/ エピローグ（ラウル）",
+      "stored_name": "02_Ruosuen_Main_Theme_Cover_v1.mp3",
+      "original_upload_name": "Ruosuen Main Theme - Cover v1.mp3",
+      "bytes": 4942253,
+      "sha256": "535068647068f3c4377fd19bafcd5206b5fcaf4eec697347f50400427017de75",
+      "duration_seconds": 217.128,
+      "sample_rate_hz": 48000,
+      "bitrate_kbps": 182,
+      "key": "G major",
+      "bpm": "110.5 BPM (4/4)",
+      "integrated_lufs": -15.4,
+      "true_peak_dbfs": -2.3,
+      "lra_lu": 3.5,
+      "storage": "split_binary",
+      "reencoding": "none (preserved original MP3 to avoid double-lossy degradation before mastering)",
+      "parts": [
+        {
+          "path": "audio/02_Ruosuen_Main_Theme_Cover_v1.mp3.part00",
+          "bytes": 1880064,
+          "sha256": "30f23bcbe53b058c38d3a05569a0d98c247ad8bed0ecac81d5d5dc131b5964c1"
+        },
+        {
+          "path": "audio/02_Ruosuen_Main_Theme_Cover_v1.mp3.part01",
+          "bytes": 1880064,
+          "sha256": "907c153ae529be3b482f19a58754c1b49c50a39e07d8beabf48bab1254668169"
+        },
+        {
+          "path": "audio/02_Ruosuen_Main_Theme_Cover_v1.mp3.part02",
+          "bytes": 1182125,
+          "sha256": "74ed572378023414213b1ad355c26a738bdfa074fccdbe13d19e607a1182c056"
+        }
+      ],
+      "note": "プレイヤー↔キャラクター往復の穏やかな主題"
+    },
+    {
+      "id": "03_lanterns_at_the_plaza",
+      "scene": "ベル駆け込み〜街中準備",
+      "stored_name": "03_Lanterns_at_the_Plaza.mp3",
+      "original_upload_name": "Lanterns_at_the_Plaza.mp3",
+      "bytes": 4018244,
+      "sha256": "8c9c5b6ad270281c1f6686fd0f26cea78382fab042011947ab0d2277f29a2573",
+      "duration_seconds": 167.105,
+      "sample_rate_hz": 44100,
+      "bitrate_kbps": 192,
+      "key": "E minor",
+      "bpm": "89.9 BPM (2/4)",
+      "integrated_lufs": -11.9,
+      "true_peak_dbfs": -0.1,
+      "lra_lu": 7.8,
+      "storage": "split_binary",
+      "reencoding": "none (preserved original MP3 to avoid double-lossy degradation before mastering)",
+      "parts": [
+        {
+          "path": "audio/03_Lanterns_at_the_Plaza.mp3.part00",
+          "bytes": 1880064,
+          "sha256": "b3b3933290dec94ad3e45185f9cef783b447ff30679a3f9d579c84668aa01fde"
+        },
+        {
+          "path": "audio/03_Lanterns_at_the_Plaza.mp3.part01",
+          "bytes": 1880064,
+          "sha256": "f3aec7f9e9f8707e17cc99e4b3cc7fa15bd0447ba81a1fd8f07b21b87e450b92"
+        },
+        {
+          "path": "audio/03_Lanterns_at_the_Plaza.mp3.part02",
+          "bytes": 258116,
+          "sha256": "8295040e413662a8fb297101f045bc04ae8af03e501df365f242ad0277592ea3"
+        }
+      ],
+      "note": "シナリオ転換・街の活気（ループ時は末尾E majorピカルディ回避予定）"
+    },
+    {
+      "id": "04_ruosuen_underfield",
+      "scene": "初光の大空洞〜地下街道 / 地底湖",
+      "stored_name": "04_Ruosen_UnderField.mp3",
+      "original_upload_name": "Ruosen_UnderField.mp3",
+      "bytes": 4615799,
+      "sha256": "302abcb3613b3bec8f2ab24d242d07303558a2ae9a2556d2518369a182d6f1e1",
+      "duration_seconds": 200.016,
+      "sample_rate_hz": 48000,
+      "bitrate_kbps": 185,
+      "key": "D Dorian",
+      "bpm": "~122 BPM",
+      "integrated_lufs": -14.5,
+      "true_peak_dbfs": 0.0,
+      "lra_lu": 6.8,
+      "storage": "split_binary",
+      "reencoding": "none (preserved original MP3 to avoid double-lossy degradation before mastering)",
+      "parts": [
+        {
+          "path": "audio/04_Ruosen_UnderField.mp3.part00",
+          "bytes": 1880064,
+          "sha256": "0b5fee97350747615e2270e6ab08ee0789fcadfdfb1c9f27e5aadb31e301b5c2"
+        },
+        {
+          "path": "audio/04_Ruosen_UnderField.mp3.part01",
+          "bytes": 1880064,
+          "sha256": "033c5207e890398f1b554566b3d808e93c3417a105d19ef9035462e642aaaab9"
+        },
+        {
+          "path": "audio/04_Ruosen_UnderField.mp3.part02",
+          "bytes": 855671,
+          "sha256": "5a9fa10f7b280bc4b2c9a243d3305b97cf8832e3343d3838a6ff7826e3503744"
+        }
+      ],
+      "note": "暗いワクワク感・広がり。洞窟＆戦闘後に地底湖で再登場"
+    },
+    {
+      "id": "05_dungeon1",
+      "scene": "洞窟・地下ダンジョン（戦闘前）",
+      "stored_name": "05_dungeon1.mp3",
+      "original_upload_name": "Battle_Test2.mp3",
+      "bytes": 3913073,
+      "sha256": "9fb91b99eedbd99b53c473f002e7cf92b4384e10dc38e0e815e88dc0542a66ee",
+      "duration_seconds": 174.84,
+      "sample_rate_hz": 48000,
+      "bitrate_kbps": 179,
+      "key": "C minor",
+      "bpm": "~94-100 BPM",
+      "integrated_lufs": -15.1,
+      "true_peak_dbfs": 0.1,
+      "lra_lu": 8.1,
+      "storage": "split_binary",
+      "reencoding": "none (preserved original MP3 to avoid double-lossy degradation before mastering)",
+      "parts": [
+        {
+          "path": "audio/05_dungeon1.mp3.part00",
+          "bytes": 1880064,
+          "sha256": "e452e8db006c749c0b91c36704a95114e6eed838b0f4802e878fa803896a9072"
+        },
+        {
+          "path": "audio/05_dungeon1.mp3.part01",
+          "bytes": 1880064,
+          "sha256": "f6ba0924f06dbd2705b989aff63c27c753ffa2e27131537021ce59f355b3f64c"
+        },
+        {
+          "path": "audio/05_dungeon1.mp3.part02",
+          "bytes": 152945,
+          "sha256": "1243cab60cacfd9ffe560170abf15ea99a8063ff7ab838ab3cca3f6c690e027e"
+        }
+      ],
+      "note": "採用した Battle_Test2.mp3 を dungeon1.mp3 へ正式リネーム。低音48.9%/中音51.0%/2-5kHz 0.1%"
+    },
+    {
+      "id": "06_baroque_duel",
+      "scene": "洞窟・遭遇戦闘（迷い込んだ大狼など）",
+      "stored_name": "06_Baroque_Duel.mp3",
+      "original_upload_name": "Baroque Duel.mp3",
+      "bytes": 3630210,
+      "sha256": "dcb4889be3e1a33fdcc6b782a3e2c52d322ee6cb13b7fee0933302e6b713a391",
+      "duration_seconds": 170.832,
+      "sample_rate_hz": 48000,
+      "bitrate_kbps": 170,
+      "key": "D/E harmonic minor",
+      "bpm": "~166-168 BPM",
+      "integrated_lufs": -15.0,
+      "true_peak_dbfs": 1.4,
+      "lra_lu": 6.1,
+      "storage": "split_binary",
+      "reencoding": "none (preserved original MP3 to avoid double-lossy degradation before mastering)",
+      "parts": [
+        {
+          "path": "audio/06_Baroque_Duel.mp3.part00",
+          "bytes": 1880064,
+          "sha256": "148b9b11d0fbdf62b22f6d9a24f0222b4657ed8d17272157b91825ae4b9c4b67"
+        },
+        {
+          "path": "audio/06_Baroque_Duel.mp3.part01",
+          "bytes": 1750146,
+          "sha256": "925546f5688fa19e5abf584db0aaf8b8f63d62435cf6ba9590635a2c60022d94"
+        }
+      ],
+      "note": "鋭利なバロック×フュージョン剣戟。マスタリング時に +1.4 dBFS クリップ解消予定"
+    }
+  ],
+  "reserved_for_ep02_plus": [
+    {
+      "name": "Underground_Lanterns.mp3",
+      "reason": "奇妙な音色・非日常の合図として第二話以降（街の奇妙な依頼・怪しい人物）へ温存。本アーカイブには未格納。"
+    }
+  ]
+}
