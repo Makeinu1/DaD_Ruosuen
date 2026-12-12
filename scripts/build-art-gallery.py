@@ -230,6 +230,14 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
         }
 
     # Archives
+    if rel.startswith("dm/art-archive/living-replaced-v1/"):
+        is_part = ("_K_" in name) or name.startswith("L_")
+        return {
+            "freshness": "archive",
+            "category": "旧版・アーカイブ（生きた絵・差し替え前）",
+            "role": "差し替え前・生きた絵パーツ" if is_part else "差し替え前・生きた絵",
+            "is_part": is_part,
+        }
     if rel.startswith("dm/art-archive/projection-r01-old/"):
         return {
             "freshness": "archive",
