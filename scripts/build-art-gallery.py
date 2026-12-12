@@ -173,6 +173,16 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
             "role": "ADV立ち絵",
             "is_part": False,
         }
+    if rel in (
+        "dm/episode-01/session-console/assets/title-living/plate.webp",
+        "dm/episode-01/session-console/assets/inn-living/plate.webp",
+    ):
+        return {
+            "freshness": "latest",
+            "category": "第1話・生きた絵（採用正本）",
+            "role": "OPタイトル親絵" if "title-living" in rel else "宿(002)親絵",
+            "is_part": False,
+        }
     if rel.startswith("dm/episode-01/session-console/assets/inn-living/") or rel.startswith(
         "dm/episode-01/session-console/assets/title-living/"
     ):
@@ -209,9 +219,9 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
                 "is_part": False,
             }
         return {
-            "freshness": "wip",
-            "category": "第1話・設定資料（作業中）",
-            "role": cs or "作業用リファレンス",
+            "freshness": "current",
+            "category": "第1話・設定資料（衣装/職業/種族）",
+            "role": "衣装・職業・種族リファレンス",
             "is_part": False,
         }
     if rel.startswith("dm/episode-01/stills/reviews/"):
@@ -244,6 +254,13 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
             "category": "旧版・アーカイブ（旧投影版 r01）",
             "role": "差し替え前投影版 (r01)",
             "is_part": False,
+        }
+    if rel.startswith("dm/art-archive/mole-inn-3d-review/"):
+        return {
+            "freshness": "archive",
+            "category": "旧版・アーカイブ（3Dルックデブ比較）",
+            "role": "3D比較アーカイブ",
+            "is_part": True,
         }
     if rel.startswith("dm/art-archive/ending-previs/"):
         return {
