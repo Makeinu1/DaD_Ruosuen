@@ -217,6 +217,7 @@ import { createLivingBackground } from "./living-bg.js";
         currentWebappUrl = payload.url;
         webappFrame.src = payload.url+"?cue="+(payload.opCue||0);
       }
+      else if(!bc)forwardOpCommand({command:"cue",cue:payload.opCue,silent:true});
       webappFrame.classList.add("visible");
     }
   }
@@ -248,13 +249,16 @@ import { createLivingBackground } from "./living-bg.js";
   }
 
   window.addEventListener("storage", (ev) => {
+    if(ev.key==='e01_ping'&&!bc)localStorage.setItem('e01_pong',String(Date.now()));
     if (ev.key === STORAGE_KEY && ev.newValue) {
       try { applyState(JSON.parse(ev.newValue)); } catch (_) {}
     }
   });
 
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) applyState(JSON.parse(saved));
-  } catch (_) {}
+  // Start black until the current DM replies. Do not replay an abandoned table.
+  if(!bc)localStorage.setItem('e01_ready',String(Date.now()));
+  addEventListener('pagehide',()=>{
+    if(bc)bc.postMessage({type:'projector-closed'});
+    else localStorage.setItem('e01_pong','closed');
+  });
 })();

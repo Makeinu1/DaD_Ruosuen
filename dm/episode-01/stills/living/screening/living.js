@@ -65,8 +65,8 @@ function cavern(ctx,id,d,m,light,air,rings,layer){
  const gust=id==='007v'?0:span((t+15)%33,21,24,1.15);
  const beam=({'007v':[1290,440],'008':[368,423],'009v':[1220,504],'012v':[1361,389]})[id];
  if(id==='008'){
-  if(clues>0)layer(d.bones);
-  if(clues===2)layer(d.traces);
+  if(clues>0)layer(d.bones,m.boneAlpha??1);
+  if(clues===2)layer(d.traces,m.traceAlpha??1);
  }
  const fl= torch?.104*sin(t*8)+.065*sin(t*14.11)+.048*sin(t*3.21):.058*sin(t*2.12)+.026*sin(t*4.78);
  const low=clamp((torch?.253:.192)+fl+.19*gust);

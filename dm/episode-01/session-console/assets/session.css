@@ -22,3 +22,120 @@
 .frontispiece h1{font:700 clamp(28px,3.1vw,45px)/1.25 'Yu Mincho','Noto Serif CJK JP',serif;letter-spacing:.06em;margin:12px 0 24px}
 .overture .launch-step-name,.overture button{font-size:16px}.overture .launch-step-num{font-size:12px}
 @media(max-height:640px){.frontispiece{padding:12px 22px}.frontispiece h1{margin:6px 0}}
+
+/* Read from the table, with the narration and backstage directions kept apart. */
+:root{--bg:#0d161a;--recessed:#111d21;--panel:#17272b;--card:#213439;--card-hover:#2c4247;--text:#faf5e9;--text-soft:#d5e2e1;--muted:#a6b9bf;--gold:#f3c476;--gold-bright:#ffdb92;--border:#344a50;--gold-dim:#f2bd6926}
+[hidden]{display:none!important}
+button{font-size:14px;border-radius:6px}
+.top-bar,.micro-dock{background:#0b1316}
+.top-bar{height:50px}
+.chap-arrow{display:none}.chapter-track{gap:3px}
+.chap-pill,.bgm-select,.btn-util,.btn-setup,.btn-blackout-top,.bgm-strip button{font-size:13px;padding:6px 8px}
+.chap-pill.done{color:#a4b7ba}
+.chap-pill.current{background:#25403f;border:1px solid #659993;color:#d0f7ed}
+.chap-pill:hover{background:#213739}
+.bgm-select{width:105px}.bgm-dot{font-size:11px}
+.stage-primary,.stage-single{padding:12px 18px 8px}
+.stage-single{max-width:982px;gap:8px}
+.scene-head{position:relative;isolation:isolate;overflow:hidden;padding:14px 20px;margin:0 0 6px;border-radius:10px;background:#071216;min-height:96px;border:1px solid var(--border)}
+.scene-head .head-landscape{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 46%;z-index:-2}
+.scene-head:after{position:absolute;content:"";inset:0;z-index:-1;background:linear-gradient(90deg,#0a171b 0%,#0b191df5 27%,#081316ad 54%,#0a171b18 90%)}
+.scene-head .stamp-thumb{display:none}
+.scene-head-info{gap:7px}.scene-meta{font-size:13px;color:#cbdbdc}.scene-title{font:700 clamp(19px,1.7vw,26px)/1.35 "Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:.03em;text-shadow:0 1px 5px #000}
+.scene-head-top .pill{border-radius:4px;background:#123233;border:1px solid #40706c;font-size:12px;color:#a4d9cc}
+.scene-head-top .pill-live{background:#6d2121;color:#fff}
+.signal{position:absolute;right:12px;bottom:10px;font-size:12px;font-weight:600;color:#f7bd86;background:#071316d9;padding:3px 9px;border-radius:5px}
+.signal:before{content:"";display:inline-block;background:currentColor;border-radius:50%;width:7px;height:7px;margin:0 7px 1px 0}
+.linked .signal{color:#9ae6c7}
+.cam-strip button,.manual-se{background:#172326eb;border-color:#445254;font-size:13px}
+.line-guide{padding:8px 12px 8px 14px;border-left:3px solid #77bfad;background:linear-gradient(90deg,#1c3537,#182b3000);flex:none;margin:3px 0}
+.line-guide b,.reading b{display:inline-block;font-size:14px;color:#9bdbce;margin-right:12px}
+.line-guide span,.reading p{font:600 clamp(17px,1.4vw,22px)/1.55 "Yu Mincho","Noto Serif CJK JP",serif;color:#fff8e6}
+.aside-line{color:#bccecd;font-size:14px;margin-top:2px}
+.spoiler-line{display:block;margin:0;padding:4px 8px;border-left:2px solid #c5995d;font-size:14px;color:#f2d197;background:#392d2240}
+.spoiler-line summary,.reply summary{cursor:pointer;font-weight:700}
+.stage-reference{gap:9px;padding:14px 18px 9px}
+.tag-chip{font-size:12.5px}.qa-item>summary,.right-tab-btn{font-size:14px}
+.qa-item>summary{padding:10px 4px}.qa-item>summary:hover{background:#223639}
+.beat-card{border-radius:7px}.beat-head{font-size:15px;padding:8px 12px}
+.beat-card.active{box-shadow:none;border-color:#425e5e;background:var(--panel)}
+.beat-card.active .beat-num{background:#96d0c3;color:#12292d}
+.beat-card.done{opacity:.85}.beat-rail{gap:6px}
+.beat-points{color:#e5edeb;max-width:72ch;font-size:15px}
+.beat-script-details summary,.beat-actions button,.take button,.take b{font-size:14px}
+.work-nav,.way-head,.way-choices{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.work-nav button[aria-pressed=true]{background:#315652;color:#c8fff2;border-color:#659993}
+.reading,.reply{border-left:3px solid #77bfad;background:#112024;padding:12px 18px;font-size:15px;line-height:1.6}
+.reading p{margin:5px 0}.reply{border-color:#c5995d}
+.stage-single .beat-body{padding:0 18px 16px}
+.seq-script-stage{background:linear-gradient(145deg,#1b2c2e,#122024);padding:18px 28px}
+.seq-script-stage .speech-line{font:600 clamp(19px,1.7vw,25px)/1.75 "Yu Mincho","Noto Serif CJK JP",serif;color:#fff7e6}
+.speech-speaker{color:#9ad6c9;font-size:16px}.seq-cue-note{font-size:15px}
+.session-tools:empty{display:none}.scroll-pane>*{flex-shrink:0}.scroll-pane{scrollbar-gutter:stable}
+#destination{background:#112025;color:var(--text);width:min(740px,93vw);padding:25px;border:1px solid #537072;border-radius:14px;box-shadow:0 20px 88px #0009}
+#destination::backdrop{background:#03090ddd}
+.way-head{justify-content:space-between;margin-bottom:14px}.way-head h2{margin:4px 0}.way-head small{color:#a7d0c7;font-size:14px}
+.way-choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.way-choices button{display:flex;align-items:center;gap:14px;padding:7px 14px 7px 7px;font-size:16px;text-align:left}
+.way-choices button:hover{border-color:var(--gold)}
+.way-choices img,.way-choices span{width:94px;aspect-ratio:16/9;border-radius:4px;object-fit:cover}
+.way-choices span{display:grid;place-items:center;background:#05080a;font-size:13px}.way-choices small{margin-left:auto;color:var(--gold-bright)}
+.micro-dock{display:grid;grid-template-columns:minmax(165px,22fr) minmax(300px,38fr) minmax(325px,40fr);min-height:76px;padding:8px 18px}
+.micro-dock #bgmPromptBar{position:static;display:flex;align-items:center;flex-direction:row;width:100%;min-width:0;padding:8px 10px;gap:8px;box-shadow:none;background:#122226;border-color:#304447;z-index:auto}
+.bgm-float-head .pill-muted{display:none}.bgm-float-text{flex:1;font-size:14px;color:#d4dfde}
+.bgm-float-actions button{font-size:13px;white-space:nowrap}
+#btnApplySuggestedBgm{background:#2a4745;color:#b7ebde;border-color:#587e79}
+#btnNext{grid-column:3;min-width:0;width:100%;max-width:none;min-height:60px}
+.dock-prev{width:100%;min-width:0}.dock-kicker{font-size:12px;opacity:.88}.dock-sublabel{font-size:14px}
+.dock-next.ready{box-shadow:none;background:#edc17b;border:1px solid #ffe1aa}
+.dock-next.ready .pill-muted{color:#263635;background:#ffe1af}
+.dock-next-text{min-width:0}.dock-mainlabel,.cockpit-shell[data-mode=sequence] .dock-mainlabel{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+@media(max-width:1250px){.top-bar{gap:4px;padding:0 8px}.chap-pill{padding:6px;font-size:12px}.bgm-float-text{font-size:12px}.micro-dock{gap:6px;padding:6px 10px}}
+@media(max-height:780px){.scene-head{min-height:78px;padding:9px 15px}.line-guide{padding:5px 12px}.top-bar{height:44px}.stage-primary,.stage-single{padding-top:8px}.take{padding:4px 0}.micro-dock{min-height:68px;padding-top:5px;padding-bottom:5px}.beat-body{gap:7px}.scroll-pane{gap:7px}}
+@media(max-width:900px){.micro-dock{grid-template-columns:1fr 2fr}.dock-next#btnNext{grid-column:2}#bgmPromptBar{grid-column:1/-1;grid-row:1}.stage-split{grid-template-columns:1fr}.stage-reference{display:none}.top-bar{height:auto;flex-wrap:wrap;padding:6px}.chapter-track{flex-basis:100%}.way-choices{grid-template-columns:1fr}}
+.sense{border-left:3px solid var(--gold);padding:6px 12px;background:#21312f;color:#f3dfb9;font-size:14px;line-height:1.65}
+
+/* Narrow windows keep the reference shelf reachable below the stage. */
+@media(max-width:920px){
+  .cockpit-shell{height:100dvh}
+  .workspace{display:block;overflow:auto}
+  .stage-split,.stage-primary,.stage-single{display:block;overflow:visible;height:auto}
+  .stage-reference{display:flex;min-height:24rem;overflow:visible}
+  .stage-reference>.scroll-pane,.stage-primary>.scroll-pane,.stage-single>.scroll-pane,
+  .seq-script-stage{overflow:visible;scrollbar-gutter:auto}
+  .top-right{width:100%;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+  .top-bar{height:auto;flex-wrap:wrap;padding:6px}
+  .chapter-track{flex-basis:100%}
+  .top-bar .bgm-strip{margin-right:auto}
+  .setup-popover{position:fixed;top:94px;right:8px;max-height:calc(100dvh - 105px);overflow:auto}
+  .seq-cue-note,.seq-script-stage{margin:10px 0}
+  .stage-primary,.stage-single{padding:10px}
+  .dock-next-inner{min-width:0}.dock-next-thumb,.dock-badges{display:none}
+  #btnNext{min-height:52px;padding:7px 10px}
+  .dock-mainlabel,.cockpit-shell[data-mode=sequence] .dock-mainlabel{font-size:14px;white-space:normal}
+  .micro-dock{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}#btnNext{grid-column:2}
+  .micro-dock #bgmPromptBar{grid-row:1;grid-column:1/-1;padding:4px 8px}
+  .stage-single .beat-body,.beat-body{padding:0 12px 12px}
+}
+@media(max-width:620px){
+  .launch-steps{grid-template-columns:1fr;gap:6px}
+  .launch-step{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:12px;gap:6px}
+  .launch-step .launch-step-num{display:none}
+  .overture .launch-step-name,.overture button{font-size:14px}
+  .overture{padding:10px;gap:10px}
+  .frontispiece{padding:24px 16px;font-size:13px}
+  .frontispiece h1{font-size:23px;letter-spacing:0;margin:12px 0}
+  .frontispiece a{display:block;margin-top:6px}
+  .scene-head{padding:12px}.signal{position:static;font-size:11px}
+  .scene-meta{gap:4px}.scene-title{font-size:17px}.line-guide span{font-size:16px}
+  .scene-head-top{gap:6px}.stage-reference{padding:14px 10px}
+  .bgm-select{width:79px}.top-right .bgm-dot{display:none}
+  .top-right button,.bgm-select{padding:5px 6px;font-size:12px}
+  .bgm-float-actions button{padding:6px 8px}
+  .way-choices button{gap:8px;font-size:14px}.way-choices img,.way-choices span{width:70px}
+  .party-grid,.avoid-grid,.ov-grid{grid-template-columns:1fr}
+  .settle-row{flex-wrap:wrap}.right-tab-btn{font-size:13px}
+  .modal-backdrop{padding:8px}.modal-panel{max-width:100%}
+  .modal-sub{display:none}.modal-head{padding:10px;flex-wrap:wrap}
+  .chapter-track{scrollbar-width:thin;overflow-x:auto}
+}

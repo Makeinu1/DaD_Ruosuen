@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ルオスエン第一話 DM コックピット v3.2 RC</title>
+<title>ルオスエン第一話 DM コックピット v3.3 RC</title>
 <link rel="stylesheet" href="/assets/console.css">
 <link rel="stylesheet" href="/assets/session.css">
 </head>
@@ -24,7 +24,7 @@
       </div>
       <button class="btn-blackout-top" id="btnBlackout" type="button" title="黒画面＋BGM・環境SEフェードアウト [B]">黒画面</button>
       <button class="btn-util" id="btnParty" type="button" title="PC4人の受動知覚・暗視・光源早見">PC</button>
-      <button class="btn-util" id="btnOverview" type="button" title="全シーン一覧を開いて確認・ワープ [Tab]">地図</button>
+      <button class="btn-util" id="btnOverview" type="button" title="全シーン一覧を開いて確認・ワープ [Tab]">一覧</button>
       <div class="setup-anchor">
         <button class="btn-setup" id="btnSetup" type="button" title="設営・プロジェクター接続・音量・準備確認">
           ⚙ <span class="conn-dot" id="connDot"></span>
@@ -32,7 +32,7 @@
         <div class="setup-popover" id="setupPopover" hidden>
           <div class="pop-row">
             <strong style="font-size:12.5px;">ルオスエン第一話</strong>
-            <span class="pill pill-muted" id="consoleVerBadge">v3.2 RC</span>
+            <span class="pill pill-muted" id="consoleVerBadge">v3.3 RC</span>
           </div>
           <div class="pop-row">
             <span class="pop-label">経過時間</span>
@@ -82,10 +82,22 @@
 
   <!-- MICRO HORIZON FOOTER DOCK -->
   <footer class="micro-dock" id="microDock">
-    <button class="dock-prev" id="btnPrev" type="button" title="1つ前へ静かに戻る（SEなし）[←]">
+    <button class="dock-prev" id="btnPrev" type="button" title="直前の場面や絵へ静かに戻る（SEなし）[←]">
       <span class="dock-kicker">◀ 戻る</span>
       <span class="dock-sublabel" id="prevBtnLabel">—</span>
     </button>
+
+<div class="bgm-float-card" id="bgmPromptBar" hidden>
+  <div class="bgm-float-head">
+    <span class="pill pill-muted">選曲</span>
+    <span class="pill pill-danger" id="bgmPromptMissingBadge" hidden>音源未配置</span>
+  </div>
+  <div class="bgm-float-text" id="bgmPromptText">この場面の推奨BGMがあります</div>
+  <div class="bgm-float-actions">
+    <button class="primary" id="btnApplySuggestedBgm" type="button">▶ 曲を切り替える</button>
+    <button id="btnKeepCurrentBgm" type="button">今のまま</button>
+  </div>
+</div>
     <button class="dock-next" id="btnNext" type="button" title="次のシーンへ進む [Space / →]">
       <div class="dock-next-inner">
         <div class="dock-next-thumb" id="nextBtnThumb" hidden>
@@ -103,19 +115,7 @@
   </footer>
 </div>
 
-<!-- FLOATING 1-CLICK BGM PROPOSAL CARD -->
-<div class="bgm-float-card" id="bgmPromptBar" hidden>
-  <div class="bgm-float-head">
-    <span class="pill pill-muted">BGM変更提案</span>
-    <span class="pill pill-danger" id="bgmPromptMissingBadge" hidden>音源未配置</span>
-  </div>
-  <div class="bgm-float-text" id="bgmPromptText">この場面の推奨BGMがあります</div>
-  <div class="bgm-float-actions">
-    <button class="primary" id="btnApplySuggestedBgm" type="button">▶ 曲を切り替える</button>
-    <button id="btnKeepCurrentBgm" type="button">継続</button>
-  </div>
-</div>
-
+<dialog id="destination" aria-label="移動先"></dialog>
 <!-- OVERLAY: FULL OVERVIEW MAP (Tab) -->
 <div class="modal-backdrop" id="overviewModal" hidden>
   <div class="modal-panel overview-panel" role="dialog" aria-modal="true" aria-label="全体マップ">
@@ -166,8 +166,8 @@
       <button class="btn-close-modal" id="btnCloseHelp" type="button">閉じる [Esc]</button>
     </div>
     <div class="help-grid">
-      <div class="help-row"><kbd>Space</kbd> / <kbd>→</kbd><span>次のシーンへ進む（0.35秒 誤連打ガード付）</span></div>
-      <div class="help-row"><kbd>←</kbd><span>1つ前へ静かに戻る（単発SEを鳴らさない）</span></div>
+      <div class="help-row"><kbd>Space</kbd> / <kbd>→</kbd><span>場面を進める。町と帰還時は行き先を選択</span></div>
+      <div class="help-row"><kbd>←</kbd><span>直前の場面や絵へ静かに戻る（単発SEを鳴らさない）</span></div>
       <div class="help-row"><kbd>Tab</kbd><span>全体マップ（全シーン一覧）の開閉</span></div>
       <div class="help-row"><kbd>B</kbd><span>緊急黒画面 ＆ BGM・環境SEフェードアウト</span></div>
       <div class="help-row"><kbd>D</kbd><span>BGM・環境SEを小声にする（0.4秒で28%へ）</span></div>
@@ -178,7 +178,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 <template id="portraitRemoteTemplate">
   <section class="portrait-remote" aria-labelledby="portraitHeading">
     <div class="portrait-heading">

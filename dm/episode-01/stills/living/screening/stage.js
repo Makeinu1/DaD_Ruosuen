@@ -102,7 +102,9 @@ function raulDraw(ctx,d,m,layer,light,lamp){
  const {t,cue,age}=m;
  if(cue==='fold'){
   layer('017_paper');
-  const run=age%4.8,stroke=ramp(run/1.19)-ramp((run-1.67)/1.6);
+  // Two strokes with different pressure. The bookbinder rests his wrist after the crease.
+  const run=age<4.8?age:(age-4.8)*1.16;
+  const stroke=(ramp(run/1.19)-ramp((run-1.67)/1.6))*(age<4.8?1:.64);
   const lift=span(run,1.32,3.54,.53);
   const dx=94*(stroke-.57),dy=116*(stroke-.57)-12*lift;
   light(693+dx,424+dy,182,69,.56-.17*lift,'#431e13','multiply');
@@ -121,12 +123,15 @@ function raulDraw(ctx,d,m,layer,light,lamp){
  }
  const a=gesture('listen',5.2,.83),b=gesture('thank',2,.74);
  const c=gesture('look',2,.51),soft=gesture('give',2.7,.96);
- const breath=sin(1.47*t)+.19*sin(t*2.94+.45);
+ const breath=sin(1.47*t+.18*sin(.52*t))+.19*sin(t*2.94+.45);
+ // Eyes find the visitor first, then the chin dips and gently settles.
+ const dip=cue==='thank'?span(age,.13,1.1,.42)-.16*span(age,.83,1.76,.38):0;
+ const ease=cue==='thank'?span(age,.52,2.08,.71):0;
  if(cue!=='absent'){
-  const nod=.17*b+.082*a-.117*c+.09*soft+.021*sin(.97*t);
+  const nod=.075*b+.10*dip+.082*a-.117*c+.09*soft+.021*sin(.97*t);
   const gaze=.113*a+.024*sin(.73*t)+.016*sin(1.64*t)-.049*c;
-  const roll=.047*b-.061*c+.02*sin(.82*t)+.009*breath;
-  const z0=t%8.73,blink=Math.max(span(z0,2.7,2.91,.079),span(z0,6.45,6.63,.075),
+  const roll=.037*ease+.010*b-.061*c+.02*sin(.82*t)+.009*breath;
+  const z0=(t+.28*sin(t*.37))%8.73,blink=Math.max(span(z0,2.7,2.91,.079),span(z0,6.45,6.63,.075),
     cue==='thank'?span(age,.36,.91,.115):0);
   d.raul(ctx,(x,y)=>{
    const w=ramp((406-y)/95)*ramp((x-786)/93)*ramp((1045-x)/91);
@@ -186,11 +191,11 @@ function crew(ctx,d,m,light){
  const t=m.t;
  for(const [x,y] of [[427,724],[655,703],[966,721]])light(x,y,104,21,.66,'#201914','multiply');
  d.woman(ctx,(x,y)=>{
-  const a=.117*span(t%35,2.14,8.3,1.86)+.012*sin(t*1.87);
+  const a=.117*span(t,2.14,8.3,1.86)+.012*sin(t*1.87);
   return turn(x,y,lens(x,y,425,479,58,81,47),422,612,0,a*ramp((681-y)/130),-a,0);
  });
  d.man(ctx,(x,y)=>{
-  const a=span(t%42,3.3,10,2);
+  const a=span(t,3.3,10,2);
   return turn(x,y,lens(x,y,644,452,69,96,44),650,575,0,-.057*a*ramp((673-y)/135)+.009*sin(t*1.51),-.044*a,.21*a*ramp((464-y)/40));
  });
  const q=m.cue==='fuel'?m.age:t%72-7;

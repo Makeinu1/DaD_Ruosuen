@@ -105,6 +105,7 @@ async function exercise(browser, storageOnly) {
     await empty();
     await action("place", "left");
     await dm.locator("#btnNext").click();
+    await dm.locator('[data-route="map_hall"]').click();
     await empty();
     assert.equal((await order())[0], "mob_scholar");
 

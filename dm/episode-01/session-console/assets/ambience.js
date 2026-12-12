@@ -10,14 +10,18 @@ const presets = {
   "E01-ST-004": { cutoff: 164, air: 0.005, events: ["drop", "hallSteps", "lantern"] },
   "E01-ST-005": { cutoff: 147, air: 0.004, hum: 66, events: ["gravelSteps", "cart", "distantDrop"] },
   "E01-ST-006": { cutoff: 105, air: 0.003, level: 0.45, minGap: 46, events: ["pebbles", "distantDrop", "draft"] },
-  "E01-ST-008": { cutoff: 84, air: 0.005, hum: 48, torch: true, events: ["heavyDrop", "pebbles", "breath"] },
+  "E01-ST-007v": { cutoff:105, air:0.004, events:["draft","pebbles"] },
+  "E01-ST-008": { cutoff:84, air:0.005, hum:48, torch:true, events:["heavyDrop","pebbles"] },
+  "E01-ST-009v": { cutoff:84, air:0.005, hum:48, torch:true, events:["heavyDrop","distantDrop"] },
+  "E01-ST-012v": { cutoff:100, air:0.003, events:["heavyDrop","drop","distantDrop"] },
   lake:          { cutoff: 116, air: 0.003, events: ["lakeDrop", "ripple"] },
   "E01-ST-017": { cutoff: 96, air: 0.002, events: ["fold", "clock", "floorboard"] }
 };
 
 const manual = {
   "E01-ST-023": { sound: "horn", label: "🚢 魔導船の遠い汽笛" },
-  "E01-ST-008": { sound: "growl", label: "🐺 巨狼の低い唸り声" },
+  "E01-ST-008": { sound: "labored", label: "奥の息遣い" },
+  "E01-ST-009v": { sound: "growl", label: "🐺 巨狼の低い唸り声" },
   lake: { sound: "whale", label: "🐋 鯨の低い遠鳴り" }
 };
 export function manualSoundLabel(presetId) {
@@ -125,6 +129,16 @@ const sounds = {
     }
   },
   breath(v) { v.noise(0, 1.4, 177, 0.37, { end: 294, attack: 0.43 }); },
+  labored(v) {
+    // An uneven breath, a catch in the throat, then a claw on stone.
+    v.noise(0,1.24,216,.36,{end:373,attack:.42});
+    v.noise(1.36,.83,303,.31,{end:142,attack:.14});
+    for(const t of [2.36,2.58]) {
+      v.noise(t,.21,361,.16,{end:178,attack:.027,q:1.2});
+      v.tone(t,.17,112,.064,{end:74,wave:"triangle"});
+    }
+    v.noise(3.15,.42,1250,.08,{end:715,attack:.08,q:2.6});
+  },
   growl(v) {
     v.tone(0, 1.8, 75, 0.19, { end: 49, wave: "triangle", attack: 0.36 });
     v.noise(0, 1.72, 193, 0.48, { end: 116, attack: 0.41 });
