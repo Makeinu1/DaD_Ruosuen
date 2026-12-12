@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Build dm/art-gallery/catalog.json by scanning main and open art PR branches."""
+"""Build dm/art-gallery/catalog.json by scanning main and open prototype PR branches."""
 
 from __future__ import annotations
 
 import io
 import json
-import os
 import re
 import subprocess
 from datetime import datetime, timezone
@@ -21,22 +20,16 @@ REPO = "Makeinu1/DaD_Ruosuen"
 ROOT = Path(__file__).resolve().parent.parent
 IMG_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 
-# Open PR branches that hold newer / in-progress artwork not yet on main
+# Open prototype PR branches (newer than main; #60/#109/#110/#133 archived/closed)
 PR_SOURCES = [
-    {
-        "pr": 133,
-        "branch": "art/e01-living-stills",
-        "label": "PR #133 生きた絵・採用原画",
-        "prefixes": ["dm/episode-01/stills/living/"],
-    },
     {
         "pr": 135,
         "branch": "feat/e01-dm-console-v34",
         "label": "PR #135 DMツール v3.4",
         "prefixes": [
             "dm/episode-01/stills/projection/",
+            "dm/episode-01/stills/living/",
             "dm/episode-01/session-console/assets/portraits/",
-            "dm/episode-01/stills/living/screening/art/",
             "dm/episode-01/session-console/assets/inn-living/",
             "dm/episode-01/session-console/assets/title-living/",
         ],
@@ -157,7 +150,6 @@ def classify_main_file(rel: str, ref_manifest: dict[str, dict]) -> dict | None:
     parts = rel.split("/")
     name = parts[-1]
 
-    # Excluded noise directories (tracked in excluded_summary instead)
     if "responsive" in parts:
         return None
     if rel.startswith("tools/portrait-motion-lab/keshin2d"):
@@ -330,14 +322,13 @@ def main() -> None:
             }
         )
 
-    # 2. Scan open PR branches
+    # 2. Scan open prototype PR branches (#135, #136, #131)
     scenes_with_living_master: set[str] = set()
     projection_updated_in_135: set[str] = set()
 
     for src in PR_SOURCES:
         branch = src["branch"]
         ref = f"origin/{branch}"
-        # Ensure remote ref exists locally
         subprocess.run(
             ["git", "fetch", "origin", f"{branch}:refs/remotes/origin/{branch}"],
             cwd=ROOT,
@@ -349,7 +340,7 @@ def main() -> None:
             continue
 
         pr_dates = build_git_dates(ref)
-        living_manifest = load_living_manifest(ref) if src["pr"] == 133 else {}
+        living_manifest = load_living_manifest(ref) if src["pr"] == 135 else {}
 
         for line in diff_out.splitlines():
             if "\t" not in line:
@@ -362,59 +353,56 @@ def main() -> None:
             if not any(rel.startswith(p) for p in src["prefixes"]):
                 continue
 
-            # Determine classification
             scene_id = extract_scene_id(rel)
-            freshness = "latest"
+            freshness = "latest"  # UI label: 試作PR
             is_part = False
             role = src["label"]
             category = src["label"]
 
-            if src["pr"] == 133:
-                m_item = living_manifest.get(rel, {})
-                kind = m_item.get("kind", "")
-                if not kind:
-                    fname = Path(rel).name
-                    if "_M." in fname:
-                        kind = "正本"
-                    elif "_S_" in fname:
-                        kind = "状態違い"
-                    elif "_K_" in fname:
-                        kind = "部品"
-                    elif fname.startswith("L_"):
-                        kind = "光マスク"
-                    elif "_X_" in fname:
-                        kind = "帯"
-                role = f"生きた絵・{kind}" if kind else "生きた絵"
-                if kind in ("正本", "状態違い"):
-                    category = "第1話・生きた絵（最新採用 PR#133）"
-                    is_part = False
-                    if kind == "正本" and scene_id:
-                        scenes_with_living_master.add(scene_id)
-                else:
-                    category = "第1話・生きた絵（パーツ PR#133）"
-                    is_part = True
-            elif src["pr"] == 135:
+            if src["pr"] == 135:
                 if rel.startswith("dm/episode-01/stills/projection/"):
-                    category = "第1話・投影版（v3.4最新 PR#135）"
+                    category = "試作PR#135・投影版 (v3.4)"
                     role = "投影版 v3.4（上書き更新）" if status == "M" else "投影版 v3.4（新規追加）"
                     projection_updated_in_135.add(rel)
                 elif rel.startswith("dm/episode-01/session-console/assets/portraits/"):
-                    category = "NPC・立ち絵（v3.4最新 PR#135）"
+                    category = "試作PR#135・立ち絵 (v3.4)"
                     role = "ADV立ち絵"
                 elif rel.startswith("dm/episode-01/stills/living/screening/art/"):
-                    category = "第1話・生きた絵（上映用 PR#135）"
+                    category = "試作PR#135・生きた絵（上映用）"
                     role = "上映用原画"
+                elif rel.startswith("dm/episode-01/stills/living/"):
+                    m_item = living_manifest.get(rel, {})
+                    kind = m_item.get("kind", "")
+                    if not kind:
+                        fname = Path(rel).name
+                        if "_M." in fname:
+                            kind = "正本"
+                        elif "_S_" in fname:
+                            kind = "状態違い"
+                        elif "_K_" in fname:
+                            kind = "部品"
+                        elif fname.startswith("L_"):
+                            kind = "光マスク"
+                        elif "_X_" in fname:
+                            kind = "帯"
+                    role = f"生きた絵・{kind}" if kind else "生きた絵"
+                    if kind in ("正本", "状態違い"):
+                        category = "試作PR#135・生きた絵（正本/状態違い）"
+                        is_part = False
+                        if kind == "正本" and scene_id:
+                            scenes_with_living_master.add(scene_id)
+                    else:
+                        category = "試作PR#135・生きた絵（パーツ）"
+                        is_part = True
                 else:
-                    category = "第1話・生きた絵（宿/タイトルパーツ PR#135）"
+                    category = "試作PR#135・宿/タイトルパーツ"
                     role = "演出パーツ"
                     is_part = True
             elif src["pr"] == 136:
-                freshness = "wip"
-                category = "HDピクセル試作（PR#136）"
+                category = "試作PR#136・HDピクセル試作B"
                 role = "HDピクセル試作B"
             elif src["pr"] == 131:
-                freshness = "wip"
-                category = "構図案（PR#131）"
+                category = "試作PR#131・構図案"
                 role = "構図案・比較"
 
             try:
@@ -454,19 +442,18 @@ def main() -> None:
                 }
             )
 
-    # 3. Cross-reference: flag older main projection stills that have newer versions in PR #133 or PR #135
+    # 3. Cross-reference: flag older main projection stills that have newer versions in PR #135
     for it in items:
         if it["branch"] == "main" and it["path"].startswith("dm/episode-01/stills/projection/"):
             notes = []
             if it["path"] in projection_updated_in_135:
                 notes.append("PR #135で投影版が更新済")
             if it["scene"] and it["scene"] in scenes_with_living_master:
-                notes.append("PR #133に生きた絵正本(_M)あり")
+                notes.append("PR #135に生きた絵正本(_M)あり")
             if notes:
                 it["has_newer"] = True
                 it["newer_note"] = " / ".join(notes)
 
-    # Sort default: latest first, then date desc, then path
     order_rank = {"latest": 0, "current": 1, "wip": 2, "archive": 3}
     items.sort(key=lambda x: (order_rank.get(x["freshness"], 9), x["is_part"], -(int(x["date"].replace("-", "")) if x["date"] else 0), x["path"]))
 
@@ -486,7 +473,6 @@ def main() -> None:
     from collections import Counter
     print("By freshness:", Counter(x["freshness"] for x in items))
     print("By category:", Counter(x["category"] for x in items))
-    print("Main items flagged has_newer:", sum(1 for x in items if x["has_newer"]))
 
 
 if __name__ == "__main__":
