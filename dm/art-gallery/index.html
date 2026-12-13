@@ -772,7 +772,7 @@
     let triage = loadTriage();
     let state = {
       mode: 'grid',       // 'grid' | 'compare'
-      tab: 'all',         // 'all' | 'latest' | 'current' | 'wip' | 'archive' | 'has_newer' | 'marked'
+      tab: location.hash === '#a2' ? 'a2' : 'all',         // 'all' | 'latest' | 'current' | 'wip' | 'archive' | 'has_newer' | 'marked'
       search: '',
       category: '',
       sort: 'recommended',
@@ -829,9 +829,13 @@
       return catalog.items.filter(it => state.includeParts || !it.is_part);
     }
 
+    const isA2 = it => it.path.includes('/hd-pixel-a2/');
+
     function getFilteredItems() {
       let list = getBaseItems();
-      if (state.tab === 'has_newer') {
+      if (state.tab === 'a2') {
+        list = list.filter(isA2);
+      } else if (state.tab === 'has_newer') {
         list = list.filter(it => it.has_newer);
       } else if (state.tab === 'marked') {
         list = list.filter(it => triage[it.id]?.status || triage[it.id]?.memo);
@@ -884,6 +888,7 @@
       const base = getBaseItems();
       const counts = {
         all: base.length,
+        a2: base.filter(isA2).length,
         latest: base.filter(x => x.freshness === 'latest').length,
         current: base.filter(x => x.freshness === 'current').length,
         wip: base.filter(x => x.freshness === 'wip').length,
@@ -893,6 +898,7 @@
       };
       const defs = [
         ['all', 'すべて'],
+        ['a2', 'HDピクセル A2'],
         ['latest', '第1話・本番'],
         ['current', '世界観・設定資料'],
         ['wip', '試作'],
@@ -1169,6 +1175,7 @@
         state.mode = 'compare';
         document.getElementById('modeCompare').classList.add('active');
         document.getElementById('modeGrid').classList.remove('active');
+        if (state.tab === 'a2') state.tab = 'all';
         if (!getFilteredItems().some(it => it.scene) && state.tab !== 'all') {
           state.tab = 'all';
           showToast('シーン番号付き原画を表示するため「すべて」に切り替えました');

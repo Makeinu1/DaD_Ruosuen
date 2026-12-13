@@ -219,6 +219,14 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
             "is_part": True,
         }
 
+    if re.fullmatch(r"dm/episode-01/stills/hd-pixel-a2/[0-9]{3}v?\.webp", rel):
+        return {
+            "freshness": "wip",
+            "category": "HDピクセル A2",
+            "role": "HDピクセル A2・静止画",
+            "is_part": False,
+        }
+
     # Adopted HD pixel masters & living-scene parts (integrated into DM console v3.4)
     adopted_hd_pixel_scenes = {"002", "027"}
     if rel.startswith("dm/episode-01/stills/hd-pixel-b/"):
@@ -422,6 +430,8 @@ def main() -> None:
         size_bytes = abs_path.stat().st_size if abs_path.exists() else 0
         w, h = get_image_dimensions_file(abs_path) if abs_path.exists() else (None, None)
         scene_id = extract_scene_id(rel)
+        if rel.endswith("/hd-pixel-a2/009v.webp"):
+            scene_id = "009"  # 横長の広間。従来の縦構図ラベルを避ける
         scene_title = scene_titles.get(scene_id, "") if scene_id else ""
 
         items.append(
