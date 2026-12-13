@@ -8,7 +8,8 @@ outgoing.hidden=true;
 canvas.after(outgoing);
 const isCave=id=>['007v','008','009v','012v'].includes(id);
 const isHdPixel=id=>['002','027'].includes(id);
-const shore=id=>['011','012','013'].includes(id);
+// Use the whole author-adopted WebP; do not overlay obsolete lake geometry.
+const adoptedLake=id=>['010','011','012','013','015'].includes(id);
 const warmNext={'003':'023','023':'024','007v':'008','008':'009v','009v':'012v','012v':'010'};
 const loadPlate=id=>Promise.all(Object.keys(images).filter(k=>k.startsWith(id+'_')||
  (id==='015'&&k==='010_M')||(id==='028'&&k==='L_028_stars')||
@@ -48,18 +49,13 @@ export async function stageCue(p,onSound){
  last=key;
  const token=++generation;
  cancelAnimationFrame(frame);
- if(!id||isHdPixel(id)||!(images[id+'_M']||id==='015'||shore(id))){resetStage();return}
+ if(!id||isHdPixel(id)||adoptedLake(id)||!images[id+'_M']){resetStage();return}
  if(!p.motion)clearCut();
  // Hold black on the first reveal after blackout until the cast is ready.
  if(canvas.hidden){
   ctx.fillStyle='black';ctx.fillRect(0,0,canvas.width,canvas.height);canvas.hidden=false;
  }
  try{
-  if(shore(id)){
-   await lakeshore(id,token,p);
-   if(token===generation)current=id;
-   return;
-  }
   await loadPlate(id);
   if(token!==generation)return;
   prepare(id);
@@ -124,69 +120,4 @@ export async function stageCue(p,onSound){
   }
   draw(performance.now());
  }catch(e){if(token===generation){resetStage();last='';console.error('背景を静止画に切替',id,e)}}
-}
-// Lock the plate between visits. Only the bloom and its immediate leaves change.
-async function lakeshore(id,token,p){
- const load=async key=>{
-   const still=new Image();
-   still.src='/media/stills/E01-ST-'+key+'-r01.webp';
-   await still.decode();
-   return still;
- };
- const [base,bloom]=await Promise.all([load(id==='011'?'011':'012'),id==='013'?load(id):null]);
- if(token!==generation)return;
- cutTo(id,"",p.motion);
- ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
- ctx.drawImage(base,0,0,1920,1080);
- if(bloom){
-   const layer=surface(1920,1080), brush=layer.getContext('2d');
-   brush.drawImage(bloom,0,0,1920,1080);
-   const mask=brush.createRadialGradient(1354,459,150,1354,459,198);
-   mask.addColorStop(0,'#fff');mask.addColorStop(1,'#fff0');
-   brush.globalCompositeOperation='destination-in';brush.fillStyle=mask;
-   brush.fillRect(0,0,1920,1080);
-   ctx.drawImage(layer,0,0);
- }
- canvas.style.filter='none';canvas.dataset.scene=id;canvas.hidden=false;
- if(id==='012'&&p.art?.cue==='moon')castLight(base,token,p.motion);
-}
-
-// A short observation of the moving light. The artwork and flower stay still.
-// Project light on a slanted front, retaining the shadows painted into the stone.
-function castLight(base,token,motion){
- const start=performance.now();
- let stamp=-Infinity;
- function illuminate(now){
-  if(token!==generation)return;
-  const t=motion?Math.max(0,(now-start)/1000):6;
-  if(now-stamp>=40||t>=6){
-   stamp=now;
-   const u=ramp(t/6);
-   ctx.drawImage(base,0,0,1920,1080);
-   ctx.save();
-   ctx.translate(442+827*u,525-53*u);
-   ctx.transform(1,-.06,.74,1,0,0);
-   const beam=ctx.createLinearGradient(-440,0,264,0);
-   for(const [pos,alpha] of [[0,0],[.28,.08],[.72,.25],[.85,.21],[.98,.018],[1,0]]){
-    beam.addColorStop(pos,'rgba(213,224,230,'+alpha*ramp(t/.85)+')');
-   }
-   ctx.globalCompositeOperation='color-dodge';
-   ctx.fillStyle=beam;ctx.fillRect(-440,-920,704,1800);
-   ctx.restore();
-   // Tiny moving highlights follow the water only while the light travels.
-   if(t<6){
-    ctx.save();ctx.globalCompositeOperation='screen';
-    for(let j=0;j<60;j++){
-     const y=22+(j*47)%332;
-     const x=736+sin(j*175+t*.72)*135+sin(52*j)*148*u;
-     ctx.globalAlpha=sin(Math.PI*u)*(.12+.118*cos(2.8*t+j*7));
-     ctx.fillStyle='#d7eeff';ctx.beginPath();
-     ctx.ellipse(x,y,8+14*(1+sin(t*2+j)),1.1+y*.003,.035*cos(j),0,tau);ctx.fill();
-    }
-    ctx.restore();
-   }
-  }
-  if(t<6)frame=requestAnimationFrame(illuminate);
- }
- illuminate(start);
 }

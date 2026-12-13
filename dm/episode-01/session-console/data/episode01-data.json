@@ -2,7 +2,7 @@
   "meta": {
     "title": "第一話『ある年の瀬、ルオスエンにて』DMコンソール",
     "version": "3.4-rc1",
-    "bgmCrossfadeSec": 2.0,
+    "bgmCrossfadeSec": 2,
     "duckingGain": 0.25,
     "defaultClockMin": null
   },
@@ -225,7 +225,7 @@
       "file": "E01-ST-010-r01.webp",
       "tier": 3,
       "bgm": "underfield",
-      "note": "投影はDMの操作時のみ。地形・絶対時刻は未確定。"
+      "note": "作者採用原画。DMの操作時のみ表示（静止画）。"
     },
     {
       "id": "E01-ST-011",
@@ -234,7 +234,7 @@
       "file": "E01-ST-011-r01.webp",
       "tier": 3,
       "bgm": "underfield",
-      "note": "投影はDMの操作時のみ。地形・絶対時刻は未確定。"
+      "note": "作者採用原画。DMの操作時のみ表示（静止画）。"
     },
     {
       "id": "E01-ST-012",
@@ -243,7 +243,7 @@
       "file": "E01-ST-012-r01.webp",
       "tier": 3,
       "bgm": "underfield",
-      "note": "投影はDMの操作時のみ。地形・絶対時刻は未確定。"
+      "note": "作者採用原画。DMの操作時のみ表示（静止画）。"
     },
     {
       "id": "E01-ST-013",
@@ -252,7 +252,7 @@
       "file": "E01-ST-013-r01.webp",
       "tier": 3,
       "bgm": "underfield",
-      "note": "投影はDMの操作時のみ。地形・絶対時刻は未確定。"
+      "note": "作者採用原画。DMの操作時のみ表示（静止画）。"
     },
     {
       "id": "E01-ST-015",
@@ -261,7 +261,7 @@
       "file": "E01-ST-015-r01.webp",
       "tier": 3,
       "bgm": "silent",
-      "note": "投影はDMの操作時のみ。地形・絶対時刻は未確定。"
+      "note": "現地の散布・退場後にのみDMが選択。過去上映C/Dでは使用しない。"
     },
     {
       "id": "E01-ST-017",
