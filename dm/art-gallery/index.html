@@ -1145,7 +1145,7 @@
 
     async function init() {
       try {
-        const res = await fetch('./catalog.json');
+        const res = await fetch('./catalog.json', { cache: 'no-cache' });
         catalog = await res.json();
       } catch (e) {
         document.getElementById('contentArea').innerHTML = `<div class="empty">catalog.json の読み込みに失敗しました。</div>`;
