@@ -18,7 +18,7 @@
       "size": 27411
     },
     "dm/episode-01/e01-06-whale-rulings-v01.md": {
-      "sha256": "f111a3f6367bb75eaaaef5bb1ce0a20205b98843486b8a85a220c6249490ff48",
+      "sha256": "51169c11eb80c0f1fb562dc20220bde95a5d591effb1be81c767528747559a73",
       "size": 26749
     },
     "dm/episode-01/road-encounters.md": {
@@ -30,19 +30,19 @@
       "size": 13073
     },
     "dm/episode-01/lake-exploration-v01.md": {
-      "sha256": "e89bb40b67725dbdce2e3b38092de5d4350f21bd39cc5ece58de44faaa0d273e",
-      "size": 19878
+      "sha256": "462f906dae673ee32bf46d5feb195eb8199943b8f60cd070d0f3950354f3400a",
+      "size": 19857
     },
     "dm/episode-01/whale-encounter-v01.md": {
-      "sha256": "ec0d2fb04eb6986b585382716a0f29e6727d81adb084208b4bf3be000b576c89",
-      "size": 34385
+      "sha256": "b604f2dfe0daef6d658344c10cb9985a74123005fa2ada0b825b510a9db118f6",
+      "size": 34334
     },
     "dm/episode-01/return-journey-v01.md": {
-      "sha256": "006ced471db4d5cf2f6c9074a4aefaa07cce49e07d2cd1fa3c7d68f6587e4a1b",
-      "size": 6847
+      "sha256": "24267f6672838e8c51fc033fe9535a9273e5eb5da03bc2c9d61729f6736e0a31",
+      "size": 6826
     },
     "dm/episode-01/epilogue-v01.md": {
-      "sha256": "db45c37577218db03c6f998500a2ca58950a9c545f35b175399ebb545546f342",
+      "sha256": "f2ee2917038ac6c3f8d5e9861fe4e492fe1cc82e46df09871d09c0fdb29c9404",
       "size": 11380
     },
     "dm/episode-01/npc-hooks.md": {
