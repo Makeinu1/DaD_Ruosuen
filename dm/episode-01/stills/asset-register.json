@@ -771,7 +771,32 @@
       "prop_ids": [
         "PR-13",
         "PR-14"
-      ]
+      ],
+      "approved_artwork": {
+        "approval": "provisional-approved",
+        "approved_on": "2026-12-13",
+        "path": "approved-lake/E01-ST-013-approved.webp",
+        "width": 1672,
+        "height": 941,
+        "bytes": 202178,
+        "sha256": "de0997210a6bf41769bd474158b30e968a98aa07fc9599987be0df85149ff660",
+        "git_blob_sha1": "a0afd75bcdbdd9d423e0891d0b3f86b3115c5ba0",
+        "original_bytes": 2244033,
+        "original_sha256": "c9d46c2c80f7c688e127646463aaad01dc577b9c93c2007045c8fa9138a45556",
+        "original_storage": "ChatGPT conversation original PNG",
+        "webp_quality": 88,
+        "projection_integration": "pending E01-02 spatial verification; existing projection unchanged",
+        "fixed_delta": {
+          "parent_id": "E01-ST-012",
+          "parent_original_sha256": "d73b979947662f26d2a74e153d01bc29f4d8cb6238bf4ef4ae5a196bf04a5b91",
+          "mask_path": "approved-lake/E01-ST-013-change-mask.png",
+          "mask_sha256": "02751dcbbeffaea852b125e17aec173768ea4b9b0e61e4ba9266dc6531e4696f",
+          "original_png_outside_mask_changed_pixels": 0,
+          "original_png_changed_pixels": 62653,
+          "original_png_unchanged_pct": 96.018,
+          "verification_scope": "original PNG decoded RGB pixels; lossy WebP not guaranteed pixel-identical"
+        }
+      }
     },
     {
       "id": "E01-ST-014",

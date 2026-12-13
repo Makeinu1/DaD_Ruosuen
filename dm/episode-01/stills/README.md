@@ -97,3 +97,5 @@ uv run --with pillow python run_stills.py --store /path/outside/repo/ruosuen-sti
 ## 2026-12-13 地底湖・作者確定原画（011／012）
 
 [確定原画の保全フォルダ](approved-lake/) に011・012を収録。作者承認済みの絵そのものは再生成しない。台帳の `approved_artwork` に原本・軽量版のハッシュを記録した。既存の `status` / `approval` / `projection` は本番投影採用・統合の状態として変更しない。#152の地形検証・マージ保留を維持し、013は012の原本PNGを母版とする。現行DMコンソールの参照は変更しない。
+
+013も作者暫定採用として [確定原画の保全フォルダ](approved-lake/) へ追加。012との固定差分（原寸PNGのマスク外変更0画素）を検証済み。詳細は台帳を参照。
