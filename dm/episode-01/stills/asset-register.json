@@ -871,7 +871,7 @@
         "dm/episode-01/ending/flower.md",
         "dm/episode-01/ending/production/flower/v09/README.md"
       ],
-      "brief": "最終映像の静かな終端フレームを空間・光・状態の参照とし、今回の静止画の筆致で新規制作。花の残存は実際の結果に従い、今日の現象不成立の場合は010等を使用。過去上映C/Dを現在の現象と混同しない。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。",
+      "brief": "最終映像の静かな終端フレームを空間・光・状態の参照とし、今回の静止画の筆致で新規制作。花の残存は実際の結果に従い、今日の現象不成立の場合は010等を使用。過去上映C/Dを現在の現象と混同しない。 FL-01 v0.9の最新採用図と状態定義を参照。旧v0.8造形は使用しない。 2026-12-13 作者承認：到着時と同様の静かな湖。水面と岩に散らばる非発光の花びら。草・開花株を画角に入れず、鯨や舞う花雪も描かない。v31 C11終幕後の余韻。",
       "approval": "pending",
       "original": null,
       "projection": null,
@@ -881,7 +881,22 @@
       "prop_ids": [
         "PR-13",
         "PR-14"
-      ]
+      ],
+      "approved_artwork": {
+        "approval": "approved",
+        "approved_on": "2026-12-13",
+        "path": "approved-lake/E01-ST-015-approved.webp",
+        "width": 1670,
+        "height": 941,
+        "bytes": 109600,
+        "sha256": "48f8b400fe22a8d7066638378ca3e2d4dfb46d195f7424a0370c0853db922172",
+        "git_blob_sha1": "20d406c60bcbfb3ab93a48b8b484d39ebdb86339",
+        "original_bytes": 1921818,
+        "original_sha256": "9984c5f047bf3a1c9d2f1c333e798968216da8dfbacb3973b52474d717241056",
+        "original_storage": "ChatGPT conversation original PNG",
+        "webp_quality": 88,
+        "projection_integration": "pending E01-02 spatial verification; existing projection unchanged"
+      }
     },
     {
       "id": "E01-ST-016",
