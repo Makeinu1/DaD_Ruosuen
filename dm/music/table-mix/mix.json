@@ -25,50 +25,50 @@
   },
   "plaza": {
     "source": "03_Lanterns_at_the_Plaza.mp3",
-    "seconds": 138.9601,
-    "splice": [
-      0.95,
-      139.9101,
-      2.7
-    ],
-    "lufs": -18.0,
-    "truePeak": -6.1,
-    "sha256": "6fc121dab4975a93c0c1bc6c6f32bb0806a6873ef003675598021794e43a00d7"
+    "version": "B",
+    "masterSha256": "e8bf0ace93fad75c308b102c4ac14235d9a4cd4990a93d3a71e2b499dbd0948f",
+    "sampleRate": 48000,
+    "loopStartFrame": 1897898,
+    "loopEndFrame": 7435658,
+    "seconds": 155.17,
+    "lufs": -23.0,
+    "truePeak": -10.6,
+    "sha256": "98c51e1c9e0e41b033c3319e452c08cd06457022d2e794c4591d7cb99026e89b"
   },
   "underfield": {
     "source": "04_Ruosen_UnderField.mp3",
-    "seconds": 189.1486,
-    "splice": [
-      5.45,
-      194.5986,
-      2.7
-    ],
-    "lufs": -18.0,
-    "truePeak": -3.6,
-    "sha256": "1b359e26b6eb94798e9e5a5b67a8eeac9fd97cc251048dfb0fd82d1e40f30894"
+    "version": "C1b",
+    "masterSha256": "d429f61426c8f8d8f3842c2641e7c218a46c286054f8df5e61f4d09020f2cb6f",
+    "sampleRate": 48000,
+    "loopStartFrame": 287669,
+    "loopEndFrame": 5019029,
+    "seconds": 104.82,
+    "lufs": -22.0,
+    "truePeak": -7.5,
+    "sha256": "5df97638cf6cc4250582200fb232bc1111a1c793f7303d9662024523ace76c67"
   },
   "dungeon": {
     "source": "05_dungeon1.mp3",
-    "seconds": 165.7742,
-    "splice": [
-      0.2,
-      165.9742,
-      2.7
-    ],
-    "lufs": -18.0,
-    "truePeak": -2.9,
-    "sha256": "95ed54111e38971dbb7ba8147995fb2beb3a4628d09d9d307ad3cf3d2529cfe0"
+    "version": "D2g",
+    "masterSha256": "a0db56caa39e6cdf7dabb36a676897bde5d04f66f46e020716e16acc6d0cea59",
+    "sampleRate": 48000,
+    "loopStartFrame": 146009,
+    "loopEndFrame": 7914089,
+    "seconds": 165.085,
+    "lufs": -22.0,
+    "truePeak": -7.4,
+    "sha256": "f0431395accce6781234e91fb5e2132d84921526e889b078194ad8e3a48fa479"
   },
   "duel": {
     "source": "06_Baroque_Duel.mp3",
-    "seconds": 150.5496,
-    "splice": [
-      9.95,
-      160.4996,
-      2.7
-    ],
-    "lufs": -18.0,
-    "truePeak": -1.6,
-    "sha256": "56da0c7d585022a5e1f1660e9369d18cb5790a487ecfd864620879ed97e7c295"
+    "version": "RepriseA",
+    "masterSha256": "103ef1476f8f1bbe3645580b30a68de546051f9603b58f0d8c3bd63d27b65dac",
+    "sampleRate": 48000,
+    "loopStartFrame": 625627,
+    "loopEndFrame": 6169627,
+    "seconds": 128.801,
+    "lufs": -21.0,
+    "truePeak": -6.0,
+    "sha256": "430a287a3a28623a7cc00cfba939f08245792f023830f9c83a5d5c20ed377128"
   }
 }
