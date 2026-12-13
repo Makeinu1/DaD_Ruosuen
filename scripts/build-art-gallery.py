@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -395,6 +396,325 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
     }
 
 
+
+
+def _resolve_catalog_item(media: dict, items: list[dict]) -> dict | None:
+    if media.get("type") != "image":
+        return None
+    mid = media.get("id", "")
+    mfile = media.get("file", "")
+    scene = mid.replace("E01-ST-", "") if mid.startswith("E01-ST-") else ""
+    cands = [
+        it for it in items
+        if scene and it.get("scene") == scene and it.get("category") == "第1話・投影版 (v3.4最新)"
+    ]
+    if not cands and mfile:
+        cands = [it for it in items if it.get("name") == mfile]
+    if not cands and scene:
+        cands = [it for it in items if it.get("scene") == scene and not it.get("is_part")]
+    return cands[0] if cands else None
+
+
+def _media_status(media: dict, cat_item: dict | None) -> tuple[str, str]:
+    if media.get("type") == "webapp":
+        return "webapp", "OP演出 (WebApp)"
+    mid = media.get("id", "")
+    scene = mid.replace("E01-ST-", "") if mid.startswith("E01-ST-") else ""
+    path = (cat_item or {}).get("path", "")
+    if "/hd-pixel-b/" in path:
+        return "hd_pixel", "HDピクセル採用"
+    if scene in {"010", "013"}:
+        return "approved_static", "暫定採用・静止画"
+    if scene in {"011", "012", "015"}:
+        return "approved_static", "確定採用・静止画"
+    if scene == "024":
+        return "v3_living", "美術設定候補・動き"
+    return "v3_living", "第三稿・動き切替"
+
+
+def build_dm_flow(catalog_items: list[dict]) -> dict:
+    """Build dm/art-gallery/dm-flow.json from episode01-data.json and catalog items."""
+    ep_path = ROOT / "dm/episode-01/session-console/data/episode01-data.json"
+    ep = json.loads(ep_path.read_text(encoding="utf-8"))
+    media_by_id = {m["id"]: m for m in ep.get("mediaItems", [])}
+
+    acts = [
+        {
+            "id": s["id"],
+            "num": s.get("num", ""),
+            "label": s.get("short", s.get("title", "")),
+            "title": s.get("title", ""),
+            "timeEst": s.get("timeEst", ""),
+            "branch": s.get("branch", ""),
+        }
+        for s in ep.get("scenes", [])
+    ]
+
+    def media_node(node_id: str, media_id: str, route_tag: str = "本線", note_override: str | None = None, title_override: str | None = None) -> dict:
+        m = media_by_id.get(media_id, {})
+        cat_item = _resolve_catalog_item(m, catalog_items)
+        status, status_label = _media_status(m, cat_item)
+        scene = media_id.replace("E01-ST-", "") if media_id.startswith("E01-ST-") else ""
+        return {
+            "id": node_id,
+            "mediaId": media_id,
+            "scene": scene,
+            "catalogId": cat_item["id"] if cat_item else "",
+            "title": title_override or m.get("name", media_id),
+            "nodeType": "webapp" if m.get("type") == "webapp" else "still",
+            "status": status,
+            "statusLabel": status_label,
+            "routeTag": route_tag,
+            "bgm": m.get("bgm", ""),
+            "note": note_override if note_override is not None else m.get("note", ""),
+            "isCustom": False,
+        }
+
+    def special_node(node_id: str, title: str, node_type: str, status: str, status_label: str, route_tag: str, note: str, media_id: str = "") -> dict:
+        return {
+            "id": node_id,
+            "mediaId": media_id,
+            "scene": "",
+            "catalogId": "",
+            "title": title,
+            "nodeType": node_type,
+            "status": status,
+            "statusLabel": status_label,
+            "routeTag": route_tag,
+            "bgm": "",
+            "note": note,
+            "isCustom": False,
+        }
+
+    columns = [
+        {
+            "id": "col-01-001",
+            "act": "intro",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-001-start", "E01-ST-001", "本線")],
+        },
+        {
+            "id": "col-01-op",
+            "act": "intro",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-op-stage", "E01-OP-STAGE", "演出")],
+        },
+        {
+            "id": "col-01-inn",
+            "act": "intro",
+            "kind": "branch",
+            "branchLabel": "モグラの寝床・依頼導入（通常 / 3D OP）",
+            "nodes": [
+                media_node("n-002-intro", "E01-ST-002", "本線"),
+                media_node("n-op-3d", "E01-OP-3D", "任意演出"),
+            ],
+        },
+        {
+            "id": "col-01-detour",
+            "act": "intro",
+            "kind": "branch",
+            "branchLabel": "任意寄り道（複数選択可・直行可）",
+            "nodes": [
+                special_node("n-skip-home", "寄り道せず HOME へ直行", "skip", "skip", "スキップ可", "直行", "準備不要ならそのまま地下昇降路へ進む"),
+                media_node("n-019", "E01-ST-019", "任意寄り道"),
+                media_node("n-021", "E01-ST-021", "任意寄り道"),
+                media_node("n-027", "E01-ST-027", "任意寄り道"),
+                media_node("n-028", "E01-ST-028", "任意寄り道"),
+            ],
+        },
+        {
+            "id": "col-02-003",
+            "act": "home",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-003", "E01-ST-003", "本線")],
+        },
+        {
+            "id": "col-02-023",
+            "act": "home",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-023", "E01-ST-023", "本線")],
+        },
+        {
+            "id": "col-02-024",
+            "act": "home",
+            "kind": "branch",
+            "branchLabel": "任意立ち寄り（大空洞→GATEの間）",
+            "nodes": [
+                special_node("n-skip-024", "そのまま NODE:GATE へ直行", "skip", "skip", "スキップ可", "直行", "足を止めなければ中央広場は投影せずGATEへ"),
+                media_node("n-024", "E01-ST-024", "任意寄り道"),
+            ],
+        },
+        {
+            "id": "col-02-004",
+            "act": "home",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-004", "E01-ST-004", "本線")],
+        },
+        {
+            "id": "col-03-005",
+            "act": "road",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-005", "E01-ST-005", "本線")],
+        },
+        {
+            "id": "col-03-006",
+            "act": "road",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-006", "E01-ST-006", "本線")],
+        },
+        {
+            "id": "col-04-007v",
+            "act": "cave",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-007v", "E01-ST-007v", "本線")],
+        },
+        {
+            "id": "col-04-008",
+            "act": "cave",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-008", "E01-ST-008", "本線")],
+        },
+        {
+            "id": "col-04-009v",
+            "act": "cave",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [
+                media_node(
+                    "n-009v",
+                    "E01-ST-009v",
+                    "本線",
+                    note_override="はぐれ巨狼と遭遇（戦闘 or 回避3種＋特殊解／物理バトルマップ併用）",
+                )
+            ],
+        },
+        {
+            "id": "col-04-012v",
+            "act": "cave",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-012v", "E01-ST-012v", "本線")],
+        },
+        {
+            "id": "col-05-010",
+            "act": "lake",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-010", "E01-ST-010", "本線")],
+        },
+        {
+            "id": "col-05-011",
+            "act": "lake",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-011", "E01-ST-011", "本線")],
+        },
+        {
+            "id": "col-05-012",
+            "act": "lake",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-012", "E01-ST-012", "本線")],
+        },
+        {
+            "id": "col-05-013",
+            "act": "lake",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-013", "E01-ST-013", "本線")],
+        },
+        {
+            "id": "col-06-vlc",
+            "act": "whale",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [
+                special_node(
+                    "n-vlc-snow",
+                    "『空に降る雪』全編上映（外部VLC）",
+                    "video",
+                    "video",
+                    "外部VLC上映",
+                    "演出",
+                    "20秒即応 → 黒画面 [B]（BGM自動フェードアウト）→ 外部VLCで全編上映（81.25秒）",
+                    media_id="E01-VLC-SNOW",
+                )
+            ],
+        },
+        {
+            "id": "col-06-after",
+            "act": "whale",
+            "kind": "branch",
+            "branchLabel": "上映接続の分岐（A/B 現地散布 vs C/D 過去上映）",
+            "nodes": [
+                media_node("n-015", "E01-ST-015", "条件分岐 (A/B)"),
+                special_node(
+                    "n-skip-015",
+                    "015 を使わず帰還へ（過去上映 C/D）",
+                    "skip",
+                    "skip",
+                    "条件分岐 (C/D)",
+                    "条件分岐 (C/D)",
+                    "過去上映 C/D ルートでは 015（鯨退場後の静寂）は投影しない",
+                ),
+            ],
+        },
+        {
+            "id": "col-07-002",
+            "act": "epilogue",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [
+                media_node(
+                    "n-002-return",
+                    "E01-ST-002",
+                    "再登場",
+                    note_override="帰還：ベルだけが待つモグラの寝床 → すぐラウルの工房へ案内",
+                )
+            ],
+        },
+        {
+            "id": "col-07-017",
+            "act": "epilogue",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-017", "E01-ST-017", "本線")],
+        },
+        {
+            "id": "col-07-001",
+            "act": "epilogue",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [
+                media_node(
+                    "n-001-end",
+                    "E01-ST-001",
+                    "再登場",
+                    note_override="終幕：ラウルの工房を出て年の瀬の夜気へ（実物カード手渡し・精算）",
+                )
+            ],
+        },
+    ]
+
+    return {
+        "version": 1,
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "title": "第1話 DM進行フロー",
+        "source": "dm/episode-01/session-console/data/episode01-data.json",
+        "acts": acts,
+        "columns": columns,
+    }
+
+
 def main() -> None:
     scene_titles = load_scene_titles()
     ref_manifest = load_ref_manifest()
@@ -479,6 +799,21 @@ def main() -> None:
     print("By freshness:", Counter(x["freshness"] for x in items))
     print("By category:", Counter(x["category"] for x in items))
 
+    flow = build_dm_flow(items)
+    flow_path = ROOT / "dm/art-gallery/dm-flow.json"
+    flow_path.write_text(json.dumps(flow, ensure_ascii=False, indent=2), encoding="utf-8")
+    total_nodes = sum(len(c["nodes"]) for c in flow["columns"])
+    print(f"Wrote {flow_path} with {len(flow['columns'])} columns / {total_nodes} nodes.")
+
 
 if __name__ == "__main__":
-    main()
+    if "--flow-only" in sys.argv:
+        cat_path = ROOT / "dm/art-gallery/catalog.json"
+        cat_items = json.loads(cat_path.read_text(encoding="utf-8")).get("items", [])
+        flow = build_dm_flow(cat_items)
+        flow_path = ROOT / "dm/art-gallery/dm-flow.json"
+        flow_path.write_text(json.dumps(flow, ensure_ascii=False, indent=2), encoding="utf-8")
+        total_nodes = sum(len(c["nodes"]) for c in flow["columns"])
+        print(f"Wrote {flow_path} with {len(flow['columns'])} columns / {total_nodes} nodes.")
+    else:
+        main()
