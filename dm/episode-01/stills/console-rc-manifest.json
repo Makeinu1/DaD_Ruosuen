@@ -1,6 +1,6 @@
 {
   "version": "3.4-rc1",
-  "note": "DM試演用。承認台帳の採否と区別。原版は main e10131a、#110 1642b2a、#133 b205e8c。011〜013は新規試作。",
+  "note": "DM試演用。承認台帳の採否と区別。原版は main e10131a、#110 1642b2a、#133 b205e8c。011〜013は新規試作。 2026-12-13: 湖5枚は#153の作者採用原画へ差し替え。",
   "entries": [
     {
       "id": "E01-ST-001",
@@ -94,41 +94,41 @@
       "id": "E01-ST-010",
       "title": "地底湖 全景",
       "status": "in-review",
-      "baseline": "blocked",
+      "baseline": "approved-lake/E01-ST-010-provisional.webp",
       "projection": "projection/E01-ST-010-r01.webp",
-      "sha256": "dd9a94a0b46aafc0d58eec7a11879b9ca55d165c5d154728e9868747222ee503"
+      "sha256": "c611b28cea2aed8367704ed8e6c1898d9aa7bad5c978f6466d1667488922e1f8"
     },
     {
       "id": "E01-ST-011",
       "title": "最初の一輪（A）",
       "status": "in-review",
-      "baseline": "blocked",
+      "baseline": "approved-lake/E01-ST-011-approved.webp",
       "projection": "projection/E01-ST-011-r01.webp",
-      "sha256": "cae869f4f85a658e89511edc833651e9af539df7dca0173cc89df497c93235ee"
+      "sha256": "ef03d1d86575af8abbfc254b015a813359b3ab48a0e06cf7b03932798d5802f5"
     },
     {
       "id": "E01-ST-012",
       "title": "閉蕾と違和感（B）",
       "status": "in-review",
-      "baseline": "blocked",
+      "baseline": "approved-lake/E01-ST-012-approved.webp",
       "projection": "projection/E01-ST-012-r01.webp",
-      "sha256": "db24b8adf325d5b8a06508ac65afffdd2f096869fcf94808265e80bdc10c9bd9"
+      "sha256": "15788e6853852dd04fc2a6b068d486711bca80cff0198446434da863eaa327c8"
     },
     {
       "id": "E01-ST-013",
       "title": "月光による開花",
       "status": "in-review",
-      "baseline": "blocked",
+      "baseline": "approved-lake/E01-ST-013-approved.webp",
       "projection": "projection/E01-ST-013-r01.webp",
-      "sha256": "caea51378f46a02e746149cfbe93996250ce8934982293236b7cc746aab2b29c"
+      "sha256": "de0997210a6bf41769bd474158b30e968a98aa07fc9599987be0df85149ff660"
     },
     {
       "id": "E01-ST-015",
       "title": "鯨退場後の静寂",
       "status": "in-review",
-      "baseline": "blocked",
+      "baseline": "approved-lake/E01-ST-015-approved.webp",
       "projection": "projection/E01-ST-015-r01.webp",
-      "sha256": "dd9a94a0b46aafc0d58eec7a11879b9ca55d165c5d154728e9868747222ee503"
+      "sha256": "48f8b400fe22a8d7066638378ca3e2d4dfb46d195f7424a0370c0853db922172"
     },
     {
       "id": "E01-ST-017",

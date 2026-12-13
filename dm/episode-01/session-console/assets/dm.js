@@ -530,7 +530,8 @@ function projectionFor(cue) {
     return { mode: "webapp", opCue:cue.opCue,party:state.party.map(({name,role,intro})=>({name,role,intro:intro||""})), url: ASSETS.openingStageUrl || "/opening-stage.html" };
   }
   const portraits = supportsPortraits(cue) ? state.portraits : [];
-  const mediaId = state.pinnedMediaId || state.picture || cue.mediaId;
+  let mediaId = state.pinnedMediaId || state.picture || cue.mediaId;
+  if(mediaId==='E01-ST-015' && (cue.chapter!=='return'||!['A','B'].includes(state.whaleLink))) mediaId=cue.chapter==='return'?'E01-ST-010':cue.mediaId;
   if (mediaId) {
     const src = getStillUrl(mediaId);
     const cam = DATA.livingWorld?.cameras?.[mediaId]?.find(c => c.id === state.activeCamId);
@@ -2376,6 +2377,7 @@ function bindSession(ws,cur){
   });
   ws.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>{
     if(state.blackout)return;
+    if(b.dataset.shot==='015' && (cur.chapter!=='return'||!['A','B'].includes(state.whaleLink)))return;
     if(!state.pinnedMediaId && (state.picture||cur.mediaId)==="E01-ST-"+b.dataset.shot && state.art.cue!=="moon")return;
     rememberView();
     state.picture="E01-ST-"+b.dataset.shot;

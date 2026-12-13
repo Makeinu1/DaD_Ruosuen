@@ -47,13 +47,13 @@
 |E01-ST-007|130|未整備横道の先の洞窟入口|P0|new|retired|pending|
 |E01-ST-008|140|洞窟内の狭い接近通路|P0|new|in-review|pending|
 |E01-ST-009|150|はぐれ狼の棲む広間|P1|new|retired|pending|
-|E01-ST-010|160|地底湖 到着時全景|P0|new|blocked|pending|
-|E01-ST-011|170|A 最初の一輪|P0|new|blocked|pending|
-|E01-ST-012|180|B 閉じた蕾|P0|new|blocked|pending|
-|E01-ST-013|190|B 同構図の開花後|P0|delta|blocked|pending|
+|E01-ST-010|160|地底湖 到着時全景|P0|new|in-review|pending|
+|E01-ST-011|170|A 最初の一輪|P0|new|in-review|approved|
+|E01-ST-012|180|B 閉じた蕾|P0|new|in-review|approved|
+|E01-ST-013|190|B 同構図の開花後|P0|delta|in-review|pending|
 |E01-ST-014|200|C 月光が届く直前|P0|new|retired|pending|
 |E01-ST-026|210|C 月光で開いた若齢花|P0|delta|retired|pending|
-|E01-ST-015|220|鯨が去った後の湖|P0|new|blocked|pending|
+|E01-ST-015|220|鯨が去った後の湖|P0|new|in-review|approved|
 |E01-ST-016|230|地上への帰還|P1|new|retired|pending|
 |E01-ST-017|240|ラウルの製本工房兼自宅|P0|new|in-review|pending|
 |E01-ST-018|250|花便りの作業机|P2|new|retired|pending|
@@ -96,4 +96,8 @@ uv run --with pillow python run_stills.py --store /path/outside/repo/ruosuen-sti
 
 ## 2026-12-13 地底湖原画5枚の保全
 
-[作者承認原画](approved-lake/) に010・011・012・013・015を収録。011・012・015は確定、010・013は暫定採用。作者承認と本番投影統合は別ゲートとし、`approved_artwork` に画像の採否とハッシュを記録する。E01-02の空間検証待ちのため、既存の `status` / `approval` / `projection` とDMコンソールの参照は変更しない。013は012原本PNGの固定差分でマスク外変更0画素。015はv31 C11の終幕後、散った非発光の花びらを描く。#152の地形・戦闘裁定の変更をこの保全には含めない。
+[作者承認原画](approved-lake/) に010・011・012・013・015を収録。011・012・015は確定、010・013は暫定採用。作者承認と本番投影統合は別ゲートとし、`approved_artwork` に画像の採否とハッシュを記録する。保全時点では `status` / `approval` / `projection` とDMコンソールの参照は変更しなかった。013は012原本PNGの固定差分でマスク外変更0画素。015はv31 C11の終幕後、散った非発光の花びらを描く。#152の地形・戦闘裁定の変更をこの保全には含めない。
+
+## 2026-12-13 DMコンソールへの地底湖原画統合
+
+作者採用WebP5枚を同一バイトで投影用パスへ反映し、旧湖演出の合成を停止。台帳・RC台帳・素材マップ・カタログを同期。010/013は暫定採用を維持。012/013は固定差分原画をそのまま切替。015は現地で散布が成立したA/Bの帰還時のみ手動選択。HDピクセル化・新規モーションと実機確認は別工程。

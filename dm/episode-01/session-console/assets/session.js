@@ -63,7 +63,7 @@ export function totals(s){
  return {gross:bell+buy+(s.gem?s.settleGem:0),sum:bell+buy+(s.gem?s.settleGem:0)-goods-paid,goods,paid};
 }
 const cues={
- '012':[['moon','岩の影を動かす']],
+ '012':[['moon','岩の影の変化を説明']],
  '003':[['weight','釣合錘'],['fuel','炉にくべる']], '023':[['ship','魔導船を通す']],
  '004':[['lift','昇降床を戻す']], '027':[['cloth','棚に布を掛ける']], '028':[['lit','祈りの灯']],
  '017':[['look','顔を上げる'],['listen','聞き入る'],['thank','うなずく'],['fold','手元へ'],['give','顔に戻る'],['absent','工房だけ']],
@@ -72,7 +72,7 @@ const cues={
 };
 const shots={cave:[['007v','入口'],['008','接近通路'],['009v','広間'],['012v','湖への道']],
  lake:[['010','到着'],['011','最初の一輪'],['012','閉じた蕾'],['013','開花後']],
- return:[['015','波紋'],['010','湖面'],['006','街道'],['001','地上'],['002','宿']]};
+ return:[['015','散った花びら'],['010','湖面'],['006','街道'],['001','地上'],['002','宿']]};
 export function action(s,k){
  const art=s.art;
  if(k==='night'||k==='floor'){art[k]=!art[k];art[k==='night'?'floor':'night']=false;if(k==='night')art.cover=0}
@@ -97,7 +97,7 @@ export function take(s,c,esc){
  const art=s.art;
  const active=k=>k==='mossOff'?s.mossOff:k==='none'?!art.clues:k==='bone'?art.clues===1:k==='trace'?art.clues===2:!!art[k]||art.cue===k;
  const home=c.mediaId==='E01-ST-023'&&!s.pinnedMediaId?[['023','大空洞'],['024','中央広場']]:[];
- const choices=(shots[c.chapter]||home).map(([v,t])=>button('shot',v,t,v===id)).join('');
+ const choices=(shots[c.chapter]||home).filter(([v])=>v!=='015'||['A','B'].includes(s.whaleLink)).map(([v,t])=>button('shot',v,t,v===id)).join('');
  if(s.pinnedMediaId)options=[];
  const acts=options.map(([k,t])=>button('art',k,t,active(k))).join('');
  const w=s.minutes===null?'':clock(s).split(' ').at(-1);
