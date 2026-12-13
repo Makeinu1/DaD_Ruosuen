@@ -30,7 +30,7 @@ def sweep(g,p):
  q,r,d,u,t=frames(p);groups={n:m.triangles for n,m in g.items() if n!='water' and not n.startswith('cave_')};names=list(groups);tri=np.concatenate(list(groups.values()));label=np.repeat(names,[len(x) for x in groups.values()]);lo=tri.min(1);hi=tri.max(1);hits=[];gaps=[];rotsteps=[];move=[]
  for i,(c,f) in enumerate(zip(q,r)):
   # Additional isotropic clearance. AABB broad phase then SAT; lower bound via AABB for distant triangles.
-  extent=np.abs(f)@HALF;gap=np.maximum(np.maximum(lo-(c+extent),(c-extent)-hi),0);mask=np.max(gap,axis=1)<=1.0
+  extent=np.abs(f)@(HALF+1.0);mask=np.all((lo<=c+extent)&(hi>=c-extent),axis=1)
   if mask.any():
    ids=np.flatnonzero(mask)
    for name in np.unique(label[ids]):
