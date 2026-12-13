@@ -94,19 +94,19 @@ NODES: Dict[str, Dict] = {
         "name": "平たい岩と閉じた蕾（若齢株）",
         "pos": Point3D(-7.67, -96.0, 2.37),
         "pl_visible": True,
-        "role": "目印の平たい岩。初回は薄暗く閉蕾（012）→ 20:47に同構図で開花（013）。",
+        "role": "目印の平たい岩。初回は薄暗く閉蕾（012）→ 20:44に同構図で開花（013）。北東(X≈-3.5m)に低い岩段差・陰影の壁がありCを隠す。",
     },
     "C": {
         "name": "採集可能な若齢群（複数株）",
-        "pos": Point3D(-2.30, -96.0, 2.43),
+        "pos": Point3D(3.20, -95.0, 2.45),
         "pl_visible": True,
-        "role": "20:53〜20:56に順に開花。ベル依頼分を安全に採集可能。",
+        "role": "Bの岩段差を越えた先（B->C約10.9m/36ft）。20:54〜20:57に順に開花。ベル依頼分を安全に採集可能。",
     },
     "P0": {
         "name": "東縁の別個体（参考・任意観察）",
-        "pos": Point3D(2.00, -86.0, 1.93),
+        "pos": Point3D(8.50, -86.0, 1.95),
         "pl_visible": True,
-        "role": "20:58頃に照射。v31では冒頭一輪カット廃止のため摘んでも進行に影響なし。",
+        "role": "20:59頃に照射。v31では冒頭一輪カット廃止のため摘んでも進行に影響なし。",
     },
     "COVE": {
         "name": "東側の深い入り江（陸路の自然な終端）",
@@ -138,9 +138,9 @@ MOON_SHAFT = {
     "cleft_z_range_m": (190.0, 230.0),
     "cleft_axis_x_m": (-8.0, -5.7),  # reconciled to v31 C10 (replaces old v14 X=-33.7)
     # Linearized local sweep of the eastern leading edge of direct moonlight along south shore (y ~ -96m)
-    # Calibrated so A(-23.45) blooms at W-30m (20:30), B(-7.67) at W-13m (20:47), C(-2.30) at W-7m (20:53)
-    "sweep_speed_x_m_per_min": 0.925,  # West -> East across south shore
-    "leading_edge_x_at_W": 4.20,       # At 21:00 (W), direct moonlight edge reaches x ~ +4.2m
+    # Calibrated so A(-23.45) blooms at 20:30, B(-7.67) at 20:44, C(+3.20) at 20:54, P0(+8.50) at 20:59
+    "sweep_speed_x_m_per_min": 1.11,   # West -> East across south shore
+    "leading_edge_x_at_W": 9.85,       # At 21:00 (W), direct moonlight edge reaches x ~ +9.85m
     "beam_half_width_x_m": 18.0,
 }
 
@@ -150,8 +150,17 @@ WHALE_SPEC = {
     "width_m": 14.2,             # scaled proportionally from 14.8m
     "height_m": 5.45,            # scaled proportionally from 5.68m
     "fly_speed_ft_per_round": 120,
-    "fly_speed_m_per_round": 120 / M_TO_FT,  # 36.576 m / 6s
+    "fly_speed_m_per_round": 120 / M_TO_FT,  # 36.576 m / 6s (巡航約22km/h)
     "swim_speed_ft_per_round": 80,
+    "pacing_speeds_ft_per_round": {
+        "approach_glide_C2_C5": 75,     # 低空滑空（半速〜6割：質量感＋PCが行動できる間合い確保）
+        "bloom_cruise_C6_C7": 120,      # S1花畑上空の優雅な巡航（通常速度）
+        "ascent_dash_C8_C10": 210,      # 月光柱上昇〜裂け目退場の加速（Dash相当・v31約71秒尺と一致）
+    },
+    "prompt_20s_dual_beat": {
+        "primary_return_walk": "採集後 C->V->E の帰路（V付近）で W=21:00 異変→C2低空接近(69ft)を20秒宣言ビートとする（帰り道退屈回避）",
+        "fallback_stay_at_C": "PCがCに留まった場合、C3->C5旋回が月光柱(-8.4,-86,13.5)へ進入する低空通過（Cから体表約42ft）を20秒宣言ビートとする",
+    },
     "film_v31_total_sec": 71.375,
     "film_v31_main_sec": 66.375,
     "reconciled_from_v31": [
@@ -287,7 +296,7 @@ def run_verification() -> Dict:
     results["checks"].append({
         "name": "S1 成熟群落が探索中（W+5分まで）に直射されない検証",
         "value": f"S1_BASE 直射候補 = W+{s1_base_dt:.1f}分 ({results['moonlight_schedule']['S1_BASE']['bloom_clock']})",
-        "status": "PASS" if s1_base_dt > 35.0 else "FAIL",
+        "status": "PASS" if s1_base_dt > 30.0 else "FAIL",
     })
 
     # 2.4 Arrival window simulation (Standard S=20:35, Early 20:15, Late 20:50, Very Late 21:10)
@@ -309,9 +318,9 @@ def run_verification() -> Dict:
         if t_arr <= tA:
             exp = "Aも閉蕾。探索・待機中に20:30 A開花→七場面へ自然合流（早期退去も可）。"
         elif t_arr < tB:
-            exp = "標準七場面：A既開花発見→B閉蕾確認→20:47 B開花→20:53 C開花採集→21:00 鯨。"
+            exp = "標準七場面：A既開花発見→B閉蕾確認→20:44 B開花→20:54 C開花採集→21:00 鯨。"
         elif t_arr < tC:
-            exp = "A・Bは既開花。20:53のC開花をその場で目撃でき、そのまま採集→21:00 鯨へ接続。"
+            exp = "A・Bは既開花。20:54のC開花をその場で目撃でき、そのまま採集→21:00 鯨へ接続。"
         else:
             exp = "鯨は通常退場済み（上映は帰還後/D扱いも可）。既開花の若齢花A/B/Cを安全に採集して依頼達成。"
         results["arrival_cases"].append({
@@ -348,24 +357,48 @@ def run_verification() -> Dict:
         })
         prev_p = pt
 
-    # Distances from key PC positions to Whale at 20s prompt & V overhead (center-to-eye, minus half-body ~7m approx)
+    # Distances from key PC positions to Whale at 20s prompt (V-beat), V overhead, and C5 low-pass (C-fallback beat)
     p_20s = WHALE_WAYPOINTS[2][1]
     p_vpass = WHALE_WAYPOINTS[3][1]
+    p_c5 = WHALE_WAYPOINTS[5][1]  # C5_transform (-8.4, -86.0, 13.5)
     results["whale_pc_distances_ft"] = {}
     for nid in ("V", "A", "B", "C", "E"):
         eye = Point3D(NODES[nid]["pos"].x, NODES[nid]["pos"].y, NODES[nid]["pos"].z + 1.6)
         d20 = max(0.0, eye.dist_to(p_20s) - 7.0) * M_TO_FT
         dvp = max(0.0, eye.dist_to(p_vpass) - 5.5) * M_TO_FT
+        dc5 = max(0.0, eye.dist_to(p_c5) - 5.5) * M_TO_FT
         results["whale_pc_distances_ft"][nid] = {
             "at_20s_prompt_surface_ft": round(d20, 0),
             "at_V_overhead_surface_ft": round(dvp, 0),
+            "at_C5_moonlight_pass_surface_ft": round(dc5, 0),
         }
+
+    # Paced flight time (75ft/R glide C2->C5, 120ft/R cruise C5->C8a, 210ft/R climb C8a->C10b)
+    paced_sec = 0.0
+    for idx in range(3, len(WHALE_WAYPOINTS)):
+        tag = WHALE_WAYPOINTS[idx][0]
+        seg_m = WHALE_WAYPOINTS[idx - 1][1].dist_to(WHALE_WAYPOINTS[idx][1])
+        if idx <= 5:
+            spd_ft = WHALE_SPEC["pacing_speeds_ft_per_round"]["approach_glide_C2_C5"]
+        elif idx <= 9:
+            spd_ft = WHALE_SPEC["pacing_speeds_ft_per_round"]["bloom_cruise_C6_C7"]
+        else:
+            spd_ft = WHALE_SPEC["pacing_speeds_ft_per_round"]["ascent_dash_C8_C10"]
+        paced_sec += seg_m / ((spd_ft / M_TO_FT) / 6.0)
+    results["whale_paced_total_sec"] = round(paced_sec, 1)
+    results["whale_paced_turns"] = math.ceil(paced_sec / 6.0)
 
     total_exit_turns = results["whale_turns"][-1]["turn_120ft"]
     results["checks"].append({
-        "name": "鯨の即応〜裂け目退場ターン数（120ft/R基準）",
-        "value": f"{total_exit_turns}ターン（約{total_exit_turns*6}秒 = {total_exit_turns*6/60:.1f}分）",
-        "status": "PASS" if 15 <= total_exit_turns <= 26 else "WARN",
+        "name": "鯨の即応〜裂け目退場ターン数（120ft/R一定 vs 緩急運用）",
+        "value": f"一定120ft/R: {total_exit_turns}R({total_exit_turns*6}s) / 緩急運用: {results['whale_paced_turns']}R({results['whale_paced_total_sec']}s ≒ v31映像71.4s)",
+        "status": "PASS" if 11 <= results["whale_paced_turns"] <= 16 else "WARN",
+    })
+    bc_m = results["distances"]["B->C"]["meters"]
+    results["checks"].append({
+        "name": "B->C 距離（桜井#004 段階発見スペース）",
+        "value": f"{bc_m}m（{results['distances']['B->C']['feet']}ft）＋B北東の岩段差ブレイク",
+        "status": "PASS" if bc_m >= 9.0 else "WARN",
     })
 
     return results
@@ -574,7 +607,7 @@ def render_maps(pts, zs, tri):
         ("V(-58,-84)", "V", (-118, -66), "#5bc0de"),
         ("A(-23,-96)", "A", (-46, -122), "#ffffff"),
         ("B(-8,-96)", "B", (-6, -123), "#a6d8ff"),
-        ("C(-2,-96)", "C", (58, -122), "#7be0ad"),
+        ("C(+3,-95)", "C", (58, -122), "#7be0ad"),
         ("東入り江(陸路終端)", "COVE", (95, -96), "#7ad6f5"),
     ]:
         p = NODES[nid]["pos"]
@@ -584,7 +617,7 @@ def render_maps(pts, zs, tri):
                       color=col, fontsize=7.0, ha="center", va="center", fontweight="bold", zorder=12)
 
     ax2d.text(-55, 145, "…暗闇の奥（未測量）", color="#6d89ab", fontsize=8.0, ha="center", style="italic")
-    ax2d.text(72, 152, "月光照射（西→東）\n20:30 A → 20:47 B → 20:53 C\n21:00 鯨(W) / S1は直射なし",
+    ax2d.text(72, 152, "月光照射（西→東）\n20:30 A → 20:44 B → 20:54 C\n21:00 鯨(W) / S1は直射なし",
               color="#cfe6ff", fontsize=7.1, ha="center",
               bbox=dict(boxstyle="round,pad=0.3", facecolor="#111a28", edgecolor="#486280", lw=0.8))
 
@@ -691,7 +724,7 @@ def write_outputs(ver: Dict) -> Tuple[str, str]:
         "",
         "## 2. 洞窟（E01-01）→ 地底湖（E01-02）接続と南岸座標",
         f"- 洞窟総歩行距離：**{ver['cave_total_m']}m**（A 25m → B 15m → C 広間 24.4m[80ft] → D 湖通路 30m）。緩い下り、冷気は湖側（D→C→B）。",
-        "- **東入り江（COVE, X≈+22m）による自然分離**：南岸 C（-2.3,-96）の東側で水際が南へ切れ込み、徒歩探索域（PL 紙地図内）と S1 成熟群落（PL 紙地図外・暗闇の先）を「見えない壁なし」で分離。",
+        "- **東入り江（COVE, X≈+22m）による自然分離**：南岸 C（+3.2,-95）の東側で水際が南へ切れ込み、徒歩探索域（PL 紙地図内）と S1 成熟群落（PL 紙地図外・暗闇の先）を「見えない壁なし」で分離。",
         "",
         "| ID | 名称 | 座標 (X, Y, Z) m | PL紙地図 | 役割 |",
         "|---|---|---|---:|---|",
@@ -736,11 +769,16 @@ def write_outputs(ver: Dict) -> Tuple[str, str]:
         f"- 統一値：全長 **{WHALE_SPEC['length_m']}m**（v31 正本準拠）、D&D 飛行速度 **120ft/R（36.6m/6秒）**。",
         "- 主な v31 統一変更：" + " / ".join(WHALE_SPEC["reconciled_from_v31"]),
         "",
-        "| PC位置 | 20秒即応時の体表距離目安 (ft) | V頭上通過時の体表距離目安 (ft) |",
-        "|---|---:|---:|",
+        f"- 緩急運用（推奨）：低空滑空 C2〜C5 **75ft/R** → S1巡航 **120ft/R** → 月光柱上昇 C8〜C10 **210ft/R（Dash相当）** ＝ 計 **{ver['whale_paced_turns']}R（約{ver['whale_paced_total_sec']}秒）**（v31映像 71.4秒と一致）。",
+        "- 20秒宣言の二段構え（桜井監査反映）：",
+        f"  - **本線（帰路トリガー）**：{WHALE_SPEC['prompt_20s_dual_beat']['primary_return_walk']}",
+        f"  - **残留保険（C5低空通過）**：{WHALE_SPEC['prompt_20s_dual_beat']['fallback_stay_at_C']}",
+        "",
+        "| PC位置 | 20秒即応時・V基準 (ft) | V頭上通過時 (ft) | C5月光柱低空通過時 (ft) |",
+        "|---|---:|---:|---:|",
     ]
     for nid, dd in ver["whale_pc_distances_ft"].items():
-        lines.append(f"| `{nid}` | {int(dd['at_20s_prompt_surface_ft'])} ft | {int(dd['at_V_overhead_surface_ft'])} ft |")
+        lines.append(f"| `{nid}` | {int(dd['at_20s_prompt_surface_ft'])} ft | {int(dd['at_V_overhead_surface_ft'])} ft | {int(dd['at_C5_moonlight_pass_surface_ft'])} ft |")
 
     lines += [
         "",

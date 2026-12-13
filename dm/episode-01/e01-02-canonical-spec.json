@@ -87,27 +87,27 @@
         "z": 2.37
       },
       "pl_visible": true,
-      "role": "目印の平たい岩。初回は薄暗く閉蕾（012）→ 20:47に同構図で開花（013）。"
+      "role": "目印の平たい岩。初回は薄暗く閉蕾（012）→ 20:44に同構図で開花（013）。北東(X≈-3.5m)に低い岩段差・陰影の壁がありCを隠す。"
     },
     "C": {
       "name": "採集可能な若齢群（複数株）",
       "pos": {
-        "x": -2.3,
-        "y": -96.0,
-        "z": 2.43
+        "x": 3.2,
+        "y": -95.0,
+        "z": 2.45
       },
       "pl_visible": true,
-      "role": "20:53〜20:56に順に開花。ベル依頼分を安全に採集可能。"
+      "role": "Bの岩段差を越えた先（B->C約10.9m/36ft）。20:54〜20:57に順に開花。ベル依頼分を安全に採集可能。"
     },
     "P0": {
       "name": "東縁の別個体（参考・任意観察）",
       "pos": {
-        "x": 2.0,
+        "x": 8.5,
         "y": -86.0,
-        "z": 1.93
+        "z": 1.95
       },
       "pl_visible": true,
-      "role": "20:58頃に照射。v31では冒頭一輪カット廃止のため摘んでも進行に影響なし。"
+      "role": "20:59頃に照射。v31では冒頭一輪カット廃止のため摘んでも進行に影響なし。"
     },
     "COVE": {
       "name": "東側の深い入り江（陸路の自然な終端）",
@@ -162,8 +162,8 @@
       -8.0,
       -5.7
     ],
-    "sweep_speed_x_m_per_min": 0.925,
-    "leading_edge_x_at_W": 4.2,
+    "sweep_speed_x_m_per_min": 1.11,
+    "leading_edge_x_at_W": 9.85,
     "beam_half_width_x_m": 18.0
   },
   "whale_spec": {
@@ -173,6 +173,15 @@
     "fly_speed_ft_per_round": 120,
     "fly_speed_m_per_round": 36.575998829568036,
     "swim_speed_ft_per_round": 80,
+    "pacing_speeds_ft_per_round": {
+      "approach_glide_C2_C5": 75,
+      "bloom_cruise_C6_C7": 120,
+      "ascent_dash_C8_C10": 210
+    },
+    "prompt_20s_dual_beat": {
+      "primary_return_walk": "採集後 C->V->E の帰路（V付近）で W=21:00 異変→C2低空接近(69ft)を20秒宣言ビートとする（帰り道退屈回避）",
+      "fallback_stay_at_C": "PCがCに留まった場合、C3->C5旋回が月光柱(-8.4,-86,13.5)へ進入する低空通過（Cから体表約42ft）を20秒宣言ビートとする"
+    },
     "film_v31_total_sec": 71.375,
     "film_v31_main_sec": 66.375,
     "reconciled_from_v31": [
@@ -277,12 +286,17 @@
       },
       {
         "name": "S1 成熟群落が探索中（W+5分まで）に直射されない検証",
-        "value": "S1_BASE 直射候補 = W+43.9分 (21:44)",
+        "value": "S1_BASE 直射候補 = W+31.5分 (21:31)",
         "status": "PASS"
       },
       {
-        "name": "鯨の即応〜裂け目退場ターン数（120ft/R基準）",
-        "value": "15ターン（約90秒 = 1.5分）",
+        "name": "鯨の即応〜裂け目退場ターン数（120ft/R一定 vs 緩急運用）",
+        "value": "一定120ft/R: 15R(90s) / 緩急運用: 14R(80.5s ≒ v31映像71.4s)",
+        "status": "PASS"
+      },
+      {
+        "name": "B->C 距離（桜井#004 段階発見スペース）",
+        "value": "10.9m（35.8ft）＋B北東の岩段差ブレイク",
         "status": "PASS"
       }
     ],
@@ -308,66 +322,66 @@
         "walk_turns_30ft": 2
       },
       "B->C": {
-        "meters": 5.4,
-        "feet": 17.6,
-        "walk_turns_30ft": 1
+        "meters": 10.9,
+        "feet": 35.8,
+        "walk_turns_30ft": 2
       },
       "C->P0": {
-        "meters": 10.9,
-        "feet": 35.7,
+        "meters": 10.4,
+        "feet": 34.3,
         "walk_turns_30ft": 2
       },
       "C->COVE": {
-        "meters": 28.0,
-        "feet": 92.0,
-        "walk_turns_30ft": 4
+        "meters": 22.9,
+        "feet": 75.0,
+        "walk_turns_30ft": 3
       },
       "C->S1_BASE": {
-        "meters": 60.3,
-        "feet": 197.7,
+        "meters": 55.4,
+        "feet": 181.8,
         "walk_turns_30ft": 7
       },
       "C->S1_CENTER": {
-        "meters": 110.2,
-        "feet": 361.5,
-        "walk_turns_30ft": 13
+        "meters": 106.1,
+        "feet": 348.2,
+        "walk_turns_30ft": 12
       }
     },
     "moonlight_schedule": {
       "A": {
         "x_m": -23.45,
         "bloom_clock": "20:30",
-        "offset_from_W_min": -29.9,
+        "offset_from_W_min": -30.0,
         "direct_moon_before_W": true
       },
       "B": {
         "x_m": -7.67,
-        "bloom_clock": "20:47",
-        "offset_from_W_min": -12.8,
+        "bloom_clock": "20:44",
+        "offset_from_W_min": -15.8,
         "direct_moon_before_W": true
       },
       "C": {
-        "x_m": -2.3,
-        "bloom_clock": "20:53",
-        "offset_from_W_min": -7.0,
+        "x_m": 3.2,
+        "bloom_clock": "20:54",
+        "offset_from_W_min": -6.0,
         "direct_moon_before_W": true
       },
       "P0": {
-        "x_m": 2.0,
-        "bloom_clock": "20:58",
-        "offset_from_W_min": -2.4,
+        "x_m": 8.5,
+        "bloom_clock": "20:59",
+        "offset_from_W_min": -1.2,
         "direct_moon_before_W": true
       },
       "S1_BASE": {
         "x_m": 44.8,
-        "bloom_clock": "21:44",
-        "offset_from_W_min": 43.9,
+        "bloom_clock": "21:31",
+        "offset_from_W_min": 31.5,
         "direct_moon_before_W": false
       },
       "S1_CENTER": {
         "x_m": 64.0,
-        "bloom_clock": "22:05",
-        "offset_from_W_min": 64.6,
+        "bloom_clock": "21:49",
+        "offset_from_W_min": 48.8,
         "direct_moon_before_W": false
       }
     },
@@ -388,7 +402,7 @@
         "B_already_open": false,
         "C_already_open": false,
         "whale_encounter_live": true,
-        "outcome": "標準七場面：A既開花発見→B閉蕾確認→20:47 B開花→20:53 C開花採集→21:00 鯨。"
+        "outcome": "標準七場面：A既開花発見→B閉蕾確認→20:44 B開花→20:54 C開花採集→21:00 鯨。"
       },
       {
         "case": "遅着（20:50）",
@@ -397,7 +411,7 @@
         "B_already_open": true,
         "C_already_open": false,
         "whale_encounter_live": true,
-        "outcome": "A・Bは既開花。20:53のC開花をその場で目撃でき、そのまま採集→21:00 鯨へ接続。"
+        "outcome": "A・Bは既開花。20:54のC開花をその場で目撃でき、そのまま採集→21:00 鯨へ接続。"
       },
       {
         "case": "大幅遅着・小休憩後（21:10）",
@@ -569,24 +583,31 @@
     "whale_pc_distances_ft": {
       "V": {
         "at_20s_prompt_surface_ft": 69.0,
-        "at_V_overhead_surface_ft": 14.0
+        "at_V_overhead_surface_ft": 14.0,
+        "at_C5_moonlight_pass_surface_ft": 148.0
       },
       "A": {
         "at_20s_prompt_surface_ft": 151.0,
-        "at_V_overhead_surface_ft": 106.0
+        "at_V_overhead_surface_ft": 106.0,
+        "at_C5_moonlight_pass_surface_ft": 49.0
       },
       "B": {
         "at_20s_prompt_surface_ft": 188.0,
-        "at_V_overhead_surface_ft": 154.0
+        "at_V_overhead_surface_ft": 154.0,
+        "at_C5_moonlight_pass_surface_ft": 27.0
       },
       "C": {
-        "at_20s_prompt_surface_ft": 202.0,
-        "at_V_overhead_surface_ft": 171.0
+        "at_20s_prompt_surface_ft": 215.0,
+        "at_V_overhead_surface_ft": 188.0,
+        "at_C5_moonlight_pass_surface_ft": 39.0
       },
       "E": {
         "at_20s_prompt_surface_ft": 163.0,
-        "at_V_overhead_surface_ft": 85.0
+        "at_V_overhead_surface_ft": 85.0,
+        "at_C5_moonlight_pass_surface_ft": 208.0
       }
-    }
+    },
+    "whale_paced_total_sec": 80.5,
+    "whale_paced_turns": 14
   }
 }
