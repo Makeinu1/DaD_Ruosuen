@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>自由迷宮都市ルオスエン 案内絵図（A3横・第1話プロトタイプ v0.1）</title>
+<style>
+  @page { size: A3 landscape; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1e1c1a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+    padding: 16px;
+  }
+  .toolbar {
+    width: 100%;
+    max-width: 1280px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    color: #e6dfd3;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    font-size: 13px;
+  }
+  .toolbar button {
+    background: #8c4a2f;
+    color: #fff;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .toolbar button:hover { background: #a85a3a; }
+  .sheet {
+    width: 100%;
+    max-width: 1280px;
+    aspect-ratio: 420 / 297;
+    background: #f4efe3;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.55);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  svg { width: 100%; height: 100%; display: block; }
+  @media print {
+    body { background: none; padding: 0; }
+    .toolbar { display: none; }
+    .sheet { max-width: none; width: 420mm; height: 297mm; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <span><strong>ルオスエン案内絵図（A3横・構成プロトタイプ v0.1）</strong> — 案①：西岸＝旧市街・モグラ・地図院・伽藍の塔 ／ 東岸＝摩天楼・工房街・星路教会 ／ 地下PORT＝竜骨亭 ／ 複数GATE対応</span>
+  <button onclick="window.print()">A3横で印刷 / PDF保存</button>
+</div>
+<div class="sheet">
+<svg viewBox="0 0 1485 1050" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e9e2d2"/>
+      <stop offset="100%" stop-color="#f4efe3"/>
+    </linearGradient>
+    <linearGradient id="riftGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e5964"/>
+      <stop offset="35%" stop-color="#2c3742"/>
+      <stop offset="100%" stop-color="#172029"/>
+    </linearGradient>
+    <linearGradient id="underBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#222d37"/>
+      <stop offset="55%" stop-color="#1a242e"/>
+      <stop offset="100%" stop-color="#121a22"/>
+    </linearGradient>
+    <linearGradient id="waterGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7ba3b8"/>
+      <stop offset="100%" stop-color="#537d94"/>
+    </linearGradient>
+    <linearGradient id="mossGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7de2e8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#7de2e8" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#2b2118" flood-opacity="0.22"/>
+    </filter>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d9a84e"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7ecbd6"/>
+    </marker>
+  </defs>
+
+  <!-- Base Paper & Border -->
+  <rect x="0" y="0" width="1485" height="1050" fill="#f4efe3"/>
+  <rect x="18" y="18" width="1449" height="1014" fill="none" stroke="#6c5947" stroke-width="2"/>
+  <rect x="24" y="24" width="1437" height="1002" fill="none" stroke="#9e8b76" stroke-width="0.9"/>
+
+  <!-- Header Banner -->
+  <rect x="24" y="24" width="1437" height="54" fill="#ece4d3"/>
+  <line x1="24" y1="78" x2="1461" y2="78" stroke="#6c5947" stroke-width="1.5"/>
+  <text x="48" y="59" font-size="24" font-weight="700" fill="#2e231a" letter-spacing="3">自由迷宮都市 ルオスエン 案内絵図</text>
+  <text x="488" y="58" font-size="13" fill="#6b5847" font-family="sans-serif">FREE LABYRINTH CITY RUOSUEN — 地上鳥瞰 &amp; 地下ターミナル断面（第1話 準備・出発用ラフ v0.1）</text>
+  <!-- Compass (Simple) -->
+  <g transform="translate(1415,51)">
+    <circle cx="0" cy="0" r="17" fill="#f7f2e7" stroke="#6c5947" stroke-width="1.2"/>
+    <polygon points="0,-13 3.5,-2 0,-5 -3.5,-2" fill="#8c3b2b"/>
+    <polygon points="0,13 3.5,2 0,5 -3.5,2" fill="#6c5947"/>
+    <text x="0" y="-19" text-anchor="middle" font-size="9" font-weight="700" fill="#8c3b2b" font-family="sans-serif">N</text>
+  </g>
+
+  <!-- ==================== UPPER HALF: SURFACE CITY (y: 78 - 548) ==================== -->
+  <rect x="25" y="79" width="1435" height="469" fill="url(#skyGrad)"/>
+
+  <!-- Background Distant Terrain (North Mountains & East Ancient Forest) -->
+  <path d="M 25,180 L 140,122 L 235,155 L 345,105 L 460,152 L 560,125 L 620,145 L 620,210 L 25,210 Z" fill="#d8d1be" opacity="0.7"/>
+  <!-- North-East Old Elf Forest -->
+  <path d="M 920,135 Q 1060,92 1220,108 Q 1350,95 1460,130 L 1460,245 L 920,245 Z" fill="#b7c2a3" opacity="0.65"/>
+  <text x="1290" y="138" font-size="12" fill="#4f5e42" font-family="sans-serif">古き森（北東の断崖縁）</text>
+
+  <!-- Great Rift (Upper Surface View) -->
+  <path d="M 605,79 L 875,79 L 855,260 L 840,548 L 645,548 L 630,260 Z" fill="url(#riftGrad)"/>
+  <!-- Rift Cliff Edges -->
+  <path d="M 605,79 L 630,260 L 645,548 L 615,548 L 598,260 L 585,79 Z" fill="#8d8173"/>
+  <path d="M 875,79 L 855,260 L 840,548 L 870,548 L 885,260 L 898,79 Z" fill="#8d8173"/>
+  <text x="742" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#dce5ec" letter-spacing="2">▲ 大断裂（北へ果てしなく続く）</text>
+
+  <!-- West River + River Port + Waterfall into Rift -->
+  <path d="M 25,245 Q 130,250 185,315 Q 230,365 180,455 Q 155,500 175,548 L 228,548 Q 208,495 235,445 Q 275,375 235,310 Q 175,220 25,212 Z" fill="url(#waterGrad)"/>
+  <!-- River Branch Waterfall into Rift -->
+  <path d="M 218,300 Q 430,272 628,278 L 632,306 Q 430,298 228,332 Z" fill="url(#waterGrad)" opacity="0.88"/>
+  <!-- Waterfall Splash -->
+  <path d="M 628,278 L 675,340 L 655,345 L 622,304 Z" fill="#c7e6f2" opacity="0.72"/>
+  <text x="688" y="330" font-size="11" fill="#cfe9f5" font-family="sans-serif">大河の滝</text>
+  <text x="112" y="368" font-size="12" font-weight="700" fill="#2c4e63" font-family="sans-serif">西の大河・河港</text>
+  <text x="112" y="384" font-size="10.5" fill="#3f6278" font-family="sans-serif">（南の河口港・海へ）</text>
+
+  <!-- West Bank: Old Town Soft City Silhouette Zones -->
+  <path d="M 250,195 L 598,195 L 615,525 L 255,525 L 235,350 Z" fill="#e6dac3" stroke="#b9a88f" stroke-width="1.2" opacity="0.82"/>
+  <!-- Subtle roof clusters (atmosphere, not road grid) -->
+  <g fill="#c98f76" opacity="0.45">
+    <rect x="280" y="218" width="42" height="18" rx="2"/><rect x="330" y="212" width="34" height="22" rx="2"/>
+    <rect x="380" y="224" width="48" height="16" rx="2"/><rect x="445" y="214" width="38" height="20" rx="2"/>
+    <rect x="500" y="220" width="44" height="18" rx="2"/><rect x="295" y="340" width="40" height="18" rx="2"/>
+    <rect x="348" y="352" width="46" height="18" rx="2"/><rect x="490" y="390" width="44" height="20" rx="2"/>
+    <rect x="285" y="455" width="52" height="20" rx="2"/><rect x="355" y="468" width="42" height="18" rx="2"/>
+  </g>
+  <text x="275" y="182" font-size="15" font-weight="700" fill="#4f3d2d" letter-spacing="1.5">西岸：旧市街・河港・商館エリア</text>
+
+  <!-- East Bank: Craft / Spire / South Highway Silhouette Zones -->
+  <path d="M 885,195 L 1435,195 L 1435,525 L 870,525 Z" fill="#e6ddd0" stroke="#b9a88f" stroke-width="1.2" opacity="0.82"/>
+  <!-- South Highway from Coastal Port -->
+  <path d="M 1140,548 Q 1165,485 1195,435 L 1222,445 Q 1190,492 1172,548 Z" fill="#d3c2a5" stroke="#a69072" stroke-width="0.9"/>
+  <text x="1225" y="532" font-size="11.5" font-weight="700" fill="#63513e" font-family="sans-serif">▼ 南の河口港・海からの幹線街道</text>
+  <!-- Subtle roof clusters -->
+  <g fill="#a98e7c" opacity="0.42">
+    <rect x="915" y="232" width="44" height="18" rx="2"/><rect x="972" y="225" width="40" height="20" rx="2"/>
+    <rect x="1030" y="240" width="46" height="16" rx="2"/><rect x="920" y="350" width="52" height="18" rx="2"/>
+    <rect x="985" y="362" width="44" height="18" rx="2"/><rect x="1260" y="340" width="46" height="18" rx="2"/>
+    <rect x="1318" y="352" width="42" height="20" rx="2"/><rect x="1290" y="242" width="48" height="18" rx="2"/>
+  </g>
+  <text x="900" y="182" font-size="15" font-weight="700" fill="#4f3d2d" letter-spacing="1.5">東岸：工房街・摩天楼・巡礼の玄関</text>
+
+  <!-- Giant Stone Arch Bridges across Great Rift -->
+  <g stroke="#5a4d41" stroke-width="1.4">
+    <!-- North Bridge -->
+    <path d="M 610,248 L 875,248 L 875,264 Q 742,250 610,264 Z" fill="#cfc3b0"/>
+    <!-- Mid Bridge -->
+    <path d="M 615,365 L 870,365 L 870,384 Q 742,366 615,384 Z" fill="#d8ccba"/>
+    <!-- South Bridge -->
+    <path d="M 618,468 L 867,468 L 867,487 Q 742,469 618,487 Z" fill="#cfc3b0"/>
+  </g>
+  <text x="742" y="360" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f0e8d8" font-family="sans-serif">大石造アーチ橋（複数層）</text>
+
+  <!-- ========== EAST LANDMARKS (Towering Matenro + Seiro Church) ========== -->
+  <!-- Matenro Spire (Towering Upward!) -->
+  <g transform="translate(1155,262)">
+    <polygon points="-28,60 -20,-42 -12,-102 0,-142 12,-102 20,-42 28,60" fill="#c9bfa9" stroke="#5b4e40" stroke-width="1.5"/>
+    <line x1="-18" y1="-25" x2="18" y2="-25" stroke="#6f6050" stroke-width="1.2"/>
+    <line x1="-14" y1="-65" x2="14" y2="-65" stroke="#6f6050" stroke-width="1.2"/>
+    <line x1="-22" y1="15" x2="22" y2="15" stroke="#6f6050" stroke-width="1.2"/>
+    <circle cx="0" cy="-146" r="4" fill="#d9a84e"/>
+  </g>
+  <g transform="translate(1062,272)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="188" height="48" rx="6" fill="#f9f5eb" stroke="#857461" stroke-width="1.4"/>
+    <text x="12" y="21" font-size="14" font-weight="700" fill="#3a2f25">◆ 摩天楼</text>
+    <text x="12" y="38" font-size="11" fill="#6b5c4d" font-family="sans-serif">魔石鑑定・加工／天へ伸びる塔</text>
+  </g>
+
+  <!-- Seiro Church (East South near Highway) -->
+  <g transform="translate(1055,412)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="205" height="50" rx="6" fill="#f9f5eb" stroke="#857461" stroke-width="1.4"/>
+    <text x="12" y="22" font-size="14" font-weight="700" fill="#3a2f25">◆ 星路教会（セイロ）</text>
+    <text x="12" y="39" font-size="11" fill="#6b5c4d" font-family="sans-serif">最奥への巡礼拠点・旅人の玄関</text>
+  </g>
+
+  <!-- East PC Shop / Memo Box -->
+  <g transform="translate(895,420)">
+    <rect x="0" y="0" width="142" height="72" rx="6" fill="#f7f3e9" fill-opacity="0.7" stroke="#8c7a66" stroke-width="1.4" stroke-dasharray="5,4"/>
+    <text x="71" y="24" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d5c4c" font-family="sans-serif">＋ 卓上メモ欄</text>
+    <text x="71" y="42" text-anchor="middle" font-size="10.5" fill="#7c6b5a" font-family="sans-serif">工房・PCの店など</text>
+    <text x="71" y="57" text-anchor="middle" font-size="10" fill="#8f7e6d" font-family="sans-serif">（付箋・書き込み可）</text>
+  </g>
+
+  <!-- ========== WEST MAIN EPISODE 1 ACTION NODES (Highlighted!) ========== -->
+  <!-- Node 1: Mole Inn -->
+  <g transform="translate(268,266)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="218" height="62" rx="7" fill="#fffaf0" stroke="#9e3e28" stroke-width="2.2"/>
+    <circle cx="22" cy="22" r="14" fill="#9e3e28"/>
+    <text x="22" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="sans-serif">1</text>
+    <text x="44" y="26" font-size="15" font-weight="700" fill="#2c1d15">モグラの寝床</text>
+    <text x="14" y="48" font-size="11.5" fill="#6d3a2c" font-family="sans-serif" font-weight="600">★開始地点：依頼・チクタク掲示板</text>
+  </g>
+
+  <!-- Node 2: Mole Trading & Market -->
+  <g transform="translate(268,362)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="218" height="58" rx="7" fill="#fffaf0" stroke="#a66126" stroke-width="2"/>
+    <circle cx="22" cy="22" r="14" fill="#a66126"/>
+    <text x="22" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="sans-serif">2</text>
+    <text x="44" y="26" font-size="14.5" font-weight="700" fill="#2c1d15">モグラ商館・年末市場</text>
+    <text x="14" y="46" font-size="11.5" fill="#6e4a27" font-family="sans-serif">装備購入・買付・取引の賑わい</text>
+  </g>
+
+  <!-- Node 3: Royal Cartography Institute -->
+  <g transform="translate(362,196)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="206" height="56" rx="7" fill="#fffaf0" stroke="#2c5f78" stroke-width="2"/>
+    <circle cx="22" cy="22" r="14" fill="#2c5f78"/>
+    <text x="22" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="sans-serif">3</text>
+    <text x="44" y="26" font-size="14.5" font-weight="700" fill="#1e2f3a">王立地図院</text>
+    <text x="14" y="45" font-size="11.5" fill="#2f586d" font-family="sans-serif">会員登録・地下携行図の入手</text>
+  </g>
+
+  <!-- Node 4: Garan Tower (West Cliff Edge, Extending Downward!) -->
+  <g transform="translate(492,395)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="166" height="64" rx="7" fill="#f3f8fb" stroke="#31526e" stroke-width="2.2"/>
+    <circle cx="20" cy="22" r="13" fill="#31526e"/>
+    <text x="20" y="27" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff" font-family="sans-serif">4</text>
+    <text x="39" y="26" font-size="14.5" font-weight="700" fill="#1b2c3b">伽藍の塔 入口</text>
+    <text x="12" y="44" font-size="11" fill="#2e4a63" font-family="sans-serif">空雪花の標本・文献調査</text>
+    <text x="12" y="57" font-size="10" fill="#4f6c85" font-family="sans-serif">▼ 崖から地下へ逆さに伸びる</text>
+  </g>
+
+  <!-- West PC Shop / Memo Box -->
+  <g transform="translate(268,440)">
+    <rect x="0" y="0" width="198" height="66" rx="6" fill="#f7f3e9" fill-opacity="0.75" stroke="#8c7a66" stroke-width="1.4" stroke-dasharray="5,4"/>
+    <text x="99" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6d5c4c" font-family="sans-serif">＋ PCの店・なじみの場所</text>
+    <text x="99" y="40" text-anchor="middle" font-size="10.5" fill="#7c6b5a" font-family="sans-serif">オリバ鑑定店 ／ 地図屋 など</text>
+    <text x="99" y="55" text-anchor="middle" font-size="10" fill="#8f7e6d" font-family="sans-serif">（卓上で位置を書き込む）</text>
+  </g>
+
+  <!-- Surface-to-Underground Divider Line (Ground Level 0m) -->
+  <line x1="25" y1="548" x2="1460" y2="548" stroke="#4a3c2f" stroke-width="3"/>
+
+  <!-- Node 5: HOME West & East (Straddling 0m Ground Level) -->
+  <g transform="translate(510,518)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="136" height="44" rx="6" fill="#d9a84e" stroke="#5a3f15" stroke-width="2"/>
+    <text x="68" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#2c1d09" font-family="sans-serif">⑤ 西 HOME</text>
+    <text x="68" y="35" text-anchor="middle" font-size="10.5" fill="#3f2b0d" font-family="sans-serif">大昇降機（地下へ）</text>
+  </g>
+  <g transform="translate(838,518)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="136" height="44" rx="6" fill="#d9a84e" stroke="#5a3f15" stroke-width="2"/>
+    <text x="68" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#2c1d09" font-family="sans-serif">⑤ 東 HOME</text>
+    <text x="68" y="35" text-anchor="middle" font-size="10.5" fill="#3f2b0d" font-family="sans-serif">大昇降機（地下へ）</text>
+  </g>
+
+  <!-- ==================== LOWER HALF: UNDERGROUND TERMINAL CROSS-SECTION (y: 548 - 992) ==================== -->
+  <rect x="25" y="549" width="1435" height="443" fill="url(#underBg)"/>
+
+  <!-- Rock Walls framing the widened underground cavern -->
+  <path d="M 25,549 L 615,549 L 470,635 L 330,720 L 295,850 L 380,992 L 25,992 Z" fill="#3a3734" stroke="#59534d" stroke-width="1.5"/>
+  <path d="M 1460,549 L 870,549 L 1015,635 L 1155,720 L 1190,850 L 1105,992 L 1460,992 Z" fill="#3a3734" stroke="#59534d" stroke-width="1.5"/>
+
+  <!-- Subtle Moss Glow on Cavern Ceiling -->
+  <ellipse cx="742" cy="600" rx="220" ry="38" fill="url(#mossGlow)"/>
+
+  <!-- Section Title Badge (Left Rock Wall) -->
+  <g transform="translate(46,574)">
+    <text x="0" y="18" font-size="16" font-weight="700" fill="#e6dfd3" letter-spacing="1.5">地下ターミナル縦断面</text>
+    <text x="0" y="38" font-size="11.5" fill="#b4aa9c" font-family="sans-serif">地表（0m）から街道入口（-345m）まで</text>
+    <text x="0" y="55" font-size="11" fill="#9a9082" font-family="sans-serif">※ 縦の階層関係を示す概念図（非縮尺）</text>
+  </g>
+
+  <!-- Inverted Garan Tower (Extending downward from West Cliff Edge!) -->
+  <g transform="translate(555,549)">
+    <polygon points="-32,0 32,0 24,95 16,175 0,240 -16,175 -24,95" fill="#465e73" stroke="#8fb3cf" stroke-width="1.5"/>
+    <line x1="-26" y1="45" x2="26" y2="45" stroke="#8fb3cf" stroke-width="1"/>
+    <line x1="-20" y1="95" x2="20" y2="95" stroke="#8fb3cf" stroke-width="1"/>
+    <line x1="-14" y1="145" x2="14" y2="145" stroke="#8fb3cf" stroke-width="1"/>
+    <circle cx="0" cy="242" r="4" fill="#9ee5f2"/>
+  </g>
+  <text x="455" y="758" text-anchor="end" font-size="12.5" font-weight="700" fill="#a8d5eb">伽藍の塔（逆さの塔）</text>
+  <text x="455" y="775" text-anchor="end" font-size="10.5" fill="#89aec2" font-family="sans-serif">地表から地下へ日々伸び続ける</text>
+  <line x1="462" y1="754" x2="532" y2="735" stroke="#89aec2" stroke-width="1" stroke-dasharray="3,2"/>
+
+  <!-- Elevation Guide Lines & Labels (Right Rock Wall) -->
+  <g font-family="sans-serif" font-size="12" fill="#cfc7ba">
+    <line x1="1180" y1="564" x2="1315" y2="564" stroke="#6f675e" stroke-dasharray="3,3"/>
+    <text x="1325" y="568" font-weight="700">0m（地表）</text>
+
+    <line x1="990" y1="670" x2="1315" y2="670" stroke="#6f675e" stroke-dasharray="3,3"/>
+    <text x="1325" y="674" font-weight="700">-150m 広場層</text>
+
+    <line x1="1080" y1="762" x2="1315" y2="762" stroke="#6f675e" stroke-dasharray="3,3"/>
+    <text x="1325" y="766" font-weight="700">-200m PORT層</text>
+
+    <line x1="1070" y1="848" x2="1315" y2="848" stroke="#6f675e" stroke-dasharray="3,3"/>
+    <text x="1325" y="852" font-weight="700">-265m GATE層</text>
+
+    <line x1="890" y1="948" x2="1315" y2="948" stroke="#6f675e" stroke-dasharray="3,3"/>
+    <text x="1325" y="952" font-weight="700" fill="#9ee5f2">-345m GATE 1</text>
+  </g>
+
+  <!-- HOME Vertical Elevator Shafts -->
+  <line x1="598" y1="562" x2="598" y2="652" stroke="#d9a84e" stroke-width="3" stroke-dasharray="6,4" marker-end="url(#arrowGold)"/>
+  <line x1="886" y1="562" x2="886" y2="652" stroke="#d9a84e" stroke-width="3" stroke-dasharray="6,4" marker-end="url(#arrowGold)"/>
+
+  <!-- ===== LAYER 1: PLAZA (-150m) ===== -->
+  <g transform="translate(500,656)">
+    <!-- Deck & H-type Vertical Rotors (Ukibane) -->
+    <rect x="0" y="8" width="485" height="18" rx="3" fill="#8b7d6b" stroke="#cbbca8" stroke-width="1.2"/>
+    <!-- Left Rotor -->
+    <line x1="36" y1="8" x2="36" y2="-18" stroke="#cbbca8" stroke-width="2"/>
+    <rect x="26" y="-20" width="20" height="10" fill="none" stroke="#9ee5f2" stroke-width="1.5"/>
+    <!-- Right Rotor -->
+    <line x1="449" y1="8" x2="449" y2="-18" stroke="#cbbca8" stroke-width="2"/>
+    <rect x="439" y="-20" width="20" height="10" fill="none" stroke="#9ee5f2" stroke-width="1.5"/>
+    <!-- Central Monument -->
+    <rect x="148" y="-12" width="189" height="44" rx="5" fill="#2c3a47" stroke="#d9a84e" stroke-width="1.6"/>
+    <text x="242" y="7" text-anchor="middle" font-size="13.5" font-weight="700" fill="#f7eed9">広場層・ROUTE ZERO</text>
+    <text x="242" y="24" text-anchor="middle" font-size="10.5" fill="#d0c6b3" font-family="sans-serif">中央広場／乗換・待ち合わせ・荷捌き</text>
+  </g>
+
+  <!-- ===== LAYER 2: PORT (-200m) - RYUKOTSUTEI ===== -->
+  <g transform="translate(360,745)">
+    <!-- Left Pier -->
+    <rect x="0" y="10" width="215" height="16" rx="2" fill="#7c6e5e" stroke="#b8a895" stroke-width="1.2"/>
+    <!-- Right Pier -->
+    <rect x="550" y="10" width="215" height="16" rx="2" fill="#7c6e5e" stroke="#b8a895" stroke-width="1.2"/>
+    <!-- Airship Silhouette (Left & Right) -->
+    <path d="M 225,14 Q 260,-6 300,14 Q 260,26 225,14 Z" fill="#a88b68" stroke="#e3d3bc" stroke-width="1.2"/>
+    <path d="M 465,14 Q 500,-6 540,14 Q 500,26 465,14 Z" fill="#a88b68" stroke="#e3d3bc" stroke-width="1.2"/>
+    <!-- Horizontal Cavern Tunnel Arrows -->
+    <line x1="315" y1="14" x2="450" y2="14" stroke="#7ecbd6" stroke-width="1.8" stroke-dasharray="5,4" marker-start="url(#arrowCyan)" marker-end="url(#arrowCyan)"/>
+    <text x="382" y="4" text-anchor="middle" font-size="10.5" fill="#9ee5f2" font-family="sans-serif">横穴・地下魔導船航路</text>
+
+    <!-- Ryukotsutei Badge (Main Home Base at PORT!) -->
+    <g transform="translate(555,-14)" filter="url(#cardShadow)">
+      <rect x="0" y="0" width="215" height="50" rx="6" fill="#233240" stroke="#7ecbd6" stroke-width="1.8"/>
+      <text x="12" y="21" font-size="14" font-weight="700" fill="#e6f5f8">◆ 竜骨亭（PORT層）</text>
+      <text x="12" y="39" font-size="11" fill="#b4dce6" font-family="sans-serif">地下魔導船の造船・修理・運航</text>
+    </g>
+    <text x="108" y="44" text-anchor="middle" font-size="10.5" fill="#b4aa9c" font-family="sans-serif">倉庫・荷役・係留桟橋</text>
+  </g>
+
+  <!-- ===== LAYER 3: GATE DECK (-265m) - MULTIPLE GATES! ===== -->
+  <g transform="translate(465,834)">
+    <!-- Extended GATE Deck supporting multiple gates -->
+    <rect x="0" y="8" width="600" height="16" rx="3" fill="#7c7369" stroke="#bfb5a8" stroke-width="1.2"/>
+    <!-- GATE 1 (Active Main Gate for Episode 1) -->
+    <rect x="98" y="-10" width="174" height="36" rx="5" fill="#1e3c47" stroke="#7ecbd6" stroke-width="1.8"/>
+    <text x="185" y="7" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">GATE 1（待機階）</text>
+    <text x="185" y="21" text-anchor="middle" font-size="10" fill="#9ee5f2" font-family="sans-serif">最古の整備ゲート（通称GATE）</text>
+
+    <!-- GATE 2 (Unknown) -->
+    <rect x="292" y="-7" width="84" height="30" rx="4" fill="#25303a" stroke="#8a96a3" stroke-width="1.2" stroke-dasharray="4,3"/>
+    <text x="334" y="12" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b9c4cf" font-family="sans-serif">GATE 2</text>
+
+    <!-- GATE 3 (Unknown) -->
+    <rect x="390" y="-7" width="84" height="30" rx="4" fill="#25303a" stroke="#8a96a3" stroke-width="1.2" stroke-dasharray="4,3"/>
+    <text x="432" y="12" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b9c4cf" font-family="sans-serif">GATE 3</text>
+
+    <!-- More Unknown Gates -->
+    <rect x="488" y="-7" width="98" height="30" rx="4" fill="#1e2730" stroke="#6c7885" stroke-width="1.1" stroke-dasharray="3,3"/>
+    <text x="537" y="12" text-anchor="middle" font-size="11" fill="#8f9ca8" font-family="sans-serif">GATE …（未知）</text>
+  </g>
+
+  <!-- Downward Lift from GATE 1 to NODE:GATE -->
+  <line x1="650" y1="862" x2="650" y2="914" stroke="#d9a84e" stroke-width="3.2" stroke-dasharray="6,4" marker-end="url(#arrowGold)"/>
+  <text x="662" y="894" font-size="11" font-weight="700" fill="#e3be74" font-family="sans-serif">下行昇降機（-80m）</text>
+
+  <!-- Subtle unknown downward hints under GATE 2 / 3 -->
+  <line x1="799" y1="860" x2="799" y2="896" stroke="#6c7885" stroke-width="1.5" stroke-dasharray="3,4"/>
+  <line x1="897" y1="860" x2="897" y2="896" stroke="#6c7885" stroke-width="1.5" stroke-dasharray="3,4"/>
+  <text x="900" y="914" text-anchor="middle" font-size="10.5" fill="#8f9ca8" font-family="sans-serif">※ GATE 2 以降の接続先・総数は未知</text>
+
+  <!-- ===== LAYER 4: GATE 1 / NODE:GATE (-345m) -> HANDOFF TO AREA 1 MAP ===== -->
+  <g transform="translate(435,922)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="430" height="54" rx="8" fill="#173842" stroke="#7ecbd6" stroke-width="2.4"/>
+    <text x="215" y="23" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff" letter-spacing="1">GATE 1（地下街道入口 ／ NODE:GATE）</text>
+    <text x="215" y="43" text-anchor="middle" font-size="12" font-weight="700" fill="#9ee5f2" font-family="sans-serif">▶ ここから『AREA 1 携行図』へ接続（ROUTE 3 ／ ROUTE 7）</text>
+  </g>
+
+  <!-- ==================== FOOTER LEGEND (y: 992 - 1026) ==================== -->
+  <rect x="24" y="992" width="1437" height="34" fill="#ece4d3"/>
+  <line x1="24" y1="992" x2="1461" y2="992" stroke="#6c5947" stroke-width="1.2"/>
+  <g font-family="sans-serif" font-size="11.5" fill="#4f3e2e">
+    <text x="48" y="1014">【凡例】　● ①〜⑤：第1話で選べる主な拠点・動線　　◆：街のランドマーク（今後の冒険・背景）　　□ 点線枠：PCの店・卓上メモ用　　※ 縮尺・街区境界は非厳密</text>
+  </g>
+</svg>
+</div>
+</body>
+</html>
