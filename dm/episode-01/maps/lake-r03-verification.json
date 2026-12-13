@@ -1,0 +1,92 @@
+{
+  "status": "draft",
+  "node_surface_error_m": {
+    "E": 0,
+    "V": 0,
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "P0": 0,
+    "S1_BASE": 0,
+    "S1_CENTER": 0
+  },
+  "routes": {
+    "main": {
+      "length_m": 104.9,
+      "centerline_clear": true,
+      "max_grade_pct": 10.99
+    },
+    "V_spur": {
+      "length_m": 22.08,
+      "centerline_clear": true,
+      "max_grade_pct": 6.81
+    }
+  },
+  "visibility": {
+    "E": {
+      "A": {
+        "1.0": false,
+        "1.6": false,
+        "2.0": false
+      },
+      "B": {
+        "1.0": false,
+        "1.6": false,
+        "2.0": false
+      },
+      "C": {
+        "1.0": false,
+        "1.6": false,
+        "2.0": false
+      }
+    },
+    "B": {
+      "A": {
+        "1.0": true,
+        "1.6": true,
+        "2.0": true
+      },
+      "C": {
+        "1.0": false,
+        "1.6": false,
+        "2.0": false
+      }
+    }
+  },
+  "local_south_shelf_C_to_S1_connected": false,
+  "first_direct_min_from_W": {
+    "A": -27.75,
+    "B": -15.75,
+    "C": -6,
+    "P0": -1,
+    "S1_BASE": null,
+    "S1_CENTER": null
+  },
+  "mature_field_grid_points": 94,
+  "mature_field_lit_before_W_plus5": 0,
+  "aperture_bottom_center": [
+    -7.9,
+    117.65005490468965,
+    190
+  ],
+  "aperture_top_center": [
+    -7.9,
+    160.54480330567696,
+    230
+  ],
+  "breach_water_clearance_m": 39.57526582825719,
+  "breach_depth_m_provisional": 28,
+  "water_bounds_m": [
+    -189,
+    -101.08294669935762,
+    169,
+    395
+  ],
+  "cavern_bounds_m": [
+    -235,
+    -111,
+    225,
+    445
+  ],
+  "whale_sweep_certified": false
+}
