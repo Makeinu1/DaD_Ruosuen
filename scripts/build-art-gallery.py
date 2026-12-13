@@ -193,8 +193,34 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
             "is_part": True,
         }
 
-    # Prototypes / WIP
+    # Adopted HD pixel masters & living-scene parts (integrated into DM console v3.4)
+    adopted_hd_pixel_scenes = {"002", "027"}
     if rel.startswith("dm/episode-01/stills/hd-pixel-b/"):
+        sub = rel.removeprefix("dm/episode-01/stills/hd-pixel-b/")
+        sub_parts = sub.split("/")
+        if len(sub_parts) == 1:
+            stem = Path(sub).stem
+            if stem in adopted_hd_pixel_scenes:
+                return {
+                    "freshness": "latest",
+                    "category": "第1話・投影版 (v3.4最新)",
+                    "role": "投影版 v3.4（HDピクセル採用）",
+                    "is_part": False,
+                }
+        elif sub_parts[0] in adopted_hd_pixel_scenes:
+            if "qc_contact_sheet" in name:
+                return {
+                    "freshness": "wip",
+                    "category": "レビュー・比較シート",
+                    "role": "HDピクセルQCシート",
+                    "is_part": False,
+                }
+            return {
+                "freshness": "latest",
+                "category": "第1話・生きた絵（HDピクセルパーツ）",
+                "role": "HDピクセル生きた絵パーツ",
+                "is_part": True,
+            }
         return {
             "freshness": "wip",
             "category": "試作・HDピクセルB",
