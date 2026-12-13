@@ -131,9 +131,8 @@ const bgm = new BgmEngine({
 
 // BGMの再生位置をプロジェクターへ知らせる（タイトルの生きた絵が拍に合わせて動くため）。
 setInterval(() => {
-  const el = bgm.activeSlot?.el;
-  if (!bc || !el || el.paused || !bgm.currentTrackId) return;
-  bc.postMessage({ type: "bgm-clock", payload: { track: bgm.currentTrackId, t: el.currentTime, wall: Date.now() } });
+  if (!bc || !bgm.activeSlot || !bgm.currentTrackId) return;
+  bc.postMessage({ type: "bgm-clock", payload: { track: bgm.currentTrackId, t: bgm.currentTime, wall: Date.now() } });
 }, 1000);
 
 function applyBgmVolume() {
@@ -2101,7 +2100,7 @@ function renderBgmBar(info) {
   syncAmbience();
   const sel = document.getElementById("bgmSelect");
   if (sel) sel.value = info.trackId || "silent";
-  const map = { playing: "再生", silent: "無音", missing: "未配置", blocked: "要解禁" };
+  const map = { playing: "再生", silent: "無音", missing: "未配置", blocked: "要解禁", loading: "読込中", failed: "読込失敗" };
   const badge = document.getElementById("bgmStatusBadge");
   badge.textContent = info.muted ? "消音" : (info.ducked ? "小声" : (map[info.status] || "待機"));
   badge.className = "bgm-dot " + (info.muted ? "danger" : (info.status === "playing" ? "playing" : ""));
@@ -2148,7 +2147,7 @@ async function init() {
   state.portraits = !state.blackout && supportsPortraits(cue) ? restorePortraits(state.portraits, DATA.portraits) : [];
   saveState();
   broadcastProjector(projectionFor(cue));
-  bgm.configure(DATA.bgmTracks, ASSETS.bgm);
+  bgm.configure(DATA.bgmTracks, ASSETS.bgm, ASSETS.bgmLoops);
   if(state.projectionHold)bgm.setMute(true);
   applyBgmVolume();
   document.getElementById("bgmVolume").value = String(state.bgmVolume ?? 0.65);

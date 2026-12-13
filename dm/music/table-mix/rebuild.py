@@ -1,4 +1,4 @@
-"""Offline rehearsal loop build; keep the six original recordings intact."""
+"""Rebuild only waltz and theme. Use publish.py for the approved four."""
 from pathlib import Path
 import numpy as np,json,hashlib,subprocess,re,sys
 from scipy.signal import find_peaks
@@ -37,8 +37,8 @@ def loop(x):
  theta=np.linspace(0,np.pi/2,w,dtype=np.float32);theta=(theta-np.sin(4*theta)/4)
  overlap=x[b:b+w]*np.cos(theta[:,None])+x[a:a+w]*np.sin(theta[:,None])
  return np.concatenate([x[a+w:b],overlap]),[round(a/rate,4),round(b/rate,4),w/rate]
-results={}
-for id,tr in zip(['waltz','theme','plaza','underfield','dungeon','duel'],json.loads((source/'manifest.json').read_text())['tracks']):
+results=json.loads((dest/'mix.json').read_text())
+for id,tr in zip(['waltz','theme'],json.loads((source/'manifest.json').read_text())['tracks']):
  parts=sorted((source/'audio').glob(tr['stored_name']+'.part*'));data=b''.join(p.read_bytes() for p in parts)
  assert hashlib.sha256(data).hexdigest()==tr['sha256']
  raw=run(['-i','pipe:0','-ar','48000','-ac','2','-f','f32le','pipe:1'],data)
