@@ -37,12 +37,26 @@ LIVING = EP01_DIR / "stills/living"
 SCREENING = LIVING / "screening"
 BGM_FILES: dict[str, Path] = {}
 
+BGM_LOOPS = {}
+
+
+def loop_points(info):
+    rate = info["sampleRate"]
+    a, b = info["loopStartFrame"], info["loopEndFrame"]
+    if rate != 48000 or not (0 <= a < b <= rate * info["seconds"]):
+        raise ValueError("invalid BGM loop range")
+    return {"start": a / rate, "end": b / rate}
+
+
 def load_music() -> None:
     import hashlib
-    # The rehearsal mixes are independent of the unedited archive.
+    BGM_FILES.clear()
+    BGM_LOOPS.clear()
     for name, info in json.loads((MIX_DIR/"mix.json").read_text()).items():
         path = MIX_DIR/(name+".mp3")
         if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == info["sha256"]:
+            if "loopStartFrame" in info:
+                BGM_LOOPS[name] = loop_points(info)
             BGM_FILES[name] = path
         else:
             print("音源が未配置または破損", name)
@@ -50,8 +64,11 @@ def load_music() -> None:
 
 def painting_library():
     data = json.loads((LIVING/"manifest.json").read_text())
+    # The old cave and 027 entries are grouped under "cave" and "new".
+    # Their replacement layers come from screening/art below.
     files = {Path(i['file']).stem: DM_DIR.parent/i['file'] for i in data['items']
-             if i['scene'] not in ('017','027','007v','008','009v','012v')}
+             if i['scene'] not in ('017','027','007v','008','009v','012v','cave')
+             and not Path(i['file']).stem.startswith('027_')}
     for i in json.loads((SCREENING/'art/manifest.json').read_text()):
         files[i["id"]] = SCREENING/'art'/(i["id"]+'.webp')
     files['017_reference'] = DM_DIR/'npcs/raul/raul-reference-20261130.webp'
@@ -99,6 +116,7 @@ def scan_assets() -> dict:
     return {
         "stills": stills,
         "bgm": bgm,
+        "bgmLoops": BGM_LOOPS,
         "op3dLocalAvailable": op3d_ready,
         "op3dUrl": "/media/op-3d/index.html" if op3d_ready else "/threejs-op-demo.html",
         "openingStageUrl": "/opening-stage.html",

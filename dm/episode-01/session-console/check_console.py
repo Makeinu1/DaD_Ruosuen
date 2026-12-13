@@ -241,6 +241,8 @@ def cmd_check(strict: bool = False) -> int:
         mix=json.loads((serve.MIX_DIR/"mix.json").read_text(encoding="utf-8"))
         if set(mix)!=set(data["bgmTracks"]) or len(mix)!=6:
             errors.append("6曲のBGM登録を確認")
+        for cue in ("plaza", "underfield", "dungeon", "duel"):
+            serve.loop_points(mix[cue])
         for name,item in mix.items():
             if sha256_file(serve.MIX_DIR/(name+".mp3")) != item["sha256"]:
                 errors.append(f"BGMのハッシュ不一致 {name}")
