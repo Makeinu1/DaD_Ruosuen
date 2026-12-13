@@ -178,15 +178,22 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
             "role": "編集マスク" if name.endswith(".png") else ("暫定採用原画" if "010-" in name or "013-" in name else "確定採用原画"),
             "is_part": name.endswith(".png"),
         }
-    if rel.startswith("dm/episode-01/stills/projection/") and extract_scene_id(rel) in {"010", "011", "012", "013", "015"}:
-        provisional = extract_scene_id(rel) in {"010", "013"}
-        return {
-            "freshness": "latest",
-            "category": "第1話・投影版 (v3.4最新)",
-            "role": "投影版 v3.4（" + ("暫定" if provisional else "確定") + "採用原画・静止画）",
-            "is_part": False,
-        }
+    a2_adopted_scenes = {
+        "001", "002", "003", "004", "005", "006", "007", "007v", "008",
+        "009", "009v", "010", "011", "012", "013", "015", "017",
+        "019", "021", "023", "024", "027", "028",
+    }
     if rel.startswith("dm/episode-01/stills/projection/"):
+        sid = extract_scene_id(rel)
+        if sid in a2_adopted_scenes:
+            return {
+                "freshness": "archive",
+                "category": "旧版・アーカイブ（旧投影版 v3.4）",
+                "role": "旧投影版 v3.4（HDピクセル A2 へ更新済）",
+                "is_part": False,
+                "has_newer": True,
+                "newer_note": "HDピクセル A2（21枚）へ一括更新済み",
+            }
         return {
             "freshness": "latest",
             "category": "第1話・投影版 (v3.4最新)",
@@ -222,13 +229,13 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
 
     if re.fullmatch(r"dm/episode-01/stills/hd-pixel-a2/[0-9]{3}v?\.webp", rel):
         return {
-            "freshness": "wip",
-            "category": "HDピクセル A2",
-            "role": "HDピクセル A2・静止画",
+            "freshness": "latest",
+            "category": "第1話・投影版 (v3.4最新)",
+            "role": "投影版 v3.4（HDピクセル A2 採用）",
             "is_part": False,
         }
 
-    # Adopted HD pixel masters & living-scene parts (integrated into DM console v3.4)
+    # HD pixel B masters & living-scene parts (superseded by A2 21-scene adoption)
     adopted_hd_pixel_scenes = {"002", "027"}
     if rel.startswith("dm/episode-01/stills/hd-pixel-b/"):
         sub = rel.removeprefix("dm/episode-01/stills/hd-pixel-b/")
@@ -237,10 +244,12 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
             stem = Path(sub).stem
             if stem in adopted_hd_pixel_scenes:
                 return {
-                    "freshness": "latest",
-                    "category": "第1話・投影版 (v3.4最新)",
-                    "role": "投影版 v3.4（HDピクセル採用）",
+                    "freshness": "wip",
+                    "category": "試作・HDピクセルB",
+                    "role": "HDピクセル試作B（A2へ更新済）",
                     "is_part": False,
+                    "has_newer": True,
+                    "newer_note": "HDピクセル A2（21枚）へ一括更新済み",
                 }
         elif sub_parts[0] in adopted_hd_pixel_scenes:
             if "qc_contact_sheet" in name:
@@ -398,12 +407,24 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
 
 
 
+A2_SCENE_FILE_MAP = {
+    "007v": "007.webp",
+    "009v": "009v.webp",
+}
+
+
 def _resolve_catalog_item(media: dict, items: list[dict]) -> dict | None:
     if media.get("type") != "image":
         return None
     mid = media.get("id", "")
     mfile = media.get("file", "")
     scene = mid.replace("E01-ST-", "") if mid.startswith("E01-ST-") else ""
+    if scene:
+        a2_name = A2_SCENE_FILE_MAP.get(scene, f"{scene}.webp")
+        a2_path = f"dm/episode-01/stills/hd-pixel-a2/{a2_name}"
+        for it in items:
+            if it.get("path") == a2_path:
+                return it
     cands = [
         it for it in items
         if scene and it.get("scene") == scene and it.get("category") == "第1話・投影版 (v3.4最新)"
@@ -421,6 +442,8 @@ def _media_status(media: dict, cat_item: dict | None) -> tuple[str, str]:
     mid = media.get("id", "")
     scene = mid.replace("E01-ST-", "") if mid.startswith("E01-ST-") else ""
     path = (cat_item or {}).get("path", "")
+    if "/hd-pixel-a2/" in path:
+        return "hd_pixel", "HDピクセル A2 採用"
     if "/hd-pixel-b/" in path:
         return "hd_pixel", "HDピクセル採用"
     if scene in {"010", "013"}:

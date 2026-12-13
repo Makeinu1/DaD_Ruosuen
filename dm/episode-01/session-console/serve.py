@@ -24,9 +24,29 @@ EP01_DIR = CONSOLE_DIR.parent
 DM_DIR = EP01_DIR.parent
 STILLS_DIR = EP01_DIR / "stills" / "projection"
 HD_PIXEL_DIR = EP01_DIR / "stills" / "hd-pixel-b"
+HD_PIXEL_A2_DIR = EP01_DIR / "stills" / "hd-pixel-a2"
 HD_PIXEL_STILLS = {
-    "E01-ST-002-r01.webp": HD_PIXEL_DIR / "002.webp",
-    "E01-ST-027-r01.webp": HD_PIXEL_DIR / "027.webp",
+    "E01-ST-001-r01.webp": HD_PIXEL_A2_DIR / "001.webp",
+    "E01-ST-002-r01.webp": HD_PIXEL_A2_DIR / "002.webp",
+    "E01-ST-003-r01.webp": HD_PIXEL_A2_DIR / "003.webp",
+    "E01-ST-004-r01.webp": HD_PIXEL_A2_DIR / "004.webp",
+    "E01-ST-005-r01.webp": HD_PIXEL_A2_DIR / "005.webp",
+    "E01-ST-006-r01.webp": HD_PIXEL_A2_DIR / "006.webp",
+    "E01-ST-007v-r01.webp": HD_PIXEL_A2_DIR / "007.webp",
+    "E01-ST-008-r01.webp": HD_PIXEL_A2_DIR / "008.webp",
+    "E01-ST-009v-r01.webp": HD_PIXEL_A2_DIR / "009v.webp",
+    "E01-ST-010-r01.webp": HD_PIXEL_A2_DIR / "010.webp",
+    "E01-ST-011-r01.webp": HD_PIXEL_A2_DIR / "011.webp",
+    "E01-ST-012-r01.webp": HD_PIXEL_A2_DIR / "012.webp",
+    "E01-ST-013-r01.webp": HD_PIXEL_A2_DIR / "013.webp",
+    "E01-ST-015-r01.webp": HD_PIXEL_A2_DIR / "015.webp",
+    "E01-ST-017-r01.webp": HD_PIXEL_A2_DIR / "017.webp",
+    "E01-ST-019-r01.webp": HD_PIXEL_A2_DIR / "019.webp",
+    "E01-ST-021-r01.webp": HD_PIXEL_A2_DIR / "021.webp",
+    "E01-ST-023-r01.webp": HD_PIXEL_A2_DIR / "023.webp",
+    "E01-ST-024-draft.webp": HD_PIXEL_A2_DIR / "024.webp",
+    "E01-ST-027-r01.webp": HD_PIXEL_A2_DIR / "027.webp",
+    "E01-ST-028-r01.webp": HD_PIXEL_A2_DIR / "028.webp",
 }
 HD_PIXEL_REQUIRED_ASSETS = (
     "002.webp",

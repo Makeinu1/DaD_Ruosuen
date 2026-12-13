@@ -2,7 +2,8 @@
 // 正本アセットは dm/episode-01/stills/hd-pixel-b/{002,027}/ から /hd-pixel/ 経由で配信される。
 // 緊急暗転・シーン切替時は即座に描画ループを停止し、レースコンディションによる誤表示を防ぐ。
 
-export const HD_PIXEL_MEDIA_IDS = new Set(["E01-ST-002", "E01-ST-027"]);
+// HDピクセル A2（21枚）一括採用中。A2向けモーション切替は別工程のため、旧hd-pixel-bレイヤーの上書きを停止。
+export const HD_PIXEL_MEDIA_IDS = new Set();
 
 const FIRE_SEQ = [
   "W_low", "M", "W_mid", "W_peak", "W_mid", "W_peak",
