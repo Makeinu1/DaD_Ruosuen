@@ -51,6 +51,7 @@ JS_FILES = (
     "assets/dm.js",
     "assets/live-stage.js",
     "assets/session.js",
+    "assets/hd-pixel-living.js",
     "assets/living-bg.js",
     "assets/op-director.js",
     "assets/portraits.js",
@@ -164,10 +165,8 @@ def collect_current_manifest() -> dict:
         if p.exists():
             sources[rel] = {"sha256": sha256_file(p), "size": p.stat().st_size}
 
-    stills = {}
-    if STILLS_DIR.exists():
-        for p in sorted(STILLS_DIR.glob("*.webp")):
-            stills[p.name] = sha256_file(p)
+    import serve
+    stills = {name: sha256_file(p) for name, p in sorted(serve.stills_library().items())}
 
     sprites = {}
     if OP_SPRITES_DIR.exists():
@@ -222,9 +221,11 @@ def cmd_check(strict: bool = False) -> int:
         if m.get("bgm") and m["bgm"] not in bgm_ids:
             errors.append(f"mediaItem '{mid}' が未定義の BGM '{m['bgm']}' を参照しています")
         if m.get("type") == "image":
-            fp = STILLS_DIR / m.get("file", "")
-            if not fp.is_file():
-                errors.append(f"mediaItem '{mid}' の静止画が見つかりません: {fp}")
+            import serve
+            fname = m.get("file", "")
+            fp = serve.stills_library().get(fname)
+            if not fp or not fp.is_file():
+                errors.append(f"mediaItem '{mid}' の静止画が見つかりません: {STILLS_DIR / fname}")
         elif m.get("type") == "webapp":
             fb = m.get("fallbackUrl", "").lstrip("/")
             if fb and not (CONSOLE_DIR / fb).exists():
@@ -233,8 +234,11 @@ def cmd_check(strict: bool = False) -> int:
     try:
         import serve
         registered = {m["file"] for m in data["mediaItems"] if m["type"] == "image"}
-        if len(registered)!=22 or registered!={p.name for p in STILLS_DIR.glob("*.webp")}:
+        if len(registered)!=22 or registered!=set(serve.stills_library()):
             errors.append("投影画22枚と登録ファイルの一致を確認")
+        for rel in serve.HD_PIXEL_REQUIRED_ASSETS:
+            if not (serve.HD_PIXEL_DIR / rel).is_file():
+                errors.append(f"HDピクセル生きた絵アセット欠落: {rel}")
         for name,path in serve.PAINTINGS.items():
             if not path.is_file():errors.append(f"演出レイヤー欠落 {name}")
         serve.live_module()

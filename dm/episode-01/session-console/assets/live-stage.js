@@ -7,6 +7,7 @@ outgoing.setAttribute('aria-hidden','true');
 outgoing.hidden=true;
 canvas.after(outgoing);
 const isCave=id=>['007v','008','009v','012v'].includes(id);
+const isHdPixel=id=>['002','027'].includes(id);
 const shore=id=>['011','012','013'].includes(id);
 const warmNext={'003':'023','023':'024','007v':'008','008':'009v','009v':'012v','012v':'010'};
 const loadPlate=id=>Promise.all(Object.keys(images).filter(k=>k.startsWith(id+'_')||
@@ -47,7 +48,7 @@ export async function stageCue(p,onSound){
  last=key;
  const token=++generation;
  cancelAnimationFrame(frame);
- if(!id||!(images[id+'_M']||id==='015'||shore(id))){resetStage();return}
+ if(!id||isHdPixel(id)||!(images[id+'_M']||id==='015'||shore(id))){resetStage();return}
  if(!p.motion)clearCut();
  // Hold black on the first reveal after blackout until the cast is ready.
  if(canvas.hidden){

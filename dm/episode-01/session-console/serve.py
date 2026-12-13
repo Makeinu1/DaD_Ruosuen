@@ -23,6 +23,29 @@ CONSOLE_DIR = Path(__file__).resolve().parent
 EP01_DIR = CONSOLE_DIR.parent
 DM_DIR = EP01_DIR.parent
 STILLS_DIR = EP01_DIR / "stills" / "projection"
+HD_PIXEL_DIR = EP01_DIR / "stills" / "hd-pixel-b"
+HD_PIXEL_STILLS = {
+    "E01-ST-002-r01.webp": HD_PIXEL_DIR / "002.webp",
+    "E01-ST-027-r01.webp": HD_PIXEL_DIR / "027.webp",
+}
+HD_PIXEL_REQUIRED_ASSETS = (
+    "002.webp",
+    "002/wind_hearth_fire_W_low.webp",
+    "002/wind_hearth_fire_M.webp",
+    "002/wind_hearth_fire_W_mid.webp",
+    "002/wind_hearth_fire_W_peak.webp",
+    "002/official_tuckerT0.webp",
+    "002/official_tuckerT1.webp",
+    "002/official_tuckerT2.webp",
+    "002/official_tuckerT3.webp",
+    "002/official_tuckerT5.webp",
+    *(f"002/slip_erase_{i}.webp" for i in (2, 3, 4, 5, 6, 8)),
+    *(f"002/{a}_f{f}.webp" for a in ("dragonborn", "elf_woman", "bearded_man") for f in range(1, 6)),
+    "027.webp",
+    "027/027_M.webp",
+    *(f"027/027_{z}_W_{s}.webp" for z in ("center_roof", "left_awning", "right_awning") for s in ("low", "mid", "peak")),
+    *(f"027/027_{a}_F{f}.webp" for a in ("dwarf", "customer", "goblin", "groupA") for f in range(2, 6)),
+)
 MUSIC_DIR = DM_DIR / "music"
 CACHE_DIR = CONSOLE_DIR / ".audio-cache"
 LOCAL_ASSETS_DIR = CONSOLE_DIR / "local-assets"
@@ -62,6 +85,17 @@ def load_music() -> None:
             print("音源が未配置または破損", name)
 
 
+def stills_library() -> dict[str, Path]:
+    files: dict[str, Path] = {}
+    if STILLS_DIR.exists():
+        for p in sorted(STILLS_DIR.glob("*.webp")):
+            files[p.name] = p
+    for name, path in HD_PIXEL_STILLS.items():
+        if path.is_file():
+            files[name] = path
+    return files
+
+
 def painting_library():
     data = json.loads((LIVING/"manifest.json").read_text())
     # The old cave and 027 entries are grouped under "cave" and "new".
@@ -88,10 +122,7 @@ def live_module():
 
 
 def scan_assets() -> dict:
-    stills = {}
-    if STILLS_DIR.exists():
-        for p in sorted(STILLS_DIR.glob("*.webp")):
-            stills[p.name] = f"/media/stills/{p.name}"
+    stills = {name: f"/media/stills/{name}" for name in sorted(stills_library())}
     bgm = {k: f"/media/bgm/{k}" for k, v in BGM_FILES.items() if v.exists()}
     op3d_ready = (LOCAL_OP3D_DIR / "index.html").exists()
     def pick_opening(stem: str, fallback: str) -> str:
@@ -223,7 +254,20 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
 
         if req_path.startswith("/media/stills/"):
             rel = Path(req_path.removeprefix("/media/stills/")).name
-            self._serve_file(STILLS_DIR / rel)
+            target = stills_library().get(rel)
+            if target:
+                self._serve_file(target)
+            else:
+                self.send_error(404, "Not Found")
+            return
+
+        if req_path.startswith("/hd-pixel/"):
+            rel = req_path.removeprefix("/hd-pixel/")
+            target = (HD_PIXEL_DIR / rel).resolve()
+            if target.is_relative_to(HD_PIXEL_DIR.resolve()) and target.is_file():
+                self._serve_file(target)
+            else:
+                self.send_error(404, "Not Found")
             return
 
         if req_path.startswith("/media/bgm/"):

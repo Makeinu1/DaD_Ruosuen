@@ -1,219 +1,188 @@
-// 宿「モグラの寝床」の生きた絵（オープニングのキュー2〜10）。
-// 座標はすべて原画（1672 × 941）のピクセル。外枠に合わせて全体を拡縮する。
-// 部品の位置は parts.json（inn-work/build_parts.sh が書き出す）。
-// 動きの層（LIVING_SCENES_DRAFT.md「002」、12/10 合意）
-//   ①光：暖炉のゆらぎと部屋への照り返し、帳場の手燭、ランタンの油の火、鍋の湯気。理由のない揺れは置かない。
-//   ②物語る（20〜60秒に1つ、順番に）：タッカーが掲示板を片付ける／薪が崩れて火の粉／トータルが船を漕ぐ／客の卓のしぐさ
-//   ③応える：キュー6 最後の紙票と懐中時計。キュー7 足音→タッカーの耳→扉が開く→冷気と客の反応→ベルの影で一瞬止める→切り替え。
-const W = 1672, H = 941, TAU = Math.PI * 2;
+// 宿「モグラの寝床」の生きた絵（オープニングのキュー2〜10）— HDピクセル版 002 統合
+// 正本アセット: dm/episode-01/stills/hd-pixel-b/002.webp および 002/ 配下（/hd-pixel/ 経由で配信）
+//   - 暖炉: 実コマ4状態（4.5fps不規則ゆらぎ）＋薪崩れの火の粉・照り返し
+//   - 前景3名: 5コマ×4fps（ドラゴンボーン・エルフ女性・髭の男性を1人ずつ＋静寂）
+//   - タッカー＆掲示板紙票: 公式タッカー5ポーズ（T0/T1/T2/T3/T5）＋実輪郭紙票マスク6枚連動
+//   - 光影・環境: 手前天井ランタン1基のみの火のゆらめき＋2層冬雲窓光＋湯気・エアモート・火の粉
+//   - キュー7: 耳を傾け(T5)→冬の冷気＆青い光の楔→ヒットストップ→ADV立ち絵へ切り替え
 
-const FIRE = { x: 835, y: 487 };
-const CANDLE = { x: 129, y: 398 };
-const LANTERNS = [{ x: 700, y: 151 }, { x: 1113, y: 234 }, { x: 596, y: 284 }];   // 吊りランタンの火（ガラスの中）
-const POT = { x: 832, y: 418 };                  // 鍋の口（湯気の出どころ）
-const GEAR = { x: 318.3, y: 168.3 };              // 掲示板の上の歯車の軸
-const DOOR = { x0: 1478, x1: 1598, y0: 250, y1: 722 };   // 開いた右の扉板の開口部
-// キューの初めに掲示板に残っている紙票の数（キュー6の終わりに0）。外す順は REMOVE_ORDER。
-const SLIPS_AT_CUE = { 2: 13, 3: 10, 4: 7, 5: 4, 6: 1 };
-const REMOVE_ORDER = ["s10", "s13", "s1", "s6", "s11", "s8", "s4", "s12", "s2", "s7", "s5", "s9", "s3"];
+const W = 1672, H = 941;
 
-function noise(seed, t) {
-  const i = Math.floor(t), f = t - i;
-  const h = n => {
-    const a = Math.imul(n ^ seed, 0x45d9f3b);
-    return (Math.imul(a ^ (a >>> 16), 0x45d9f3b) >>> 0) / 0xffffffff * 2 - 1;
-  };
-  return h(i) + (h(i + 1) - h(i)) * f * f * (3 - 2 * f);
-}
+const FIRE_SEQ = [
+  "W_low", "M", "W_mid", "W_peak", "W_mid", "W_peak",
+  "M", "W_mid", "W_low", "M", "W_peak", "W_mid",
+];
+
+const BOXES = {
+  dragonborn: [920, 430, 225, 245],
+  elf_woman: [520, 430, 126, 205],
+  bearded_man: [646, 430, 169, 220],
+  hearth_fire: [1295, 415, 170, 100],
+};
+
+// 6枚の実輪郭紙票マスク（外す順）
+const SLIPS = [
+  { id: 4, key: "slip_erase_4", x: 363, y: 342, w: 41, h: 66 },
+  { id: 3, key: "slip_erase_3", x: 392, y: 330, w: 64, h: 110 },
+  { id: 6, key: "slip_erase_6", x: 332, y: 372, w: 48, h: 81 },
+  { id: 8, key: "slip_erase_8", x: 371, y: 403, w: 85, h: 83 },
+  { id: 5, key: "slip_erase_5", x: 280, y: 349, w: 60, h: 76 },
+  { id: 2, key: "slip_erase_2", x: 298, y: 311, w: 54, h: 53 },
+];
+
+// キューの初めに掲示板に残っている紙票の数（6枚ベース、キュー6の終わりに0）
+const SLIPS_AT_CUE = { 2: 6, 3: 5, 4: 4, 5: 2, 6: 1 };
+
+const L2_SEQ = [
+  { actor: "dragonborn", gap: 4.5 },
+  { actor: "elf_woman", gap: 3.8 },
+  { actor: "bearded_man", gap: 5.2 },
+];
+
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const ease = v => v * v * (3 - 2 * v);
-const lerp = (a, b, k) => a + (b - a) * k;
 
-export async function mountInnLiving(host, base = "/assets/inn-living") {
+function loadImg(url) {
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.decoding = "async";
+    im.onload = () => resolve(im);
+    im.onerror = () => reject(new Error(`Failed to load ${url}`));
+    im.src = url;
+  });
+}
+
+export async function mountInnLiving(host, base = "/hd-pixel") {
   const stage = document.createElement("div");
   stage.className = "inn-stage";
   stage.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;overflow:hidden;transition:filter 0.6s ease;`;
   host.appendChild(stage);
 
-  const img = (src, css = "") => {
-    const el = new Image();
-    el.src = `${base}/${src}`;
-    el.decoding = "async";
-    el.draggable = false;
-    el.style.cssText = `position:absolute;pointer-events:none;${css}`;
-    stage.appendChild(el);
-    return el;
-  };
-
-  let parts = {};
-  try { parts = await (await fetch(`${base}/parts.json`)).json(); } catch { /* 部品なしでも背景は出す */ }
-
-  img("plate.webp", `left:0;top:0;width:${W}px;height:${H}px;`);
-  // 切り替える部品。opacity を毎フレーム目標へ寄せる（k＝寄せる速さ）。
-  const layers = {};
-  const add = (name, z = "") => {
-    const p = parts[name];
-    if (!p) return null;
-    const el = img(`${name}.webp`, `left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;opacity:0;${z}`);
-    layers[name] = { el, cur: 0, to: 0, k: 6 };
-    return layers[name];
-  };
-  // 空の掲示板の上に、紙票を1枚ずつ。
-  const slips = {};
-  if (parts.board) { const b = add("board"); b.cur = b.to = 1; b.el.style.opacity = "1"; }
-  for (const s of parts.slips || []) {
-    const el = img(`slip_${s.id}.webp`, `left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;transform-origin:50% 8%;`);
-    slips[s.id] = { el, on: 1, cur: 1 };
-  }
-  // 掲示板の上の歯車：歯車を消した板（gearbed）を敷き、その上で歯車（gear）を回す
-  if (parts.gearbed) { const b = add("gearbed"); b.cur = b.to = 1; b.el.style.opacity = "1"; }
-  const gear = parts.gear ? add("gear") : null;
-  if (gear) {
-    gear.cur = gear.to = 1; gear.el.style.opacity = "1";
-    // 影と厚みは回さない：外側の箱に影を付け、中の歯車だけを回す（影はいつも左下＝光は右上の手燭と暖炉から）
-    const p = parts.gear, box = document.createElement("div");
-    box.style.cssText = `position:absolute;left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;pointer-events:none;filter:drop-shadow(-2px 3px 0 rgba(70,32,14,0.85)) drop-shadow(-3px 5px 4px rgba(20,10,5,0.55));`;
-    stage.insertBefore(box, gear.el); box.appendChild(gear.el);
-    gear.el.style.left = "0px"; gear.el.style.top = "0px";
-    gear.el.style.transformOrigin = `${GEAR.x - p.x}px ${GEAR.y - p.y}px`;
-  }
-  // 客：ふだんのしぐさ（s1・s8）と、扉を見る（s2）
-  for (const n of ["chatL", "chatTalk", "chatLean", "chatR"]) add(n);
-  for (const n of ["left1", "left2", "tortle1", "tortle2", "right1", "right2", "door", "bellsil"]) add(n);
-  for (const n of ["tuckerT0", "tuckerT1", "tuckerT2", "tuckerT3", "tuckerT5"]) add(n);
-
   const canvas = document.createElement("canvas");
-  canvas.width = W; canvas.height = H;
+  canvas.width = W;
+  canvas.height = H;
   canvas.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;`;
   stage.appendChild(canvas);
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: false });
 
   function fit() {
     const r = host.getBoundingClientRect();
+    if (!r.width || !r.height) return;
     const s = Math.max(r.width / W, r.height / H);
     stage.style.transform = `translate(${(r.width - W * s) / 2}px,${(r.height - H * s) / 2}px) scale(${s})`;
   }
-  const ro = new ResizeObserver(fit); ro.observe(host); fit();
+  const ro = new ResizeObserver(fit);
+  ro.observe(host);
+  fit();
 
-  // ── 状態
-  const t0 = performance.now();
-  let clockT = 0, lastNow = t0, freezeUntil = 0;   // ヒットストップ中は時間を止める
-  let cue = 2;
-  let tucker = "tuckerT0";        // 今の姿勢（null＝いない）
-  const mob = { left: 0, tortle: 0, right: 0 };   // 0 ふだん／1 しぐさ／2 扉を見る
-  const ev = { busy: null, start: 0, next: 14, log: -99, slip: null };
-  let door = null;                // キュー7の流れの開始時刻
-  let onCut = null;
-  const sparks = [];
-
-  const setLayer = (name, to, k = 6) => { const l = layers[name]; if (l) { l.to = to; l.k = k; } };
-  const snap = () => {
-    for (const l of Object.values(layers)) { l.cur = l.to; l.el.style.opacity = l.cur.toFixed(3); }
-    for (const s of Object.values(slips)) { s.cur = s.on; s.el.style.opacity = s.on ? "1" : "0"; }
+  const assetUrls = {
+    M: `${base}/002.webp`,
+    wind_hearth_fire_W_low: `${base}/002/wind_hearth_fire_W_low.webp`,
+    wind_hearth_fire_M: `${base}/002/wind_hearth_fire_M.webp`,
+    wind_hearth_fire_W_mid: `${base}/002/wind_hearth_fire_W_mid.webp`,
+    wind_hearth_fire_W_peak: `${base}/002/wind_hearth_fire_W_peak.webp`,
+    tuckerT0: `${base}/002/official_tuckerT0.webp`,
+    tuckerT1: `${base}/002/official_tuckerT1.webp`,
+    tuckerT2: `${base}/002/official_tuckerT2.webp`,
+    tuckerT3: `${base}/002/official_tuckerT3.webp`,
+    tuckerT5: `${base}/002/official_tuckerT5.webp`,
+    ...Object.fromEntries(SLIPS.map(s => [s.key, `${base}/002/${s.key}.webp`])),
+    ...Object.fromEntries(
+      ["dragonborn", "elf_woman", "bearded_man"].flatMap(a =>
+        [1, 2, 3, 4, 5].map(f => [`${a}_f${f}`, `${base}/002/${a}_f${f}.webp`])
+      )
+    ),
   };
-  function setTucker(name, k = 9) {
-    tucker = name;
-    for (const n of ["tuckerT0", "tuckerT1", "tuckerT2", "tuckerT3", "tuckerT5"]) setLayer(n, n === name ? 1 : 0, k);
-  }
-  function setMob(group, state, k = 5) {
-    mob[group] = state;
-    setLayer(`${group}1`, state === 1 ? 1 : 0, k);
-    setLayer(`${group}2`, state === 2 ? 1 : 0, k);
-  }
-  const slipsLeft = () => REMOVE_ORDER.filter(id => slips[id]?.on);
-  function setSlipCount(n) {
-    REMOVE_ORDER.forEach((id, i) => { if (slips[id]) slips[id].on = i >= REMOVE_ORDER.length - n ? 1 : 0; });
-  }
-  // REMOVE_ORDER の後ろから n 枚を残す、という意味にそろえる（外すのは前から）
-  setSlipCount(13);
 
-  // ── 客のしぐさ（寝床の空気）：一度に1卓・1人だけ。2つの姿勢の切り替えで、動く時間より止まる時間を長く。
-  //   同じしぐさは続けない。間は 3〜8 秒の不規則。扉の流れの間と、物語の出来事の間は休む。
-  const AMB = [
-    { layers: ["left1"], dur: 3.4 },                  // 猫人が杯を口へ
-    { layers: ["right1"], dur: 2.8, bob: "right1" },  // ハーフオークが笑う（肩が揺れる）
-    { layers: ["chatL"], dur: 3.0 },                  // 左端の客が飲む
-    { layers: ["chatTalk"], dur: 4.6 },               // 男が猫人に話しかけ、猫人が耳を向ける
-    { layers: ["chatLean"], dur: 4.0 },               // 暖炉側の客が身を乗り出す
-    { layers: ["chatR"], dur: 4.2 },                  // ノームがひげをなで、ハーフオークが聞き入る
-  ].filter(a => a.layers.every(n => layers[n]));
-  const amb = { cur: null, start: 0, next: 4, last: -1 };
-  function ambStop(k = 7) { if (amb.cur) for (const n of amb.cur.layers) setLayer(n, 0, k); amb.cur = null; }
-  function runAmbient(t, dt) {
-    // 扉の流れ（開いてから客が戻りきるまで）の間は休む。会話のキュー8〜10では、ぼけた奥でまた動く。
-    const doorOn = door !== null && t - door < DOOR_T.back[2] + 1.5;
-    const quiet = cue < 2 || doorOn || !AMB.length;
-    if (amb.cur) {
-      const u = t - amb.start;
-      if (u > amb.cur.dur || doorOn) { const was = amb.cur; ambStop(doorOn ? 20 : 7); if (was.bob) layers[was.bob].el.style.transform = ""; amb.next = t + 3 + 5 * (0.5 + 0.5 * noise(81, t)); }
-      else if (amb.cur.bob && u > 0.3 && u < 1.9) layers[amb.cur.bob].el.style.transform = `translateY(${(-1.2 * Math.abs(Math.sin(TAU * 2.6 * u))).toFixed(2)}px)`;
-      else if (amb.cur.bob) layers[amb.cur.bob].el.style.transform = "";
-      return;
-    }
-    if (quiet || ev.busy || t < amb.next) return;
-    let i = Math.floor((0.5 + 0.5 * noise(83, t * 1.7)) * AMB.length) % AMB.length;
-    if (i === amb.last) i = (i + 1) % AMB.length;
-    amb.last = i; amb.cur = AMB[i]; amb.start = t;
-    for (const n of amb.cur.layers) setLayer(n, 1, 9);   // 溶かさず、ほぼ切り替える（約0.3秒）
+  const imgs = Object.fromEntries(
+    await Promise.all(Object.entries(assetUrls).map(async ([k, url]) => [k, await loadImg(url)]))
+  );
+
+  // 決定論的パーティクル
+  const steamPuffs = Array.from({ length: 24 }, (_, i) => ({
+    src: i < 10 ? 0 : i < 18 ? 1 : 2,
+    phase: (i * 0.6180339) % 1,
+    speed: 0.16 + ((i * 19) % 10) * 0.008,
+    drift: (((i * 37) % 100) / 100 - 0.5) * 14,
+  }));
+  const motes = Array.from({ length: 24 }, (_, i) => ({
+    x: 520 + ((i * 53) % 260),
+    y: 310 + ((i * 71) % 340),
+    r: 1 + ((i * 13) % 14) * 0.1,
+    vx: 3.5 + ((i * 17) % 10) * 0.5,
+    vy: 1.8 + ((i * 23) % 10) * 0.45,
+    ph: i * 0.73,
+  }));
+  const embers = Array.from({ length: 14 }, (_, i) => ({
+    phase: (i * 0.4142135) % 1,
+    x: 1325 + ((i * 29) % 105),
+    drift: (((i * 41) % 100) / 100 - 0.5) * 18,
+  }));
+  const logSparks = [];
+
+  // 状態
+  const t0 = performance.now();
+  let clockT = 0, lastNow = t0, freezeUntil = 0;
+  let cue = 2;
+  let slipsRemoved = 0;
+  let tuckerPose = "tuckerT0";
+  let tuckerEv = null;
+  let nextAutoTake = 16;
+  let logFlareAt = -99;
+  let door = null;
+  let onCut = null;
+  let cueTimers = [];
+
+  let l2Idx = 0, l2Active = null, l2NextT = 2.0;
+
+  function clearCueTimers() {
+    for (const id of cueTimers) clearTimeout(id);
+    cueTimers = [];
   }
 
-  // ── ②物語るの予定表：1つずつ、20〜60秒おき。
-  function startEvent(kind, t) {
-    ev.busy = kind; ev.start = t;
-    if (kind === "take") {
-      const left = slipsLeft();
-      const floor = SLIPS_AT_CUE[cue + 1] ?? 0;
-      if (left.length <= Math.max(1, floor)) { ev.busy = null; return false; }
-      ev.slip = left[0];
-    }
-    if (kind === "log") ev.log = t;
+  function setSlipsRemaining(n) {
+    slipsRemoved = Math.max(0, Math.min(SLIPS.length, SLIPS.length - n));
+  }
+
+  function triggerTake(t) {
+    const floor = SLIPS_AT_CUE[cue + 1] ?? 0;
+    const remaining = SLIPS.length - slipsRemoved;
+    if (remaining <= Math.max(1, floor)) return false;
+    tuckerEv = { startT: t, slipDone: false };
     return true;
   }
-  function runEvents(t) {
-    const quiet = cue < 2 || cue > 6 || door !== null;
-    if (!ev.busy && !quiet && t >= ev.next) {
-      const pool = ["take", "take", "log", "doze"];
-      const kind = pool[Math.floor((0.5 + 0.5 * noise(17, t)) * pool.length) % pool.length];
-      if (startEvent(kind, t) === false) startEvent("log", t);
-      ev.next = t + 20 + 40 * (0.5 + 0.5 * noise(23, t * 1.3));
-    }
-    const u = t - ev.start;
-    switch (ev.busy) {
-      case "take":   // 手を伸ばして紙票を外し（0.4秒）、手元で読み（3秒）、また次へ手を伸ばす
-        if (u > 0.25 && slips[ev.slip]?.on) { slips[ev.slip].on = 0; setTucker("tuckerT1", 7); }
-        if (u > 3.6 && tucker === "tuckerT1") setTucker("tuckerT0", 4);
-        if (u > 4.6) ev.busy = null;
-        break;
-      case "log":    // 薪が崩れる：火の粉と、部屋が一瞬明るく
-        if (u < 0.05 && !sparks.length) for (let i = 0; i < 9; i++) sparks.push({ born: t + i * 0.03, x: FIRE.x - 20 + 40 * (0.5 + 0.5 * noise(300 + i, t)), vx: 18 * noise(400 + i, t), vy: -(70 + 60 * (0.5 + 0.5 * noise(500 + i, t))), life: 0.55 + 0.4 * (0.5 + 0.5 * noise(600 + i, t)) });
-        if (u > 2) ev.busy = null;
-        break;
-      case "doze":   // トータルが船を漕ぐ：ゆっくり沈み、はっと戻る
-        if (u < 2.6) setLayer("tortle1", ease(clamp01(u / 2.2)), 3);
-        else setLayer("tortle1", 0, 14);
-        if (u > 3.4) ev.busy = null;
-        break;
+
+  function triggerLog(t) {
+    logFlareAt = t;
+    for (let i = 0; i < 10; i++) {
+      logSparks.push({
+        born: t + i * 0.03,
+        x: 1350 + ((i * 17) % 70),
+        vx: (((i * 29) % 100) / 100 - 0.5) * 32,
+        vy: -(75 + ((i * 31) % 60)),
+        life: 0.55 + ((i * 13) % 40) * 0.01,
+      });
     }
   }
 
-  // ── キュー7：扉が開く流れ（秒）。予兆→開く→反応→ヒットストップ→切り替え→閉じる→日常に戻る。
-  const DOOR_T = { ear: 0.15, open: 0.7, react: 0.82, tortle: 0.9, hit: 0.95, cut: 1.3, close: 3.2, back: [4.4, 5.3, 7.0] };
+  const DOOR_T = { ear: 0.15, open: 0.7, hit: 0.95, cut: 1.3, close: 3.2 };
   function runDoor(t) {
     if (door === null) return { draft: 0, wedge: 0 };
     const u = t - door;
-    if (u >= DOOR_T.ear && tucker === "tuckerT3") setTucker("tuckerT5", 10);   // 耳が先に扉へ
-    if (u >= DOOR_T.open && u < DOOR_T.close) { setLayer("door", 1, 30); if (u < DOOR_T.cut) setLayer("bellsil", 1, 30); }
-    if (u >= DOOR_T.hit && u < DOOR_T.hit + 0.02 && freezeUntil < t) freezeUntil = t + 0.3;   // 影で0.3秒止める
-    if (u >= DOOR_T.react) { if (mob.left !== 2 && u < DOOR_T.back[0]) setMob("left", 2, 14); if (mob.right !== 2 && u < DOOR_T.back[1]) setMob("right", 2, 14); }
-    if (u >= DOOR_T.tortle && u < DOOR_T.back[2] && mob.tortle !== 2) setMob("tortle", 2, 16);
-    if (u >= DOOR_T.cut && onCut) { const f = onCut; onCut = null; setLayer("bellsil", 0, 20); setTucker(null, 8); f(); }
-    if (u >= DOOR_T.close) setLayer("door", 0, 5);
-    if (u >= DOOR_T.back[0] && mob.left === 2) setMob("left", 0, 3);
-    if (u >= DOOR_T.back[1] && mob.right === 2) setMob("right", 0, 3);
-    if (u >= DOOR_T.back[2] && mob.tortle === 2) setMob("tortle", 0, 1.5);
-    // 冷気：開いた瞬間に強く、閉じると2秒で収まる
-    const draft = u < DOOR_T.open ? 0 : u < DOOR_T.close ? ease(clamp01((u - DOOR_T.open) / 0.25)) * (0.85 + 0.15 * noise(71, t * 3)) : ease(clamp01(1 - (u - DOOR_T.close) / 2));
-    const wedge = u < DOOR_T.open ? 0 : u < DOOR_T.close ? ease(clamp01((u - DOOR_T.open) / 0.3)) : ease(clamp01(1 - (u - DOOR_T.close) / 0.45));
+    if (u >= DOOR_T.ear && tuckerPose === "tuckerT3") tuckerPose = "tuckerT5";
+    if (u >= DOOR_T.hit && u < DOOR_T.hit + 0.025 && freezeUntil < t) freezeUntil = t + 0.3;
+    if (u >= DOOR_T.cut && onCut) {
+      const fn = onCut;
+      onCut = null;
+      tuckerPose = null;
+      fn();
+    }
+    const draft = u < DOOR_T.open ? 0
+      : u < DOOR_T.close ? ease(clamp01((u - DOOR_T.open) / 0.25))
+      : ease(clamp01(1 - (u - DOOR_T.close) / 2.0));
+    const wedge = u < DOOR_T.open ? 0
+      : u < DOOR_T.close ? ease(clamp01((u - DOOR_T.open) / 0.3))
+      : ease(clamp01(1 - (u - DOOR_T.close) / 0.45));
     return { draft, wedge };
   }
 
@@ -221,162 +190,274 @@ export async function mountInnLiving(host, base = "/assets/inn-living") {
   function frame(now) {
     if (!alive) return;
     const real = (now - t0) / 1000;
-    const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
-    if (real >= freezeUntil) clockT += dt;            // ヒットストップ中は絵の時間を止める
+    const dt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000));
+    lastNow = now;
+    if (real >= freezeUntil) clockT += dt;
     const t = clockT;
 
-    runEvents(t);
-    runAmbient(t, dt);
     const { draft, wedge } = runDoor(t);
-    // 歯車：チクタク掲示板。約3秒ごとに歯を少し送る（ゆっくり進み、わずかに行き過ぎて戻る）。冷気には関係しない。
-    if (gear) {
-      const P = 3.1, n = Math.floor(t / P), u = (t - n * P) / 0.45;
-      const k = u >= 1 ? 1 : 1 - Math.pow(1 - u, 3) + 0.08 * Math.sin(Math.PI * u);
-      gear.el.style.transform = `rotate(${(3 * (n + k)).toFixed(2)}deg)`;
+
+    // 自動紙票外し（キュー2〜5）
+    if (cue >= 2 && cue <= 5 && door === null && !tuckerEv && t >= nextAutoTake) {
+      triggerTake(t);
+      nextAutoTake = t + 22;
+    }
+    if (tuckerEv && door === null && cue <= 6) {
+      const u = t - tuckerEv.startT;
+      if (u > 0.45 && !tuckerEv.slipDone) {
+        tuckerEv.slipDone = true;
+        slipsRemoved = Math.min(SLIPS.length, slipsRemoved + 1);
+      }
+      if (u < 0.45) tuckerPose = "tuckerT0";
+      else if (u < 3.4) tuckerPose = slipsRemoved >= SLIPS.length ? "tuckerT3" : "tuckerT1";
+      else {
+        tuckerPose = slipsRemoved >= SLIPS.length ? "tuckerT3" : "tuckerT0";
+        tuckerEv = null;
+      }
     }
 
-    // 部品の不透明度を目標へ寄せる
-    for (const l of Object.values(layers)) {
-      if (Math.abs(l.to - l.cur) < 0.002) { if (l.cur !== l.to) { l.cur = l.to; l.el.style.opacity = l.cur.toFixed(3); } continue; }
-      l.cur = lerp(l.cur, l.to, 1 - Math.exp(-l.k * dt));
-      l.el.style.opacity = l.cur.toFixed(3);
-    }
-    for (const s of Object.values(slips)) {
-      if (s.cur === s.on) continue;
-      s.cur = s.on ? Math.min(1, s.cur + dt * 6) : Math.max(0, s.cur - dt * 9);
-      s.el.style.opacity = s.cur.toFixed(3);
-    }
+    // 1. ベース承認マスター
+    ctx.drawImage(imgs.M, 0, 0, W, H);
 
-    ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = "lighter";
+    // 2. 暖炉の実コマ4状態（4.5fps不規則ゆらぎ）
+    const fireIdx = Math.floor(t * 4.5) % FIRE_SEQ.length;
+    const [fx, fy, fw, fh] = BOXES.hearth_fire;
+    ctx.drawImage(imgs[`wind_hearth_fire_${FIRE_SEQ[fireIdx]}`], fx, fy, fw, fh);
 
-    // ── 暖炉：2つの周波数の連続ノイズ。冷気で沈み、薪が崩れると一瞬強まる。照り返しも同じ値で。
-    const flare = Math.exp(-Math.max(0, t - ev.log) * 2.2) * (t >= ev.log ? 1 : 0);
-    const flick = (0.5 + 0.3 * noise(11, t * 2.7) + 0.2 * noise(29, t * 6.9)) * (1 - 0.45 * draft) + 0.55 * flare;
-    const lean = -18 * draft;                       // 冷気は右の扉から：炎は左へ傾く
-    let g = ctx.createRadialGradient(FIRE.x + lean, FIRE.y, 6, FIRE.x, FIRE.y, 760);
-    g.addColorStop(0, `rgba(255,150,70,${0.10 + 0.09 * flick})`);
-    g.addColorStop(0.25, `rgba(220,110,45,${0.035 + 0.04 * flick})`);
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    g = ctx.createRadialGradient(FIRE.x + lean, FIRE.y + 4, 2, FIRE.x + lean * 0.6, FIRE.y, 70);
-    g.addColorStop(0, `rgba(255,215,140,${0.18 + 0.28 * flick})`);
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g; ctx.fillRect(FIRE.x - 90, FIRE.y - 90, 180, 180);
-
-    // ── 手燭：暖炉とは別の、遅いリズム。冷気で一度大きく揺らぐ。掲示板を2番目に明るく保つ。
-    const cfl = 0.6 + 0.25 * noise(41, t * 1.3) + 0.15 * noise(43, t * 4.1) - 0.35 * draft * (0.5 + 0.5 * Math.sin(TAU * t * 5));
-    g = ctx.createRadialGradient(CANDLE.x, CANDLE.y, 2, CANDLE.x + 60, CANDLE.y - 20, 300);
-    g.addColorStop(0, `rgba(255,190,110,${0.10 + 0.10 * cfl})`);
-    g.addColorStop(0.4, `rgba(230,140,60,${0.025 + 0.03 * cfl})`);
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g; ctx.fillRect(0, 100, 560, 600);
-
-    // ── ランタン：油の火の明滅。ガラスの中の芯と、まわりの梁・天井への光だまり。ときどき火が細く沈んで戻る。形は揺らさない。
-    LANTERNS.forEach((p, i) => {
-      const dip = Math.max(0, noise(90 + i, t * 0.35) - 0.55) * 1.6;            // 数秒に一度の、火の沈み
-      const f = clamp01(0.55 + 0.25 * noise(60 + i, t * 2.3) + 0.2 * noise(70 + i, t * 7.1) - dip - 0.35 * draft);
-      g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, 16);
-      g.addColorStop(0, `rgba(255,220,150,${0.12 + 0.30 * f})`);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g; ctx.fillRect(p.x - 16, p.y - 16, 32, 32);
-      g = ctx.createRadialGradient(p.x, p.y, 8, p.x, p.y + 10, 170);
-      g.addColorStop(0, `rgba(255,170,80,${0.03 + 0.08 * f})`);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g; ctx.fillRect(p.x - 170, p.y - 170, 340, 340);
-    });
-
-    // ── 火の粉：薪が崩れたとき。1秒以内に消える（漂わせない）。
-    for (let i = sparks.length - 1; i >= 0; i--) {
-      const s = sparks[i], a = t - s.born;
-      if (a < 0) continue;
-      if (a > s.life) { sparks.splice(i, 1); continue; }
-      const x = s.x + s.vx * a, y = FIRE.y - 6 + s.vy * a + 40 * a * a;
-      const k = 1 - a / s.life;
-      g = ctx.createRadialGradient(x, y, 0, x, y, 3.2);
-      g.addColorStop(0, `rgba(255,200,110,${0.85 * k})`);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g; ctx.fillRect(x - 4, y - 4, 8, 8);
+    // 3. 外された紙票の実輪郭マスク
+    for (let i = 0; i < Math.min(slipsRemoved, SLIPS.length); i++) {
+      const s = SLIPS[i];
+      ctx.drawImage(imgs[s.key], s.x, s.y, s.w, s.h);
     }
 
-    // ── 冬の青い光の楔：開いた扉から、手前の床へ。
+    // 4. Layer 2 前景3名（5コマ×4fps、扉開放中は一時停止）
+    const doorQuiet = door !== null && t - door < 5.0;
+    if (!doorQuiet) {
+      if (!l2Active && t >= l2NextT) {
+        const item = L2_SEQ[l2Idx % L2_SEQ.length];
+        l2Idx++;
+        l2Active = { actor: item.actor, startT: t, gap: item.gap };
+      }
+      if (l2Active) {
+        const fi = Math.floor((t - l2Active.startT) * 4) + 1;
+        if (fi <= 5) {
+          const [ax, ay, aw, ah] = BOXES[l2Active.actor];
+          ctx.drawImage(imgs[`${l2Active.actor}_f${fi}`], ax, ay, aw, ah);
+        } else {
+          l2NextT = t + (l2Active.gap || 4.2);
+          l2Active = null;
+        }
+      }
+    }
+
+    // 5. 正本タッカー（T0〜T5）
+    if (tuckerPose && imgs[tuckerPose]) {
+      const tx = 366, ty = 352, tw = 156, th = 395;
+      ctx.save();
+      const sg = ctx.createRadialGradient(tx + tw * 0.52, ty + th - 6, 6, tx + tw * 0.52, ty + th - 6, 62);
+      sg.addColorStop(0, "rgba(22, 13, 8, 0.46)");
+      sg.addColorStop(1, "rgba(22, 13, 8, 0)");
+      ctx.fillStyle = sg;
+      ctx.fillRect(tx - 10, ty + th - 36, tw + 20, 54);
+      ctx.restore();
+      ctx.drawImage(imgs[tuckerPose], tx, ty, tw, th);
+    }
+
+    // 6. 光影（2層冬雲窓光＋手前天井ランタン1基の火のゆらめき＋暖炉照り返し＋扉冷気）
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+
+    const cloud1 = 0.5 + 0.5 * Math.sin(t * ((Math.PI * 2) / 23.0));
+    const cloud2 = 0.5 + 0.5 * Math.sin(t * ((Math.PI * 2) / 37.0) + 2.1);
+    const sunStrength = 0.35 + 0.65 * (0.6 * cloud1 + 0.4 * cloud2);
+    const shaftGrad = ctx.createLinearGradient(535, 320, 770, 680);
+    shaftGrad.addColorStop(0, `rgba(195, 215, 235, ${(0.12 * sunStrength).toFixed(3)})`);
+    shaftGrad.addColorStop(1, "rgba(195, 215, 235, 0)");
+    ctx.fillStyle = shaftGrad;
+    ctx.beginPath();
+    ctx.moveTo(525, 315);
+    ctx.lineTo(605, 325);
+    ctx.lineTo(805, 675);
+    ctx.lineTo(640, 690);
+    ctx.closePath();
+    ctx.fill();
+
+    // 手前天井ランタン1基のみ炎ゆらぎ
+    const L = { cx: 956, cy: 138, gx: 924, gy: 92, gw: 72, gh: 78, flameR: 13, haloR: 235, haloA: 0.19 };
+    const qT = Math.floor(t * 12) / 12;
+    const f1 = Math.sin(qT * 5.7);
+    const f2 = Math.sin(qT * 11.3);
+    const f3 = Math.cos(qT * 3.1);
+    const flick = clamp01((0.76 + 0.24 * (0.5 * f1 + 0.3 * f2 + 0.2 * f3)) * (1 - 0.3 * draft));
+    const swayX = Math.round((0.6 * f1 + 0.4 * f2) * (L.flameR * 0.18) - 4 * draft);
+    const stretchY = 1.0 + (0.14 * f2 + 0.1 * f3);
+
+    const hgL = ctx.createRadialGradient(L.cx + swayX, L.cy, L.flameR * 0.5, L.cx, L.cy, L.haloR);
+    hgL.addColorStop(0, `rgba(255, 206, 118, ${(L.haloA * flick).toFixed(3)})`);
+    hgL.addColorStop(0.45, `rgba(255, 174, 76, ${(L.haloA * 0.42 * flick).toFixed(3)})`);
+    hgL.addColorStop(1, "rgba(255, 150, 50, 0)");
+    ctx.fillStyle = hgL;
+    ctx.fillRect(L.cx - L.haloR, L.cy - L.haloR, L.haloR * 2, L.haloR * 2);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(L.gx, L.gy, L.gw, L.gh);
+    ctx.clip();
+    const lfx = Math.round(L.cx + swayX);
+    const lfy = Math.round(L.cy - L.flameR * 0.15 * (stretchY - 1.0));
+    const rx = Math.max(2, Math.round(L.flameR * (0.68 + 0.12 * f1)));
+    const ry = Math.max(3, Math.round(L.flameR * 1.18 * stretchY));
+    const flOut = ctx.createRadialGradient(lfx, lfy, 1, lfx, lfy - ry * 0.15, ry * 1.15);
+    flOut.addColorStop(0, `rgba(255, 248, 212, ${(0.52 * flick).toFixed(3)})`);
+    flOut.addColorStop(0.45, `rgba(255, 198, 86, ${(0.36 * flick).toFixed(3)})`);
+    flOut.addColorStop(1, "rgba(255, 140, 36, 0)");
+    ctx.fillStyle = flOut;
+    ctx.beginPath();
+    ctx.ellipse(lfx, lfy, rx * 1.3, ry * 1.25, swayX * 0.04, 0, Math.PI * 2);
+    ctx.fill();
+    const pxStep = 2;
+    const cxP = Math.round(lfx / pxStep) * pxStep;
+    const cyP = Math.round((lfy - ry * 0.2) / pxStep) * pxStep;
+    ctx.fillStyle = `rgba(255, 250, 224, ${(0.48 * flick).toFixed(3)})`;
+    ctx.fillRect(cxP - pxStep, cyP - pxStep * 2, pxStep * 2, pxStep * 3);
+    ctx.fillStyle = `rgba(255, 224, 132, ${(0.38 * flick).toFixed(3)})`;
+    ctx.fillRect(cxP - pxStep * 2, cyP - pxStep, pxStep * 4, pxStep * 3);
+    ctx.restore();
+
+    const flare = t >= logFlareAt ? Math.exp(-(t - logFlareAt) * 2.2) : 0;
+    const firePulse = (0.68 + 0.32 * Math.sin(t * 9.5) * Math.cos(t * 4.3)) * (1 - 0.4 * draft) + 0.55 * flare;
+    const hg = ctx.createRadialGradient(1380 - 16 * draft, 470, 20, 1380, 470, 360);
+    hg.addColorStop(0, `rgba(255, 162, 68, ${Math.min(0.45, 0.22 * firePulse).toFixed(3)})`);
+    hg.addColorStop(1, "rgba(255, 130, 40, 0)");
+    ctx.fillStyle = hg;
+    ctx.fillRect(1000, 120, 672, 660);
+
+    // 冬の青い光の楔（キュー7 ベル乱入時）
     if (wedge > 0.002) {
       ctx.save();
       ctx.beginPath();
-      ctx.moveTo(DOOR.x0, DOOR.y1); ctx.lineTo(DOOR.x1, DOOR.y1);
-      ctx.lineTo(1520, H); ctx.lineTo(1000, H); ctx.closePath();
-      g = ctx.createLinearGradient(0, DOOR.y1, 0, H);
-      g.addColorStop(0, `rgba(120,160,235,${0.30 * wedge})`);
-      g.addColorStop(1, `rgba(90,120,200,${0.06 * wedge})`);
-      ctx.fillStyle = g; ctx.filter = "blur(6px)"; ctx.fill();
+      ctx.moveTo(1478, 722);
+      ctx.lineTo(1598, 722);
+      ctx.lineTo(1520, H);
+      ctx.lineTo(1000, H);
+      ctx.closePath();
+      const wg = ctx.createLinearGradient(0, 722, 0, H);
+      wg.addColorStop(0, `rgba(140, 185, 255, ${(0.34 * wedge).toFixed(3)})`);
+      wg.addColorStop(1, `rgba(100, 140, 225, ${(0.08 * wedge).toFixed(3)})`);
+      ctx.fillStyle = wg;
+      ctx.fill();
       ctx.restore();
-      g = ctx.createRadialGradient((DOOR.x0 + DOOR.x1) / 2, DOOR.y1 - 120, 10, (DOOR.x0 + DOOR.x1) / 2, DOOR.y1 - 120, 420);
-      g.addColorStop(0, `rgba(110,150,230,${0.10 * wedge})`);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g; ctx.fillRect(1050, 250, 622, 691);
     }
+    ctx.restore();
 
-    // ── 鍋の湯気：鍋の口から。暖炉に照らされた白。巻きながら上がって薄れ、冷気で左へ流れる。
-    ctx.globalCompositeOperation = "source-over";
-    for (let i = 0; i < 14; i++) {
-      const ph = (t / 5.5 + i / 14) % 1;
-      const seed = 100 + i + 14 * Math.floor(t / 5.5 + i / 14);   // 一つ一つの湯気の筋が、毎回違う道を通る
-      const x = POT.x + 22 * noise(seed, 0.5) + 14 * Math.sin(TAU * (ph * 0.8 + 0.13 * i)) * ph - ph * 90 * draft;
-      const y = POT.y - 4 - ph * 120;
-      const r = 6 + ph * 24;
-      const a = 0.17 * Math.sin(Math.PI * Math.min(1, ph * 1.4)) * (1 - ph) * (1 - 0.5 * draft);
-      if (a <= 0.002) continue;
-      g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(255,236,214,${a})`);
-      g.addColorStop(1, "rgba(255,236,214,0)");
-      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    // 7. 環境パーティクル（湯気・窓エアモート・炉内火の粉・薪崩れ火の粉）
+    ctx.save();
+    const steamOrigins = [
+      { x: 1475, y: 668, scale: 1.0 },
+      { x: 1555, y: 716, scale: 0.85 },
+      { x: 1432, y: 452, scale: 0.75 },
+    ];
+    for (const p of steamPuffs) {
+      const u = (p.phase + t * p.speed) % 1;
+      const o = steamOrigins[p.src];
+      const sx = o.x + Math.sin(u * 5 + p.phase * 10) * 6 + p.drift * u - u * 45 * draft;
+      const sy = o.y - u * 62 * o.scale;
+      const alpha = Math.sin(u * Math.PI) * 0.18 * (1 - 0.4 * draft);
+      const rad = (7 + u * 16) * o.scale;
+      const g = ctx.createRadialGradient(sx, sy, 1, sx, sy, rad);
+      g.addColorStop(0, `rgba(248, 236, 216, ${alpha.toFixed(3)})`);
+      g.addColorStop(1, "rgba(248, 236, 216, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+      ctx.fill();
     }
+    for (const m of motes) {
+      const mx = 525 + ((m.x - 525 + t * m.vx) % 260);
+      const my = 315 + ((m.y - 315 + t * m.vy + Math.sin(t + m.ph) * 8 + 340) % 340);
+      const a = 0.14 + 0.16 * (0.5 + 0.5 * Math.sin(t * 2.1 + m.ph));
+      ctx.fillStyle = `rgba(255, 238, 204, ${a.toFixed(3)})`;
+      ctx.fillRect(Math.round(mx), Math.round(my), Math.ceil(m.r), Math.ceil(m.r));
+    }
+    for (const e of embers) {
+      const u = (e.phase + t * 0.65) % 1;
+      const ex = e.x + Math.sin(u * 6 + e.phase * 12) * 8 + e.drift * u;
+      const ey = 498 - u * 54;
+      const a = Math.sin(u * Math.PI) * 0.85;
+      ctx.fillStyle = `rgba(255, 212, 110, ${a.toFixed(3)})`;
+      ctx.fillRect(Math.round(ex), Math.round(ey), 2, 2);
+    }
+    for (let i = logSparks.length - 1; i >= 0; i--) {
+      const s = logSparks[i], a = t - s.born;
+      if (a < 0) continue;
+      if (a > s.life) { logSparks.splice(i, 1); continue; }
+      const sx = s.x + s.vx * a;
+      const sy = 485 + s.vy * a + 42 * a * a;
+      const k = 1 - a / s.life;
+      ctx.fillStyle = `rgba(255, 216, 128, ${(0.9 * k).toFixed(3)})`;
+      ctx.fillRect(Math.round(sx), Math.round(sy), 3, 3);
+    }
+    ctx.restore();
 
     raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
 
-  // キューごとの「止まっている状態」。instant なら一瞬でそろえる（直接開いたとき・戻ったとき）。
   function applyCue(c, { instant = false } = {}) {
+    clearCueTimers();
     const prev = cue;
     cue = c;
-    if (c < 7) { door = null; onCut = null; setLayer("door", 0, 8); setLayer("bellsil", 0, 8); for (const g of ["left", "tortle", "right"]) setMob(g, 0, 4); }
+    tuckerEv = null;
+    if (c < 7) { door = null; onCut = null; }
     if (c >= 2 && c <= 5) {
       const n = SLIPS_AT_CUE[c];
-      if (instant || slipsLeft().length > n || c < prev) setSlipCount(n);   // 進んだのに多く残っていれば減らす
-      setTucker("tuckerT0", 5);
+      if (instant || (SLIPS.length - slipsRemoved) > n || c < prev) setSlipsRemaining(n);
+      tuckerPose = "tuckerT0";
     } else if (c === 6) {
-      setSlipCount(1);
-      if (instant) { setSlipCount(0); setTucker("tuckerT3"); }
-      else {
-        // 最後の1枚を外し、手元で見て、懐中時計を取り出す
-        ev.busy = "final"; setTucker("tuckerT0", 6);
-        setTimeout(() => { if (cue !== 6) return; setSlipCount(0); setTucker("tuckerT1", 7); }, 700);
-        setTimeout(() => { if (cue !== 6) return; setTucker("tuckerT3", 3); ev.busy = null; }, 2600);
+      if (instant) {
+        setSlipsRemaining(0);
+        tuckerPose = "tuckerT3";
+      } else {
+        setSlipsRemaining(1);
+        tuckerPose = "tuckerT0";
+        cueTimers.push(setTimeout(() => { if (cue !== 6) return; setSlipsRemaining(0); tuckerPose = "tuckerT1"; }, 700));
+        cueTimers.push(setTimeout(() => { if (cue !== 6) return; tuckerPose = "tuckerT3"; }, 2600));
       }
     } else if (c >= 7) {
-      setSlipCount(0);
-      if (c > 7 || instant) { setTucker(null); setLayer("door", 0); setLayer("bellsil", 0); }
+      setSlipsRemaining(0);
+      if (c > 7 || instant) tuckerPose = null;
     }
-    if (instant) snap();
   }
 
   return {
     stage,
     applyCue,
-    // キュー7：扉の流れを始める。cut は「影で止めたあと、ADVの立ち絵へ切り替える」瞬間に呼ばれる。
     doorBurst(cut) {
-      cue = 7; setSlipCount(0);
-      if (tucker !== "tuckerT3" && tucker !== "tuckerT5") setTucker("tuckerT3", 20);
-      door = clockT; onCut = cut || null;
+      clearCueTimers();
+      cue = 7;
+      setSlipsRemaining(0);
+      if (tuckerPose !== "tuckerT3" && tuckerPose !== "tuckerT5") tuckerPose = "tuckerT3";
+      door = clockT;
+      onCut = cut || null;
     },
-    // ADVの会話の間は、宿を少しぼかして暗くする（写真のピントのように）
     setFocus(on) { stage.style.filter = on ? "blur(2.4px) brightness(0.8) saturate(0.9)" : ""; },
-    // 試写用
-    logNow() { ev.busy = null; startEvent("log", clockT); },
-    dozeNow() { ev.busy = null; startEvent("doze", clockT); },
-    takeNow() { ev.busy = null; startEvent("take", clockT); },
-    mobNow() { ambStop(); amb.next = 0; },
-    destroy() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); stage.remove(); },
+    logNow() { triggerLog(clockT); },
+    dozeNow() { l2Active = { actor: "bearded_man", startT: clockT, gap: 4.2 }; },
+    takeNow() {
+      if (slipsRemoved >= SLIPS.length) slipsRemoved = 0;
+      tuckerEv = { startT: clockT, slipDone: false };
+    },
+    mobNow() {
+      const item = L2_SEQ[l2Idx % L2_SEQ.length];
+      l2Idx++;
+      l2Active = { actor: item.actor, startT: clockT, gap: item.gap };
+    },
+    destroy() {
+      alive = false;
+      clearCueTimers();
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      stage.remove();
+    },
   };
 }

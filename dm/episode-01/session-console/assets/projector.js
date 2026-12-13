@@ -1,5 +1,6 @@
 import {stageCue} from "/paint.js";
 import { createLivingBackground } from "./living-bg.js";
+import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
 
 (() => {
   const CHANNEL_NAME = "ruosuen-e01-projector";
@@ -18,6 +19,7 @@ import { createLivingBackground } from "./living-bg.js";
 
   const showMotion = createLivingBackground(frame, document.getElementById("stillPlane"),
     document.getElementById("livingCanvas"), document.getElementById("livingFallback"));
+  const hdPixelStage = createHdPixelStage(document.getElementById("hdPixelStage"));
   let activeImage = imgA;
   let pendingImage = null;
   let currentWebappUrl = "";
@@ -143,6 +145,7 @@ import { createLivingBackground } from "./living-bg.js";
     cancelPendingImage();
     stopLoopVideo();
     setCameraTransform("");
+    hdPixelStage.stop();
     showMotion(null, false);
     imgA.classList.remove("visible");
     imgB.classList.remove("visible");
@@ -155,6 +158,7 @@ import { createLivingBackground } from "./living-bg.js";
       if(bc)bc.postMessage({type:"lift-sound",name});
       else localStorage.setItem("e01_lift_sound",JSON.stringify({name,at:Date.now()}));
     });
+    const hdPixelActive = hdPixelStage.update(payload);
     if (payload.mode === "webapp" || payload.mode === "blackout") clearPortraits();
     else {
       const portraits = Array.isArray(payload.portraits) ? payload.portraits : [];
@@ -181,7 +185,7 @@ import { createLivingBackground } from "./living-bg.js";
       cancelPendingImage();
       if (activeImage.getAttribute("src") === payload.src && activeImage.classList.contains("visible")) {
         setCameraTransform(payload.cameraTransform);
-        if (!loopVideo.classList.contains("visible")) showMotion(payload.mediaId, payload.motion, activeImage);
+        if (!loopVideo.classList.contains("visible")) showMotion(hdPixelActive ? null : payload.mediaId, !hdPixelActive && payload.motion, activeImage);
         tryAttachLoopVideo(payload.mediaId, payload.motion && payload.video);
         return;
       }
@@ -196,7 +200,8 @@ import { createLivingBackground } from "./living-bg.js";
         nextEl.classList.add("visible");
         activeImage = nextEl;
         setCameraTransform(request.payload.cameraTransform || "");
-        showMotion(request.payload.mediaId, request.payload.motion, nextEl, true);
+        const hdOn = HD_PIXEL_MEDIA_IDS.has(request.payload.mediaId) && Boolean(request.payload.motion);
+        showMotion(hdOn ? null : request.payload.mediaId, !hdOn && request.payload.motion, nextEl, true);
         tryAttachLoopVideo(request.payload.mediaId, request.payload.motion && request.payload.video);
       };
       nextEl.onload = reveal;
