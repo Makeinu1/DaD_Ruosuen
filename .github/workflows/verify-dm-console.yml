@@ -1,0 +1,26 @@
+name: Verify DM console
+on:
+  pull_request:
+    paths:
+      - 'dm/episode-01/**'
+      - 'dm/music/**'
+      - 'dm/npcs/**'
+      - '.github/workflows/verify-dm-console.yml'
+      - 'tests/lake-projection.test.cjs'
+permissions:
+  contents: read
+jobs:
+  console:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify source manifest
+        run: |
+          python3 dm/episode-01/session-console/check_console.py --build
+          git diff --exit-code -- dm/episode-01/session-console/data/source-manifest.json
+          python3 dm/episode-01/session-console/check_console.py --check --strict
+      - name: Verify lake plates and overlay exclusion
+        run: node --test tests/lake-projection.test.cjs

@@ -159,6 +159,13 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
             "role": f"生きた絵・{kind or 'パーツ'}",
             "is_part": True,
         }
+    if rel.startswith("dm/episode-01/stills/approved-lake/"):
+        return {
+            "freshness": "current",
+            "category": "第1話・作者採用原画",
+            "role": "編集マスク" if name.endswith(".png") else ("暫定採用原画" if "010-" in name or "013-" in name else "確定採用原画"),
+            "is_part": name.endswith(".png"),
+        }
     if rel.startswith("dm/episode-01/stills/projection/"):
         return {
             "freshness": "latest",
