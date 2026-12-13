@@ -8,7 +8,15 @@ const read = p=>fs.readFileSync(path.join(root,p));
 const register = JSON.parse(read('stills/asset-register.json'));
 const media = JSON.parse(read('session-console/data/episode01-data.json')).mediaItems;
 const manifest = JSON.parse(read('session-console/data/source-manifest.json'));
-test('five approved lake WebPs are the actual projection bytes',()=>{
+// A2 projection masters adopted in #164. Original artwork stays independently pinned below.
+const lakeA2 = {
+  '010': 'feee88eb970ed688bcd96a2048e7121d2140d710ec653fde364075ae96a8932a',
+  '011': '0fa5d86fe8f0bbb714ad6461587640be8a99cf0983d35486f1b57e29c42f895a',
+  '012': 'bc0c85462b315f59cb1d3594ba88ab188efb86a39b1e272ff12fa062c6f9d31a',
+  '013': 'e14f14af975b6e575b48b5a241add76ebbea215ae01857d33c3190cc0ea6b407',
+  '015': '23253476247d4b00ca69724d64c880c44375dcd6d11710f3cc2e9a0806577056',
+};
+test('five lake originals are preserved and projection uses the adopted A2 masters',()=>{
  for(const id of ['010','011','012','013','015']){
   const entry=register.entries.find(e=>e.id==='E01-ST-'+id);
   const a=entry.approved_artwork;
@@ -16,7 +24,9 @@ test('five approved lake WebPs are the actual projection bytes',()=>{
   const bytes=read('stills/projection/'+file);
   assert.deepEqual(bytes,read('stills/'+a.path));
   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),a.sha256);
-  assert.equal(manifest.stills[file],a.sha256);
+  const projected=read('stills/hd-pixel-a2/'+id+'.webp');
+  assert.equal(crypto.createHash('sha256').update(projected).digest('hex'),lakeA2[id]);
+  assert.equal(manifest.stills[file],lakeA2[id]);
   assert.equal(entry.projection,'projection/'+file);
  }
 });
