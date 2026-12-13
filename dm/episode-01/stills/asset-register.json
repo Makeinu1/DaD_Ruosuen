@@ -660,7 +660,22 @@
       "prop_ids": [
         "PR-13",
         "PR-14"
-      ]
+      ],
+      "approved_artwork": {
+        "approval": "provisional-approved",
+        "approved_on": "2026-12-13",
+        "path": "approved-lake/E01-ST-010-provisional.webp",
+        "width": 1672,
+        "height": 941,
+        "bytes": 82932,
+        "sha256": "c611b28cea2aed8367704ed8e6c1898d9aa7bad5c978f6466d1667488922e1f8",
+        "git_blob_sha1": "420d07ed1ea4832517b2f8efd57060f061079aee",
+        "original_bytes": 1960291,
+        "original_storage": "ChatGPT prior conversation; original PNG hash not reverified in this transfer",
+        "webp_quality": 85,
+        "projection_integration": "pending E01-02 spatial verification; existing projection unchanged",
+        "notes": "作者判断：気に入っていないが一旦決定。遠岸、光束、蕾群、右岸の見え方は改善余地あり。美術品質の最終承認ではない。"
+      }
     },
     {
       "id": "E01-ST-011",
@@ -687,7 +702,22 @@
       "prop_ids": [
         "PR-13",
         "PR-14"
-      ]
+      ],
+      "approved_artwork": {
+        "approval": "approved",
+        "approved_on": "2026-12-13",
+        "path": "approved-lake/E01-ST-011-approved.webp",
+        "width": 1672,
+        "height": 941,
+        "bytes": 132476,
+        "sha256": "ef03d1d86575af8abbfc254b015a813359b3ab48a0e06cf7b03932798d5802f5",
+        "git_blob_sha1": "f812297dc9c1ecff0e177e96053993a8082aa594",
+        "original_bytes": 2291647,
+        "original_sha256": "123bca86c5f63f5d103319e3c0a525eac1622b6dc426aaff54fc7bf050532626",
+        "original_storage": "ChatGPT conversation original PNG",
+        "webp_quality": 85,
+        "projection_integration": "pending E01-02 spatial verification; existing projection unchanged"
+      }
     },
     {
       "id": "E01-ST-012",
@@ -714,7 +744,22 @@
       "prop_ids": [
         "PR-13",
         "PR-14"
-      ]
+      ],
+      "approved_artwork": {
+        "approval": "approved",
+        "approved_on": "2026-12-13",
+        "path": "approved-lake/E01-ST-012-approved.webp",
+        "width": 1672,
+        "height": 941,
+        "bytes": 193160,
+        "sha256": "15788e6853852dd04fc2a6b068d486711bca80cff0198446434da863eaa327c8",
+        "git_blob_sha1": "6d8e58b00177bb6f6d23c0f2fde13aa6a8617b45",
+        "original_bytes": 2822513,
+        "original_sha256": "d73b979947662f26d2a74e153d01bc29f4d8cb6238bf4ef4ae5a196bf04a5b91",
+        "original_storage": "ChatGPT conversation original PNG",
+        "webp_quality": 88,
+        "projection_integration": "pending E01-02 spatial verification; existing projection unchanged"
+      }
     },
     {
       "id": "E01-ST-013",
@@ -741,7 +786,32 @@
       "prop_ids": [
         "PR-13",
         "PR-14"
-      ]
+      ],
+      "approved_artwork": {
+        "approval": "provisional-approved",
+        "approved_on": "2026-12-13",
+        "path": "approved-lake/E01-ST-013-approved.webp",
+        "width": 1672,
+        "height": 941,
+        "bytes": 202178,
+        "sha256": "de0997210a6bf41769bd474158b30e968a98aa07fc9599987be0df85149ff660",
+        "git_blob_sha1": "a0afd75bcdbdd9d423e0891d0b3f86b3115c5ba0",
+        "original_bytes": 2244033,
+        "original_sha256": "c9d46c2c80f7c688e127646463aaad01dc577b9c93c2007045c8fa9138a45556",
+        "original_storage": "ChatGPT conversation original PNG",
+        "webp_quality": 88,
+        "projection_integration": "pending E01-02 spatial verification; existing projection unchanged",
+        "fixed_delta": {
+          "parent_id": "E01-ST-012",
+          "parent_original_sha256": "d73b979947662f26d2a74e153d01bc29f4d8cb6238bf4ef4ae5a196bf04a5b91",
+          "mask_path": "approved-lake/E01-ST-013-change-mask.png",
+          "mask_sha256": "02751dcbbeffaea852b125e17aec173768ea4b9b0e61e4ba9266dc6531e4696f",
+          "original_png_outside_mask_changed_pixels": 0,
+          "original_png_changed_pixels": 62653,
+          "original_png_unchanged_pct": 96.018,
+          "verification_scope": "original PNG decoded RGB pixels; lossy WebP not guaranteed pixel-identical"
+        }
+      }
     },
     {
       "id": "E01-ST-014",
@@ -826,7 +896,22 @@
       "prop_ids": [
         "PR-13",
         "PR-14"
-      ]
+      ],
+      "approved_artwork": {
+        "approval": "approved",
+        "approved_on": "2026-12-13",
+        "path": "approved-lake/E01-ST-015-approved.webp",
+        "width": 1670,
+        "height": 941,
+        "bytes": 109600,
+        "sha256": "48f8b400fe22a8d7066638378ca3e2d4dfb46d195f7424a0370c0853db922172",
+        "git_blob_sha1": "20d406c60bcbfb3ab93a48b8b484d39ebdb86339",
+        "original_bytes": 1921818,
+        "original_sha256": "9984c5f047bf3a1c9d2f1c333e798968216da8dfbacb3973b52474d717241056",
+        "original_storage": "ChatGPT conversation original PNG",
+        "webp_quality": 88,
+        "projection_integration": "pending E01-02 spatial verification; existing projection unchanged"
+      }
     },
     {
       "id": "E01-ST-016",
