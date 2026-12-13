@@ -1,0 +1,670 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-13 14:17 UTC",
+  "title": "第1話 DM進行フロー",
+  "source": "dm/episode-01/session-console/data/episode01-data.json",
+  "acts": [
+    {
+      "id": "intro",
+      "num": "01",
+      "label": "導入・準備",
+      "title": "01. モグラの寝床 〜 依頼・読図・任意準備",
+      "timeEst": "実時間 25分目安",
+      "branch": "任意: 地図院 / 伽藍の塔"
+    },
+    {
+      "id": "home",
+      "num": "02",
+      "label": "HOME→GATE",
+      "title": "02. HOME 地下への降下 → 大空洞 → NODE:GATE",
+      "timeEst": "実時間 3〜5分",
+      "branch": "溜め → 解放"
+    },
+    {
+      "id": "road",
+      "num": "03",
+      "label": "街道 D100",
+      "title": "03. 地下街道（R3→R65・D100遭遇 3区間）",
+      "timeEst": "実時間 10〜20分",
+      "branch": "往路各1回 (計54枠)"
+    },
+    {
+      "id": "cave",
+      "num": "04",
+      "label": "洞窟＆巨狼",
+      "title": "04. 洞窟攻略 ＆ はぐれ巨狼（v0.3 / 物理マップ併用）",
+      "timeEst": "実時間 25〜40分",
+      "branch": "戦闘 or 回避3種＋特殊解"
+    },
+    {
+      "id": "lake",
+      "num": "05",
+      "label": "地底湖探索",
+      "title": "05. 地底湖探索「まだ花だと気づいていない」",
+      "timeEst": "実時間 15〜30分",
+      "branch": "作中時刻と現地の光を確認"
+    },
+    {
+      "id": "whale",
+      "num": "06",
+      "label": "鯨20秒＆上映",
+      "title": "06. 年渡の鯨 20秒即応 → 『空に降る雪』上映（VLC外出し）",
+      "timeEst": "実時間 5〜10分",
+      "branch": "A/B/C/D 接続"
+    },
+    {
+      "id": "epilogue",
+      "num": "07",
+      "label": "終幕・精算",
+      "title": "07. 帰還 → ラウルの工房 → 実物カード手渡し → 30秒精算",
+      "timeEst": "実時間 10〜15分",
+      "branch": "カード配布 ＆ 精算"
+    }
+  ],
+  "columns": [
+    {
+      "id": "col-01-001",
+      "act": "intro",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-001-start",
+          "mediaId": "E01-ST-001",
+          "scene": "001",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-001-r01.webp",
+          "title": "年の瀬のルオスエン",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "本線",
+          "bgm": "plaza",
+          "note": "開始前・冬晴れ無雪（花雪との対比）",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-01-op",
+      "act": "intro",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-op-stage",
+          "mediaId": "E01-OP-STAGE",
+          "scene": "",
+          "catalogId": "",
+          "title": "【OP】タイトル〜ベル乱入",
+          "nodeType": "webapp",
+          "status": "webapp",
+          "statusLabel": "OP演出 (WebApp)",
+          "routeTag": "演出",
+          "bgm": "waltz",
+          "note": "揺れるタイトル→モノローグ→相席4人→ベル乱入（DMリモコン対応）",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-01-inn",
+      "act": "intro",
+      "kind": "branch",
+      "branchLabel": "モグラの寝床・依頼導入（通常 / 3D OP）",
+      "nodes": [
+        {
+          "id": "n-002-intro",
+          "mediaId": "E01-ST-002",
+          "scene": "002",
+          "catalogId": "main:dm/episode-01/stills/hd-pixel-b/002.webp",
+          "title": "モグラの寝床 内観",
+          "nodeType": "still",
+          "status": "hd_pixel",
+          "statusLabel": "HDピクセル採用",
+          "routeTag": "本線",
+          "bgm": "plaza",
+          "note": "導入・帰還（ベルが待つ拠点）",
+          "isCustom": false
+        },
+        {
+          "id": "n-op-3d",
+          "mediaId": "E01-OP-3D",
+          "scene": "",
+          "catalogId": "",
+          "title": "【3D】タッカー＆ベル OP",
+          "nodeType": "webapp",
+          "status": "webapp",
+          "statusLabel": "OP演出 (WebApp)",
+          "routeTag": "任意演出",
+          "bgm": "waltz",
+          "note": "Three.js OPアニメーション（他画切替で自動解放）",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-01-detour",
+      "act": "intro",
+      "kind": "branch",
+      "branchLabel": "任意寄り道（複数選択可・直行可）",
+      "nodes": [
+        {
+          "id": "n-skip-home",
+          "mediaId": "",
+          "scene": "",
+          "catalogId": "",
+          "title": "寄り道せず HOME へ直行",
+          "nodeType": "skip",
+          "status": "skip",
+          "statusLabel": "スキップ可",
+          "routeTag": "直行",
+          "bgm": "",
+          "note": "準備不要ならそのまま地下昇降路へ進む",
+          "isCustom": false
+        },
+        {
+          "id": "n-019",
+          "mediaId": "E01-ST-019",
+          "scene": "019",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-019-r01.webp",
+          "title": "王立地図院",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "任意寄り道",
+          "bgm": "plaza",
+          "note": "任意訪問（登録20GP／携行図）",
+          "isCustom": false
+        },
+        {
+          "id": "n-021",
+          "mediaId": "E01-ST-021",
+          "scene": "021",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-021-r01.webp",
+          "title": "伽藍の塔",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "任意寄り道",
+          "bgm": "plaza",
+          "note": "任意訪問（標本閲覧・後払い契約）",
+          "isCustom": false
+        },
+        {
+          "id": "n-027",
+          "mediaId": "E01-ST-027",
+          "scene": "027",
+          "catalogId": "main:dm/episode-01/stills/hd-pixel-b/027.webp",
+          "title": "年末市場",
+          "nodeType": "still",
+          "status": "hd_pixel",
+          "statusLabel": "HDピクセル採用",
+          "routeTag": "任意寄り道",
+          "bgm": "plaza",
+          "note": "生きた絵",
+          "isCustom": false
+        },
+        {
+          "id": "n-028",
+          "mediaId": "E01-ST-028",
+          "scene": "028",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-028-r01.webp",
+          "title": "星路教会",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "任意寄り道",
+          "bgm": "plaza",
+          "note": "生きた絵",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-02-003",
+      "act": "home",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-003",
+          "mediaId": "E01-ST-003",
+          "scene": "003",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-003-r01.webp",
+          "title": "HOME 地下への降下",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "本線",
+          "bgm": "keep",
+          "note": "【溜め】狭い昇降路で視界を絞る",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-02-023",
+      "act": "home",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-023",
+          "mediaId": "E01-ST-023",
+          "scene": "023",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-023-r01.webp",
+          "title": "ファーストライト大空洞",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "本線",
+          "bgm": "underfield",
+          "note": "【解放】003から一撃でパッと切替！",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-02-024",
+      "act": "home",
+      "kind": "branch",
+      "branchLabel": "任意立ち寄り（大空洞→GATEの間）",
+      "nodes": [
+        {
+          "id": "n-skip-024",
+          "mediaId": "",
+          "scene": "",
+          "catalogId": "",
+          "title": "そのまま NODE:GATE へ直行",
+          "nodeType": "skip",
+          "status": "skip",
+          "statusLabel": "スキップ可",
+          "routeTag": "直行",
+          "bgm": "",
+          "note": "足を止めなければ中央広場は投影せずGATEへ",
+          "isCustom": false
+        },
+        {
+          "id": "n-024",
+          "mediaId": "E01-ST-024",
+          "scene": "024",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-024-draft.webp",
+          "title": "ROUTE ZERO 中央広場",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "美術設定候補・動き",
+          "routeTag": "任意寄り道",
+          "bgm": "underfield",
+          "note": "任意。HOMEを降りてからGATEへ向かう間の一景。",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-02-004",
+      "act": "home",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-004",
+          "mediaId": "E01-ST-004",
+          "scene": "004",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-004-r01.webp",
+          "title": "NODE:GATE 出入口",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "本線",
+          "bgm": "underfield",
+          "note": "地下探索の起点（R3へ）",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-03-005",
+      "act": "road",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-005",
+          "mediaId": "E01-ST-005",
+          "scene": "005",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-005-r01.webp",
+          "title": "アルデン大街道 R3",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "本線",
+          "bgm": "underfield",
+          "note": "街道区間A（年末の日常と往来）",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-03-006",
+      "act": "road",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-006",
+          "mediaId": "E01-ST-006",
+          "scene": "006",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-006-r01.webp",
+          "title": "R65 文明の外縁",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "本線",
+          "bgm": "underfield",
+          "note": "街道区間B〜C（整備道の端）",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-04-007v",
+      "act": "cave",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-007v",
+          "mediaId": "E01-ST-007v",
+          "scene": "007v",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-007v-r01.webp",
+          "title": "洞窟の入口",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "本線",
+          "bgm": "dungeon",
+          "note": "生きた絵",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-04-008",
+      "act": "cave",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-008",
+          "mediaId": "E01-ST-008",
+          "scene": "008",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-008-r01.webp",
+          "title": "洞窟の接近通路",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "本線",
+          "bgm": "dungeon",
+          "note": "洞窟入口〜B接近（戦闘は物理マップ）。BGMは2026-12-09に無音から探索の曲へ仮変更",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-04-009v",
+      "act": "cave",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-009v",
+          "mediaId": "E01-ST-009v",
+          "scene": "009v",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-009v-r01.webp",
+          "title": "岩柱の広間",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "本線",
+          "bgm": "dungeon",
+          "note": "はぐれ巨狼と遭遇（戦闘 or 回避3種＋特殊解／物理バトルマップ併用）",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-04-012v",
+      "act": "cave",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-012v",
+          "mediaId": "E01-ST-012v",
+          "scene": "012v",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-012v-r01.webp",
+          "title": "湖への通路",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "本線",
+          "bgm": "dungeon",
+          "note": "生きた絵",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-05-010",
+      "act": "lake",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-010",
+          "mediaId": "E01-ST-010",
+          "scene": "010",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-010-r01.webp",
+          "title": "地底湖 全景",
+          "nodeType": "still",
+          "status": "approved_static",
+          "statusLabel": "暫定採用・静止画",
+          "routeTag": "本線",
+          "bgm": "underfield",
+          "note": "作者採用原画。DMの操作時のみ表示（静止画）。",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-05-011",
+      "act": "lake",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-011",
+          "mediaId": "E01-ST-011",
+          "scene": "011",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-011-r01.webp",
+          "title": "最初の一輪（A）",
+          "nodeType": "still",
+          "status": "approved_static",
+          "statusLabel": "確定採用・静止画",
+          "routeTag": "本線",
+          "bgm": "underfield",
+          "note": "作者採用原画。DMの操作時のみ表示（静止画）。",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-05-012",
+      "act": "lake",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-012",
+          "mediaId": "E01-ST-012",
+          "scene": "012",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-012-r01.webp",
+          "title": "閉蕾と違和感（B）",
+          "nodeType": "still",
+          "status": "approved_static",
+          "statusLabel": "確定採用・静止画",
+          "routeTag": "本線",
+          "bgm": "underfield",
+          "note": "作者採用原画。DMの操作時のみ表示（静止画）。",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-05-013",
+      "act": "lake",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-013",
+          "mediaId": "E01-ST-013",
+          "scene": "013",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-013-r01.webp",
+          "title": "月光による開花",
+          "nodeType": "still",
+          "status": "approved_static",
+          "statusLabel": "暫定採用・静止画",
+          "routeTag": "本線",
+          "bgm": "underfield",
+          "note": "作者採用原画。DMの操作時のみ表示（静止画）。",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-06-vlc",
+      "act": "whale",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-vlc-snow",
+          "mediaId": "E01-VLC-SNOW",
+          "scene": "",
+          "catalogId": "",
+          "title": "『空に降る雪』全編上映（外部VLC）",
+          "nodeType": "video",
+          "status": "video",
+          "statusLabel": "外部VLC上映",
+          "routeTag": "演出",
+          "bgm": "",
+          "note": "20秒即応 → 黒画面 [B]（BGM自動フェードアウト）→ 外部VLCで全編上映（81.25秒）",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-06-after",
+      "act": "whale",
+      "kind": "branch",
+      "branchLabel": "上映接続の分岐（A/B 現地散布 vs C/D 過去上映）",
+      "nodes": [
+        {
+          "id": "n-015",
+          "mediaId": "E01-ST-015",
+          "scene": "015",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-015-r01.webp",
+          "title": "鯨退場後の静寂",
+          "nodeType": "still",
+          "status": "approved_static",
+          "statusLabel": "確定採用・静止画",
+          "routeTag": "条件分岐 (A/B)",
+          "bgm": "silent",
+          "note": "現地の散布・退場後にのみDMが選択。過去上映C/Dでは使用しない。",
+          "isCustom": false
+        },
+        {
+          "id": "n-skip-015",
+          "mediaId": "",
+          "scene": "",
+          "catalogId": "",
+          "title": "015 を使わず帰還へ（過去上映 C/D）",
+          "nodeType": "skip",
+          "status": "skip",
+          "statusLabel": "条件分岐 (C/D)",
+          "routeTag": "条件分岐 (C/D)",
+          "bgm": "",
+          "note": "過去上映 C/D ルートでは 015（鯨退場後の静寂）は投影しない",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-07-002",
+      "act": "epilogue",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-002-return",
+          "mediaId": "E01-ST-002",
+          "scene": "002",
+          "catalogId": "main:dm/episode-01/stills/hd-pixel-b/002.webp",
+          "title": "モグラの寝床 内観",
+          "nodeType": "still",
+          "status": "hd_pixel",
+          "statusLabel": "HDピクセル採用",
+          "routeTag": "再登場",
+          "bgm": "plaza",
+          "note": "帰還：ベルだけが待つモグラの寝床 → すぐラウルの工房へ案内",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-07-017",
+      "act": "epilogue",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-017",
+          "mediaId": "E01-ST-017",
+          "scene": "017",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-017-r01.webp",
+          "title": "ラウルの製本工房",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "本線",
+          "bgm": "theme",
+          "note": "終幕・実物カード手渡しまで維持",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-07-001",
+      "act": "epilogue",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-001-end",
+          "mediaId": "E01-ST-001",
+          "scene": "001",
+          "catalogId": "main:dm/episode-01/stills/projection/E01-ST-001-r01.webp",
+          "title": "年の瀬のルオスエン",
+          "nodeType": "still",
+          "status": "v3_living",
+          "statusLabel": "第三稿・動き切替",
+          "routeTag": "再登場",
+          "bgm": "plaza",
+          "note": "終幕：ラウルの工房を出て年の瀬の夜気へ（実物カード手渡し・精算）",
+          "isCustom": false
+        }
+      ]
+    }
+  ]
+}
