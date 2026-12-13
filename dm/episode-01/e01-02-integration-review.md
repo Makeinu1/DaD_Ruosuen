@@ -71,3 +71,14 @@
 - [WH-01](ending/whale.md) / [映像採用モデル実寸](https://github.com/Makeinu1/ending-v17/blob/v28-blessing/assets/wh01_v27_rig_spec.json)
 - [C1/C11](https://github.com/Makeinu1/ending-v17/blob/v28-blessing/cuts/c01_c11.py) / [C5](https://github.com/Makeinu1/ending-v17/blob/v28-blessing/cuts/c05.py) / [浮上点](https://github.com/Makeinu1/ending-v17/blob/v28-blessing/core/act1_world.py)
 - [採用済み湖探索](lake-exploration-v01.md)、[Issue #115](https://github.com/Makeinu1/DaD_Ruosuen/issues/115)、[Issue #114](https://github.com/Makeinu1/DaD_Ruosuen/issues/114)
+
+## r03 実装進捗（2026-12-13、未採用）
+
+- 洞窟：`maps/plan_c_geometry.py`（cd16388）。案Cの戦闘グリッドを保持し、A/B/D/北脇道/南窪みを25/15/30/18/9mの3D中心線でモデル化。湖入口E=(-72,-111,2.5)に位置合わせ。旧紙MAPと旧監査対象は未差替え。
+- 地底湖：`maps/lake_geometry.py`（3a9cc09、実行したローカルコードとGit blob 405f9ad3a005d516a7efb0d255407a168dcc8e72が一致）。既存canonical-specのノードを読んで地表を一致させる候補生成器。別の採用座標正本ではない。既存南岸関数を継承し、暫定の遠岸・水底・天蓋、Bの遮蔽岩、入り江南端の岩稜を追加。
+- [実行時検証結果](maps/lake-r03-verification.json)：8地点のメッシュ地表Z誤差0（小数6桁）、主動線104.90m・勾配最大10.99%、V枝道22.08m・6.81%。いずれも中心線の検査で、全幅・全湖のナビゲーション検査ではない。局所南岸の歩行ポリゴン上でCとS1_BASEは非連結。EからA/B/C、BからCは目高1/1.6/2mで視線遮蔽。
+- 暫定の40m厚の矩形光路（下面Z190、上面Z230、W時43°、X掃引の仮モデル）に対するメッシュ光線検査：A20:32:15、B20:44:15、C20:54:00、P0 20:59:00（W=21:00、15秒刻み）。S1の陸地上5m格子94点は20:15〜21:05に直射なし。花の生理的開花遅延は別。旧20:30/20:47等と混同しない。絶対時計・光路寸法の採用保留。
+- 水面浮上点(-34,-28)から岸まで約39.6m、水深28mは暫定。湖外接358×496m、空洞外接460×556m。鯨の体積・全身通過・C5の変身時の照射・射程は未検証。映像v31との完全一致は主張しない。
+- ローカルでGLBの再読み込みを確認（全体23メッシュ、22,623三角形、天蓋なし17メッシュ、13,987三角形）。GLBは洞窟候補も含む。現状はブロックアウトで、接続口の全幅・法線・水密性、自然岩肌、冒険者視点カメラは別検証が必要。既存WebP/PDFはまだ差し替えず、ローカル試作GLBとWebPのバイナリは未転送。
+- 再現例：`python dm/episode-01/maps/plan_c_geometry.py --out /tmp/plan-c-r03`、続けて `python dm/episode-01/maps/lake_geometry.py --out /tmp/lake-r03 --cave /tmp/plan-c-r03/plan_c_full_r03.glb`。cave側の現行GLBは数値上Z-upであり、lake出力時に両方をY-upに一括変換。依存はnumpy、Shapely 2.1以上、trimesh、matplotlib、Pillow。
+- 次工程：24m鯨モデルの全身掃引・裂け目の離隔・C5の光幕・PC体表距離を実測し、座標・照射時計・裁定を統合してから旧正本/紙MAP生成を同期する。Draft維持。#114引継ぎ・作者承認前にマージしない。
