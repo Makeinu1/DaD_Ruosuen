@@ -132,6 +132,17 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
             "role": "上映用原画",
             "is_part": False,
         }
+    # Superseded by the approved static lake plates in #155; keep for comparison.
+    if rel.startswith("dm/episode-01/stills/living/lake/"):
+        is_part = name != "010_M.webp"
+        return {
+            "freshness": "archive",
+            "category": "旧版・アーカイブ（湖の旧演出）",
+            "role": "旧湖演出パーツ（未使用）" if is_part else "旧湖原画（未使用）",
+            "is_part": is_part,
+            "has_newer": True,
+            "newer_note": "2026-12-13 #155で作者採用原画の静止画へ切替",
+        }
     if rel.startswith("dm/episode-01/stills/living/"):
         m_item = living_manifest.get(rel, {})
         kind = m_item.get("kind", "")
@@ -165,6 +176,14 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
             "category": "第1話・作者採用原画",
             "role": "編集マスク" if name.endswith(".png") else ("暫定採用原画" if "010-" in name or "013-" in name else "確定採用原画"),
             "is_part": name.endswith(".png"),
+        }
+    if rel.startswith("dm/episode-01/stills/projection/") and extract_scene_id(rel) in {"010", "011", "012", "013", "015"}:
+        provisional = extract_scene_id(rel) in {"010", "013"}
+        return {
+            "freshness": "latest",
+            "category": "第1話・投影版 (v3.4最新)",
+            "role": "投影版 v3.4（" + ("暫定" if provisional else "確定") + "採用原画・静止画）",
+            "is_part": False,
         }
     if rel.startswith("dm/episode-01/stills/projection/"):
         return {
@@ -426,8 +445,8 @@ def main() -> None:
                 "img_url": f"../../{quote(rel, safe='/')}",
                 "fallback_url": raw_url("main", rel),
                 "github_url": blob_url("main", rel),
-                "has_newer": rel.startswith("dm/art-archive/projection-r01-old/"),
-                "newer_note": "v3.4投影版・生きた絵正本へ差し替え済み" if rel.startswith("dm/art-archive/projection-r01-old/") else "",
+                "has_newer": info.get("has_newer", rel.startswith("dm/art-archive/projection-r01-old/")),
+                "newer_note": info.get("newer_note", "v3.4投影版・生きた絵正本へ差し替え済み" if rel.startswith("dm/art-archive/projection-r01-old/") else ""),
             }
         )
 
