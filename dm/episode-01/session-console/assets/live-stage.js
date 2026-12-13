@@ -7,7 +7,7 @@ outgoing.setAttribute('aria-hidden','true');
 outgoing.hidden=true;
 canvas.after(outgoing);
 const isCave=id=>['007v','008','009v','012v'].includes(id);
-const isHdPixel=id=>['002','027'].includes(id);
+const isHdPixel=id=>['001','002','003','004','005','006','007v','008','009v','010','011','012','013','015','017','019','021','023','024','027','028'].includes(id);
 // Use the whole author-adopted WebP; do not overlay obsolete lake geometry.
 const adoptedLake=id=>['010','011','012','013','015'].includes(id);
 const warmNext={'003':'023','023':'024','007v':'008','008':'009v','009v':'012v','012v':'010'};
