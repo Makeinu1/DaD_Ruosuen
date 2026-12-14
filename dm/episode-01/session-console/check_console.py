@@ -92,6 +92,7 @@ ALLOWED_CONSOLE_FILES = {
     "title-living.html",
     "assets/fonts/kaisei-decol-title.woff2",
     "assets/fonts/OFL-KaiseiDecol.txt",
+    "assets/regional-meadow.webp",
     "assets/title-living/plate.webp",
     "assets/title-living/mana_glow.webp",
     "assets/title-living/dragon_Body.webp",
