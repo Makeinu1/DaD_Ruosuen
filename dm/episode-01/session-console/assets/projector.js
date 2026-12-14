@@ -1,3 +1,4 @@
+import { portTraffic } from "./port-traffic.js";
 import { homeDescent, onLift } from "./home-descent.js";
 import {stageCue} from "/paint.js";
 import { caveLight } from "./cave-light.js";
@@ -20,6 +21,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   const frame = document.getElementById("stillFrame");
 
   const descent = homeDescent(frame);
+  const ships = portTraffic(document.getElementById("stillPlane"));
   const showMotion = createLivingBackground(frame, document.getElementById("stillPlane"),
     document.getElementById("livingCanvas"), document.getElementById("livingFallback"));
   const hdPixelStage = createHdPixelStage(document.getElementById("hdPixelStage"));
@@ -182,7 +184,9 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       showMotion(null, false);
       stopLoopVideo();
     }
+    if (payload.homeFrame) delete document.getElementById("stillPlane").dataset.camera;
     descent.update(payload, activeImage);
+    ships.update(payload, activeImage);
     stage.dataset.mode = payload.mode;
     stageCue(payload,name=>{
       if(bc)bc.postMessage({type:"lift-sound",name});
@@ -230,10 +234,11 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
         activeImage.classList.remove("visible");
         nextEl.classList.add("visible");
         activeImage = nextEl;
+        ships.update(request.payload, nextEl);
         caveLight(nextEl, request.payload);
         setCameraTransform(request.payload.cameraTransform || "");
         const hdOn = HD_PIXEL_MEDIA_IDS.has(request.payload.mediaId) && Boolean(request.payload.motion);
-        showMotion(hdOn ? null : request.payload.mediaId, !hdOn && request.payload.motion, nextEl, true);
+        showMotion(hdOn ? null : request.payload.mediaId, !hdOn && request.payload.motion, nextEl, !request.payload.homeFrame);
         tryAttachLoopVideo(request.payload.mediaId, request.payload.motion && request.payload.video);
       };
       nextEl.onload = reveal;
@@ -304,6 +309,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   // Start black until the current DM replies. Do not replay an abandoned table.
   if(!bc)localStorage.setItem('e01_ready',String(Date.now()));
   addEventListener('pagehide',()=>{
+    ships.stop();
     descent.stop();
     if(bc)bc.postMessage({type:'projector-closed'});
     else localStorage.setItem('e01_pong','closed');

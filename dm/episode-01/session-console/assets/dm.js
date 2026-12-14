@@ -561,7 +561,9 @@ function projectionFor(cue) {
     const cam = DATA.livingWorld?.cameras?.[mediaId]?.find(c => c.id === state.activeCamId);
     // Discovery notes and the pre-cover lamp state are for the DM only.
     const { clues, beforeCover, ...visual } = state.art;
-    if (src) return { mode: "image", src, mediaId, art:state.pinnedMediaId?{}:{...visual,mossOff:!!state.mossOff}, motion: motionAllowed(), portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
+    const homeFrame = cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId
+      ? getStillUrl("E01-ST-003") : undefined;
+    if (src) return { mode: "image", src, mediaId, homeFrame, art:state.pinnedMediaId?{}:{...visual,mossOff:!!state.mossOff}, motion: motionAllowed(), portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
   }
   return supportsPortraits(cue) ? { mode: "portraits", portraits } : { mode: "blackout" };
 }

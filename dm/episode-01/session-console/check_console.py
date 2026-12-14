@@ -53,6 +53,8 @@ JS_FILES = (
     "assets/live-stage.js",
     "assets/session.js",
     "assets/home-descent.js",
+    "assets/home-gear.js",
+    "assets/port-traffic.js",
     "assets/hd-pixel-living.js",
     "assets/living-bg.js",
     "assets/op-director.js",
@@ -243,6 +245,13 @@ def cmd_check(strict: bool = False) -> int:
                 errors.append(f"HDピクセル生きた絵アセット欠落: {rel}")
         for name,path in serve.PAINTINGS.items():
             if not path.is_file():errors.append(f"演出レイヤー欠落 {name}")
+        # The ship is isolated by comparing a registered pair, not by replacing A2.
+        layers = json.loads((serve.LIVING / "manifest.json").read_text(encoding="utf-8"))["items"]
+        registered_layers = {item["file"]: item["webp_sha256"] for item in layers if "webp_sha256" in item}
+        for name in ("023_M", "023_S_ship"):
+            plate = serve.PAINTINGS.get(name)
+            if not plate or not plate.is_file() or sha256_file(plate) != registered_layers.get(plate.relative_to(REPO_ROOT).as_posix()):
+                errors.append(f"大空洞の船の切出し用素材が未登録または不一致: {name}")
         serve.live_module()
         mix=json.loads((serve.MIX_DIR/"mix.json").read_text(encoding="utf-8"))
         if set(mix)!=set(data["bgmTracks"]) or len(mix)!=6:
