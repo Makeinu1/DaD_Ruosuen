@@ -1,3 +1,4 @@
+import { setPortrait } from "./portraits.js";
 import { portTraffic } from "./port-traffic.js";
 import { homeDescent, onLift } from "./home-descent.js";
 import {stageCue} from "/paint.js";
@@ -92,7 +93,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       img.classList.toggle("speaker", i === cast.length - 1);
       if (img.dataset.face !== person.face) {
         img.dataset.face = person.face;
-        img.src = "/assets/portraits/" + encodeURIComponent(person.face) + ".webp";
+        setPortrait(img, person.id, person.face);
       }
     });
   }
@@ -268,11 +269,11 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       webappFrame.dataset.innMotion = payload.motion !== false;
       if (payload.party) {
         localStorage.setItem("e01_cast",JSON.stringify(payload.party));
-        webappFrame.contentWindow?.postMessage({type:"party", party:payload.party},location.origin);
+        webappFrame.contentWindow?.postMessage({type:"party", party:payload.party, motion:payload.motion},location.origin);
       }
       if (currentWebappUrl !== payload.url) {
         currentWebappUrl = payload.url;
-        webappFrame.src = payload.url+"?cue="+(payload.opCue||0);
+        webappFrame.src = payload.url+"?cue="+(payload.opCue||0)+(payload.motion === false ? "&motion=0" : "");
       }
       else if(!bc)forwardOpCommand({command:"cue",cue:payload.opCue,silent:true});
       webappFrame.classList.add("visible");

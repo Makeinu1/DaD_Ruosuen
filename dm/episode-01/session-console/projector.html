@@ -80,7 +80,9 @@
   .portrait-layer [data-position="left"] { left: 24%; }
   .portrait-layer [data-position="right"] { left: 76%; }
   .portrait-layer [data-flip="true"] { --flip: -1; }
-  .portrait-layer [data-id="bell"] { height: 56%; }
+  .portrait-layer [data-id="bell"] { height: 69%; }
+  .portrait-layer:has([data-id="raul"]) [data-id="bell"] { height: 52%; }
+  .portrait-layer [data-id="tucker"] { height: 79%; }
   .portrait-layer .mob { height: 58%; --color: .86; }
   .portrait-layer .speaker { z-index: 1; --scale: 1; --light: 1; }
   .portrait-layer .on-stage { opacity: 1; transform: translate(-50%, 0) scale(calc(var(--scale) * var(--flip)), var(--scale)); }
