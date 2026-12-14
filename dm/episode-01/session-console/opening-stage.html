@@ -97,7 +97,7 @@
   #titleLiving {
     position: fixed; inset: 0; z-index: 19; overflow: hidden; background: #0d1220;
     opacity: 0; pointer-events: none;
-    /* 消えるときは、上に来るモノローグ（0.6秒で不透明）が覆いきってから。途中で下の宿の絵が透けないように。 */
+    /* 消えるときは、上に来る地上の遠景（0.6秒で不透明）が覆いきってから。途中で下の宿の絵が透けないように。 */
     transition: opacity 0.4s ease 0.7s;
   }
   #titleLiving.on { opacity: 1; transition: opacity 0.9s ease; }
@@ -199,31 +199,17 @@
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
   }
 
-  /* Blackout Monologue Overlay (Cue 1) */
-  #monologueOverlay {
+  /* 地上の遠景。画像を読み込めない場合も都市名で進行できる。 */
+  #regionalOverlay {
     position: fixed; inset: 0; z-index: 30;
-    background: #060505;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 8vh 10vw;
+    display: grid; place-items: center;
+    background: #060505; color: #f4ebd9;
+    font-size: clamp(20px, 3vw, 48px); letter-spacing: 0.12em;
     opacity: 0; pointer-events: none;
     transition: opacity 0.6s ease;
   }
-  #monologueOverlay.on { opacity: 1; pointer-events: auto; }
-  .mono-lines {
-    max-width: 780px; width: 100%;
-    display: flex; flex-direction: column; gap: 2.6vh;
-    text-align: center;
-  }
-  .mono-line {
-    font-size: clamp(20px, 2.35vw, 34px);
-    line-height: 1.75;
-    letter-spacing: 0.12em;
-    color: #f4ebd9;
-    opacity: 0;
-    transform: translateY(10px);
-    transition: opacity 0.85s ease, transform 0.85s ease;
-  }
-  .mono-line.show { opacity: 1; transform: translateY(0); }
+  #regionalOverlay.on { opacity: 1; }
+  #regionalView { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #060505; }
 
   /* Party Intro Overlay (Cues 2-5) */
   #partyOverlay {
@@ -423,14 +409,10 @@
   </div>
 </section>
 
-<!-- CUE 1: BLACKOUT MONOLOGUE -->
-<section id="monologueOverlay">
-  <div class="mono-lines" id="monoLines">
-    <div class="mono-line">年の瀬、自由迷宮都市ルオスエン。</div>
-    <div class="mono-line">凍てつく冬の空気から逃れるように、人々が集う温かい場所がある。</div>
-    <div class="mono-line">宿屋兼酒場『モグラの寝床』。</div>
-    <div class="mono-line">迷宮へ向かう者も、この街に根を下ろす者も、今宵ここで相席となる——。</div>
-  </div>
+<!-- CUE 1: SURFACE OVERVIEW -->
+<section id="regionalOverlay">
+  自由迷宮都市ルオスエン
+  <img id="regionalView" hidden alt="大断裂の両岸に広がる街">
 </section>
 
 <!-- CUES 2-5: MOLE INN + 4 PCs -->
@@ -477,14 +459,13 @@
 
   const PARAMS = {
     titleWindAmp: 0.0024,
-    innHearthFlicker: 0.14,
-    monologueLineDelayMs: 1850
+    innHearthFlicker: 0.14
   };
 
   const PARTY = Array.from({length:4},(_,i)=>({slot:'PC '+(i+1),name:'冒険者 '+(i+1),sub:'',desc:''}));
   const CUE_NAMES = [
     "1/11 タイトル画面",
-    "2/11 暗転モノローグ",
+    "2/11 ルオスエンの街と迷宮",
     "3/11 相席4人：オリバ",
     "4/11 相席4人：地図屋",
     "5/11 相席4人：旅人1",
@@ -497,7 +478,6 @@
   ];
 
   let currentCue = 0;
-  let monoTimers = [];
   let startAnimTimer = null;
   let bgMode = "title";
 
@@ -766,8 +746,7 @@
   let cueTimers = [];      // キュー7の流れの中の予約（キューが変わったら取り消す）
   const titleOverlay = document.getElementById("titleOverlay");
   const startBtn = document.getElementById("btnStartGame");
-  const monoOverlay = document.getElementById("monologueOverlay");
-  const monoLineEls = Array.from(document.querySelectorAll(".mono-line"));
+  const regionalOverlay = document.getElementById("regionalOverlay");
   const partyOverlay = document.getElementById("partyOverlay");
   const partyBar = document.getElementById("partyBar");
   const pcSpotlight = document.getElementById("pcSpotlight");
@@ -812,11 +791,6 @@
     }
   }
 
-  function clearMonoTimers() {
-    monoTimers.forEach(clearTimeout);
-    monoTimers = [];
-  }
-
   function setCaption(speaker, line) {
     if (!line) { capBox.classList.remove("on"); return; }
     capSpeaker.textContent = speaker || "";
@@ -848,7 +822,7 @@
       }, 220);
       return;
     }
-    // 洞窟の奥から強い風が吹き、焚き火が消えて暗転してからモノローグへ（約2秒）。
+    // 洞窟の奥から強い風が吹き、焚き火が消えて暗転してから地上の遠景へ（約2秒）。
     titleOverlay.classList.add("dousing");
     let moved = false;
     const go = () => {
@@ -865,23 +839,22 @@
   function goToCue(cue, opts = {}) {
     const prevCue = currentCue;
     currentCue = Math.max(0, Math.min(10, cue));
-    clearMonoTimers();
     clearTimeout(startAnimTimer);
     startBtn.classList.remove("pressed");
 
     titleOverlay.classList.toggle("on", currentCue === 0);
     document.getElementById("titleLiving").classList.toggle("on", currentCue === 0);
     if (currentCue === 0) { titleOverlay.classList.remove("dousing"); window.__titleLiving?.relight(); }
-    // タイトルとモノローグの間は、下の背景（宿・旧タイトル絵）を描かない。重なりの途中で一瞬見えるのを防ぐ。
+    // タイトルと地上の遠景の間は、下の背景（宿・旧タイトル絵）を描かない。重なりの途中で一瞬見えるのを防ぐ。
     document.getElementById("viewport").style.visibility = currentCue <= 1 ? "hidden" : "visible";
-    monoOverlay.classList.toggle("on", currentCue === 1);
+    regionalOverlay.classList.toggle("on", currentCue === 1);
     partyOverlay.classList.toggle("on", currentCue >= 2 && currentCue <= 5);
 
     bgMode = currentCue === 0 ? "title" : "inn";
     innAtmo.classList.toggle("on", currentCue >= 2);
     cueTimers.forEach(clearTimeout); cueTimers = [];
 
-    // 宿：キューごとの止まっている状態。モノローグから入ったとき・戻ったときは、一瞬でそろえる。
+    // 宿：キューごとの止まっている状態。地上の遠景から入ったとき・戻ったときは、一瞬でそろえる。
     const instant = !!opts.silent || currentCue < prevCue || prevCue < 2;
     if (inn && currentCue >= 2 && !(currentCue === 7 && !instant)) inn.applyCue(currentCue, { instant });
     if (inn) inn.setFocus(currentCue >= 7);
@@ -899,10 +872,6 @@
         triggerFlash();
       }
       notifyParent("opening-started");
-      monoLineEls.forEach(el => el.classList.remove("show"));
-      monoLineEls.forEach((el, idx) => {
-        monoTimers.push(setTimeout(() => el.classList.add("show"), 260 + idx * PARAMS.monologueLineDelayMs));
-      });
     } else if (currentCue >= 2 && currentCue <= 5) {
       setCaption("", "");
       setPartyFocus(currentCue - 2);
@@ -1075,6 +1044,11 @@
       }
     } catch (_) {}
 
+    if (opening.regionalBg) {
+      const view = document.getElementById("regionalView");
+      view.onload = () => { view.hidden = false; };
+      view.src = opening.regionalBg;
+    }
     loadBgImage("title", opening.titleBg);
     loadBgImage("inn", opening.innBg);
     const probe=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true});
@@ -1108,7 +1082,8 @@
     // 途中のキューで直接開いたときは、タイトルを消すフェード（約1秒）を飛ばす。前はフェードの間タイトルの絵が残って見えた。
     const fadeEls = [document.getElementById("titleLiving"), titleOverlay];
     if (initCue > 0) fadeEls.forEach(el => { el.style.transition = "none"; });
-    goToCue(isNaN(initCue) ? 0 : initCue);
+    // 投影窓の再読込・暗転復帰は現在位置の復元。開始や入場の演出を鳴らし直さない。
+    goToCue(isNaN(initCue) ? 0 : initCue, { silent: initCue > 0 });
     if (initCue > 0) { void document.body.offsetWidth; fadeEls.forEach(el => { el.style.transition = ""; }); }
     requestAnimationFrame(renderLoop);
   }
