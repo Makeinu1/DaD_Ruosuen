@@ -6,6 +6,44 @@ from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 
+def guests(dm, screen):
+    # Sample the transparent guest plane, not flicker from the hearth below it.
+    screen.wait_for_selector('.img-layer.visible[src*="ST-002"]')
+    regions = screen.evaluate("""async () => {
+      const turns = [], until = performance.now() + 11500;
+      while (performance.now() < until && turns.length < 3) {
+        await new Promise(r => setTimeout(r, 65));
+        const layer = document.querySelector('#innGuests:not([hidden])');
+        if (!layer) continue;
+        const ctx = layer.getContext('2d');
+        const has = (x,w) => ctx.getImageData(x,0,w,180).data.some((v,i)=>i%4===3 && v>0);
+        const actors = [[450,200],[0,131],[157,93]].map(([x,w])=>has(x,w));
+        if (has(250,200) || actors.filter(Boolean).length !== 1) throw Error('overlapping guest motion');
+        const actor = actors.indexOf(true);
+        if (turns.at(-1) !== actor) turns.push(actor);
+      }
+      return turns;
+    }""")
+    assert regions == [0, 1, 2], regions
+    assert screen.locator('#hdPixelStage').is_hidden()
+    screen.emulate_media(reduced_motion='reduce')
+    screen.wait_for_selector('#innGuests', state='detached')
+    screen.emulate_media(reduced_motion='no-preference')
+    screen.wait_for_selector('#innGuests')
+    dm.click('#btnSetup')
+    dm.uncheck('#motionEnabled')
+    screen.wait_for_selector('#innGuests', state='detached')
+    dm.check('#motionEnabled')
+    dm.click('#btnSetup')
+    screen.wait_for_selector('#innGuests')
+    dm.click('#btnBlackout')
+    screen.wait_for_selector('#innGuests', state='detached')
+    dm.click('#btnBlackout')
+    screen.reload()
+    screen.wait_for_selector('#innGuests')
+    print('002 PASS: dragonborn, elf, toast; motion, blackout, reconnect')
+
+
 def measure(dm, screen, scene, bounds, peak):
     screen.wait_for_selector(f'#stillPlane[data-accent="E01-ST-{scene}"]')
     screen.wait_for_function("""() => [...document.querySelectorAll('.img-layer')].every(
@@ -62,8 +100,10 @@ with sync_playwright() as pw:
     screen.set_viewport_size({'width':1672,'height':941})
     dm.click('#btnLaunchAudio')
     dm.click('[data-jump-chap=town]')
+    guests(dm, screen)
     dm.click('[data-beat-select="2"]')
     dm.click('[data-jump-cue-id=market]')
+    screen.wait_for_selector('#innGuests', state='detached')
     measure(dm, screen, '027', (409, 239, 482, 375), .29)
     dm.click('[data-jump-chap=epilogue]')
     measure(dm, screen, '017', (104, 485, 252, 662), .18)

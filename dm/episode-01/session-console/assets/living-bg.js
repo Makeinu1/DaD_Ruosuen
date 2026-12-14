@@ -1,3 +1,4 @@
+import { innGuests } from "./inn-guests.js";
 // Coordinates follow the r01 paintings on a 1000 × 562.5 drawing surface.
 // Only local patches are shaded. The native-resolution painting remains visible underneath.
 const WIDTH = 1000;
@@ -326,6 +327,7 @@ const horizons = {
 };
 
 export function createLivingBackground(frame, plane, gpuCanvas, fallbackCanvas) {
+  const guests = innGuests(plane);
   let gpu, fallback, renderer, scene = null, raf = 0, started = 0;
   const field = {
     time: 0, wind: 0, light: 0, horizon: [0.5, 0.5],
@@ -351,6 +353,7 @@ export function createLivingBackground(frame, plane, gpuCanvas, fallbackCanvas) 
     renderer.begin(field);
     scene.paint(field, field.time);
     renderer.end();
+    if (scene.id === "E01-ST-002") guests(scene.image, t);
     raf = requestAnimationFrame(draw);
   }
   function selectRenderer(entering = false) {
@@ -394,6 +397,7 @@ export function createLivingBackground(frame, plane, gpuCanvas, fallbackCanvas) 
     const paint = enabled && image && painterFor(mediaId);
     if (paint && scene?.id === mediaId && scene.image === image) return;
     if (!paint && !scene) return;
+    if (scene?.id === "E01-ST-002") guests(null);
     delete plane.dataset.camera;
     scene = null;
     if (paint) {
