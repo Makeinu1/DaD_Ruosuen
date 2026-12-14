@@ -1,3 +1,4 @@
+import { windDrum } from "./home-gear.js";
 // HOME retains its original A2 cage over 023. Only the rock face is temporary.
 // No scene changes or sounds are scheduled on the projector.
 export const DESCENT_MS = 4400;
@@ -8,6 +9,62 @@ export const onLift = image => image.classList.contains('visible') && image.natu
 
 // Pixel coordinates on the 003 A2 plate. The cage, passengers and handrail
 // stay still; only the shaft behind them travels upwards.
+// Extend the rock behind the people and below the rail using only bare stone
+// from 003. Bake once: the cuts in the strata and their silhouette must share
+// a single translation. Sampling the whole plate would drag a second cage up.
+function rockFace(plate) {
+  const rock = layer("shaft", W*2, 584*2);
+  const ctx = rock.getContext("2d");
+  if (!ctx) return null;
+  ctx.scale(2,2);
+  const lip = new Path2D(`M-22 -16H562V524L505 539 493 538 489 543 461 549
+    464 555 430 567 422 563 410 565 395 551 399 544 381 551 365 546
+    342 542 351 534 326 542 321 540 286 552 271 551 268 555 246 560
+    217 571 210 565 220 557 197 561 192 555 178 554 163 540 171 536
+    158 535 146 525 132 530 117 524 90 536 76 534 41 550 -22 561Z`);
+  ctx.clip(lip);
+  // The lower course continues behind the handrail. 003's centre is free of machinery.
+  ctx.save();
+  ctx.translate(W,584);
+  ctx.rotate(Math.PI);
+  ctx.drawImage(plate,410,81,986,638,0,0,W,584);
+  ctx.restore();
+  // Keep the lower course in the shadow of the rail on the first frame.
+  const shadow = ctx.createLinearGradient(0,196,0,405);
+  shadow.addColorStop(0,"#102236c7");
+  shadow.addColorStop(1,"#10223600");
+  ctx.fillStyle = shadow;
+  ctx.fillRect(0,0,W,584);
+  const top = layer("stone", W*2, 480);
+  const surface = top.getContext("2d");
+  if (!surface) return null;
+  surface.scale(2,2);
+  surface.drawImage(plate,0,0,W,H);
+  surface.globalCompositeOperation = "destination-in";
+  const across = surface.createLinearGradient(0,0,W,0);
+  for (const [x,a] of [[0,0],[75,0],[116,1],[420,1],[455,0],[540,0]]) {
+    across.addColorStop(x/W, `rgba(0,0,0,${a})`);
+  }
+  surface.fillStyle = across;
+  surface.fillRect(0,0,W,240);
+  const down = surface.createLinearGradient(0,174,0,237);
+  down.addColorStop(0,"black");
+  down.addColorStop(1,"transparent");
+  surface.fillStyle = down;
+  surface.fillRect(0,0,W,240);
+  ctx.drawImage(top,0,0,W,240);
+  // A narrow underside catches the cool light only on projecting facets.
+  ctx.translate(-12,-6);
+  const ledge = new Path2D(lip);
+  ledge.rect(-35,-28,620,650);
+  ctx.fillStyle = "#07132279";
+  ctx.fill(ledge, "evenodd");
+  ctx.translate(7,4);
+  ctx.fillStyle = "#a4dbf04a";
+  ctx.fill(ledge, "evenodd");
+  return rock;
+}
+
 function beam(ctx, y) {
   const height = 14;
   ctx.save();
@@ -106,6 +163,7 @@ function cutCage(ctx, plate) {
 // neighbouring turns instead of stretching a line, moving a post or moving a lamp.
 function ropes(ctx, plate, progress) {
   const turns = 8 * progress ** 2 * (3 - 2 * progress);
+  windDrum(ctx, turns);
   const phase = turns % 1;
   for (const [x,y,width,height,pitch] of [[94,138,21,259,23],[1644,56,23,476,25]]) {
     const offset = Math.round(phase * pitch);
@@ -164,6 +222,8 @@ export function homeDescent(frame) {
     cutCage(rim,plate);
     if (!start || document.hidden || Date.now() - start > 500) return;
     lastStart = start;
+    const rock = rockFace(plate);
+    if (!rock) return;
     wall = layer("homeDescent", W*2, H*2);
     const ctx = wall.getContext("2d");
     if (!ctx) return settle();
@@ -175,16 +235,10 @@ export function homeDescent(frame) {
       ropes(rim, plate, ms / 3500);
       ctx.clearRect(0, 0, W, H);
       ctx.save();
-      // The rock face ends first below the rail, then clears the centre. The
-      // uneven lip moves BEHIND the cage; it never crosses the audience.
-      if (ms >= 2540) {
-        const y = H - (ms - 2540) * (H + 52) / 960;
-        ctx.translate(0,y);
-        ctx.clip(new Path2D("M0 -400H540V42L475 39 434 29 402 33 355 17 324 14 280 2 246 5 225 0 200 8 170 10 144 23 107 20 71 33 0 44Z"));
-        ctx.translate(0,-y);
-      }
-      ctx.drawImage(plate, 0, 0, W, H);
       const t = ms / 1000;
+      const lift = Math.round(584 * (ms / 3500) ** 2.6 * 2) / 2;
+      ctx.drawImage(rock, 0, -lift, W, 584);
+      ctx.globalCompositeOperation = "source-atop";
       ctx.fillStyle = `rgba(7,18,33,${Math.min(.42,t*.14)})`;
       ctx.fillRect(0, 0, W, H);
       const travel = 82*t + 86*t*t;
@@ -194,7 +248,7 @@ export function homeDescent(frame) {
       ctx.transform(1,-.035,0,.68,0,10);
       beam(ctx,(612-travel)/.68);
       ctx.restore();
-      beam(ctx,960-travel);
+      beam(ctx,828-travel);
       ctx.restore();
       raf = requestAnimationFrame(draw);
     }

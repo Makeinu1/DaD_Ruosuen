@@ -53,6 +53,7 @@ JS_FILES = (
     "assets/live-stage.js",
     "assets/session.js",
     "assets/home-descent.js",
+    "assets/home-gear.js",
     "assets/port-traffic.js",
     "assets/hd-pixel-living.js",
     "assets/living-bg.js",

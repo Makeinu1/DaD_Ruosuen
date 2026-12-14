@@ -24,18 +24,21 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       const rim = cage.getContext("2d");
       const wall = document.querySelector("#homeDescent");
       const rock = wall.getContext("2d");
-      const fixed = [[180,615],[800,780],[1500,585],[166,170],[1578,170],[291,930],[39,137]];
+      const fixed = [[180,615],[800,780],[1500,585],[166,170],[1578,170],[291,930],[39,137],
+        [1490,806],[1517,816],[1655,831],[1560,928]];
       const gaps = [[780,300],[429,840],[702,850],[1081,870],[1340,826]];
       const pixels = points => points.map(([x,y]) => [...rim.getImageData(x,y,1,1).data]);
       const before = pixels(fixed);
-      const ropes = [[105,186],[1653,171]];
+      // Cables, winding and the tooth crests travel up while the shaft stays still.
+      const tracks = [[105,186],[1653,171],[1562,735],[1618,735]];
       const sample = ([x,y]) => rim.getImageData(x,y,1,170).data;
-      let prior = ropes.map(sample);
-      const rise = [0,0];
+      let prior = tracks.map(sample);
+      const rise = tracks.map(()=>0);
+      let anchor, travel;
       let fixedPlate = true, bottomFirst = false;
       while (wall.isConnected) {
         await new Promise(requestAnimationFrame);
-        const curr = ropes.map(sample);
+        const curr = tracks.map(sample);
         for (const [n,line] of curr.entries()) {
           // Correlate the red channel of the original twists; upward is positive.
           let best = Infinity, delta = 0;
@@ -47,17 +50,64 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
           rise[n]+=delta;
         }
         prior = curr;
+        // Compare the same 120 pixels immediately above the opaque lower edge.
+        // A vertical wipe over stationary rock moves alpha, but not the texture.
+        if (wall.isConnected && !rock.getImageData(471,550,1,1).data[3]) {
+          const line = rock.getImageData(471,0,1,550).data;
+          let y = 549;
+          while (y >= 0 && line[4*y+3] < 240) y--;
+          // After the shaft reaches its stable lighting, compare like with like.
+          if (y > 150 && y < 400 && (!anchor || anchor.y-y > 110)) {
+            const strip = line.slice(4*(y-144),4*(y-24));
+            if (!anchor) anchor = {y, strip};
+            else if (!travel) {
+              const err = strip.reduce((sum,v,i)=>sum+Math.abs(v-anchor.strip[i]),0);
+              travel = {from:anchor.y, to:y, error:err/strip.length};
+            }
+          }
+        }
         if (JSON.stringify(before)!==JSON.stringify(pixels(fixed))) fixedPlate=false;
         if (!rock.getImageData(471,550,1,1).data[3] && rock.getImageData(471,94,1,1).data[3]) bottomFirst=true;
       }
-      return {fixedPlate,bottomFirst,rise,before,gaps:pixels(gaps)};
+      return {travel,fixedPlate,bottomFirst,rise,before,gaps:pixels(gaps)};
     });
+    console.log("rock edge and texture", result.travel);
+    assert.ok(result.travel?.error < 1, "rock texture travels with the edge");
     assert.ok(result.fixedPlate && result.before.every(p=>p[3]===255),"cage and riders stay opaque and fixed");
     assert.ok(result.gaps.every(p=>p[3]===0),"the same vista continues below the rail");
     assert.ok(result.bottomFirst,"rock clears from below, not an all-screen cut");
-    assert.ok(result.rise.every(v=>v>35),"both rope textures travel upward: "+result.rise);
+    assert.ok(result.rise.every(v=>v>35),"both cables, winding and teeth travel upward: "+result.rise);
     await view.waitForSelector('#homeAperture[data-ready="true"]');
     assert.equal(await view.locator('#stillPlane[data-camera="release"]').count(),0);
+    const checkParked = async () => {
+      await view.waitForSelector('#homeDescent',{state:"detached"});
+      await view.waitForSelector('#homeAperture[data-ready="true"]');
+      const parked = await view.evaluate(async () => {
+        const source = new Image();
+        source.src = "/media/stills/E01-ST-003-r01.webp";
+        await source.decode();
+        const ref = document.createElement("canvas");
+        ref.width = 148; ref.height = 261;
+        const ctx = ref.getContext("2d");
+        ctx.drawImage(source,-1524,-680);
+        const base = ctx.getImageData(0,0,148,261).data;
+        const actual = document.querySelector("#homeAperture").getContext("2d").getImageData(1524,680,148,261).data;
+        return base.every((v,i)=>actual[i]===v);
+      });
+      assert.ok(parked,"the drum parks on the unaltered A2 pixels");
+    };
+    await checkParked();
+    for (const skip of [true,false]) {
+      await dm.click('[data-jump-chap="home"]');
+      await view.waitForSelector('img.visible[src*="ST-003"]');
+      await dm.waitForTimeout(420);
+      await dm.click("#btnNext");
+      await view.waitForSelector("#homeDescent");
+      await dm.waitForTimeout(500);
+      if (skip) await dm.click("#btnNext");
+      else await view.emulateMedia({reducedMotion:"reduce"});
+      await checkParked();
+    }
     assert.deepEqual(errors,[]);
     console.log("PASS: HOME stationary 003 foreground, clear rail gaps, upward movement (px)", result.rise);
   } finally { await browser.close(); }
