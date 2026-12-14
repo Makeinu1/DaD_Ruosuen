@@ -1,4 +1,4 @@
-// The destination (023) loads normally underneath this disposable foreground.
+// HOME retains its original A2 cage over 023. Only the rock face is temporary.
 // No scene changes or sounds are scheduled on the projector.
 export const DESCENT_MS = 4400;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -8,8 +8,8 @@ export const onLift = image => image.classList.contains('visible') && image.natu
 
 // Pixel coordinates on the 003 A2 plate. The cage, passengers and handrail
 // stay still; only the shaft behind them travels upwards.
-function beam(ctx, y, close = false) {
-  const height = close ? 52 : 14;
+function beam(ctx, y) {
+  const height = 14;
   ctx.save();
   ctx.translate(0, Math.round(y));
   ctx.fillStyle = "#131e2b";
@@ -25,72 +25,177 @@ function beam(ctx, y, close = false) {
     ctx.fillRect(x + 2, 3, 3, 2);
     ctx.fillRect(x + 2, height - 5, 3, 2);
   }
-  if (!close) {
-    ctx.translate(176, 7);
-    const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 32);
-    glow.addColorStop(0, "#ffab58af");
-    glow.addColorStop(1, "#ee883500");
-    ctx.fillStyle = glow;
-    ctx.fillRect(-32, -32, 64, 64);
-    ctx.fillStyle = "#e59747";
-    ctx.fillRect(-6, -9, 12, 18);
-    ctx.fillStyle = "#fff2bc";
-    ctx.fillRect(-4, -7, 8, 14);
-  }
+  ctx.translate(176, 7);
+  const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 32);
+  glow.addColorStop(0, "#ffab58af");
+  glow.addColorStop(1, "#ee883500");
+  ctx.fillStyle = glow;
+  ctx.fillRect(-32, -32, 64, 64);
+  ctx.fillStyle = "#e59747";
+  ctx.fillRect(-6, -9, 12, 18);
+  ctx.fillStyle = "#fff2bc";
+  ctx.fillRect(-4, -7, 8, 14);
   ctx.restore();
 }
 
+// Coordinates on the 1672 × 941 A2 plate, not a viewport rectangle. Work
+// around the actual silhouettes, including each gap below the handrail.
+function opening() {
+  const path = new Path2D(`
+    M138 0 H1641 V83 L1615 95 V561
+    L1605 559 1602 553 1595 557 1590 562 1584 562 1578 567 1562 565
+    1552 550 1535 549 1539 543 1553 543 1557 533 1564 530 1566 525 1572 524
+    1572 516 1581 511 1585 503 1591 503 1594 483 1589 463 1577 449 1563 442
+    1548 437 1531 441 1521 449 1513 446 1501 445 1505 454 1514 459 1506 461
+    1492 467 1504 472 1515 470 1506 481 1494 482 1487 491 1472 497 1451 505
+    1429 524 1419 548 1416 574 1419 603 1422 611 1430 618 1430 630 1439 641
+    1439 649 1428 654 1421 670 1418 694 1422 702 1418 718 1413 730 1410 755
+    1404 761 1405 772 H1307 V765 H1296 Q1312 751 1297 741 Q1285 734 1278 744
+    Q1270 754 1283 766 H1272 V772 H917 V766 H906 Q919 750 907 741 Q895 734 887 745
+    Q880 757 892 766 H882 V772 H531 V766 H520 Q533 750 522 742 Q510 733 502 744
+    Q493 756 506 766 H496 V773 H417 L410 763 403 762 401 756 390 751 382 752 375 746
+    360 737 353 728 344 725 342 717 331 710 330 697 322 693 316 674 323 668
+    325 659 313 642 306 636 299 616 286 600 284 585 273 579 260 575 253 562
+    240 553 230 548 235 532 234 521 241 507 247 515 245 504 253 503 245 494
+    254 499 247 484 256 486 240 468 252 468 240 459 221 455 230 453 210 449
+    217 442 195 451 183 445 176 450 159 449 168 456 150 462 159 462 145 473
+    152 470 142 486 133 498 142 495 136 507 143 502 139 517 146 514 145 529
+    151 523 160 537 168 543 151 546 135 552 129 561 V139 L138 124 Z
+    M289 793 H500 V916 H334 L327 889 321 879 310 847 Z
+    M530 793 H886 V916 H530 Z
+    M915 793 H1276 V916 H915 Z
+    M1306 793 H1393 L1388 808 1380 818 1385 838 1378 916 H1306 Z
+    M1418 916 L1423 857 1440 842 1458 824 1458 875 1439 884 1439 916 Z`);
+  for (const x of [166, 1578]) {
+    path.addPath(new Path2D(`M-4 0 H4 L6 19 12 24 12 40 7 44 13 53 13 61
+      6 72 14 80 14 93 8 97 16 103 17 113 32 122 43 133 44 140 38 145
+      38 199 43 205 39 218 16 225 11 235 6 236 4 246 -4 246 -8 236
+      -15 231 -16 225 -40 217 -42 202 -37 198 -37 145 -42 138 -40 132
+      -22 117 -15 109 -16 102 -7 96 -13 90 -14 78 -6 70 -12 60 -12 50
+      -6 43 -13 36 -12 25 -5 19 Z`), new DOMMatrix().translate(x,0));
+    for (const y of [31,55,85]) {
+      // Leave the vertical return link running through the ring.
+      for (const sign of [-1,1]) {
+        path.moveTo(x+sign*2,y-8);
+        path.quadraticCurveTo(x+sign*15,y,x+sign*2,y+8);
+        path.closePath();
+      }
+    }
+  }
+  return path;
+}
+
+function cutCage(ctx, plate) {
+  ctx.drawImage(plate, 0, 0);
+  ctx.save();
+  ctx.clip(opening(), "evenodd");
+  ctx.clearRect(0, 0, 1672, 941);
+  // Keep the edge of the original warm pool of light on the cold air.
+  for (const x of [166,1578]) {
+    const light = ctx.createRadialGradient(x,170,30,x,170,121);
+    light.addColorStop(0, "#ffad592d");
+    light.addColorStop(1, "#ffc98100");
+    ctx.fillStyle = light;
+    ctx.fillRect(x-121,49,242,242);
+  }
+  ctx.restore();
+  ctx.canvas.dataset.ready = "true";
+}
+
+// Scroll the painted fibres upwards by their measured local pitch. Crossfade
+// neighbouring turns instead of stretching a line, moving a post or moving a lamp.
+function ropes(ctx, plate, progress) {
+  const turns = 8 * progress ** 2 * (3 - 2 * progress);
+  const phase = turns % 1;
+  for (const [x,y,width,height,pitch] of [[94,138,21,259,23],[1644,56,23,476,25]]) {
+    const offset = Math.round(phase * pitch);
+    ctx.drawImage(plate,x,y+offset,width,height,x,y,width,height);
+    ctx.globalAlpha = phase;
+    ctx.drawImage(plate,x,y+offset-pitch,width,height,x,y,width,height);
+    ctx.globalAlpha = 1;
+  }
+}
+
+function layer(id, width, height) {
+  const el = document.createElement("canvas");
+  el.className = "living-canvas";
+  el.id = id;
+  el.width = width;
+  el.height = height;
+  return el;
+}
+
 export function homeDescent(frame) {
-  let raf, overlay, lastStart = 0;
-  function stop() {
+  let raf, wall, cage, plate, lastStart = 0;
+  function settle() {
     cancelAnimationFrame(raf);
-    overlay?.remove();
-    overlay = null;
+    if (wall) {
+      wall.remove();
+      ropes(cage.getContext("2d"),plate,1);
+      wall = null;
+    }
+  }
+  function stop() {
+    settle();
+    cage?.remove();
+    cage = plate = null;
   }
   function update(payload, source) {
-    const start = reducedMotion.matches ? null : payload.descentAt;
-    // BroadcastChannel and storage may both deliver the same cut.
+    if (!payload.homeFrame || payload.mediaId !== "E01-ST-023") return stop();
+    const start = payload.motion && !reducedMotion.matches && payload.descentAt;
     if (start && start === lastStart) return;
-    stop();
-    if (!start || !payload.motion || payload.mediaId !== "E01-ST-023" ||
-        !onLift(source) || document.hidden || Date.now() - start > 500) return;
+    settle();
+    if (cage) return;
+    cage = layer("homeAperture", 1672, 941);
+    const rim = cage.getContext("2d");
+    if (!rim) return stop();
+    frame.append(cage);
+    if (!onLift(source)) {
+      // Reconnect / undo / return from the plaza: reconstruct the settled view.
+      // Don't show a bare panorama while the foreground is still decoding.
+      rim.fillRect(0,0,cage.width,cage.height);
+      const image = plate = new Image();
+      image.onload = () => { if (plate === image) cutCage(rim,image); };
+      image.onerror = () => { if (plate === image) stop(); };
+      image.src = payload.homeFrame;
+      return;
+    }
+    plate = source;
+    cutCage(rim,plate);
+    if (!start || document.hidden || Date.now() - start > 500) return;
     lastStart = start;
-    overlay = document.createElement("canvas");
-    overlay.id = "homeDescent";
-    overlay.className = "living-canvas";
-    overlay.width = W * 2;
-    overlay.height = H * 2;
-    const ctx = overlay.getContext("2d");
-    if (!ctx) return;
-    frame.append(overlay);
-    ctx.scale(2, 2);
-    const shaft = new Path2D("M40 0H42V78H70V0H496V81H526V142H481L460 161L446 248H424V237H409V248H297V237H283V248H172V237H158V248H140L113 211L89 180V141H40Z");
+    wall = layer("homeDescent", W*2, H*2);
+    const ctx = wall.getContext("2d");
+    if (!ctx) return settle();
+    frame.insertBefore(wall, cage);
+    ctx.scale(2,2);
     function draw() {
       const ms = Date.now() - start;
-      // The final beat holds the clear view, not an opaque transition layer.
-      if (reducedMotion.matches || ms < 0 || ms >= 3500) return stop();
-      const edge = Math.min(H, Math.round(H - (ms - 3020) * (H + 52) / 480));
+      if (reducedMotion.matches || ms < 0 || ms >= 3500) return settle();
+      ropes(rim, plate, ms / 3500);
       ctx.clearRect(0, 0, W, H);
       ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, W, Math.max(0, edge));
-      ctx.clip();
-      ctx.drawImage(source, 0, 0, W, H);
+      // The rock face ends first below the rail, then clears the centre. The
+      // uneven lip moves BEHIND the cage; it never crosses the audience.
+      if (ms >= 2540) {
+        const y = H - (ms - 2540) * (H + 52) / 960;
+        ctx.translate(0,y);
+        ctx.clip(new Path2D("M0 -400H540V42L475 39 434 29 402 33 355 17 324 14 280 2 246 5 225 0 200 8 170 10 144 23 107 20 71 33 0 44Z"));
+        ctx.translate(0,-y);
+      }
+      ctx.drawImage(plate, 0, 0, W, H);
       const t = ms / 1000;
-      ctx.fillStyle = `rgba(7,18,33,${Math.min(.42, t * .14)})`;
+      ctx.fillStyle = `rgba(7,18,33,${Math.min(.42,t*.14)})`;
       ctx.fillRect(0, 0, W, H);
-      ctx.clip(shaft);
-      const travel = 82 * t + 86 * t * t;
-      beam(ctx, 264 - travel);
-      // The opposite rail sits farther back in the shaft, in the blue haze.
+      const travel = 82*t + 86*t*t;
+      beam(ctx,264-travel);
       ctx.save();
       ctx.globalAlpha = .58;
-      ctx.transform(1, -.035, 0, .68, 0, 10);
-      beam(ctx, (612 - travel) / .68);
+      ctx.transform(1,-.035,0,.68,0,10);
+      beam(ctx,(612-travel)/.68);
       ctx.restore();
-      beam(ctx, 960 - travel);
+      beam(ctx,960-travel);
       ctx.restore();
-      if (edge < H) beam(ctx, edge, true);
       raf = requestAnimationFrame(draw);
     }
     draw();

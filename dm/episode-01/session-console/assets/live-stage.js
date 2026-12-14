@@ -121,3 +121,9 @@ export async function stageCue(p,onSound){
   draw(performance.now());
  }catch(e){if(token===generation){resetStage();last='';console.error('背景を静止画に切替',id,e)}}
 }
+
+// Reuse the registered difference mask, never the old full PORT background.
+export async function portRotorShip() {
+  await Promise.all([decode("023_S_ship"), decode("023_M")]);
+  return separate("023_S_ship", "023_M", 974, 525, 346, 151, 6, 23);
+}
