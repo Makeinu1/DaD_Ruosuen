@@ -41,7 +41,7 @@
         "dm/episode-01/stills/references/JOB-07-r01.webp",
         "dm/episode-01/stills/references/JOB-08-r01.webp"
       ],
-      "brief": "生活の終わりと旅の始まり。既存の都市昼夜対と同じ建物・橋の配置を優先。目線高の街路、手前に荷造りと店じまい、中景に橋、遠景に断裂両岸の家。冬の日中。屋外の街灯は消灯し、必要な室内・日陰の作業灯のみ。厚手の外套、帰郷客、荷造り・店じまい、冬の淡い日差し。積雪・祭礼は未承認。試作WebPはreferencesに収録。投影採用は未決。 001/016の基準構図は西岸の旧市街側から東岸へ斜めに望む案を優先。石造アーチ橋は両岸に接続し、遠景には東岸の摩天楼を識別可能なシルエットで置く案。塔の正確な高さ・様式・位置は未決。滝と河港は同じ地理に属するが実際の視野に入る場合のみ。広域図を一枚の風景に詰め込まない。 海を市街の直下に描かない。川の全量を断裂へ落とさない。地上の日常的な魔導船飛行、地上河港と地下PORTの同高度化、伽藍の塔を地上の高塔とする描写を禁止。地図の正確な縮尺・橋数・街区境界・塔の詳細・地下水系を確定しない。 地表の裂け目幅約150m、東西各一基のHOME（地上乗降場）を基本配置。滝は主要街区北側寄り、昇降路・船の航行空間から離す。正確な座標・外形・機構は未決。 VIEW-01。西HOMEを中景候補、対岸HOMEは視野内のみ。地下全貌は温存。",
+      "brief": "生活の終わりと旅の始まり。既存の都市昼夜対と同じ建物・橋の配置を優先。目線高の街路、手前に荷造りと店じまい、中景に橋、遠景に断裂両岸の家。冬の日中。屋外の街灯は消灯し、必要な室内・日陰の作業灯のみ。厚手の外套、帰郷客、荷造り・店じまい、冬の淡い日差し。積雪・祭礼は未承認。試作WebPはreferencesに収録。投影採用は未決。 001の旧基準構図は西岸の旧市街側から東岸へ斜めに望む案を優先。石造アーチ橋は両岸に接続し、遠景には東岸の摩天楼を識別可能なシルエットで置く案。塔の正確な高さ・様式・位置は未決。滝と河港は同じ地理に属するが実際の視野に入る場合のみ。広域図を一枚の風景に詰め込まない。 海を市街の直下に描かない。川の全量を断裂へ落とさない。地上の日常的な魔導船飛行、地上河港と地下PORTの同高度化、伽藍の塔を地上の高塔とする描写を禁止。地図の正確な縮尺・橋数・街区境界・塔の詳細・地下水系を確定しない。 地表の裂け目幅約150m、東西各一基のHOME（地上乗降場）を基本配置。滝は主要街区北側寄り、昇降路・船の航行空間から離す。正確な座標・外形・機構は未決。 VIEW-01。西HOMEを中景候補、対岸HOMEは視野内のみ。地下全貌は温存。",
       "approval": "pending",
       "original": "E01-ST-001-r01.png",
       "projection": "projection/E01-ST-001-r01.webp",
@@ -271,6 +271,61 @@
         "PR-09"
       ],
       "retired_reason": "2026-12-01 剪定でカット（年末市場）。SCENE_SPECS_PRUNED.md 参照"
+    },
+    {
+      "order": 59,
+      "id": "E01-ST-029",
+      "title": "西の広場・昼（大昇降機の乗車前）",
+      "priority": "P1",
+      "mode": "new",
+      "status": "in-review",
+      "task": "E01-08A-A01",
+      "trigger": "初めて大昇降機へ乗る前。冬晴れ・無雪・灯具消灯。",
+      "references": [
+        "dm/episode-01/stills/VISUAL_BIBLE.md",
+        "world/underground/terminal-geography.md",
+        "notes/maps/ruosuen-episode01-player-town-map.webp"
+      ],
+      "brief": "西中央広場の固定カメラ昼夜対。中央の西HOME、北の王立地図院（外観承認 #179）、左の宿、右の市場を同構図で描く。初めて大昇降機へ乗る前。冬晴れ・無雪・灯具消灯。 既存001は別の導入画として保持。生成差分は目視上の同構図であり、ピクセル完全固定ではない。",
+      "approval": "approved",
+      "original": null,
+      "projection": "hd-pixel-a2/029.webp",
+      "sha256": "667e0c422044be2a1368d5ea675e6a6bbcd2b1a323959766fff69ab82b604c2f",
+      "revision": 1,
+      "location_id": "LOC-01",
+      "prop_ids": [
+        "PR-01",
+        "PR-02",
+        "PR-03",
+        "PR-04",
+        "PR-09"
+      ],
+      "approved_artwork": {
+        "approval": "approved",
+        "approved_on": "2026-12-15",
+        "path": "hd-pixel-a2/029.webp",
+        "width": 1670,
+        "height": 942,
+        "bytes": 379148,
+        "sha256": "667e0c422044be2a1368d5ea675e6a6bbcd2b1a323959766fff69ab82b604c2f",
+        "git_blob_sha1": "3f9339ac0fec69e4caa2ec288c60a7856f5c0174",
+        "original_bytes": 3001287,
+        "original_sha256": "8b03b1d3c7ba87b6b79f44304bacfee5b9859e1182c629e40cf628aa0234eb61",
+        "original_storage": "ChatGPT conversation original PNG",
+        "webp_quality": 85,
+        "projection_integration": "静止画・本PRで配線、投影実機確認未実施",
+        "color_qc": {
+          "luma_p50": 126.4,
+          "luma_p95": 194.3,
+          "dark_pct": 0.135,
+          "sat_avg": 0.2408,
+          "sat_p90": 0.4651,
+          "disposition": "作者目視採用を優先。既存屋外平均彩度目安未達、昼は明度目標外。再色調整しない。"
+        }
+      },
+      "projection_bytes": 379148,
+      "projection_reduction_pct": 87.37,
+      "sha256_target": "projection WebP"
     },
     {
       "id": "E01-ST-003",
@@ -929,34 +984,25 @@
       "sha256_target": "projection WebP"
     },
     {
-      "id": "E01-ST-016",
       "order": 230,
-      "title": "地上への帰還",
+      "id": "E01-ST-016",
+      "title": "西の広場・夜（地上への帰還）",
       "priority": "P1",
       "mode": "new",
-      "status": "retired",
+      "status": "in-review",
       "task": "E01-08A-A01",
-      "trigger": "地上に戻った時",
+      "trigger": "帰還時の20時頃。右手前の街灯のみ点灯。ベルは別レイヤー。",
       "references": [
         "dm/episode-01/stills/VISUAL_BIBLE.md",
-        "assets/ruosuen-street-night-oil.webp",
-        "assets/reuna-turn-10.webp",
-        "dm/episode-01/return-journey-v01.md",
-        "world/02_マナ・魔石・迷宮と社会.md",
-        "notes/ルオスエン地方地図_第一ラフ作図仕様_2026-11-22.md",
-        "notes/maps/ruosuen-regional-map-20261122-v1.webp",
         "world/underground/terminal-geography.md",
-        "dm/episode-01/terminal-art-handoff.md",
-        "dm/episode-01/stills/references/LOC-01-r04.webp",
-        "dm/episode-01/stills/references/JOB-03-r01.webp",
-        "dm/episode-01/stills/references/JOB-07-r01.webp"
+        "notes/maps/ruosuen-episode01-player-town-map.webp"
       ],
-      "brief": "既存の同一視点の昼夜対を都市形状の参考にして新規制作。001と建築配置を揃える。帰還時刻が未確定なら時間帯を断定せず、必要に応じ同母版の光差分を別途作者承認。時刻が合わない場合は002へ直行して省略。 001/016の基準構図は西岸の旧市街側から東岸へ斜めに望む案を優先。石造アーチ橋は両岸に接続し、遠景には東岸の摩天楼を識別可能なシルエットで置く案。塔の正確な高さ・様式・位置は未決。滝と河港は同じ地理に属するが実際の視野に入る場合のみ。広域図を一枚の風景に詰め込まない。 海を市街の直下に描かない。川の全量を断裂へ落とさない。地上の日常的な魔導船飛行、地上河港と地下PORTの同高度化、伽藍の塔を地上の高塔とする描写を禁止。地図の正確な縮尺・橋数・街区境界・塔の詳細・地下水系を確定しない。 地表の裂け目幅約150m、東西各一基のHOME（地上乗降場）を基本配置。滝は主要街区北側寄り、昇降路・船の航行空間から離す。正確な座標・外形・機構は未決。 冬の帰還。実際の時間で点灯を調整、001とHOME外形・位置を維持。",
-      "approval": "pending",
+      "brief": "西中央広場の固定カメラ昼夜対。中央の西HOME、北の王立地図院（外観承認 #179）、左の宿、右の市場を同構図で描く。帰還時の20時頃。右手前の街灯のみ点灯。ベルは別レイヤー。 既存001は別の導入画として保持。生成差分は目視上の同構図であり、ピクセル完全固定ではない。",
+      "approval": "approved",
       "original": null,
-      "projection": null,
-      "sha256": null,
-      "revision": 0,
+      "projection": "hd-pixel-a2/016.webp",
+      "sha256": "36be9d87b979f2dd25e2c3a378953ddfbc012b08cf856b07814894d87e92c63a",
+      "revision": 1,
       "location_id": "LOC-01",
       "prop_ids": [
         "PR-01",
@@ -965,7 +1011,32 @@
         "PR-04",
         "PR-09"
       ],
-      "retired_reason": "2026-12-01 剪定でカット（帰り道）。SCENE_SPECS_PRUNED.md 参照"
+      "approved_artwork": {
+        "approval": "approved",
+        "approved_on": "2026-12-15",
+        "path": "hd-pixel-a2/016.webp",
+        "width": 1670,
+        "height": 942,
+        "bytes": 261076,
+        "sha256": "36be9d87b979f2dd25e2c3a378953ddfbc012b08cf856b07814894d87e92c63a",
+        "git_blob_sha1": "6a2d7cc329623ea1dc6ace6eb78ff6e4edc8075b",
+        "original_bytes": 2633086,
+        "original_sha256": "a2971c48142052939e8a60cbfd124f6515f925f5d6b5f4e4275ba54937736ccd",
+        "original_storage": "ChatGPT conversation original PNG",
+        "webp_quality": 85,
+        "projection_integration": "静止画・本PRで配線、投影実機確認未実施",
+        "color_qc": {
+          "luma_p50": 70.4,
+          "luma_p95": 114.1,
+          "dark_pct": 0.071,
+          "sat_avg": 0.3093,
+          "sat_p90": 0.6449,
+          "disposition": "作者目視採用を優先。既存屋外平均彩度目安未達、昼は明度目標外。再色調整しない。"
+        }
+      },
+      "projection_bytes": 261076,
+      "projection_reduction_pct": 90.08,
+      "sha256_target": "projection WebP"
     },
     {
       "id": "E01-ST-017",

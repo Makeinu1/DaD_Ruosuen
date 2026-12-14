@@ -2,8 +2,8 @@
   "schemaVersion": "1.0",
   "trackedSources": {
     "dm/episode-01/stills/SCENE_SPECS_PRUNED.md": {
-      "sha256": "24c2be5ec63c01cc49a8e962a819e1d9bd538d9862272ea7485759525666752c",
-      "size": 26055
+      "sha256": "acd7ae26e98e12f4e0786ed5681f14874d41ec47b0b14d9f36ac4187fbd0632f",
+      "size": 27045
     },
     "dm/episode-01/stills/VISUAL_BIBLE.md": {
       "sha256": "3b2a2d8ffb33d4edcc194ede0df41a2c2eb57f7009e87dc82302e5de2e2c85d9",
@@ -74,13 +74,15 @@
     "E01-ST-012v-r01.webp": "5cd5f8f593ceb139eb3243303bac829f6cb5e2ae278fb8d5f7b9f950863f59fa",
     "E01-ST-013-r01.webp": "e14f14af975b6e575b48b5a241add76ebbea215ae01857d33c3190cc0ea6b407",
     "E01-ST-015-r01.webp": "23253476247d4b00ca69724d64c880c44375dcd6d11710f3cc2e9a0806577056",
+    "E01-ST-016-r01.webp": "36be9d87b979f2dd25e2c3a378953ddfbc012b08cf856b07814894d87e92c63a",
     "E01-ST-017-r01.webp": "a85cdcb472c2999254513ea2e1375d842d2feeaad93d0612e317d3ff5f847311",
     "E01-ST-019-r01.webp": "23d827c901d9200ce730db0fd6902e4eb354e7fa86577638f8ef2b750b0fb32c",
     "E01-ST-021-r01.webp": "30b8a9e10b27fd92589c9a14fa6e159d5ce6208a3c6921015ae6ea40e1751934",
     "E01-ST-023-r01.webp": "72baca6777535c36beafdfa9613428e812e96e66ac1abee949bed02e8adb742c",
     "E01-ST-024-draft.webp": "5ecd5c1a2bfc5aff001bc9020e81557fc19ade7f1965a33132829239197a0087",
     "E01-ST-027-r01.webp": "5df5caef603eb06a3863cc3ddbb992ffbf0b36f53ab1b07a754f3ef02884cbea",
-    "E01-ST-028-r01.webp": "b4219ac1dbd7b10aede7fc935abbaee2ec999b1108eded90287a70231c3dece0"
+    "E01-ST-028-r01.webp": "b4219ac1dbd7b10aede7fc935abbaee2ec999b1108eded90287a70231c3dece0",
+    "E01-ST-029-r01.webp": "667e0c422044be2a1368d5ea675e6a6bbcd2b1a323959766fff69ab82b604c2f"
   },
   "opSprites": {
     "bell_rush.webp": "7a66586a23c8aa539b4b2aef6edb46a50779d6be29b4edb8d230bc201f2ac282",

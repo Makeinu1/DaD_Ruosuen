@@ -47,6 +47,7 @@ const PIN_STILLS_BY_CHAPTER = {
     { id: "E01-ST-021", label: "伽藍の塔" }
   ],
   home: [
+    { id: "E01-ST-029", label: "西の広場（昼）" },
     { id: "E01-ST-003", label: "HOME降下" },
     { id: "E01-ST-023", label: "ファーストライト大空洞" },
     { id: "E01-ST-024", label: "中央広場" },
@@ -348,7 +349,7 @@ function buildTimeline() {
             "迷えば、買い物なら市場、道なら王立地図院、花なら伽藍の塔。直行も自由。"
           ],
           choices: [
-            { targetCueId: "home_descent", label: "▶ そのまま地下へ（HOME降下）", primary: true },
+            { targetCueId: "west_plaza_day", label: "▶ そのまま地下へ（HOME降下）", primary: true },
             { targetCueId: "map_hall", label: "寄り道：王立地図院" },
             { targetCueId: "garland_tower", label: "寄り道：伽藍の塔" }
           ]
@@ -377,7 +378,7 @@ function buildTimeline() {
             "登録20GPは任意。地図は1枚をパーティーで共同利用できる。"
           ],
           choices: [
-            { targetCueId: "home_descent", label: "▶ 地下へ出発（HOME降下）", primary: true },
+            { targetCueId: "west_plaza_day", label: "▶ 地下へ出発（HOME降下）", primary: true },
             { targetCueId: "garland_tower", label: "寄り道：伽藍の塔" },
             { targetCueId: "inn", label: "モグラの寝床へ戻る" }
           ]
@@ -407,13 +408,19 @@ function buildTimeline() {
             "持ち帰り・観察記録に応じた帰還後の後払い報告契約を確認。"
           ],
           choices: [
-            { targetCueId: "home_descent", label: "▶ 地下へ出発（HOME降下）", primary: true },
+            { targetCueId: "west_plaza_day", label: "▶ 地下へ出発（HOME降下）", primary: true },
             { targetCueId: "map_hall", label: "寄り道：王立地図院" },
             { targetCueId: "inn", label: "モグラの寝床へ戻る" }
           ]
         }
       ],
       speeches: scIntro.scripts.slice(4)
+    },
+    {
+      cueId: "west_plaza_day", chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
+      title: "西の広場　大昇降機の前", kind: "image", mediaId: "E01-ST-029", bgm: "keep",
+      seNote: "", guide: "地図院と大昇降機を指し、乗る準備を確認。次へで地下への降下。",
+      speeches: [{ speaker: "語り", lines: ["広場の中央に、巨大な木鉄の巻上機がそびえています。"] }]
     },
     {
       cueId: "home_descent", chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
@@ -545,7 +552,7 @@ function supportsPortraits(cue) {
 }
 
 function beforeReturnExit(cue) {
-  return cue.chapter === "return" && (state.picture !== "E01-ST-001" || !!state.pinnedMediaId);
+  return cue.chapter === "return" && (state.picture !== "E01-ST-016" || !!state.pinnedMediaId);
 }
 
 function projectionFor(cue) {
@@ -1535,7 +1542,7 @@ function movie(line){return `<div class="take">${line}<button data-movie>暗転�
 function renderWorkspace() {
   const ws = document.getElementById("workspace");
   const cur = TIMELINE[state.cueIndex];
-  const sc = getScene(cur.chapter==="return" && state.picture==="E01-ST-001"?"epilogue":cur.sceneId);
+  const sc = getScene(cur.chapter==="return" && state.picture==="E01-ST-016"?"epilogue":cur.sceneId);
 
   if(state.projectionHold){
     ws.className="workspace mode-sequence";
