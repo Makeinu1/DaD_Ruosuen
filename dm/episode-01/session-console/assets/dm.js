@@ -1,4 +1,5 @@
 import { DESCENT_MS } from "./home-descent.js";
+import { changeLine, stopLine, voiceButton } from "./opening-voice.js";
 import * as session from "./session.js";
 import { BgmEngine } from "/assets/audio.js";
 import { AmbienceEngine, manualSoundLabel } from "/assets/ambience.js";
@@ -47,6 +48,7 @@ const PIN_STILLS_BY_CHAPTER = {
     { id: "E01-ST-021", label: "伽藍の塔" }
   ],
   home: [
+    { id: "E01-ST-029", label: "西の広場（昼）" },
     { id: "E01-ST-003", label: "HOME降下" },
     { id: "E01-ST-023", label: "ファーストライト大空洞" },
     { id: "E01-ST-024", label: "中央広場" },
@@ -83,6 +85,7 @@ const DEFAULT_PARTY = () => ([
 
 const DEFAULT_STATE = () => ({
   cueIndex: 0,
+  plazaTimeline: true,
   beatIndex: 0,
   visitedCues: [],
   blackout: true,
@@ -156,7 +159,7 @@ function loadState() {
     const raw = localStorage.getItem(DM_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      state = { ...DEFAULT_STATE(), ...parsed };
+      state = { ...DEFAULT_STATE(), ...parsed, plazaTimeline: !!parsed.plazaTimeline };
       if (!Array.isArray(state.wolfHistory)) state.wolfHistory = [];
       if (!Array.isArray(state.visitedCues)) state.visitedCues = [];
       if (!Array.isArray(state.party) || state.party.length !== 4) state.party = DEFAULT_PARTY();
@@ -233,7 +236,7 @@ function buildTimeline() {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
       title: "ルオスエンの街と迷宮", kind: "op", opCue: 1, bgm: "m06", thumb: null,
       seNote: "開始SE",
-      guide: "約1分。地上の両岸を指し、地下は声で。既読卓は宿からでも可。「次へ」で最初のPCへ。",
+      guide: "地理は下の台本で。女神の声は宿への導入（別台本）です。使う場合は最後の「さて、今夜の君たちは…」を読まずに再生。",
       speeches: [{ speaker: "DM 読み上げ", lines: [
         "ここはレウナ。魔石で灯りをともし、機械を動かす世界です。",
         "深い裂け目の両岸に、家々がぎっしりと並んでいます。橋を渡る人も、荷車も、年の瀬の買い出しで大忙し。ここが自由迷宮都市ルオスエンです。",
@@ -289,7 +292,7 @@ function buildTimeline() {
       title: "掛け合い：タッカー", kind: "op", opCue: 8, bgm: "m06", thumb: "E01-ST-002",
       seNote: "",
       guide: "余裕のある口調で軽くいなします。",
-      speeches: [{ speaker: "タッカー", lines: ["「おや、ベル。残念だが、今年はもうおしまいだよ」"] }]
+      speeches: [{ speaker: "タッカー", lines: ["「おや、ベル。残念だが、今年の掲示板はもうおしまいだよ」"] }]
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
@@ -303,7 +306,7 @@ function buildTimeline() {
       title: "2人がテーブルへ接近・依頼", kind: "op", opCue: 10, bgm: "m06", thumb: "E01-ST-002",
       seNote: "",
       guide: "2人がPC側へ歩み寄ります。次を押すと依頼提示ステップへ進みます。",
-      speeches: [{ speaker: "タッカー ＆ ベル", lines: ["「おや、あんたら。仕事を探しているのかい？ ちょっと話を聞いてみないか」"] }]
+      speeches: [{ speaker: "タッカー → ベル", lines: ["「おや、あんたら。仕事を探しているのかい？ ちょっと話を聞いてみないか」", "「よかったら、皆さんも！」"] }]
     }
   ];
 
@@ -349,7 +352,7 @@ function buildTimeline() {
             "迷えば、買い物なら市場、道なら王立地図院、花なら伽藍の塔。直行も自由。"
           ],
           choices: [
-            { targetCueId: "home_descent", label: "▶ そのまま地下へ（HOME降下）", primary: true },
+            { targetCueId: "west_plaza_day", label: "▶ そのまま地下へ（HOME降下）", primary: true },
             { targetCueId: "map_hall", label: "寄り道：王立地図院" },
             { targetCueId: "garland_tower", label: "寄り道：伽藍の塔" }
           ]
@@ -378,7 +381,7 @@ function buildTimeline() {
             "登録20GPは任意。地図は1枚をパーティーで共同利用できる。"
           ],
           choices: [
-            { targetCueId: "home_descent", label: "▶ 地下へ出発（HOME降下）", primary: true },
+            { targetCueId: "west_plaza_day", label: "▶ 地下へ出発（HOME降下）", primary: true },
             { targetCueId: "garland_tower", label: "寄り道：伽藍の塔" },
             { targetCueId: "inn", label: "モグラの寝床へ戻る" }
           ]
@@ -408,13 +411,19 @@ function buildTimeline() {
             "持ち帰り・観察記録に応じた帰還後の後払い報告契約を確認。"
           ],
           choices: [
-            { targetCueId: "home_descent", label: "▶ 地下へ出発（HOME降下）", primary: true },
+            { targetCueId: "west_plaza_day", label: "▶ 地下へ出発（HOME降下）", primary: true },
             { targetCueId: "map_hall", label: "寄り道：王立地図院" },
             { targetCueId: "inn", label: "モグラの寝床へ戻る" }
           ]
         }
       ],
       speeches: scIntro.scripts.slice(4)
+    },
+    {
+      cueId: "west_plaza_day", chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
+      title: "西の広場　大昇降機の前", kind: "image", mediaId: "E01-ST-029", bgm: "keep",
+      seNote: "", guide: "地図院と大昇降機を指し、乗る準備を確認。「次へ」で乗り込みます。",
+      speeches: [{ speaker: "語り", lines: ["広場の中央に、巨大な木鉄の巻上機がそびえています。"] }]
     },
     {
       cueId: "home_descent", chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
@@ -534,6 +543,7 @@ function finishDescent() {
   renderMicroDock();
 }
 function broadcastProjector(payload) {
+  if (payload.mode !== "webapp") stopLine();
   if (payload.mode === "webapp" || payload.mediaId === "E01-ST-002") {
     payload.innClosed = state.innClosed;
     payload.motion = motionAllowed();
@@ -550,7 +560,7 @@ function supportsPortraits(cue) {
 }
 
 function beforeReturnExit(cue) {
-  return cue.chapter === "return" && (state.picture !== "E01-ST-001" || !!state.pinnedMediaId);
+  return cue.chapter === "return" && (state.picture !== "E01-ST-016" || !!state.pinnedMediaId);
 }
 
 function projectionFor(cue) {
@@ -574,6 +584,7 @@ function projectionFor(cue) {
 }
 
 function publishCue(cue, silent, descend = false) {
+  changeLine(cue.opCue, motionAllowed(), silent);
   if (cue.opCue >= 6 && !state.blackout && !state.pinnedMediaId) state.innClosed = true;
   const projection = projectionFor(cue);
   if (descend && projection.motion && projection.mediaId === "E01-ST-023") {
@@ -711,7 +722,8 @@ function goToCueById(cueId) {
 }
 
 function jumpToChapter(chapterId) {
-  const idx = TIMELINE.findIndex(c => c.chapter === chapterId);
+  // A direct chapter jump still means the lift itself. The on-foot route visits 029 first.
+  const idx = TIMELINE.findIndex(c => c.chapter === chapterId && c.cueId !== "west_plaza_day");
   if (idx < 0) return;
   goToCue(idx, { silent: false });
 }
@@ -903,7 +915,7 @@ if (bc) {
     if (d.type === "home-vista-error" || d.type === "home-motion-stop") return handleHomeReport(d);
     if(d.type==="lift-sound"){liftSound(d.name);return}
     if(d.type==="pong"){setConnBadge(true);return}
-    if(d.type==="projector-closed"){setConnBadge(false);return}
+    if(d.type==="projector-closed"){stopLine();setConnBadge(false);return}
     if (d.type === "projector-ready") {
       setConnBadge(true);
       const cue = TIMELINE[state.cueIndex];
@@ -1046,7 +1058,7 @@ function buildBeatRailHtml(cur) {
                   ${b.cast && !beforeReturnExit(cur) ? `<button class="btn-sub" type="button" data-beat-cast="${i}" ${state.blackout ? "disabled" : ""}>${esc(castBtnLabel)}</button>` : ""}
                   ${nextBeat ? `<button class="primary" type="button" data-beat-next="${i + 1}">次へ：${esc(nextBeat.title.split("（")[0])} →</button>` : ""}
                   ${(b.choices || []).map(ch => {
-                    const visited = state.visitedCues.includes(ch.targetCueId) && ch.targetCueId !== "home_descent" && ch.targetCueId !== "inn";
+                    const visited = state.visitedCues.includes(ch.targetCueId) && ch.targetCueId !== "west_plaza_day" && ch.targetCueId !== "inn";
                     return `<button class="${ch.primary ? "primary" : "btn-sub"}" type="button" data-jump-cue-id="${esc(ch.targetCueId)}">${esc(ch.label)}${visited ? " ✓済" : ""}</button>`;
                   }).join("")}
                 </div>
@@ -1541,7 +1553,7 @@ function movie(line){return `<div class="take">${line}<button data-movie>暗転�
 function renderWorkspace() {
   const ws = document.getElementById("workspace");
   const cur = TIMELINE[state.cueIndex];
-  const sc = getScene(cur.chapter==="return" && state.picture==="E01-ST-001"?"epilogue":cur.sceneId);
+  const sc = getScene(cur.chapter==="return" && state.picture==="E01-ST-016"?"epilogue":cur.sceneId);
 
   if(state.projectionHold){
     ws.className="workspace mode-sequence";
@@ -1635,6 +1647,10 @@ function renderWorkspace() {
         </div>
       </div>
     `;
+    if (cur.kind === "op" && !state.blackout && !state.pinnedMediaId)
+      voiceButton(ws.querySelector(".seq-cue-note"), cur.opCue, ASSETS.voices,
+        () => bgm.muted || state.projectionHold,
+        line => bc?.postMessage({ type:"op-command", payload:{command:"voice", line} }), showToast);
   // 3) ROAD (D100 hero + quiet Q&A right rail)
   } else if (cur.sceneId === "road") {
     ws.className = "workspace mode-roleplay";
@@ -2193,6 +2209,7 @@ function closeAllModals() {
 }
 
 function renderBgmBar(info) {
+  if (info.muted) stopLine();
   syncAmbience();
   const sel = document.getElementById("bgmSelect");
   if (sel) sel.value = info.trackId || "silent";
@@ -2237,6 +2254,16 @@ async function init() {
   DATA = await dataRes.json();
   ASSETS = await assetsRes.json();
   buildTimeline();
+  if (!state.plazaTimeline) {
+    // v3.4 stored numeric positions, including every Back entry.
+    const at = TIMELINE.findIndex(c => c.cueId === "west_plaza_day");
+    for (const view of [state, ...state.trail]) {
+      if (Number.isInteger(view.cueIndex) && view.cueIndex >= at) view.cueIndex++;
+      if (TIMELINE[view.cueIndex]?.chapter === "return" && view.picture === "E01-ST-001")
+        view.picture = "E01-ST-016";
+    }
+    state.plazaTimeline = true;
+  }
   populateBgmSelect();
   state.cueIndex = Number.isInteger(state.cueIndex) ? Math.max(0, Math.min(TIMELINE.length - 1, state.cueIndex)) : 0;
   const cue = TIMELINE[state.cueIndex];
@@ -2383,6 +2410,7 @@ async function init() {
     }
     const isInput = e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT");
     if (e.key === "Escape") {
+      stopLine();
       if (isInput) {
         if (e.target.id === "qaSearch") { state.qaQuery = ""; saveState(); renderWorkspace(); }
         e.target.blur();
@@ -2486,7 +2514,7 @@ function bindSession(ws,cur){
     }
     rememberView();
     state.picture="E01-ST-"+b.dataset.shot;
-    const steps={lake:{'010':0,'011':1,'012':2,'013':2},return:{'015':0,'010':0,'006':1,'001':2}};
+    const steps={lake:{'010':0,'011':1,'012':2,'013':2},return:{'015':0,'010':0,'006':1,'016':2}};
     state.beatIndex=steps[cur.chapter]?.[b.dataset.shot]??state.beatIndex;
     state.activeCamId="wide";
     const previous=state.art;
@@ -2496,7 +2524,7 @@ function bindSession(ws,cur){
         night:!!previous.night&&['008','009v'].includes(b.dataset.shot),
         beforeCover:previous.beforeCover==='torch'?'torch':null};
     }
-    if(cur.chapter==="return"&&b.dataset.shot==="001")evaluateBgmProposal({bgm:"theme"});
+    if(cur.chapter==="return"&&b.dataset.shot==="016")evaluateBgmProposal({bgm:"theme"});
     changePicture();
   });
   ws.querySelectorAll('[data-art]').forEach(b=>b.onclick=()=>{

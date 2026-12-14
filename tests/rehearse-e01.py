@@ -73,7 +73,7 @@ with sync_playwright() as pw:
   left,flower=crop(15),crop(1100)
   shot('013');assert left==crop(15) and flower!=crop(1100)
   assert 'DM限定' not in q.evaluate('localStorage.ruosuen_e01_projector_state_v1')
-  chapter('return');shot('001')
+  chapter('return');shot('016')
   for branch in 'ABCD':
    chapter('whale');beat(1);key('whale-link',branch);beat(2)
    if branch in 'AB':

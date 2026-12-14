@@ -56,7 +56,7 @@ const key = 'ruosuen_e01_projector_state_v1';
   await click('#stopFilm');await waitScene('image','mediaId','E01-ST-013');
   await click('[data-beat-select="2"]');await click('#btnVlcBlack');await waitScene('blackout');
   await click('#afterFilm');await waitScene('image','mediaId','E01-ST-010');
-  await click('[data-shot="001"]');await waitScene('image','mediaId','E01-ST-001');
+  await click('[data-shot="016"]');await waitScene('image','mediaId','E01-ST-016');
   assert.match(await d.locator('#workspace').innerText(),/昇降機|HOME/);
   assert.match(await d.locator('#workspace').innerText(),/ベル/);
   await click('[data-beat-cast="2"]');

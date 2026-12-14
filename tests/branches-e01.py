@@ -107,7 +107,7 @@ with sync_playwright() as pw:
         hit('#btnPrev')
         visible('012')
         scene('return')
-        shot('001')
+        shot('016')
         assert not dm.is_visible('[data-living-moment=epi_return_party]')
         hit('#btnNext')
         choose('route','workshop')

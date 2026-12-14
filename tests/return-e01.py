@@ -96,8 +96,8 @@ with sync_playwright() as pw:
                 choose('beat-select','2')
             assert not dm.locator('[data-beat-cast="2"],.portrait-host [data-value="bell"]').count()
             assert still()['mediaId']=='E01-ST-'+k and not still()['portraits']
-        shot('001')
-        assert still()['mediaId']=='E01-ST-001'
+        shot('016')
+        assert still()['mediaId']=='E01-ST-016'
         assert 'HOME地上出口' in dm.inner_text('#workspace')
         assert not dm.is_visible('[data-living-moment=epi_return_party]')
         choose('beat-cast','2')
