@@ -17,8 +17,33 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
     await dm.click("#btnLaunchAudio");
     await dm.click('[data-jump-chap="home"]');
     await view.waitForSelector('img.visible[src*="ST-003"]');
+    // The first painted frame, not one sampled after the lift is moving.
+    await view.evaluate(() => {
+      const still = document.querySelector('img.visible[src*="ST-003"]');
+      const probe = document.createElement("canvas");
+      probe.width = 1080; probe.height = 608;
+      const original = probe.getContext("2d");
+      original.drawImage(still,0,0,1080,608);
+      window.entry = new Promise(resolve => {
+        const observer = new MutationObserver(() => {
+          const layer = document.querySelector("#homeDescent");
+          if (!layer) return;
+          observer.disconnect();
+          const error = (x,y,w,h) => {
+            const source = original.getImageData(x,y,w,h).data;
+            const first = layer.getContext("2d").getImageData(x,y,w,h).data;
+            return first.reduce((n,v,i)=>n+Math.abs(v-source[i]),0)/(w*h*3);
+          };
+          resolve([error(855,140,125,82),error(337,516,30,36)]);
+        });
+        observer.observe(document.querySelector("#stillFrame"),{childList:true});
+      });
+    });
     await dm.click("#btnNext");
     await view.waitForSelector("#homeDescent");
+    const entry = await view.evaluate(()=>window.entry);
+    assert.ok(entry.every(delta=>delta<5),"003 rock and under-rail view must not jump: "+entry);
+    console.log("entry rock and rail MAE", entry);
     const result = await view.evaluate(async () => {
       const cage = document.querySelector("#homeAperture");
       const rim = cage.getContext("2d");

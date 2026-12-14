@@ -28,18 +28,40 @@ function swallow() {
   return sprite;
 }
 
+// A-base (UG-P04-A-base-r02). The clear gap between envelope and open deck
+// keeps the tiny profile distinct from both the wing sail and the rotor ship.
+function airship() {
+  const sprite = document.createElement("canvas");
+  sprite.width = 120;
+  sprite.height = 60;
+  const ctx = sprite.getContext("2d");
+  ctx.fillStyle = "#263e56";
+  ctx.fill(new Path2D("M2 17Q20 -4 78 5L98 0 93 9 108 15 106 21 95 22 100 33 79 28Q10 36 2 17 M7 36L24 42 98 39 93 51 27 57Z"));
+  ctx.strokeStyle = "#23384e";
+  ctx.lineWidth = 4;
+  ctx.stroke(new Path2D("M25 22L31 45M85 20L83 44M108 16L113 3M110 17L115 32M108 17H120"));
+  ctx.fillStyle = "#c9c5b3";
+  ctx.fill(new Path2D("M7 16Q29 -3 82 9L102 16Q51 11 7 16"));
+  ctx.fillStyle = "#af9e83";
+  ctx.fill(new Path2D("M15 19L91 19Q32 35 15 19"));
+  return sprite;
+}
+
 let rotor;
 export function portTraffic(plane) {
-  let layer, frame;
-  const wings = swallow();
+  let layer, frame, fromLift = false;
+  const wings = swallow(), ferry = airship();
   function stop() {
     cancelAnimationFrame(frame);
     layer?.remove();
     layer = null;
+    fromLift = false;
   }
   function update(payload, image) {
-    if (!payload.homeFrame || !payload.motion || payload.mediaId !== "E01-ST-023" ||
-        image.getAttribute("src") !== payload.src || !image.classList.contains("visible")) return stop();
+    if (!payload.homeFrame || !payload.motion || payload.mediaId !== "E01-ST-023") return stop();
+    // A skip can replace the payload before the vista decodes. Keep the original arrival.
+    if (payload.descentAt) fromLift = true;
+    if (image.getAttribute("src") !== payload.src || !image.classList.contains("visible")) return;
     if (layer) return; // Repeat delivery, a camera change or a manual horn is not a new arrival.
     const canvas = document.createElement("canvas");
     canvas.id = "portTraffic";
@@ -73,6 +95,12 @@ export function portTraffic(plane) {
       const far = t % 52;
       ctx.globalAlpha = .70 * Math.min(1, far / 2, (52 - far) / 3);
       ctx.drawImage(wings, Math.round(175 + 8.6 * far), Math.round(89 - .53 * far + 2 * Math.sin(t / 3)), 78, 37);
+      // A single, late pass in the haze. No new cue, no replay on a projector reconnect.
+      const crossing = t - 2.1;
+      if (fromLift && crossing > 0 && crossing < 14) {
+        ctx.globalAlpha = .59 * Math.min(1, crossing / 1.1, (14 - crossing) / 3);
+        ctx.drawImage(ferry, Math.round(555 - 7 * crossing), Math.round(156 + 2.8 * crossing), 56, 28);
+      }
       const near = t % 18;
       if (ship) {
         ctx.globalAlpha = .97 * Math.min(1, near / 1.4, (18 - near) / 2);

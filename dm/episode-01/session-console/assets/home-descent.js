@@ -229,6 +229,7 @@ export function homeDescent(frame) {
     if (!ctx) return settle();
     frame.insertBefore(wall, cage);
     ctx.scale(2,2);
+    const entered = performance.now();
     function draw() {
       const ms = Date.now() - start;
       if (reducedMotion.matches || ms < 0 || ms >= 3500) return settle();
@@ -238,11 +239,22 @@ export function homeDescent(frame) {
       const t = ms / 1000;
       const lift = Math.round(584 * (ms / 3500) ** 2.6 * 2) / 2;
       ctx.drawImage(rock, 0, -lift, W, 584);
+      // Start on 003. The original and the extended rock still align while
+      // the lift gathers speed (less than one pixel halfway through).
+      const u = Math.min(1, (performance.now() - entered) / 460);
+      if (u < 1) {
+        ctx.globalAlpha = 1 - u*u*(3-2*u);
+        ctx.drawImage(plate,0,0,W,H);
+        ctx.globalAlpha = 1;
+      }
       ctx.globalCompositeOperation = "source-atop";
       ctx.fillStyle = `rgba(7,18,33,${Math.min(.42,t*.14)})`;
       ctx.fillRect(0, 0, W, H);
       const travel = 82*t + 86*t*t;
-      beam(ctx,264-travel);
+      // Bring the first lamp in under the floor; join the original path
+      // with matching speed before the next beam arrives.
+      const lead = Math.min(1,t / .9);
+      beam(ctx,264-travel + 64*(1-lead*lead*(3-2*lead)));
       ctx.save();
       ctx.globalAlpha = .58;
       ctx.transform(1,-.035,0,.68,0,10);
