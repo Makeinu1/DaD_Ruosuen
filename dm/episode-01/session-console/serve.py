@@ -22,6 +22,7 @@ from urllib.parse import unquote, urlparse
 CONSOLE_DIR = Path(__file__).resolve().parent
 EP01_DIR = CONSOLE_DIR.parent
 DM_DIR = EP01_DIR.parent
+REGIONAL_VIEW = DM_DIR.parent / "notes" / "maps" / "ruosuen-regional-map-20261214-v2.webp"
 STILLS_DIR = EP01_DIR / "stills" / "projection"
 HD_PIXEL_DIR = EP01_DIR / "stills" / "hd-pixel-b"
 HD_PIXEL_A2_DIR = EP01_DIR / "stills" / "hd-pixel-a2"
@@ -154,6 +155,7 @@ def scan_assets() -> dict:
         return fallback
 
     opening_assets = {
+        "regionalBg": "/media/opening/regional.webp" if REGIONAL_VIEW.is_file() else None,
         "titleBg": pick_opening("OP-00", "/media/stills/E01-ST-001-r01.webp"),
         "innBg": pick_opening("OP-INN", "/media/stills/E01-ST-002-r01.webp"),
         "tuckerStand": pick_opening("tucker_stand", "/assets/op-sprites/tucker_stand.webp"),
@@ -297,6 +299,10 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
                 self._serve_file(fp)
             else:
                 self.send_error(404, "BGM track not found")
+            return
+
+        if req_path == "/media/opening/regional.webp":
+            self._serve_file(REGIONAL_VIEW)
             return
 
         if req_path.startswith("/media/opening/"):

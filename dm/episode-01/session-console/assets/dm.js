@@ -227,13 +227,15 @@ function buildTimeline() {
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
-      title: "暗転モノローグ", kind: "op", opCue: 1, bgm: "m06", thumb: null,
+      title: "ルオスエンの街と迷宮", kind: "op", opCue: 1, bgm: "m06", thumb: null,
       seNote: "開始SE",
-      guide: "4行の導入文が順に表示されます。読み上げが終わったら次へ。",
-      speeches: [{ speaker: "モノローグ読み上げ", lines: [
-        "年の瀬、自由迷宮都市ルオスエン。",
-        "凍てつく冬の空気から逃れるように、人々が集う温かい場所がある。",
-        "宿屋兼酒場『モグラの寝床』。迷宮へ向かう者も、この街に根を下ろす者も、今宵ここで相席となる——。"
+      guide: "約1分。地上の両岸を指し、地下は声で。既読卓は宿からでも可。「次へ」で最初のPCへ。",
+      speeches: [{ speaker: "DM 読み上げ", lines: [
+        "ここはレウナ。魔石で灯りをともし、機械を動かす世界です。",
+        "深い裂け目の両岸に、家々がぎっしりと並んでいます。橋を渡る人も、荷車も、年の瀬の買い出しで大忙し。ここが自由迷宮都市ルオスエンです。",
+        "大昇降機で地下へ降りても、まだ街の中。人の行き交う広場があり、空飛ぶ船が出入りする港まであります。",
+        "その広場の先にある門が、街の出口です。門を抜けると、地下街道が迷宮の奥へと続いています。",
+        "さて、今夜の君たちは地上です。宿酒場『モグラの寝床』。湯気の立つ料理を囲んで、四人が同じ卓についています。"
       ]}]
     },
     {
@@ -311,7 +313,7 @@ function buildTimeline() {
   const mainCues = [
     {
       cueId: "inn", chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
-      title: "モグラの寝床（依頼提示・読図）", kind: "image", mediaId: "E01-ST-002", bgm: "m06",
+      title: "モグラの寝床（依頼・街地図）", kind: "image", mediaId: "E01-ST-002", bgm: "m06",
       portraitChoices: ["bell", "tucker", "mob_innkeeper"],
       seNote: "",
       guide: "①ベル → ②タッカー → ③出発先を選ぶ の順に進めます。",
@@ -337,10 +339,10 @@ function buildTimeline() {
           scripts: scIntro.scripts.slice(3, 4)
         },
         {
-          title: "読図確認 ＆ 出発先を選ぶ",
+          title: "依頼の相談が済んだら、街地図で行き先を選ぶ",
           points: [
-            "卓上の物理携行図で R3 → R65 → 横道 S34 の位置をPLと指差し確認。",
-            "寄り道するか、そのまま地下へ潜るかを選びます。"
+            "西広場の街地図を卓へ。「モグラの寝床」と大昇降機「→ 地下へ」を指す。",
+            "迷えば、買い物なら市場、道なら王立地図院、花なら伽藍の塔。直行も自由。"
           ],
           choices: [
             { targetCueId: "home_descent", label: "▶ そのまま地下へ（HOME降下）", primary: true },
@@ -432,16 +434,16 @@ function buildTimeline() {
       guide: "地下探索の起点。隊列と光源を確認して R3 へ出発。",
       beats: [
         {
-          title: "地下街道 R3 へ出発",
+          title: "携行図を開く → 隊列と灯りを決める",
           cast: { id: "mob_lamplighter", position: "center", label: "灯守を出す" },
           points: [
-            "最も古くから整備された玄関口（GATE 1）。",
-            "奥には封鎖札の掛かった GATE 2 以降が並び、熟練パーティが吸い込まれていく。",
-            "先頭・光源・暗視の有無を軽く確認したら右下の「次へ」へ。"
+            "紙の街地図を改訂03に替え、GATEに指を置く。道を聞いていれば一行にたどってもらう。",
+            "道案内の控え：R3 → R65 → 標高−50付近でGATE側に折り返す短い横道。別の道なら目的を聞く。",
+            "「先頭は誰ですか？　灯りは誰が、何番目で持ちますか？」暗視も確認し、R3なら「次へ」。"
           ]
         }
       ],
-      speeches: [{ speaker: "NODE:GATE（GATE 1）", lines: ["最も古くから整備された地下街道 R3 への玄関口（GATE 1）。ここから探索が始まる。", "※視界の奥には注意札・封鎖札の掛かった GATE 2 以降のゲート群が並び、赤チョークや綱を下げた熟練パーティが吸い込まれていく。"] }]
+      speeches: [{ speaker: "語り", lines: ["昇降機を降りると、道は二手です。どちらへ進みますか？"] }]
     },
     {
       chapter: "road", group: "03. 地下街道", mode: "roleplay", sceneId: "road",
@@ -481,7 +483,7 @@ function buildTimeline() {
     },
     {
       chapter: "whale", group: "06. 鯨・上映", mode: "combat", sceneId: "whale",
-      title: "年渡の鯨 → 外部VLC上映", kind: "blackout", mediaId: null, bgm: "silent",
+      title: "年渡の鯨 → 外部VLC上映", kind: "image", mediaId: "E01-ST-010", bgm: "keep",
       seNote: "",
       guide: "低空接近で20秒。目撃と行動によって、上映の時機を選ぶ。",
       beats: [
@@ -524,12 +526,16 @@ function supportsPortraits(cue) {
   return cue.mode === "roleplay" || cue.chapter === "epilogue";
 }
 
+function beforeReturnExit(cue) {
+  return cue.chapter === "return" && (state.picture !== "E01-ST-001" || !!state.pinnedMediaId);
+}
+
 function projectionFor(cue) {
   if (state.blackout) return { mode: "blackout" };
   if (cue.kind === "op" && !state.pinnedMediaId) {
     return { mode: "webapp", opCue:cue.opCue,party:state.party.map(({name,role,intro})=>({name,role,intro:intro||""})), url: ASSETS.openingStageUrl || "/opening-stage.html" };
   }
-  const portraits = supportsPortraits(cue) ? state.portraits : [];
+  const portraits = supportsPortraits(cue) && !beforeReturnExit(cue) ? state.portraits : [];
   let mediaId = state.pinnedMediaId || state.picture || cue.mediaId;
   if(mediaId==='E01-ST-015' && (cue.chapter!=='return'||!['A','B'].includes(state.whaleLink))) mediaId=cue.chapter==='return'?'E01-ST-010':cue.mediaId;
   if (mediaId) {
@@ -632,13 +638,16 @@ function goToCue(idx, { silent = false } = {}) {
   unlockAudio();
   const nextIndex = Math.max(0, Math.min(TIMELINE.length - 1, idx));
   const nextCue = TIMELINE[nextIndex];
+  // Keep only the lake view actually revealed at the table, never an insert or the aftermath.
+  const keepLake = nextCue.chapter === "whale" && TIMELINE[state.cueIndex]?.chapter === "lake"
+    && !state.pinnedMediaId && !state.blackout && /^E01-ST-01[0-3]$/.test(state.picture || TIMELINE[state.cueIndex].mediaId);
   if (state.cueIndex !== nextIndex || state.skippedVisit) {
     rememberView();
     state.skippedVisit=false;state.workshopStep='door';
     state.portraits = [];
     state.beatIndex = 0;
     stopCountdown();
-    state.picture="";state.art={};
+    if(!keepLake){state.picture="";state.art={};}
     if(nextCue.chapter==="return" && state.whaleLink==="A")state.picture="E01-ST-010";
     if(nextCue.chapter==="cave")state.caveTab="avoid";
     state.qaQuery="";state.qaTag="scene";
@@ -652,7 +661,7 @@ function goToCue(idx, { silent = false } = {}) {
   }
   state.blackout = false;
   state.pinnedMediaId = null;
-  state.activeCamId = "wide";
+  if (!keepLake) state.activeCamId = "wide";
   if (state.cueIndex !== nextIndex) shownMomentId = "";
   state.cueIndex = nextIndex;
   sendCurrentCueToProjector({ silent, checkBgmProposal: true });
@@ -667,6 +676,19 @@ function jumpToChapter(chapterId) {
   const idx = TIMELINE.findIndex(c => c.chapter === chapterId);
   if (idx < 0) return;
   goToCue(idx, { silent: false });
+}
+
+// R65 has two encounter sections but a single painting. Keep the projection still.
+function nextR65Section(cur) {
+  return cur.defaultSec === "B" && ({ A: "B", B: "C" })[state.roadSec];
+}
+function selectRoadSection(section) {
+  if (state.roadSec === section) return;
+  rememberView();
+  state.roadSec = section;
+  state.roadRoll = state.rolls[section] || "";
+  saveState();
+  renderAll();
 }
 
 function advanceNext() {
@@ -686,6 +708,8 @@ function advanceNext() {
   if(state.blackout){showToast("暗転中。Bで元の画面に復帰してください");return}
   const cur=TIMELINE[state.cueIndex];
   if(["town","return"].includes(cur.chapter)){openDestinations(cur);return}
+  const section = nextR65Section(cur);
+  if (section) return selectRoadSection(section);
   if(cur.chapter==='epilogue'&&!state.beatIndex){
     const next=session.nextWork(state);
     document.querySelector(next?'[data-work="'+next[0]+'"]':'[data-beat-next="1"]')?.click();
@@ -726,7 +750,7 @@ function openDestinations(cur){
     {label:'工房を訪ねる',targetCueId:'workshop'},
     {label:'面会なしで精算',targetCueId:'skip'}
   ];
-  dialog.innerHTML=`<div class="way-head"><div><small>場面を選ぶまで投影はそのまま</small>
+  dialog.innerHTML=`<div class="way-head"><div><small>${cur.cueId==='inn'?'西広場の街地図を卓へ。宿と「→ 地下へ」を指す。':'場面を選ぶまで投影はそのまま'}</small>
     <h2>${town?'次はどこへ向かいますか？':'ラウルに会いに行きますか？'}</h2></div>
     <button id="cancelRoute">閉じる　Esc</button></div><div class="way-choices">`+
     choices.map(({targetCueId:key,label})=>{
@@ -886,7 +910,8 @@ function buildSceneHeadHtml(cur, sc) {
   const manualSe = manualSoundLabel(ambienceFor(cur));
   const seDisabled = !state.ambienceEnabled || bgm.muted || state.ambienceVolume === 0;
   const activeThumbId = state.pinnedMediaId || state.picture || (cur.kind === "image" ? cur.mediaId : cur.thumb);
-  const src = (!state.blackout && activeThumbId) ? getStillUrl(activeThumbId) : null;
+  const src = state.blackout ? null : activeThumbId ? getStillUrl(activeThumbId)
+    : cur.opCue === 1 ? ASSETS.openingAssets?.regionalBg : null;
   const allPins = Object.values(PIN_STILLS_BY_CHAPTER).flat();
   const pinMeta = state.pinnedMediaId ? allPins.find(c => c.id === state.pinnedMediaId) : null;
 
@@ -904,7 +929,7 @@ function buildSceneHeadHtml(cur, sc) {
       <div class="stamp-thumb">
         ${src
           ? `<img src="${esc(src)}" alt="">`
-          : `<div class="stamp-fb">${state.blackout ? "黒画面" : (cur.kind === "op" ? "暗転" : "口頭")}</div>`
+          : `<div class="stamp-fb">${state.blackout ? "黒画面" : (cur.opCue === 1 ? "都市名" : cur.kind === "op" ? "暗転" : "口頭")}</div>`
         }
       </div>
       <div class="scene-head-info">
@@ -963,7 +988,7 @@ function buildBeatRailHtml(cur) {
                 </ul>
                 ${scriptsHtml}
                 <div class="beat-actions">
-                  ${b.cast ? `<button class="btn-sub" type="button" data-beat-cast="${i}" ${state.blackout ? "disabled" : ""}>${esc(castBtnLabel)}</button>` : ""}
+                  ${b.cast && !beforeReturnExit(cur) ? `<button class="btn-sub" type="button" data-beat-cast="${i}" ${state.blackout ? "disabled" : ""}>${esc(castBtnLabel)}</button>` : ""}
                   ${nextBeat ? `<button class="primary" type="button" data-beat-next="${i + 1}">次へ：${esc(nextBeat.title.split("（")[0])} →</button>` : ""}
                   ${(b.choices || []).map(ch => {
                     const visited = state.visitedCues.includes(ch.targetCueId) && ch.targetCueId !== "home_descent" && ch.targetCueId !== "inn";
@@ -1005,7 +1030,6 @@ function momentsFor(cur) {
     return DATA.livingWorld.sceneMoments.home.filter(m => m.id !== "cavern_horn");
   }
   if(cur.chapter==="epilogue")return [];
-  if(cur.chapter==="return" && state.picture==="E01-ST-002")return DATA.livingWorld.sceneMoments.epilogue;
   return DATA.livingWorld?.sceneMoments?.[cur.chapter] || [];
 }
 
@@ -1355,7 +1379,7 @@ function buildWhaleStageHtml() {
         </button>
         ${activeIdx === 2 ? `
           <div class="beat-body">
-            ${["C","D"].includes(state.whaleLink)?'<p>ここでは上映しません。帰還へ進み、工房または卓外で上映します。</p>':`<p style="margin:0;font-size:13.5px;color:var(--text-soft);">プロジェクターを黒画面＆BGM消音にし、外部VLCで『空に降る雪』を上映します。</p>
+            ${["C","D"].includes(state.whaleLink)?'<p>ここでは上映しません。帰還へ進み、工房または卓外で上映します。</p>':`<p style="margin:0;font-size:13.5px;color:var(--text-soft);">宣言を解決してから、プロジェクターを黒画面＆BGM消音にし、外部VLCで『空に降る雪』を上映します。</p>
             <div class="beat-actions">
               <button class="danger" id="btnVlcBlack" type="button" style="padding:10px 18px;font-size:14px;">🎬 黒画面＆無音にしてVLCへ</button>`}
             </div>
@@ -1462,7 +1486,7 @@ function movie(line){return `<div class="take">${line}<button data-movie>暗転�
 function renderWorkspace() {
   const ws = document.getElementById("workspace");
   const cur = TIMELINE[state.cueIndex];
-  const sc = getScene(cur.chapter==="return" && state.picture==="E01-ST-002"?"intro":cur.sceneId);
+  const sc = getScene(cur.chapter==="return" && state.picture==="E01-ST-001"?"epilogue":cur.sceneId);
 
   if(state.projectionHold){
     ws.className="workspace mode-sequence";
@@ -1534,13 +1558,15 @@ function renderWorkspace() {
   } else if (cur.mode === "sequence") {
     const square=!state.pinnedMediaId && cur.mediaId==="E01-ST-023" && state.picture==="E01-ST-024";
     const passing=!state.pinnedMediaId && cur.mediaId==="E01-ST-023" && state.art.cue==="ship";
+    const terminal=cur.mediaId==="E01-ST-023"&&!state.pinnedMediaId
+      ? "GATEへ向かう前に一度だけ：「ここが地下のターミナルです。中央広場の下に、魔導船が泊まる港、PORTがあります。街道へ向かう人たちは、もう一段下のGATEから、別の昇降機に乗ります」" : "";
     const guide=passing?"船の行方を追う間は待つ。着いたら中央広場へ。急ぐならそのままGATEへ。":square?"誰に声をかけるか、どこへ向かうかを待つ。先を急ぐなら次へ。":cur.guide;
     const speeches=passing?[{speaker:"語り",lines:["右手から、船が一隻。","遠い汽笛が、岩壁に長く響きます。"]}]:square?[{speaker:"語り",lines:["扉が開くと、すぐそこに食堂の灯り。","荷車が行き交う広場の真ん中に、大きな石がひとつ。","近づくと、刻まれた文字が読めます。『ROUTE ZERO』。"]}]:cur.speeches;
     ws.className = "workspace mode-sequence";
     ws.innerHTML = `
       <div class="stage-single">
         ${buildSceneHeadHtml(cur, sc)}
-        <div class="seq-cue-note">${esc(guide)}</div>
+        <div class="seq-cue-note">${esc(guide)}${terminal?"<br>"+esc(terminal):""}</div>
         ${buildLivingMomentsHtml(cur)}
         <div class="seq-script-stage">
           ${(speeches || []).map(blk => `
@@ -1615,7 +1641,7 @@ function renderWorkspace() {
   }
 
   const portraitHost = ws.querySelector(".portrait-host");
-  if (portraitHost) {
+  if (portraitHost && !beforeReturnExit(cur)) {
     mountPortraitRemote(portraitHost, DATA.portraits, cur.portraitChoices || [], state.portraits, state.blackout, cast => {
       state.portraits = cast;
       saveState();
@@ -1711,7 +1737,7 @@ function bindWorkspaceEvents(ws) {
       const nextIdx = parseInt(b.dataset.beatNext, 10);
       stopCountdown();state.beatIndex = nextIdx;
       const nextBeat = cur?.beats?.[nextIdx];
-      if (nextBeat?.cast && !state.blackout) {
+      if (nextBeat?.cast && !state.blackout && cur.chapter!=="return") {
         placePortraitOnStage(nextBeat.cast);
       }
       saveState();
@@ -1784,12 +1810,7 @@ function bindWorkspaceEvents(ws) {
 
   // Road D100
   ws.querySelectorAll("[data-rsec]").forEach(b => {
-    b.addEventListener("click", () => {
-      state.roadSec = b.dataset.rsec;
-      state.roadRoll = state.rolls[state.roadSec]||"";
-      saveState();
-      renderAll();
-    });
+    b.addEventListener("click", () => selectRoadSection(b.dataset.rsec));
   });
   const rInp = ws.querySelector("#roadRollInp");
   rInp?.addEventListener("input", () => {
@@ -1955,6 +1976,15 @@ function renderMicroDock() {
     badgesEl.innerHTML='';
     kicker.textContent=next?'工房　次の所作へ':'カードを読む間をおく';
     label.textContent=next?next[1]+'　→':'物語を終えて精算へ　→';
+    return;
+  }
+  const section = nextR65Section(cur);
+  if (section) {
+    btnNext.disabled = false;
+    thumbWrap.hidden = true;
+    badgesEl.innerHTML = "";
+    kicker.textContent = ready ? "同じ絵のまま次の区間へ" : "出目未確定・そのまま進めます";
+    label.textContent = "R65　区間 " + section + " の遭遇表へ　→";
     return;
   }
   btnNext.disabled = !nxt;
@@ -2381,7 +2411,7 @@ function bindSession(ws,cur){
     if(!state.pinnedMediaId && (state.picture||cur.mediaId)==="E01-ST-"+b.dataset.shot && state.art.cue!=="moon")return;
     rememberView();
     state.picture="E01-ST-"+b.dataset.shot;
-    const steps={lake:{'010':0,'011':1,'012':2,'013':2},return:{'015':0,'010':0,'006':1,'001':1,'002':2}};
+    const steps={lake:{'010':0,'011':1,'012':2,'013':2},return:{'015':0,'010':0,'006':1,'001':2}};
     state.beatIndex=steps[cur.chapter]?.[b.dataset.shot]??state.beatIndex;
     state.activeCamId="wide";
     const previous=state.art;
@@ -2389,7 +2419,7 @@ function bindSession(ws,cur){
     if(cur.chapter==="cave"){
       state.art={torch:!!previous.torch,cover:previous.cover||0};
     }
-    if(cur.chapter==="return"&&b.dataset.shot==="002")evaluateBgmProposal({bgm:"theme"});
+    if(cur.chapter==="return"&&b.dataset.shot==="001")evaluateBgmProposal({bgm:"theme"});
     changePicture();
   });
   ws.querySelectorAll('[data-art]').forEach(b=>b.onclick=()=>{
