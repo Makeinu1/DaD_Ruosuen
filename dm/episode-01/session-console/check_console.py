@@ -48,9 +48,11 @@ TRACKED_SOURCES = [
 JS_FILES = (
     "assets/ambience.js",
     "assets/audio.js",
+    "assets/cave-light.js",
     "assets/dm.js",
     "assets/live-stage.js",
     "assets/session.js",
+    "assets/home-descent.js",
     "assets/hd-pixel-living.js",
     "assets/living-bg.js",
     "assets/op-director.js",

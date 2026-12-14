@@ -1,4 +1,6 @@
+import { homeDescent, onLift } from "./home-descent.js";
 import {stageCue} from "/paint.js";
+import { caveLight } from "./cave-light.js";
 import { createLivingBackground } from "./living-bg.js";
 import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
 
@@ -17,6 +19,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   const portraitLayer = document.getElementById("portraitLayer");
   const frame = document.getElementById("stillFrame");
 
+  const descent = homeDescent(frame);
   const showMotion = createLivingBackground(frame, document.getElementById("stillPlane"),
     document.getElementById("livingCanvas"), document.getElementById("livingFallback"));
   const hdPixelStage = createHdPixelStage(document.getElementById("hdPixelStage"));
@@ -33,6 +36,13 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "auxclick",
     "dblclick", "contextmenu", "keydown", "keyup", "dragstart", "wheel", "touchstart", "touchend"]) {
     window.addEventListener(type, swallow, { capture: true, passive: false });
+  }
+
+  function reportHome(type, payload) {
+    if (!payload?.homeRequest) return;
+    const message = { type, request: payload.homeRequest };
+    if (bc) bc.postMessage(message);
+    else localStorage.setItem("e01_home_report", JSON.stringify(message));
   }
 
   function clearPortraits() {
@@ -142,17 +152,37 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   }
 
   function hideImages() {
+    descent.stop();
     cancelPendingImage();
     stopLoopVideo();
     setCameraTransform("");
     hdPixelStage.stop();
+    caveLight(null);
     showMotion(null, false);
     imgA.classList.remove("visible");
     imgB.classList.remove("visible");
   }
 
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let requestedImage = null;
+  reducedMotion.addEventListener("change", () => {
+    if (!requestedImage) return;
+    // A preference change is not an entrance: do not replay the lift or its audio.
+    if (reducedMotion.matches && requestedImage.descentAt) reportHome("home-motion-stop", requestedImage);
+    applyState({ ...requestedImage, descentAt: undefined });
+  });
+
   function applyState(payload) {
     if (!payload || !payload.mode) return;
+    requestedImage = payload.mode === "image" ? payload : null;
+    if (requestedImage && reducedMotion.matches) {
+      if (payload.descentAt) reportHome("home-motion-stop", payload);
+      payload = { ...payload, motion: false, descentAt: undefined };
+      // The old painting can remain visible while the next plate decodes.
+      showMotion(null, false);
+      stopLoopVideo();
+    }
+    descent.update(payload, activeImage);
     stage.dataset.mode = payload.mode;
     stageCue(payload,name=>{
       if(bc)bc.postMessage({type:"lift-sound",name});
@@ -184,6 +214,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       }
       cancelPendingImage();
       if (activeImage.getAttribute("src") === payload.src && activeImage.classList.contains("visible")) {
+        caveLight(activeImage, payload);
         setCameraTransform(payload.cameraTransform);
         if (!loopVideo.classList.contains("visible")) showMotion(hdPixelActive ? null : payload.mediaId, !hdPixelActive && payload.motion, activeImage);
         tryAttachLoopVideo(payload.mediaId, payload.motion && payload.video);
@@ -199,13 +230,24 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
         activeImage.classList.remove("visible");
         nextEl.classList.add("visible");
         activeImage = nextEl;
+        caveLight(nextEl, request.payload);
         setCameraTransform(request.payload.cameraTransform || "");
         const hdOn = HD_PIXEL_MEDIA_IDS.has(request.payload.mediaId) && Boolean(request.payload.motion);
         showMotion(hdOn ? null : request.payload.mediaId, !hdOn && request.payload.motion, nextEl, true);
         tryAttachLoopVideo(request.payload.mediaId, request.payload.motion && request.payload.video);
       };
       nextEl.onload = reveal;
-      nextEl.onerror = () => { if (pendingImage === request) hideImages(); };
+      nextEl.onerror = () => {
+        if (pendingImage !== request) return;
+        if (request.payload.mediaId === "E01-ST-023" && onLift(activeImage)) {
+          // The shaft is still safe to narrate over if the vista could not load.
+          cancelPendingImage();
+          descent.stop();
+          reportHome("home-vista-error", request.payload);
+          return;
+        }
+        hideImages();
+      };
       nextEl.src = payload.src;
       reveal();
       return;
@@ -262,6 +304,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   // Start black until the current DM replies. Do not replay an abandoned table.
   if(!bc)localStorage.setItem('e01_ready',String(Date.now()));
   addEventListener('pagehide',()=>{
+    descent.stop();
     if(bc)bc.postMessage({type:'projector-closed'});
     else localStorage.setItem('e01_pong','closed');
   });

@@ -30,33 +30,41 @@ async function checkProjector(dm, projector) {
   await chapter('road');
   await dm.locator('.pin-drawer > summary').click();
   await dm.locator('[data-pin-media="E01-ST-023"]').click();
-  await projector.waitForSelector('#livingCanvas:visible');
-  await projector.waitForFunction(() => document.querySelector('#stillPlane').getAnimations()[0]?.startTime != null);
-  const animationStart = () => projector.locator('#stillPlane').evaluate(el => el.getAnimations()[0]?.startTime);
-  const start = await animationStart();
+  const still = projector.locator('.img-layer.visible[src*="ST-023"]');
+  await still.waitFor();
+  // An approved A2 still is valid with or without an optional graphics renderer.
+  await still.evaluate(image => { window.pinnedPainting = image; });
   await dm.evaluate(() => {
     const channel = new BroadcastChannel('ruosuen-e01-projector');
     channel.postMessage({type: 'set-state', payload: JSON.parse(localStorage.getItem('ruosuen_e01_projector_state_v1'))});
     channel.close();
   });
   await projector.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  assert.equal(await animationStart(), start);
+  assert.equal(await still.evaluate(image => image === window.pinnedPainting), true);
 
-  await projector.evaluate(() => {
-    const gl = document.querySelector('#livingCanvas').getContext('webgl2');
+  // WebGL loss/recovery applies when a GPU layer is present; otherwise require the
+  // approved still to remain visible instead of requiring a legacy Canvas.
+  const gpu = projector.locator('#livingCanvas');
+  const canLose = await gpu.isVisible() && await gpu.evaluate(canvas => {
+    const gl = canvas.getContext('webgl2');
+    window.restorePaintingContext = gl?.getExtension('WEBGL_lose_context');
+    if (!window.restorePaintingContext) return false;
     if (gl.getError() !== gl.NO_ERROR) throw new Error('WebGL error before context loss');
-    window.restorePaintingContext = gl.getExtension('WEBGL_lose_context');
     window.restorePaintingContext.loseContext();
+    return true;
   });
-  await projector.waitForSelector('#livingFallback:visible');
-  await projector.evaluate(() => window.restorePaintingContext.restoreContext());
-  await projector.waitForSelector('#livingCanvas:visible');
-  assert.equal(await projector.locator('#livingFallback').isVisible(), false);
-  assert.equal(await projector.evaluate(() => document.querySelector('#livingCanvas').getContext('webgl2').getError()), 0);
+  if (canLose) {
+    await projector.waitForSelector('#livingFallback:visible');
+    await projector.evaluate(() => window.restorePaintingContext.restoreContext());
+    await gpu.waitFor();
+    assert.equal(await projector.locator('#livingFallback').isVisible(), false);
+    assert.equal(await gpu.evaluate(canvas => canvas.getContext('webgl2').getError()), 0);
+  }
+  assert.equal(await still.isVisible(), true);
 }
 
 async function checkLake(dm) {
-  // Both lake narration and emergency blackout project black. Only narration has sound.
+  // The live lake may carry narration sound. Emergency blackout and VLC must not.
   await dm.locator('[data-jump-chap="lake"]').click();
   const shot = dm.getByRole('button', { name: '🐋 鯨の低い遠鳴り' });
   await shot.click();
@@ -95,7 +103,7 @@ async function checkLake(dm) {
     await checkProjector(dm, projector);
     await checkLake(dm);
     assert.deepEqual(errors, []);
-    console.log('PASS: blackout during image load, duplicate state, WebGL loss/recovery, lake/whale and VLC');
+    console.log('PASS: blackout during image load, pinned A2 and duplicate state, optional WebGL fallback, lake/whale and VLC');
   } finally {
     await browser.close();
   }

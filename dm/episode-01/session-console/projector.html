@@ -89,6 +89,38 @@
   @media (prefers-reduced-motion: reduce) {
     .portrait-layer img { transition: none; }
   }
+  /* A2 (1672 × 941). One detail per plate, below the portrait plane.
+     No new animation clock: blackout, switching plates or motion OFF removes the pseudo-element. */
+  @media (prefers-reduced-motion: no-preference) {
+    .still-plane[data-accent]::after { content: ""; position: absolute; pointer-events: none; }
+    /* Market: follow the existing vapour immediately above the copper pot. */
+    .still-plane[data-accent="E01-ST-027"]::after {
+      left: 26.2%; top: 35%; width: 2.2%; height: 4.5%;
+      background: linear-gradient(#fff5e0aa, #fff0db);
+      clip-path: polygon(25% 0,65% 0,65% 15%,82% 15%,82% 36%,100% 36%,100% 67%,68% 67%,68% 84%,49% 84%,49% 100%,20% 100%,20% 70%,44% 70%,44% 52%,58% 52%,58% 33%,25% 33%);
+      animation: pot-steam 4.2s steps(8) infinite;
+    }
+    @keyframes pot-steam {
+      0%   { opacity: 0; transform: translate(0,0); }
+      29%  { opacity: .26; transform: translate(8%,-59%); }
+      63%  { opacity: .17; transform: translate(-64%,-113%); }
+      100% { opacity: 0; transform: translate(-53%,-196%); }
+    }
+    /* Raul's workbench: only the left lamp, well clear of the letters and tools. */
+    .still-plane[data-accent="E01-ST-017"]::after {
+      left: 6.4%; top: 52%; width: 8.4%; height: 18%;
+      background: radial-gradient(ellipse closest-side, #fff4a2 9%, #ffbc53ab 52%, transparent);
+      animation: desk-lamp 5.1s steps(5) infinite;
+    }
+    @keyframes desk-lamp {
+      0%, 100% { opacity: .08; }
+      18% { opacity: .34; }
+      32% { opacity: .17; }
+      41% { opacity: .26; }
+      67% { opacity: .04; }
+      78% { opacity: .19; }
+    }
+  }
   /* Full-screen input shield: projector is 100% non-interactive */
   .input-shield {
     position: fixed; inset: 0; z-index: 999;

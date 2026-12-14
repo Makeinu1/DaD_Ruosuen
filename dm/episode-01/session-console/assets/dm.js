@@ -1,3 +1,4 @@
+import { DESCENT_MS } from "./home-descent.js";
 import * as session from "./session.js";
 import { BgmEngine } from "/assets/audio.js";
 import { AmbienceEngine, manualSoundLabel } from "/assets/ambience.js";
@@ -7,6 +8,8 @@ const CHANNEL_NAME = "ruosuen-e01-projector";
 const PROJ_STORAGE_KEY = "ruosuen_e01_projector_state_v1";
 const DM_STORAGE_KEY = "ruosuen_e01_dm_presenter_v32";
 const ADVANCE_DEBOUNCE_MS = 350;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const motionAllowed = () => state.motionEnabled && !reducedMotion.matches;
 
 let DATA = null;
 let ASSETS = { stills: {}, bgm: {}, openingStageUrl: "/opening-stage.html", op3dUrl: "/threejs-op-demo.html" };
@@ -102,7 +105,7 @@ const DEFAULT_STATE = () => ({
   ...session.fresh(),
   party: DEFAULT_PARTY(),
   bgmVolume: 0.65,
-  motionEnabled: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  motionEnabled: !reducedMotion.matches,
   ambienceEnabled: true,
   ambienceVolume: 0.35,
   sessionStartMs: Date.now(),
@@ -416,14 +419,14 @@ function buildTimeline() {
       cueId: "home_descent", chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "HOME　地下への降下", kind: "image", mediaId: "E01-ST-003", bgm: "keep",
       seNote: "",
-      guide: "機関士に目が向いたら「炉にくべる」。合図がなくても約7秒で動く。ひと息置いて次へ。",
+      guide: "「次へ」で降下。動きONなら約4秒、もう一度で大空洞の全景へ短縮。",
       speeches:[{speaker:"語り",lines:["足の裏に、短い震えが伝わります。","地上の明かりが、ゆっくり頭の上に遠ざかっていきます。"]}]
     },
     {
       chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "ファーストライト大空洞", kind: "image", mediaId: "E01-ST-023", bgm: "quiet_road",
       seNote: "",
-      guide: "ひと呼吸待つ。遠くを見る人がいたら「魔導船を通す」。降りて足を止めたら「中央広場」。",
+      guide: "視界が開いたらひと呼吸待つ。遠くを見る人がいたら「汽笛で通過を描写」。降りて足を止めたら「中央広場」。",
       speeches:[{speaker:"語り",lines:["そのとき、岩壁が、足元でふっと途切れます。","向こうの桟橋に、人がいます。……その足の下にも、まだ空間が続いています。"]}]
     },
     {
@@ -517,7 +520,22 @@ function buildTimeline() {
   TIMELINE = session.arrange(opCues, mainCues, state);
 }
 
+// Never put transition progress in the saved table or its history.
+let descentTimer = null;
+let departureBus = null;
+let homeRequest = 0;
+function finishDescent() {
+  clearTimeout(descentTimer);
+  // This is the outgoing 003 scene only; don't mute the new ambience.
+  departureBus?.disconnect();
+  departureBus = null;
+  descentTimer = null;
+  renderMicroDock();
+}
 function broadcastProjector(payload) {
+  homeRequest++;
+  if (payload.mediaId === "E01-ST-023") payload.homeRequest = homeRequest;
+  if (descentTimer !== null && !payload.descentAt) finishDescent();
   try { localStorage.setItem(PROJ_STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
   if (bc) bc.postMessage({ type: "set-state", payload });
 }
@@ -541,13 +559,25 @@ function projectionFor(cue) {
   if (mediaId) {
     const src = getStillUrl(mediaId);
     const cam = DATA.livingWorld?.cameras?.[mediaId]?.find(c => c.id === state.activeCamId);
-    if (src) return { mode: "image", src, mediaId, art:state.pinnedMediaId?{}:{...state.art,mossOff:!!state.mossOff}, motion: state.motionEnabled, portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
+    // Discovery notes and the pre-cover lamp state are for the DM only.
+    const { clues, beforeCover, ...visual } = state.art;
+    if (src) return { mode: "image", src, mediaId, art:state.pinnedMediaId?{}:{...visual,mossOff:!!state.mossOff}, motion: motionAllowed(), portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
   }
   return supportsPortraits(cue) ? { mode: "portraits", portraits } : { mode: "blackout" };
 }
 
-function publishCue(cue, silent) {
+function publishCue(cue, silent, descend = false) {
   const projection = projectionFor(cue);
+  if (descend && projection.motion && projection.mediaId === "E01-ST-023") {
+    projection.descentAt = Date.now();
+    // Close the skip affordance only; no timer can advance the party.
+    descentTimer = setTimeout(finishDescent, DESCENT_MS);
+    // Use the outgoing machinery bus before it fades. Never queue a late resume.
+    if (ambience.ctx?.state === "running" && ambience.scene?.id === "E01-ST-003") {
+      departureBus = ambience.scene.bus;
+      ambience.playLivingCue("chain");
+    }
+  }
   broadcastProjector(projection);
   if (projection.mode === "webapp") {
     setTimeout(() => {
@@ -612,12 +642,12 @@ function renderBgmPromptBar() {
   bar.hidden = false;
 }
 
-function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true } = {}) {
+function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true, descend = false } = {}) {
   const cue = TIMELINE[state.cueIndex];
   if (!cue) return;
 
   if (state.blackout) state.portraits = [];
-  publishCue(cue, silent);
+  publishCue(cue, silent, descend);
   syncAmbience();
   if (state.blackout) {
     bgm.transitionTo("silent");
@@ -633,7 +663,7 @@ function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true } =
 function stopCountdown(){
   clearInterval(timerHandle);timerRunning=false;
 }
-function goToCue(idx, { silent = false } = {}) {
+function goToCue(idx, { silent = false, descend = false } = {}) {
   if(state.projectionHold)return;
   unlockAudio();
   const nextIndex = Math.max(0, Math.min(TIMELINE.length - 1, idx));
@@ -664,7 +694,7 @@ function goToCue(idx, { silent = false } = {}) {
   if (!keepLake) state.activeCamId = "wide";
   if (state.cueIndex !== nextIndex) shownMomentId = "";
   state.cueIndex = nextIndex;
-  sendCurrentCueToProjector({ silent, checkBgmProposal: true });
+  sendCurrentCueToProjector({ silent, checkBgmProposal: true, descend });
 }
 
 function goToCueById(cueId) {
@@ -715,8 +745,13 @@ function advanceNext() {
     document.querySelector(next?'[data-work="'+next[0]+'"]':'[data-beat-next="1"]')?.click();
     return;
   }
+  if (descentTimer !== null) {
+    publishCue(cur, true);
+    return;
+  }
   if (state.cueIndex < TIMELINE.length - 1) {
-    goToCue(state.cueIndex + 1, { silent: false });
+    const descend = cur.cueId === "home_descent" && !state.pinnedMediaId && projectorConnected;
+    goToCue(state.cueIndex + 1, { descend });
   }
 }
 
@@ -840,8 +875,16 @@ function setConnBadge(connected) {
   if (TIMELINE.length && state.blackout && state.cueIndex === 0) renderWorkspace();
 }
 
+function handleHomeReport(report) {
+  if (report?.request !== homeRequest) return; // Ignore feedback on a replaced shot.
+  if (descentTimer !== null) finishDescent();
+  if (report.type === "home-vista-error") {
+    showToast("大空洞を読み込めません。昇降機を表示中。「大空洞」で再送");
+  }
+}
+
 function liftSound(name){
-  if(!["scoop","grate","chain"].includes(name)||state.blackout||!state.motionEnabled)return;
+  if(!["scoop","grate","chain"].includes(name)||state.blackout||!motionAllowed())return;
   if(ambienceFor(TIMELINE[state.cueIndex])==="E01-ST-003")ambience.playLivingCue(name);
 }
 
@@ -849,6 +892,7 @@ if (bc) {
   bc.onmessage = (ev) => {
     const d = ev.data;
     if (!d) return;
+    if (d.type === "home-vista-error" || d.type === "home-motion-stop") return handleHomeReport(d);
     if(d.type==="lift-sound"){liftSound(d.name);return}
     if(d.type==="pong"){setConnBadge(true);return}
     if(d.type==="projector-closed"){setConnBadge(false);return}
@@ -861,6 +905,9 @@ if (bc) {
 }
 
 window.addEventListener('storage',ev=>{
+  if (!bc && ev.key === "e01_home_report" && ev.newValue) {
+    try { handleHomeReport(JSON.parse(ev.newValue)); } catch {}
+  }
   if(!bc&&ev.key==='e01_lift_sound'&&ev.newValue){
     try{liftSound(JSON.parse(ev.newValue).name)}catch{}
   }
@@ -1560,8 +1607,10 @@ function renderWorkspace() {
     const passing=!state.pinnedMediaId && cur.mediaId==="E01-ST-023" && state.art.cue==="ship";
     const terminal=cur.mediaId==="E01-ST-023"&&!state.pinnedMediaId
       ? "GATEへ向かう前に一度だけ：「ここが地下のターミナルです。中央広場の下に、魔導船が泊まる港、PORTがあります。街道へ向かう人たちは、もう一段下のGATEから、別の昇降機に乗ります」" : "";
+    const liftLine=cur.mediaId==="E01-ST-003"&&!state.pinnedMediaId
+      ? {weight:"重い釣合錘が、すぐ脇を上へ抜けていきます。",fuel:"機関士が、ひとすくいの魔石屑を炉にくべます。"}[state.art.cue] : "";
     const guide=passing?"船の行方を追う間は待つ。着いたら中央広場へ。急ぐならそのままGATEへ。":square?"誰に声をかけるか、どこへ向かうかを待つ。先を急ぐなら次へ。":cur.guide;
-    const speeches=passing?[{speaker:"語り",lines:["右手から、船が一隻。","遠い汽笛が、岩壁に長く響きます。"]}]:square?[{speaker:"語り",lines:["扉が開くと、すぐそこに食堂の灯り。","荷車が行き交う広場の真ん中に、大きな石がひとつ。","近づくと、刻まれた文字が読めます。『ROUTE ZERO』。"]}]:cur.speeches;
+    const speeches=liftLine?[{speaker:"描写のみ",lines:[liftLine]}]:passing?[{speaker:"語り",lines:["右手から、船が一隻。","遠い汽笛が、岩壁に長く響きます。"]}]:square?[{speaker:"語り",lines:["扉が開くと、すぐそこに食堂の灯り。","荷車が行き交う広場の真ん中に、大きな石がひとつ。","近づくと、刻まれた文字が読めます。『ROUTE ZERO』。"]}]:cur.speeches;
     ws.className = "workspace mode-sequence";
     ws.innerHTML = `
       <div class="stage-single">
@@ -1970,6 +2019,14 @@ function renderMicroDock() {
       state.blackout?"B で復帰":cur.chapter==="town"?"行き先を選ぶ　→":"工房へ行くか選ぶ　→";
     return;
   }
+  if (descentTimer !== null) {
+    btnNext.disabled = false;
+    thumbWrap.hidden = true;
+    badgesEl.innerHTML = "";
+    kicker.textContent = "降下中";
+    label.textContent = "短縮して大空洞を映す";
+    return;
+  }
   if(cur.chapter==='epilogue'&&!state.beatIndex){
     const next=session.nextWork(state);
     btnNext.disabled=false;btnNext.classList.add('ready');thumbWrap.hidden=true;
@@ -2194,14 +2251,21 @@ async function init() {
   const motion = document.getElementById("motionEnabled");
   const ambientSwitch = document.getElementById("ambienceEnabled");
   const ambientVolume = document.getElementById("ambienceVolume");
-  motion.checked = state.motionEnabled;
+  function syncMotion() {
+    motion.checked = motionAllowed();
+    motion.disabled = reducedMotion.matches;
+    motion.parentElement.title = reducedMotion.matches ? "端末の視差効果を減らす設定を優先中" : "";
+    const output = projectionFor(TIMELINE[state.cueIndex]);
+    if (output.mode === "image") broadcastProjector(output);
+  }
+  syncMotion();
+  reducedMotion.addEventListener("change", syncMotion);
   ambientSwitch.checked = state.ambienceEnabled;
   ambientVolume.value = state.ambienceVolume;
   ambientVolume.disabled = !state.ambienceEnabled;
   motion.addEventListener("change", () => {
     state.motionEnabled = motion.checked;
-    const output = projectionFor(TIMELINE[state.cueIndex]);
-    if (output.mode === "image") broadcastProjector(output);
+    syncMotion();
     saveState();
   });
   ambientSwitch.addEventListener("change", () => {
@@ -2408,7 +2472,10 @@ function bindSession(ws,cur){
   ws.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>{
     if(state.blackout)return;
     if(b.dataset.shot==='015' && (cur.chapter!=='return'||!['A','B'].includes(state.whaleLink)))return;
-    if(!state.pinnedMediaId && (state.picture||cur.mediaId)==="E01-ST-"+b.dataset.shot && state.art.cue!=="moon")return;
+    if(!state.pinnedMediaId && (state.picture||cur.mediaId)==="E01-ST-"+b.dataset.shot && state.art.cue!=="moon"){
+      if (b.dataset.shot === "023") publishCue(cur, true);
+      return;
+    }
     rememberView();
     state.picture="E01-ST-"+b.dataset.shot;
     const steps={lake:{'010':0,'011':1,'012':2,'013':2},return:{'015':0,'010':0,'006':1,'001':2}};
@@ -2417,7 +2484,9 @@ function bindSession(ws,cur){
     const previous=state.art;
     state.art={};state.portraits=[];
     if(cur.chapter==="cave"){
-      state.art={torch:!!previous.torch,cover:previous.cover||0};
+      state.art={torch:!!previous.torch,cover:previous.cover||0,
+        night:!!previous.night&&['008','009v'].includes(b.dataset.shot),
+        beforeCover:previous.beforeCover==='torch'?'torch':null};
     }
     if(cur.chapter==="return"&&b.dataset.shot==="001")evaluateBgmProposal({bgm:"theme"});
     changePicture();

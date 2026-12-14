@@ -22,10 +22,7 @@ with sync_playwright() as pw:
         choose('shot',k)
         visible(k)
     def visible(k):
-        if k=='002':
-            screen.wait_for_selector('.img-layer.visible[src*="ST-002"]')
-            return
-        screen.wait_for_selector(f'#e01Stage[data-scene="{k}"]:visible')
+        screen.wait_for_selector(f'.img-layer.visible[src*="ST-{k}-"]')
     def still():
         return screen.evaluate('JSON.parse(localStorage.ruosuen_e01_projector_state_v1)')
     def blank():
@@ -51,6 +48,7 @@ with sync_playwright() as pw:
         assert still()['mediaId']=='E01-ST-002' and dm.is_visible('[data-jump-cue-id=church]')
         choose('jump-cue-id','church')
         visible('028')
+        assert not dm.locator('[data-art=lit]').count()
         hit('#btnNext')
         dm.keyboard.press('b')
         blank()
@@ -67,12 +65,13 @@ with sync_playwright() as pw:
         assert dm.is_visible('[role=alert]') and not dm.is_visible('.d100-result')
         scene('home')
         visible('003')
-        def sample():
-            return screen.evaluate("""()=>[232,1555].map(x=>document.querySelector('#e01Stage')
-                .getContext('2d').getImageData(x,120,64,296).data.reduce((s,v,i)=>s+(i%61)*v,0))""")
-        a=sample()
-        screen.wait_for_timeout(1100)
-        assert a!=sample()
+        screen.wait_for_selector('#stillPlane[data-camera=lift]')
+        screen.emulate_media(reduced_motion='reduce')
+        screen.wait_for_selector('#stillPlane[data-camera]', state='detached')
+        assert not screen.locator('#livingCanvas:visible, #livingFallback:visible').count()
+        visible('003')
+        screen.emulate_media(reduced_motion='no-preference')
+        screen.wait_for_selector('#stillPlane[data-camera=lift]')
         scene('cave')
         visible('007v')
         assert not dm.is_visible('#btnManualSe')
@@ -85,7 +84,8 @@ with sync_playwright() as pw:
         assert still()['art']['cover']==1
         hit('#btnPrev')
         visible('008')
-        assert still()['art']['clues']==1
+        assert dm.locator('[data-art=bone]').get_attribute('aria-pressed')=='true'
+        assert not {'clues','beforeCover'}.intersection(still()['art'])
         assert all(token not in str(still()) for token in ['受動','冒険者','捜査','DC12'])
         scene('lake')
         shot('012')
@@ -112,10 +112,12 @@ with sync_playwright() as pw:
         hit('#btnNext')
         choose('route','workshop')
         visible('017')
+        assert not dm.locator('[data-art=look], [data-art=absent]').count()
         assert not dm.is_visible('[data-living-moment=epi_return_party]')
         assert '今年は花なし' not in dm.inner_text('#workspace')
         choose('flower','none')
         assert not dm.locator('[data-work=receive]').count()
+        dm.wait_for_timeout(400)  # Respect the same 350ms debounce as the later gift step.
         hit('#btnNext')
         assert not dm.is_visible('.reply[open]')
         assert '年渡の鯨' not in dm.inner_text('.reading')

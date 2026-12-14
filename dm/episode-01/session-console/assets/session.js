@@ -64,10 +64,9 @@ export function totals(s){
 }
 const cues={
  '012':[['moon','岩の影の変化を説明']],
- '003':[['weight','釣合錘'],['fuel','炉にくべる']], '023':[['ship','魔導船を通す']],
- '004':[['lift','昇降床を戻す']], '027':[['cloth','棚に布を掛ける']], '028':[['lit','祈りの灯']],
- '017':[['look','顔を上げる'],['listen','聞き入る'],['thank','うなずく'],['fold','手元へ'],['give','顔に戻る'],['absent','工房だけ']],
- '008':[['none','発見前'],['bone','骨と抜け毛'],['trace','壁の痕跡・革紐']],
+ '003':[['weight','釣合錘（描写のみ）'],['fuel','炉にくべる（描写のみ）']], '023':[['ship','汽笛で通過を描写']],
+ '004':[['lift','昇降床を戻す（音と描写のみ）']], '027':[['cloth','棚に布を掛ける（音と描写のみ）']],
+ '008':[['none','発見前'],['bone','骨と抜け毛'],['trace','壁の痕跡・革紐'],['night','暗視']],
  '009v':[['night','暗視'],['floor','灯を足元に置く']]
 };
 const shots={cave:[['007v','入口'],['008','接近通路'],['009v','広間'],['012v','湖への道']],
@@ -75,9 +74,14 @@ const shots={cave:[['007v','入口'],['008','接近通路'],['009v','広間'],['
  return:[['015','散った花びら'],['010','湖面'],['006','街道'],['001','HOME地上出口（街の俯瞰）']]};
 export function action(s,k){
  const art=s.art;
- if(k==='night'||k==='floor'){art[k]=!art[k];art[k==='night'?'floor':'night']=false;if(k==='night')art.cover=0}
- else if(k==='torch'){art.torch=!art.torch;art.night=false}
- else if(k==='cover'){art.cover=art.cover?0:1;art.night=false}
+ if(['night','floor','torch','cover'].includes(k)){
+  const on=!art[k];
+  const restore=k==='cover'&&!on?art.beforeCover:null;
+  art.beforeCover=k==='cover'&&on?(art.torch?'torch':art.floor?'floor':null):null;
+  Object.assign(art,{night:false,floor:false,torch:false,cover:0});
+  if(on)art[k]=true;
+  else if(restore==='floor'||restore==='torch')art[restore]=true;
+ }
  else if(k==='mossOff')s.mossOff=!s.mossOff;
  else if(['bone','trace','none'].includes(k))art.clues={bone:1,trace:2,none:0}[k];
  else {art.cue=k;art.repeat=(art.repeat||0)+1}
@@ -93,7 +97,7 @@ export function take(s,c,esc){
  const id=(s.pinnedMediaId||s.picture||c.mediaId||'').slice(7);
  let options=[...(cues[id]||[])];
  if(['007v','008','009v','012v'].includes(id))options.push(['cover',s.art.cover?'灯を戻す':'灯を覆う'],['torch','松明']);
- if(['004','005','006','007v','008','009v','012v'].includes(id))options.push(['mossOff',s.mossOff?'光苔を戻す':'追加の光苔を消す']);
+ if(['007v','008','009v','012v'].includes(id))options.push(['mossOff',s.mossOff?'光苔を戻す':'追加の光苔を消す']);
  const art=s.art;
  const active=k=>k==='mossOff'?s.mossOff:k==='none'?!art.clues:k==='bone'?art.clues===1:k==='trace'?art.clues===2:!!art[k]||art.cue===k;
  const home=c.mediaId==='E01-ST-023'&&!s.pinnedMediaId?[['023','大空洞'],['024','中央広場']]:[];
@@ -109,7 +113,7 @@ export function take(s,c,esc){
  <textarea id="lognote" rows="3" placeholder="出発時刻・契約・光源・目撃者・生花と蕾・残った危険">${esc(s.notes)}</textarea>
  </div></details>`;
  const film=c.chapter==='return'?`<span>${({A:'直接目撃した範囲だけ描写',B:'退避した位置から再開',C:'回想は工房で',D:'過去の映像は卓外で'})[s.whaleLink]}</span>${button('finish','skip','面会なし・精算へ')}`:'';
- return `<div class="take">${tools}${film}${choices||acts?`<fieldset ${s.blackout?'disabled':''}>${choices?'<b>投影</b>'+choices:''}${acts?'<b>'+(id==='008'?'調査':'演出')+'</b>'+acts:''}</fieldset>`:''}</div>`;
+ return `<div class="take">${tools}${film}${choices||acts?`<fieldset ${s.blackout?'disabled':''}>${choices?'<b>投影</b>'+choices:''}${acts?'<b>'+(id==='008'?'調査（手掛かりは口頭で）・照明':'演出')+'</b>'+acts:''}</fieldset>`:''}</div>`;
 }
 export function outcomes(s){
  return `<div class="take"><b>結果を記録</b>${['回避','撤退','異物除去','吐き出し','討伐','即死'].map(v=>button('result',v,v,s.wolfResult===v)).join('')}
@@ -185,7 +189,7 @@ export function workshop(s){
   door:['工房の扉','「おや、ベル。今日は何か届く予定だったかな？」',empty?'花を受け取ったことにしない。ベルから事情を伝える。':'ベル「今日は、お手紙じゃないんです！」　ここで待つ。誰が何を渡すかは一行が決める。'],
   receive:['ラウル','「……空雪花？」','花をしばらく眺めて、顔を上げる。「今年は花なしで送るつもりだったんだが……参ったな。ありがとう」'],
   story:['ラウル','「昔、あの湖でね。仲間と一緒に、白い花びらが空に舞い上がるのを見たんだ」','「まるで、空に向かって雪が降っているみたいだったよ」　ここで黙って反応を待つ。'],
-  write:['ラウル','「……そうだ。ちょっと待っていてくれるかい？」','厚紙を切る手元を見せ、作中の約15分を短く描写。依頼分と手元に残す花は使わない。'],
+  write:['ラウル','「……そうだ。ちょっと待っていてくれるかい？」','厚紙を切る様子を語り、作中の約15分を短く描写。依頼分と手元に残す花は使わない。'],
   gift:['ラウル','「いつもは、昔の仲間に送るんだがね。今年は君たちにも」','カードを手渡し、読み終わるのを待つ。ラウル「よいお年を」　ベル「また、お会いしましょうね！」　卓が望めば精算前に一言だけ。「モグラの寝床の同じ卓に、今度は人数分の湯気の立つスープが並びます」']
  };
  const [who,line,note]=words[steps[i][0]];
