@@ -100,5 +100,14 @@
     "raul_smile.webp": "8356cf1e486647ed162be5ac5189dce3d1d541e41a9fb871e1893ab412c0c06f",
     "tucker_normal.webp": "ce6518144aaf60e93ea927e82a50c2f08ec76055af975ae008e9789af36880fd",
     "tucker_talk.webp": "deb4eecd54c1ae39b96caae30b60b7b55e3380b9d310530af5363fdcfd201273"
+  },
+  "k2dStills": {
+    "bell_normal.webp": "291313bdcae57e046f1d4a9a652bcdf9b830f3834892ab398dadfa998c501e85",
+    "bell_rush.webp": "9ddf3f57b2cee1380a1227f7b9d2f8ae4ad5f5a345a4215f2ad667eaafd2881a",
+    "bell_smile.webp": "80858f20b344ad0de3cafa26b090c8b5bb8ea544e6665f74488941612572a61a",
+    "tucker_normal.webp": "b17cf2477c0d4ef774293470150013fe52431c25fe41ea109ef4fc72082cfa6c",
+    "tucker_smile.webp": "fb43028daa352ee610918f7739a5f340259a95effcaecbec3138f737d5f39363",
+    "tucker_surprise.webp": "ab141be0d0f17d25b8fcf8fc15ecee39254e7327cf3424107bf55d36b8dafa6b",
+    "tucker_talk.webp": "649d224500b232992969ed917e0e56ec9e9df6dc6ab90b32c5770980ac67dd90"
   }
 }

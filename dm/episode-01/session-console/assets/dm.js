@@ -105,6 +105,7 @@ const DEFAULT_STATE = () => ({
   ...session.fresh(),
   party: DEFAULT_PARTY(),
   bgmVolume: 0.65,
+  innClosed: false,
   motionEnabled: !reducedMotion.matches,
   ambienceEnabled: true,
   ambienceVolume: 0.35,
@@ -323,7 +324,7 @@ function buildTimeline() {
       beats: [
         {
           title: "ベル：空雪花の依頼（10GP / 少5GP）",
-          cast: { id: "bell", position: "left", face: "bell_normal", label: "ベルを左に出す" },
+          cast: { id: "bell", position: "right", face: "bell_normal", label: "ベルを右に出す" },
           points: [
             "年始のお便りに添える「空雪花」を地下の湖から持ち帰ってほしい。",
             "報酬はベルの自腹で 金貨10枚（少量でも使える花なら 5枚）。",
@@ -333,7 +334,7 @@ function buildTimeline() {
         },
         {
           title: "タッカー：追加買付（経路 10/20・群生 20/40）",
-          cast: { id: "tucker", position: "right", face: "tucker_normal", label: "タッカーを右に出す" },
+          cast: { id: "tucker", position: "left", face: "tucker_normal", label: "タッカーを左に出す" },
           points: [
             "道の現況 10GP（迷わず行ける詳細なら 20GP）／ 群生地 20GP（採れる条件まで分かれば 40GP）。",
             "道案内：HOME降下 → GATE → アルデン大街道 R3 → R65 → 標高-50の短い横道 S34。",
@@ -533,6 +534,10 @@ function finishDescent() {
   renderMicroDock();
 }
 function broadcastProjector(payload) {
+  if (payload.mode === "webapp" || payload.mediaId === "E01-ST-002") {
+    payload.innClosed = state.innClosed;
+    payload.motion = motionAllowed();
+  }
   homeRequest++;
   if (payload.mediaId === "E01-ST-023") payload.homeRequest = homeRequest;
   if (descentTimer !== null && !payload.descentAt) finishDescent();
@@ -551,7 +556,7 @@ function beforeReturnExit(cue) {
 function projectionFor(cue) {
   if (state.blackout) return { mode: "blackout" };
   if (cue.kind === "op" && !state.pinnedMediaId) {
-    return { mode: "webapp", opCue:cue.opCue,party:state.party.map(({name,role,intro})=>({name,role,intro:intro||""})), url: ASSETS.openingStageUrl || "/opening-stage.html" };
+    return { mode: "webapp", motion: motionAllowed(), opCue:cue.opCue,party:state.party.map(({name,role,intro})=>({name,role,intro:intro||""})), url: ASSETS.openingStageUrl || "/opening-stage.html" };
   }
   const portraits = supportsPortraits(cue) && !beforeReturnExit(cue) ? state.portraits : [];
   let mediaId = state.pinnedMediaId || state.picture || cue.mediaId;
@@ -569,6 +574,7 @@ function projectionFor(cue) {
 }
 
 function publishCue(cue, silent, descend = false) {
+  if (cue.opCue >= 6 && !state.blackout && !state.pinnedMediaId) state.innClosed = true;
   const projection = projectionFor(cue);
   if (descend && projection.motion && projection.mediaId === "E01-ST-023") {
     projection.descentAt = Date.now();
@@ -2258,7 +2264,7 @@ async function init() {
     motion.disabled = reducedMotion.matches;
     motion.parentElement.title = reducedMotion.matches ? "端末の視差効果を減らす設定を優先中" : "";
     const output = projectionFor(TIMELINE[state.cueIndex]);
-    if (output.mode === "image") broadcastProjector(output);
+    if (output.mode === "image" || output.mode === "webapp") broadcastProjector(output);
   }
   syncMotion();
   reducedMotion.addEventListener("change", syncMotion);

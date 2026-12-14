@@ -50,7 +50,9 @@
   }
   #innAtmosphere.on { opacity: 1; }
 
-  /* 宿の生きた絵（キュー2〜10）— assets/inn-living/inn-living.js */
+  /* 宿の生きた絵（キュー2〜10）— assets/inn-living/inn-a2.js */
+  body.inn-live #camera { inset: 0; width: 100%; height: 100%; }
+  #innLiving .living-canvas { position: absolute; pointer-events: none; }
   #innLiving { position: absolute; inset: 0; overflow: hidden; }
   body.inn-live #bgCanvas, body.inn-live #innAtmosphere { display: none; }
 
@@ -60,6 +62,8 @@
     position: absolute; bottom: -10%; height: 100%; aspect-ratio: 3 / 4;
     opacity: 0; transition: opacity 0.35s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .still-cast .adv { transition: none; transform: none !important; }
+  body.still-cast .adv .adv-body { animation: none; }
   .adv.on { opacity: 1; }
   #advTucker { left: 1%; }
   #advBell { right: 1%; }
@@ -454,7 +458,8 @@
     .then(live => { window.__titleLiving = live; })
     .catch(err => console.warn("[title-living]", err));
 </script>
-<script>
+<script type="module">
+import { setPortrait } from "./assets/portraits.js";
 (() => {
   const IN_PROJECTOR = window.self !== window.top;
   if (IN_PROJECTOR) document.body.classList.add("in-projector");
@@ -775,6 +780,8 @@
   refreshParty(JSON.parse(localStorage.getItem("e01_cast")||"null")||PARTY);
   addEventListener("message",e=>{
     if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="party")return;
+    castMotion = e.data.motion !== false;
+    syncCastMotion();
     refreshParty(e.data.party);
     if(currentCue>=2&&currentCue<=5)setPartyFocus(currentCue-2);
   });
@@ -858,7 +865,7 @@
 
     // 宿：キューごとの止まっている状態。地上の遠景から入ったとき・戻ったときは、一瞬でそろえる。
     const instant = !!opts.silent || currentCue < prevCue || prevCue < 2;
-    if (inn && currentCue >= 2 && !(currentCue === 7 && !instant)) inn.applyCue(currentCue, { instant });
+    if (inn && !(currentCue === 7 && !instant)) inn.applyCue(currentCue, { instant });
     if (inn) inn.setFocus(currentCue >= 7);
     // 寄りはキュー10だけ（キュー6・7で動かすと、絵の中の動きと重なる）
     cameraEl.style.transform = currentCue === 10 ? "scale(1.05) translate(0%, -1.2%)" : "scale(1.0) translate(0%, 0%)";
@@ -961,6 +968,7 @@
   function mountK2D(who, model, mx) {
     const host = (who === "tucker" ? advTucker : advBell).querySelector(".adv-body");
     const f = document.createElement("iframe");
+    f.style.visibility = "hidden";
     f.title = who === "tucker" ? "タッカー" : "ベル";
     f.setAttribute("allowtransparency", "true");
     f.src = `/k2d/index.html?model=${model}&ui=0&bg=transparent&mx=${mx}&zoom=${K2D_ZOOM}`;
@@ -968,10 +976,18 @@
     f.addEventListener("load", () => {
       const t0 = performance.now();
       const wait = () => {
-        let w = null;
-        try { w = f.contentWindow; } catch (_) { return; }
-        const ld = w && w.__loading;
-        if (w && typeof w.__cue === "function" && w.__ready && (!ld || ld.n >= ld.total)) { K2D[who] = f; setTimeout(applyK2D, 120); }
+        if (!f.isConnected) return;
+        let w, ld;
+        try { w = f.contentWindow; ld = w?.__loading; } catch (_) { return; }
+        if (w && typeof w.__cue === "function" && w.__ready && (!ld || ld.n >= ld.total)) {
+          K2D[who] = f;
+          setTimeout(() => {
+            if (!f.isConnected) return;
+            applyK2D();
+            host.querySelector("img").hidden = true;
+            f.style.visibility = "";
+          }, 120);
+        }
         else if (performance.now() - t0 < 15000) setTimeout(wait, 100);
       };
       wait();
@@ -1006,9 +1022,10 @@
     const on = who !== null;
     for (const [el, name] of [[advTucker, "tucker"], [advBell, "bell"]]) {
       const fallback=el.querySelector('.adv-body img');
-      if(fallback && on){
-        const face=name==='bell'?(currentCue===7?'rush':currentCue===10?'smile':'normal'):(who==='tucker'?'talk':'normal');
-        fallback.src='/assets/portraits/'+name+'_'+face+'.webp';
+      if (fallback && on) {
+        const face = name === "bell" ? (currentCue === 10 ? "smile" : "rush")
+          : (currentCue === 7 ? "surprise" : currentCue === 10 ? "smile" : "talk");
+        setPortrait(fallback, name, name + "_" + face);
         fallback.style.filter=(who===name||who==='both')?'none':'brightness(.72)';
       }
       const was = el.classList.contains("on");
@@ -1026,6 +1043,25 @@
       // 跳ねて入る間は上を見ていて、着地でタッカーへ首を振る（耳が遅れてしなる）
       k2dLook("bell", -0.2, -0.7);
       cueTimers.push(setTimeout(() => k2dLook("bell", -0.55, 0.05), 330));
+    }
+  }
+
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let castMotion = new URLSearchParams(location.search).get("motion") !== "0";
+  let canAnimate = false;
+  function syncCastMotion() {
+    const still = !castMotion || reducedMotion.matches;
+    document.body.classList.toggle("still-cast", still);
+    if (!canAnimate) return;
+    for (const [el, name] of [[advTucker, "tucker"], [advBell, "bell"]]) {
+      const frame = el.querySelector("iframe");
+      if (still && frame) {
+        frame.remove();
+        K2D[name] = null;
+        el.querySelector("img").hidden = false;
+      } else if (!still && !frame) {
+        mountK2D(name, "ruosuen_" + name, name === "bell" ? -0.55 : 0.6);
+      }
     }
   }
 
@@ -1060,22 +1096,22 @@
       view.src = opening.regionalBg;
     }
     loadBgImage("title", opening.titleBg);
-    loadBgImage("inn", opening.innBg);
+    loadBgImage("inn", "/media/stills/E01-ST-002-r01.webp");
     const probe=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true});
     const detail=probe?.getExtension('WEBGL_debug_renderer_info');
     const slow=!probe || (detail && /swiftshader|llvmpipe/i.test(probe.getParameter(detail.UNMASKED_RENDERER_WEBGL)));
     probe?.getExtension('WEBGL_lose_context')?.loseContext();
-    if(!slow){
-      mountK2D("tucker", "ruosuen_tucker", 0.6);
-      mountK2D("bell", "ruosuen_bell", -0.55);
-    }else{
-      for(const el of [advTucker,advBell]){
-        const img=document.createElement('img');
-        img.style.cssText='width:100%;height:100%;object-fit:contain;object-position:bottom;';
-        el.querySelector('.adv-body').appendChild(img);
-      }
+    // Keep a matching frame in front until every model part is available.
+    for (const el of [advTucker, advBell]) {
+      const img = document.createElement("img");
+      img.alt = "";
+      img.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;";
+      el.querySelector(".adv-body").appendChild(img);
     }
-    import("./assets/inn-living/inn-living.js")
+    canAnimate = !slow;
+    reducedMotion.addEventListener("change", syncCastMotion);
+    syncCastMotion();
+    import("./assets/inn-living/inn-a2.js")
       .then(m => m.mountInnLiving(document.getElementById("innLiving")))
       .then(live => {
         inn = live;

@@ -1,7 +1,9 @@
+import { setPortrait } from "./portraits.js";
 import { portTraffic } from "./port-traffic.js";
 import { homeDescent, onLift } from "./home-descent.js";
 import {stageCue} from "/paint.js";
 import { caveLight } from "./cave-light.js";
+import { setNotice } from "./inn-notice.js";
 import { createLivingBackground } from "./living-bg.js";
 import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
 
@@ -91,7 +93,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       img.classList.toggle("speaker", i === cast.length - 1);
       if (img.dataset.face !== person.face) {
         img.dataset.face = person.face;
-        img.src = "/assets/portraits/" + encodeURIComponent(person.face) + ".webp";
+        setPortrait(img, person.id, person.face);
       }
     });
   }
@@ -159,6 +161,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
     stopLoopVideo();
     setCameraTransform("");
     hdPixelStage.stop();
+    setNotice(document.getElementById("stillPlane"), null);
     caveLight(null);
     showMotion(null, false);
     imgA.classList.remove("visible");
@@ -218,6 +221,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       }
       cancelPendingImage();
       if (activeImage.getAttribute("src") === payload.src && activeImage.classList.contains("visible")) {
+        setNotice(document.getElementById("stillPlane"), payload.innClosed ? activeImage : null);
         caveLight(activeImage, payload);
         setCameraTransform(payload.cameraTransform);
         if (!loopVideo.classList.contains("visible")) showMotion(hdPixelActive ? null : payload.mediaId, !hdPixelActive && payload.motion, activeImage);
@@ -234,6 +238,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
         activeImage.classList.remove("visible");
         nextEl.classList.add("visible");
         activeImage = nextEl;
+        setNotice(document.getElementById("stillPlane"), request.payload.innClosed ? nextEl : null);
         ships.update(request.payload, nextEl);
         caveLight(nextEl, request.payload);
         setCameraTransform(request.payload.cameraTransform || "");
@@ -260,13 +265,15 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
 
     if (payload.mode === "webapp" && payload.url) {
       hideImages();
+      webappFrame.dataset.closed = Boolean(payload.innClosed);
+      webappFrame.dataset.innMotion = payload.motion !== false;
       if (payload.party) {
         localStorage.setItem("e01_cast",JSON.stringify(payload.party));
-        webappFrame.contentWindow?.postMessage({type:"party", party:payload.party},location.origin);
+        webappFrame.contentWindow?.postMessage({type:"party", party:payload.party, motion:payload.motion},location.origin);
       }
       if (currentWebappUrl !== payload.url) {
         currentWebappUrl = payload.url;
-        webappFrame.src = payload.url+"?cue="+(payload.opCue||0);
+        webappFrame.src = payload.url+"?cue="+(payload.opCue||0)+(payload.motion === false ? "&motion=0" : "");
       }
       else if(!bc)forwardOpCommand({command:"cue",cue:payload.opCue,silent:true});
       webappFrame.classList.add("visible");

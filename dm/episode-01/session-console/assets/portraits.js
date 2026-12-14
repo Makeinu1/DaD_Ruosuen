@@ -1,3 +1,16 @@
+// Both the remote and the projection use the same Keshin2D frame, never the retired portraits.
+export function setPortrait(img, id, face) {
+  const k2d = id === "bell" || id === "tucker";
+  const dir = k2d ? "/assets/k2d-stills/" : "/assets/portraits/";
+  img.style.visibility = "";
+  img.onerror = () => {
+    img.onerror = null;
+    if (k2d && face !== id + "_normal") setPortrait(img, id, id + "_normal");
+    else img.style.visibility = "hidden";
+  };
+  img.src = dir + encodeURIComponent(face) + ".webp";
+}
+
 const POSITIONS = { left: "左", center: "中央", right: "右" };
 
 // Back to front: the last person in the cast is always the speaker.
@@ -51,7 +64,7 @@ export function mountPortraitRemote(host, catalog, preferred, initialCast, black
   for (const id of ids) {
     const el = button(castGroup, "select", id, catalog[id].name);
     const img = document.createElement("img");
-    img.src = "/assets/portraits/" + defaultFace(id) + ".webp";
+    setPortrait(img, id, defaultFace(id));
     img.alt = "";
     el.prepend(img);
     el.append(document.createElement("small"));
