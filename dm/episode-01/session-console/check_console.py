@@ -63,6 +63,8 @@ JS_FILES = (
     "assets/title-living/title-living.js",
     "assets/inn-living/inn-living.js",
     "assets/inn-guests.js",
+    "assets/inn-notice.js",
+    "assets/inn-living/inn-a2.js",
 )
 
 CJS_FILES = (

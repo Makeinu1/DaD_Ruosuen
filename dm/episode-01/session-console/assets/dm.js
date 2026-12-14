@@ -105,6 +105,7 @@ const DEFAULT_STATE = () => ({
   ...session.fresh(),
   party: DEFAULT_PARTY(),
   bgmVolume: 0.65,
+  innClosed: false,
   motionEnabled: !reducedMotion.matches,
   ambienceEnabled: true,
   ambienceVolume: 0.35,
@@ -533,6 +534,10 @@ function finishDescent() {
   renderMicroDock();
 }
 function broadcastProjector(payload) {
+  if (payload.mode === "webapp" || payload.mediaId === "E01-ST-002") {
+    payload.innClosed = state.innClosed;
+    payload.motion = motionAllowed();
+  }
   homeRequest++;
   if (payload.mediaId === "E01-ST-023") payload.homeRequest = homeRequest;
   if (descentTimer !== null && !payload.descentAt) finishDescent();
@@ -569,6 +574,7 @@ function projectionFor(cue) {
 }
 
 function publishCue(cue, silent, descend = false) {
+  if (cue.opCue >= 6 && !state.blackout && !state.pinnedMediaId) state.innClosed = true;
   const projection = projectionFor(cue);
   if (descend && projection.motion && projection.mediaId === "E01-ST-023") {
     projection.descentAt = Date.now();
@@ -2258,7 +2264,7 @@ async function init() {
     motion.disabled = reducedMotion.matches;
     motion.parentElement.title = reducedMotion.matches ? "端末の視差効果を減らす設定を優先中" : "";
     const output = projectionFor(TIMELINE[state.cueIndex]);
-    if (output.mode === "image") broadcastProjector(output);
+    if (output.mode === "image" || output.mode === "webapp") broadcastProjector(output);
   }
   syncMotion();
   reducedMotion.addEventListener("change", syncMotion);

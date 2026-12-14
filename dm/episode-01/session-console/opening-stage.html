@@ -50,7 +50,9 @@
   }
   #innAtmosphere.on { opacity: 1; }
 
-  /* 宿の生きた絵（キュー2〜10）— assets/inn-living/inn-living.js */
+  /* 宿の生きた絵（キュー2〜10）— assets/inn-living/inn-a2.js */
+  body.inn-live #camera { inset: 0; width: 100%; height: 100%; }
+  #innLiving .living-canvas { position: absolute; pointer-events: none; }
   #innLiving { position: absolute; inset: 0; overflow: hidden; }
   body.inn-live #bgCanvas, body.inn-live #innAtmosphere { display: none; }
 
@@ -858,7 +860,7 @@
 
     // 宿：キューごとの止まっている状態。地上の遠景から入ったとき・戻ったときは、一瞬でそろえる。
     const instant = !!opts.silent || currentCue < prevCue || prevCue < 2;
-    if (inn && currentCue >= 2 && !(currentCue === 7 && !instant)) inn.applyCue(currentCue, { instant });
+    if (inn && !(currentCue === 7 && !instant)) inn.applyCue(currentCue, { instant });
     if (inn) inn.setFocus(currentCue >= 7);
     // 寄りはキュー10だけ（キュー6・7で動かすと、絵の中の動きと重なる）
     cameraEl.style.transform = currentCue === 10 ? "scale(1.05) translate(0%, -1.2%)" : "scale(1.0) translate(0%, 0%)";
@@ -1060,7 +1062,7 @@
       view.src = opening.regionalBg;
     }
     loadBgImage("title", opening.titleBg);
-    loadBgImage("inn", opening.innBg);
+    loadBgImage("inn", "/media/stills/E01-ST-002-r01.webp");
     const probe=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true});
     const detail=probe?.getExtension('WEBGL_debug_renderer_info');
     const slow=!probe || (detail && /swiftshader|llvmpipe/i.test(probe.getParameter(detail.UNMASKED_RENDERER_WEBGL)));
@@ -1075,7 +1077,7 @@
         el.querySelector('.adv-body').appendChild(img);
       }
     }
-    import("./assets/inn-living/inn-living.js")
+    import("./assets/inn-living/inn-a2.js")
       .then(m => m.mountInnLiving(document.getElementById("innLiving")))
       .then(live => {
         inn = live;
