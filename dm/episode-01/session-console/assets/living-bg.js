@@ -108,16 +108,6 @@ const paintings = {
     // R65: less than half R3's light variation and speed; keep the side passage dark.
     wash(ctx, daylight, 623, 234, 14, 18, 0.026 + 0.009 * wave(t / 10));
     wash(ctx, air, 420 + 9 * wave(t / 31), 451, 85, 9, 0.021 + 0.006 * ctx.wind, 0, AIR);
-  },
-  "E01-ST-008"(ctx, t) {
-    wash(ctx, amber, 80, 289, 170 + 27 * ctx.light, 151 + 11 * ctx.light, 0.065 + 0.16 * ctx.light, -0.43);
-    wash(ctx, "#333337", 805, 273, 113, 109, 0.063 - 0.020 * ctx.light, 0, INK);
-    const p = (t / 27) % 1;
-    wash(ctx, air, 607 - 49 * p, 315 + 48 * p, 52 + 16 * p, 8, 0.029 * wave(Math.PI * p), -0.2, AIR);
-  },
-  "E01-ST-017"(ctx, t) {
-    wash(ctx, amber, 215, 129, 35, 39, 0.05 + 0.016 * ctx.light);
-    drift(ctx, t, { x: 219, y: 153, width: 162, height: 112, dx: 8, dy: 13, count: 3, period: 43, color: dust, alpha: 0.28 });
   }
 };
 
@@ -332,7 +322,7 @@ function canvasRenderer(canvas) {
 const horizons = {
   "001": [0.67,0.49], "002": [0.77,0.50], "019": [0.61,0.46], "021": [0.79,0.73],
   "003": [0.51,0.59], "023": [0.65,0.52], "004": [0.42,0.47], "005": [0.48,0.40],
-  "006": [0.30,0.50], "008": [0.64,0.50], "017": [0.47,0.43]
+  "006": [0.30,0.50]
 };
 
 export function createLivingBackground(frame, plane, gpuCanvas, fallbackCanvas) {
@@ -397,6 +387,10 @@ export function createLivingBackground(frame, plane, gpuCanvas, fallbackCanvas) 
   window.addEventListener("resize", resize);
 
   return function show(mediaId, enabled, image, entering = false) {
+    // These two A2 accents follow the decoded plate, not a pending image request.
+    const accent = enabled && image && (mediaId === "E01-ST-017" || mediaId === "E01-ST-027");
+    if (accent) plane.dataset.accent = mediaId;
+    else delete plane.dataset.accent;
     const paint = enabled && image && painterFor(mediaId);
     if (paint && scene?.id === mediaId && scene.image === image) return;
     if (!paint && !scene) return;

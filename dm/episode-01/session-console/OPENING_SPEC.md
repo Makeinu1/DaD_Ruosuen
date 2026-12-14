@@ -33,5 +33,5 @@
 ## 3. 実装と確認
 
 - `assets/dm.js` から `projector.html` 内の `opening-stage.html` へ進行を送る。投影側は観賞専用。キュー1に自動送り・字幕タイマーを置かない。
-- オフライン配布でもリポジトリ直下の `notes/maps/ruosuen-regional-map-20261214-v2.webp` を同じ位置に含める。`serve.py` はこの1枚だけを `/media/opening/regional.webp` で提供。欠損時は都市名だけで読み上げを続行できる。
+- オフライン配布でもリポジトリ直下の `notes/maps/ruosuen-regional-map-20261214-v2.webp` を同じ位置に含める。地名を外すのはこの場面だけ。原図は変更せず、同寸の透過差分 `assets/regional-meadow.webp` を重ねる。`serve.py` はこの1枚だけを `/media/opening/regional.webp` で提供。欠損時は都市名だけで読み上げを続行できる。
 - DMから 0→1→2→1、1での投影窓再読込・B暗転復帰を確認。戻り・復帰で開始SEや白いフラッシュを繰り返さず、1で宿やPCを先に見せない。続いて2〜5の自己紹介、6〜10の掛け合いへ進める。
