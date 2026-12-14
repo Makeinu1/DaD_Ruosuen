@@ -9,6 +9,9 @@ async function exercise(browser, storageOnly) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const errors = [];
   ctx.on("page", page => page.on("pageerror", err => errors.push(err.message)));
+  ctx.on("request", req => {
+    if (/\/assets\/portraits\/(bell|tucker)_/.test(req.url())) errors.push(req.url());
+  });
   if (storageOnly) await ctx.addInitScript(() => { window.BroadcastChannel = undefined; });
   const dm = await ctx.newPage();
   await dm.goto(url + "/dm.html");
@@ -58,6 +61,11 @@ async function exercise(browser, storageOnly) {
       return img.dataset.face === "bell_rush" && style.filter.includes("brightness(0.65)") &&
         Math.abs(new DOMMatrix(style.transform).a - 0.96) < 0.001;
     });
+    assert.equal(await actor("bell", "left").getAttribute("src"), "/assets/k2d-stills/bell_rush.webp");
+    assert.equal(await actor("tucker", "right").getAttribute("src"), "/assets/k2d-stills/tucker_normal.webp");
+    await action("flip");
+    await proj.locator('#portraitLayer [data-id="tucker"][data-flip="true"]').waitFor();
+    await action("flip");
     const bg = await proj.locator(".img-layer.visible").getAttribute("src");
     await action("select", "bell");
     await speaker("bell");
@@ -138,6 +146,18 @@ async function exercise(browser, storageOnly) {
     await empty();
     await action("place", "right");
     await actor("bell", "right").waitFor();
+    // A missing expression falls back to the same model, never to the retired painting.
+    await proj.route("**/k2d-stills/bell_smile.webp", route => route.abort());
+    await action("face", "bell_smile");
+    await proj.waitForFunction(() => {
+      const el = document.querySelector('#portraitLayer [data-face="bell_smile"]');
+      return el?.src.endsWith("/k2d-stills/bell_normal.webp") && el.naturalWidth > 0;
+    });
+    await proj.route("**/k2d-stills/bell_*.webp", route => route.abort());
+    await action("face", "bell_rush");
+    await proj.waitForFunction(() => document.querySelector('#portraitLayer [data-face="bell_rush"]')?.style.visibility === "hidden");
+    await action("clear");
+    await empty();
     assert.deepEqual(errors, []);
     console.log("PASS two windows / " + (storageOnly ? "storage events" : "BroadcastChannel and storage"));
   } finally {
