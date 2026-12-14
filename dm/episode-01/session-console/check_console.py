@@ -148,6 +148,7 @@ ALLOWED_CONSOLE_FILES = {
     "assets/op-sprites/tucker_back.webp",
     "assets/op-sprites/tucker_stand.webp",
     "assets/portraits/*.webp",
+    "assets/k2d-stills/*.webp",
     "data/episode01-data.json",
     "data/source-manifest.json",
 }
@@ -189,6 +190,7 @@ def collect_current_manifest() -> dict:
         "stills": stills,
         "opSprites": sprites,
         "portraits": portraits,
+        "k2dStills": {p.name: sha256_file(p) for p in sorted((CONSOLE_DIR / "assets/k2d-stills").glob("*.webp"))},
     }
 
 
@@ -275,6 +277,10 @@ def cmd_check(strict: bool = False) -> int:
     expected_portraits = {
         f"{face}.webp" for actor in data.get("portraits", {}).values() for face in actor["faces"]
     }
+    frames = {f for f in expected_portraits if f.startswith(("bell_", "tucker_"))}
+    frames.update({"tucker_surprise.webp", "tucker_smile.webp"})
+    if frames != set(current["k2dStills"]):
+        errors.append("Keshin2D 静止フレームの不足または未登録ファイル")
     actual_portraits = set(current["portraits"])
     for name in sorted(expected_portraits - actual_portraits):
         errors.append(f"立ち絵が見つかりません: {name}")
@@ -288,7 +294,7 @@ def cmd_check(strict: bool = False) -> int:
             saved = json.loads(MANIFEST_JSON.read_text(encoding="utf-8"))
             if saved.get("portraits") != current["portraits"]:
                 errors.append("立ち絵が source-manifest.json と一致しません（--build で同期してください）")
-            for section in ("stills", "opSprites"):
+            for section in ("stills", "opSprites", "k2dStills"):
                 if saved.get(section) != current[section]:
                     warnings.append(f"{section} のファイル一覧またはハッシュが source-manifest.json と異なります")
             for rel, meta in current["trackedSources"].items():
