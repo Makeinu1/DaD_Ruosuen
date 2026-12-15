@@ -548,6 +548,13 @@ def build_dm_flow(catalog_items: list[dict]) -> dict:
             ],
         },
         {
+            "id": "col-02-029",
+            "act": "home",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-029", "E01-ST-029", "本線")],
+        },
+        {
             "id": "col-02-003",
             "act": "home",
             "kind": "linear",
@@ -692,16 +699,16 @@ def build_dm_flow(catalog_items: list[dict]) -> dict:
             ],
         },
         {
-            "id": "col-07-002",
+            "id": "col-07-016",
             "act": "epilogue",
             "kind": "linear",
             "branchLabel": "",
             "nodes": [
                 media_node(
-                    "n-002-return",
-                    "E01-ST-002",
-                    "再登場",
-                    note_override="帰還：ベルだけが待つモグラの寝床 → すぐラウルの工房へ案内",
+                    "n-016-return",
+                    "E01-ST-016",
+                    "本線",
+                    note_override="帰還：夜の西広場、右街灯の下でベルと再会 → ラウルの工房へ",
                 )
             ],
         },

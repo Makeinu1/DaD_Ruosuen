@@ -139,3 +139,5 @@ button{font-size:14px;border-radius:6px}
   .modal-sub{display:none}.modal-head{padding:10px;flex-wrap:wrap}
   .chapter-track{scrollbar-width:thin;overflow-x:auto}
 }
+
+#playLine { margin: 0 12px 4px 0; min-height: 38px; }

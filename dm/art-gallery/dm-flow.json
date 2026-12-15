@@ -221,6 +221,28 @@
       ]
     },
     {
+      "id": "col-02-029",
+      "act": "home",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-029",
+          "mediaId": "E01-ST-029",
+          "scene": "029",
+          "catalogId": "main:dm/episode-01/stills/hd-pixel-a2/029.webp",
+          "title": "西の広場・昼（大昇降機の乗車前）",
+          "nodeType": "still",
+          "status": "hd_pixel",
+          "statusLabel": "HDピクセル A2 採用",
+          "routeTag": "本線",
+          "bgm": "plaza",
+          "note": "初めて大昇降機へ乗る前。冬晴れ・無雪・灯具消灯。",
+          "isCustom": false
+        }
+      ]
+    },
+    {
       "id": "col-02-003",
       "act": "home",
       "kind": "linear",
@@ -601,23 +623,23 @@
       ]
     },
     {
-      "id": "col-07-002",
+      "id": "col-07-016",
       "act": "epilogue",
       "kind": "linear",
       "branchLabel": "",
       "nodes": [
         {
-          "id": "n-002-return",
-          "mediaId": "E01-ST-002",
-          "scene": "002",
-          "catalogId": "main:dm/episode-01/stills/hd-pixel-a2/002.webp",
-          "title": "モグラの寝床 内観",
+          "id": "n-016-return",
+          "mediaId": "E01-ST-016",
+          "scene": "016",
+          "catalogId": "main:dm/episode-01/stills/hd-pixel-a2/016.webp",
+          "title": "西の広場・夜（地上への帰還）",
           "nodeType": "still",
           "status": "hd_pixel",
           "statusLabel": "HDピクセル A2 採用",
-          "routeTag": "再登場",
-          "bgm": "plaza",
-          "note": "帰還：ベルだけが待つモグラの寝床 → すぐラウルの工房へ案内",
+          "routeTag": "本線",
+          "bgm": "silent",
+          "note": "帰還：夜の西広場、右街灯の下でベルと再会 → ラウルの工房へ",
           "isCustom": false
         }
       ]

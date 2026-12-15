@@ -27,6 +27,8 @@ STILLS_DIR = EP01_DIR / "stills" / "projection"
 HD_PIXEL_DIR = EP01_DIR / "stills" / "hd-pixel-b"
 HD_PIXEL_A2_DIR = EP01_DIR / "stills" / "hd-pixel-a2"
 HD_PIXEL_STILLS = {
+    "E01-ST-029-r01.webp": HD_PIXEL_A2_DIR / "029.webp",
+    "E01-ST-016-r01.webp": HD_PIXEL_A2_DIR / "016.webp",
     "E01-ST-001-r01.webp": HD_PIXEL_A2_DIR / "001.webp",
     "E01-ST-002-r01.webp": HD_PIXEL_A2_DIR / "002.webp",
     "E01-ST-003-r01.webp": HD_PIXEL_A2_DIR / "003.webp",
@@ -67,6 +69,13 @@ HD_PIXEL_REQUIRED_ASSETS = (
     *(f"027/027_{z}_W_{s}.webp" for z in ("center_roof", "left_awning", "right_awning") for s in ("low", "mid", "peak")),
     *(f"027/027_{a}_F{f}.webp" for a in ("dwarf", "customer", "goblin", "groupA") for f in range(2, 6)),
 )
+# Only individual DM-triggered lines. Never serve the combined master or voice anchors.
+VOICE_DIR = EP01_DIR / "opening-voice"
+VOICES = {
+    key: VOICE_DIR / f"cue{key}_{actor}.mp3"
+    for key, actor in [("01","narration"),("06","tucker"),("07","bell"),("08","tucker"),
+                       ("09","bell"),("10","tucker"),("10b","bell")]
+}
 MUSIC_DIR = DM_DIR / "music"
 CACHE_DIR = CONSOLE_DIR / ".audio-cache"
 LOCAL_ASSETS_DIR = CONSOLE_DIR / "local-assets"
@@ -174,6 +183,7 @@ def scan_assets() -> dict:
         "op3dUrl": "/media/op-3d/index.html" if op3d_ready else "/threejs-op-demo.html",
         "openingStageUrl": "/opening-stage.html",
         "openingAssets": opening_assets,
+        "voices": {k: f"/media/voice/{k}" for k, path in VOICES.items() if path.is_file()},
         "keshin2d": {
             "available": k2d_ready and bool(k2d_tucker or k2d_bell),
             "baseUrl": "/media/keshin2d" if k2d_ready else "",
@@ -290,6 +300,14 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
                 self._serve_file(target)
             else:
                 self.send_error(404, "Not Found")
+            return
+
+        if req_path.startswith("/media/voice/"):
+            fp = VOICES.get(req_path.removeprefix("/media/voice/"))
+            if fp and fp.is_file():
+                self._serve_file(fp)
+            else:
+                self.send_error(404, "Voice not found")
             return
 
         if req_path.startswith("/media/bgm/"):

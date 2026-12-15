@@ -64,6 +64,7 @@ JS_FILES = (
     "assets/inn-living/inn-living.js",
     "assets/inn-guests.js",
     "assets/inn-notice.js",
+    "assets/opening-voice.js",
     "assets/inn-living/inn-a2.js",
 )
 
@@ -244,8 +245,8 @@ def cmd_check(strict: bool = False) -> int:
     try:
         import serve
         registered = {m["file"] for m in data["mediaItems"] if m["type"] == "image"}
-        if len(registered)!=22 or registered!=set(serve.stills_library()):
-            errors.append("投影画22枚と登録ファイルの一致を確認")
+        if len(registered)!=24 or registered!=set(serve.stills_library()):
+            errors.append("投影画24枚と登録ファイルの一致を確認")
         for rel in serve.HD_PIXEL_REQUIRED_ASSETS:
             if not (serve.HD_PIXEL_DIR / rel).is_file():
                 errors.append(f"HDピクセル生きた絵アセット欠落: {rel}")

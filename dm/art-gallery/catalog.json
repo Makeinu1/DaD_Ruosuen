@@ -1,7 +1,7 @@
 {
   "generated_at": "2026-12-13 14:01 UTC",
   "repo": "Makeinu1/DaD_Ruosuen",
-  "total_items": 487,
+  "total_items": 489,
   "scene_titles": {
     "007v": "未整備横道の先の洞窟入口（縦構図）",
     "009v": "はぐれ狼の棲む広間（縦構図）",
@@ -31,9 +31,10 @@
     "014": "C 月光が届く直前",
     "026": "C 月光で開いた若齢花",
     "015": "鯨が去った後の湖",
-    "016": "地上への帰還",
+    "016": "西の広場・夜（地上への帰還）",
     "017": "ラウルの製本工房兼自宅",
-    "018": "花便りの作業机"
+    "018": "花便りの作業机",
+    "029": "西の広場・昼（大昇降機の乗車前）"
   },
   "excluded_summary": {
     "assets/responsive & archive/responsive（自動生成サムネ）": 88,
@@ -400,7 +401,7 @@
       "scene": "019",
       "scene_title": "王立地図院 内部全景",
       "date": "2026-12-13",
-      "size_kb": 347.0,
+      "size_kb": 347,
       "width": 1672,
       "height": 941,
       "img_url": "../../dm/episode-01/stills/hd-pixel-a2/019.webp",
@@ -11241,6 +11242,52 @@
       "github_url": "https://github.com/Makeinu1/DaD_Ruosuen/blob/main/dm/episode-01/stills/living/lake/L_lake_rim.webp",
       "has_newer": true,
       "newer_note": "2026-12-13 #155で作者採用原画の静止画へ切替"
+    },
+    {
+      "id": "main:dm/episode-01/stills/hd-pixel-a2/029.webp",
+      "name": "029.webp",
+      "path": "dm/episode-01/stills/hd-pixel-a2/029.webp",
+      "branch": "main",
+      "pr": null,
+      "pr_label": "main",
+      "freshness": "latest",
+      "category": "第1話・投影版 (v3.4最新)",
+      "role": "投影版 v3.4（HDピクセル A2 採用）",
+      "is_part": false,
+      "scene": "029",
+      "scene_title": "西の広場・昼（大昇降機の乗車前）",
+      "date": "2026-12-15",
+      "size_kb": 370.3,
+      "width": 1670,
+      "height": 942,
+      "img_url": "../../dm/episode-01/stills/hd-pixel-a2/029.webp",
+      "fallback_url": "https://raw.githubusercontent.com/Makeinu1/DaD_Ruosuen/main/dm/episode-01/stills/hd-pixel-a2/029.webp",
+      "github_url": "https://github.com/Makeinu1/DaD_Ruosuen/blob/main/dm/episode-01/stills/hd-pixel-a2/029.webp",
+      "has_newer": false,
+      "newer_note": ""
+    },
+    {
+      "id": "main:dm/episode-01/stills/hd-pixel-a2/016.webp",
+      "name": "016.webp",
+      "path": "dm/episode-01/stills/hd-pixel-a2/016.webp",
+      "branch": "main",
+      "pr": null,
+      "pr_label": "main",
+      "freshness": "latest",
+      "category": "第1話・投影版 (v3.4最新)",
+      "role": "投影版 v3.4（HDピクセル A2 採用）",
+      "is_part": false,
+      "scene": "016",
+      "scene_title": "西の広場・夜（地上への帰還）",
+      "date": "2026-12-15",
+      "size_kb": 255,
+      "width": 1670,
+      "height": 942,
+      "img_url": "../../dm/episode-01/stills/hd-pixel-a2/016.webp",
+      "fallback_url": "https://raw.githubusercontent.com/Makeinu1/DaD_Ruosuen/main/dm/episode-01/stills/hd-pixel-a2/016.webp",
+      "github_url": "https://github.com/Makeinu1/DaD_Ruosuen/blob/main/dm/episode-01/stills/hd-pixel-a2/016.webp",
+      "has_newer": false,
+      "newer_note": ""
     }
   ]
 }
