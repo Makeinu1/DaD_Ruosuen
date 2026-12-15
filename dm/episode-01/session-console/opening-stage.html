@@ -911,14 +911,20 @@ import { setPortrait } from "./assets/portraits.js";
       showAdv("bell");
       setCaption("ベル", "「えっ！？ ……どうしましょう。今からじゃ、誰にお願いすれば……」");
     } else if (currentCue === 10) {
-      showAdv("both");
+      invitation("");
       if (!opts.silent) playStepTickSE();
-      setCaption("タッカー ＆ ベル", "「おや、あんたら。仕事を探しているのかい？ ちょっと話を聞いてみないか」");
     }
 
 
     updateStandaloneHud();
     notifyParent("cue-changed", { cue: currentCue });
+  }
+
+  function invitation(line) {
+    const bell = line === "10b";
+    showAdv(bell ? "bell" : line === "10" ? "tucker" : "both");
+    setCaption(bell ? "ベル" : line === "10" ? "タッカー" : "タッカー ＆ ベル",
+      bell ? "「よかったら、皆さんも！」" : "「おや、あんたら。仕事を探しているのかい？ ちょっと話を聞いてみないか」");
   }
 
   function advanceCue() {
@@ -933,6 +939,8 @@ import { setPortrait } from "./assets/portraits.js";
     if (d.command === "cue" && typeof d.cue === "number") {
       if (!d.silent && d.cue === 1 && currentCue === 0) triggerStartWithPressFeedback();
       else goToCue(d.cue, { silent: !!d.silent });
+    } else if (d.command === "voice" && currentCue === 10 && ev.source === parent) {
+      invitation(d.line);
     } else if (d.command === "start") {
       triggerStartWithPressFeedback();
     } else if (d.command === "next") {

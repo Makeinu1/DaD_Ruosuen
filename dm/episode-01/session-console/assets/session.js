@@ -29,10 +29,10 @@ export function arrange(op,main,state){
  for(const c of main){
   if(c.chapter==='town'){
    c.bgm='plaza';
-   c.beats.at(-1).choices=[{targetCueId:'home_descent',label:'地下へ出発',primary:true},
+   c.beats.at(-1).choices=[{targetCueId:'west_plaza_day',label:'地下へ出発',primary:true},
     ...towns.filter(([id])=>id!==c.cueId).map(([targetCueId,label])=>({targetCueId,label}))];
   }
-  if((c.chapter==='home'&&c.mediaId!=='E01-ST-003')||c.chapter==='road')c.bgm='underfield';
+  if((c.chapter==='home'&&!['E01-ST-003','E01-ST-029'].includes(c.mediaId))||c.chapter==='road')c.bgm='underfield';
   if(c.chapter==='cave'){c.bgm='dungeon';c.mediaId='E01-ST-007v';c.title='洞窟　灯りと隊列';}
   if(c.chapter==='lake'){
    Object.assign(c,{title:'地底湖　白い花を探す',kind:'image',mediaId:'E01-ST-010',bgm:'underfield',guide:'探索した場所だけを手動で映す。'});
@@ -52,7 +52,7 @@ export function arrange(op,main,state){
   beats:[
    {title:'最後の自由行動',points:['数秒待つ。実際に見えている情景を一言だけ伝え、「さて、どうしますか？」','生花・蕾・散布体を区別。経路、目撃者、負傷と未解決の危険をメモ。']},
    {title:'帰り道を選ぶ',points:['「ここまで通った道を戻りますか？」既知の安全な道なら短く。危険が残っていれば先に扱う。']},
-   {title:'HOME地上出口でベルに会う',points:['時計から顔を上げたベルが「お帰りなさい！」。返事を待つ。生花を見せたときだけ「……空雪花！　採れたんですね！」。タッカーはここには出さない。','「ラウルさんのところ、一緒に行きませんか？」。花なしでも誘える。会わない場合は「面会なし」を選ぶ。'],cast:{id:'bell',position:'left',label:'ベルを出す'}}
+   {title:'HOME地上出口でベルに会う',points:['時計から顔を上げたベルが「お帰りなさい！」。返事を待つ。生花を見せたときだけ「……空雪花！　採れたんですね！」。タッカーはここには出さない。','「ラウルさんのところ、一緒に行きませんか？」。花なしでも誘える。会わない場合は「面会なし」を選ぶ。'],cast:{id:'bell',position:'right',label:'ベルを右に出す'}}
   ]});
  return [...op,...main];
 }
@@ -71,7 +71,7 @@ const cues={
 };
 const shots={cave:[['007v','入口'],['008','接近通路'],['009v','広間'],['012v','湖への道']],
  lake:[['010','到着'],['011','最初の一輪'],['012','閉じた蕾'],['013','開花後']],
- return:[['015','散った花びら'],['010','湖面'],['006','街道'],['001','HOME地上出口（街の俯瞰）']]};
+ return:[['015','散った花びら'],['010','湖面'],['006','街道'],['016','HOME地上出口（西の広場・夜）']]};
 export function action(s,k){
  const art=s.art;
  if(['night','floor','torch','cover'].includes(k)){
@@ -141,7 +141,7 @@ export function voice(s,c){
  if(s.blackout||s.pinnedMediaId||c.chapter==='op'||c.chapter==='epilogue')return null;
  if(c.chapter==='whale')return s.beatIndex===0?['一行へ','「どうしますか？」','距離と退路を伝え、低空接近で一度だけ20秒。質問中は止める。']:null;
  if(c.chapter==='return'){
-  if(s.beatIndex===2 && id!=='001')return ['投影','「HOME地上出口（街の俯瞰）」を選ぶとベルを出せます。','時刻に合わなければ口頭で。'];
+  if(s.beatIndex===2 && id!=='016')return ['投影','「HOME地上出口（西の広場・夜）」を選ぶとベルを出せます。','時刻に合わなければ口頭で。'];
   if(s.beatIndex===2)return ['ベル','「あっ、皆さん！　お帰りなさい！」','扉が開き、時計から顔を上げる。返事を待ち、花は見せてもらってから。'];
   if(s.beatIndex>0)return ['一行へ','「ここまで通った道を戻りますか？」',s.wolfResult?'往路の巨狼　'+s.wolfResult+'。帰路の安全を確認。':'残る危険を先に解決。安全な既知の道なら短く。'];
   return ['自由行動','「さて、どうしますか？」','数秒待って、今いる場所から。上映だけで目撃にしない。'];
