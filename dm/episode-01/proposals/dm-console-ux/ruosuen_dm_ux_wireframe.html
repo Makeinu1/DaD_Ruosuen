@@ -255,4 +255,24 @@ render();
 </script>
 <style>body.v5 .content-quick{padding:10px 14px 10px 30px;margin:10px 0;background:#f4f7f9;border:1px solid #d8e1e6;border-radius:6px;font-size:14px;line-height:1.65}body.v5 .content-quick li+li{margin-top:6px}body.v5 .content-handout{border:1px dashed #98a6ae;padding:10px 12px;margin-top:12px;background:#fff;font-size:14px}body.v5 .content-handout p{margin:8px 0 0}body.v5 .content-response h4{font-size:15px}body.v5 .content-line{overflow-wrap:anywhere}body.v5 .qa p{white-space:pre-line;overflow-wrap:anywhere}</style>
 <style>body.v5 .content-direction{font-size:.84em;font-weight:600;color:#6c5d3e;background:#f8f3e7;padding:4px 7px;border-radius:4px;margin:.45em 0}body.v5 .content-speaker{min-width:3em}</style>
+<!-- v5 independent UX review: preserve existing source and comparison modes -->
+<style>
+body.v5 .full-card{display:block;padding:12px 0}
+body.v5 .full-card .full-tools{display:flex;flex-flow:row wrap;align-items:center;gap:6px;margin:8px 0}
+body.v5 .full-card .reading{max-width:44em;margin:8px 0;padding:9px 12px;line-height:1.65}
+body.v5 .full-card .full-cue{margin:5px 0}
+body.v5 .full-card .full-note{margin:7px 0}
+body.v5 .content-response{margin:12px 0 0;padding-top:8px;border-top:1px solid #e3e9ed}
+body.v5 .content-response h4{margin:0 0 5px}
+body.v5 .film-cue .full-note{margin:8px 0;padding:8px 10px;background:#f7f4e9;border-left:3px solid #c2a36d}
+</style>
+<script>
+const reviewSwitchMode=switchMode;
+switchMode=function(m){const paused=v5()&&m==='qa'&&mode!=='qa'&&scene==='whale'&&timer!==null;if(paused)stopTimer();reviewSwitchMode(m);if(paused)fullFeedback('裁定資料を開いたためカウント停止。進行画面で明示再開してください');};
+const reviewWhaleControls=fullWhaleControls;
+fullWhaleControls=function(){let html=reviewWhaleControls();if(!v5())return html;if(fullWhale==='count'&&timer===null)html=html.replace('20秒を開始','カウントを再開').replace('意図決定中','意図決定：停止中');const note='<p class="full-note">通常経路・観察可能な場合のみ。頭上/横手は実際の位置に合わせる。発光・開花・花吹雪を先取りしない。</p>';if(html.includes(note))html=html.replace(note,'').replace('<div class="film-cue">','<div class="film-cue">'+note);return html;};
+const reviewSections=uxSections;
+uxSections=function(){const parts=reviewSections();if(!v5()||mode!=='stage'||scene!=='op')return parts;const i=parts.findIndex(x=>x[0]==='opening');if(i<0)return parts;const tag='<article class="full-card">';const cards=parts[i][2].split(tag);if(cards.length!==8)return parts;const chunk=(a,b)=>tag+cards.slice(a,b).join(tag);parts.splice(i,1,['opening','開幕・遠景・街並み',cards[0]+chunk(1,4)],['op-town','市場・西広場・暗転',chunk(4,7)],['op-inn','宿への到着',chunk(7,8)]);return parts;};
+render();
+</script>
 </body></html>
