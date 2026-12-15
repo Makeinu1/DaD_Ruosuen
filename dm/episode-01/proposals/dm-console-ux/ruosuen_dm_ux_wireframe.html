@@ -275,4 +275,13 @@ const reviewSections=uxSections;
 uxSections=function(){const parts=reviewSections();if(!v5()||mode!=='stage'||scene!=='op')return parts;const i=parts.findIndex(x=>x[0]==='opening');if(i<0)return parts;const tag='<article class="full-card">';const cards=parts[i][2].split(tag);if(cards.length!==8)return parts;const chunk=(a,b)=>tag+cards.slice(a,b).join(tag);parts.splice(i,1,['opening','開幕・遠景・街並み',cards[0]+chunk(1,4)],['op-town','市場・西広場・暗転',chunk(4,7)],['op-inn','宿への到着',chunk(7,8)]);return parts;};
 render();
 </script>
+<!-- Second review pass: recognition, conditional reading, combat context -->
+<script>
+contentQA.op[0][3]+=' 初対面 旧知 面識 知り合い 初めまして';
+const reviewTicket=contentReview.home['西広場・改札'];
+reviewTicket.more.splice(0,1,['会員証を確認できた場合','係員｜はい、確認しました。どうぞお通りください。'],['非会員の初回利用の場合','係員｜では、お一人様、金貨五枚になります。']);
+const reviewHeader=updateHeader;
+updateHeader=function(){reviewHeader();if(v5()&&scene==='wolf')fullAudioLabel.textContent+=' ｜ 巨狼 HP '+hp+' / AC '+(fullHPConfirmed?16:13)+' / R'+round+' / リアクション '+(reaction?'使用済':'未使用');};
+render();
+</script>
 </body></html>
