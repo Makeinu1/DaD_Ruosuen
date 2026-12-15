@@ -1,0 +1,8 @@
+initial [52,13,false,"",false,0,0]
+52 damage [1,16,true,"吐き出し",false,0,1]
+undo [52,13,false,"",false,0,0]
+found gem [52,13,false,"異物除去",true,0,0]
+gem price buttons [ '0 GP', '40 GP' ]
+settle [52,13,false,"異物除去",true,40,0]
+retreat [52,13,false,"撤退",false,0,0]
+reselect [52,13,false,"異物除去",false,0,0]

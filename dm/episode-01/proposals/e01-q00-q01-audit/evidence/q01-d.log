@@ -1,0 +1,32 @@
+Chromium "158.0.8127.0"
+013 blocked {"dm":["E01-ST-013","接続中"],"view":["image"]}
+013 retap {"dm":["E01-ST-013","接続中"],"view":["image"]}
+013 back+retry {"dm":["E01-ST-013","接続中"],"view":["image","E01-ST-013-r01.webp"]}
+B {"dm":[null,"接続中"],"view":["blackout"]}
+chapter during B {"dm":["E01-ST-002","接続中"],"view":["image","E01-ST-002-r01.webp"]}
+Chromium IME #qaSearch "かかがかがみ鏡鏡"
+search ["鏡",0]
+search ["薬",2]
+search ["タッカーって信用していいの？",0]
+search ["あいさつ",0]
+search ["地図を買わないと地下へ行けない？",0]
+search ["狼を治療したら？",0]
+search ["鯨に魔法をかけたい",0]
+search ["花が無い",0]
+search ["ラウルには会わない",0]
+before query "19s"
+manual pause "17s"
+reload "19s"
+wireframe blob "8383ad9c5d7ffd55bef1d7cdb3707ace4c5c11c0"
+before timer ["00:20","投影（模擬）：015 散布後の湖"]
+D "投影（模擬）：015 散布後の湖"
+Chromium IME #query "鏡"
+search ["鏡",2]
+search ["薬",5]
+search ["タッカーって信用していいの？",0]
+search ["あいさつ",0]
+search ["地図を買わないと地下へ行けない？",1]
+search ["狼を治療したら？",1]
+search ["鯨に魔法をかけたい",1]
+search ["花が無い",0]
+search ["ラウルには会わない",1]
