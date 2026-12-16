@@ -79,6 +79,10 @@ const short = process.env.INTERRUPTS === "1";
     await next();
     await at("01","ready");
     await op.locator("#regionalOverlay.on").waitFor();
+    if (short) {
+      await p.reload();
+      await op.locator("#regionalOverlay.on").waitFor({timeout:6000});
+    }
     assert.deepEqual(await lines(),[]);
     if (short) await dm.route("**/media/voice/ver4/OP-02", r => r.abort());
     await click("#v4Play"); await at("01","playing");
@@ -100,7 +104,14 @@ const short = process.env.INTERRUPTS === "1";
       await extra.locator("#webappFrame.visible").waitFor();
       await extra.close(); await dm.waitForTimeout(450);
       assert.equal(await dm.evaluate(() => speech.paused),false);
-      await p.reload(); await at("01","paused"); await click("#v4Play"); await at("01","playing");
+      await p.reload(); await at("01","paused");
+      await op.locator("#regionalOverlay.on").waitFor({timeout:6000});
+      await p.goto(base + "/field-guide.html");
+      await dm.waitForFunction(() => document.querySelector("#projConnBadge").textContent === "未接続");
+      await p.goto(base + "/projector.html");
+      await op.locator("#regionalOverlay.on").waitFor({timeout:6000});
+      assert(await dm.evaluate(() => speech.paused));
+      await click("#v4Play"); await at("01","playing");
       await at("01","ended"); await next(); await at("02","failed"); await click("#v4Live");
       await at("02","live"); await next(); await at("03","live");
       await dm.reload();

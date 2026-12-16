@@ -608,7 +608,9 @@ function broadcastProjector(payload) {
   }
   imageRequest++;
   // A reconnect must change the serialized payload in the storage-only transport.
-  if (payload.mode === "image" || payload.mode === "tower-study") payload.imageRequest = imageRequest;
+  if (payload.mode === "image" || payload.mode === "tower-study" || (payload.mode === "webapp" && !bc)) {
+    payload.imageRequest = imageRequest;
+  }
   if (payload.mediaId !== sentMediaId) projectionError.hidden = true;
   sentMediaId = payload.mediaId;
   if (descentTimer !== null && !payload.descentAt) finishDescent();
