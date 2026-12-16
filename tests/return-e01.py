@@ -73,6 +73,8 @@ with sync_playwright() as pw:
         before_search = still()
         for question, ruling in [
             ('抱腹絶倒は効く？', '空中に静止'),
+            ("Tasha's Hideous Laughter", "空中に静止"),
+            ("Tasha’s Hideous Laughter", "空中に静止"),
             ('鯨を拘束すると落ちる？', 'ホバー中なら落下しない'),
         ]:
             dm.fill('#qaSearch', question)
