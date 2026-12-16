@@ -111,7 +111,9 @@ with sync_playwright() as pw:
     click('[data-finish]');black();p.wait_for_timeout(110)
     assert 'E01-ST-017' not in q.evaluate('sent')
     if branch=='D':
-     click('[data-movie]');black();click('#afterFilm');black()
+     assert 'Fin. 後、希望者のみ' in p.inner_text('#workspace')
+     assert not p.locator('[data-movie], #btnVlcBlack').count()
+     assert not state()['projectionHold']
    money(0)
    if branch!='D' and state()['blackout']:p.keyboard.press('b')
   assert not state()['witness'] and not state()['gem']
