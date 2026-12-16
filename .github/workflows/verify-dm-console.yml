@@ -6,6 +6,9 @@ on:
       - 'dm/music/**'
       - 'dm/npcs/**'
       - '.github/workflows/verify-dm-console.yml'
+      - 'tests/dm-local-startup.test.py'
+      - 'tests/dm-local-recovery.browser.cjs'
+      - 'tests/whale-qa-pause.browser.cjs'
       - 'tests/lake-projection.test.cjs'
       - 'tests/early-return.browser.cjs'
       - 'tests/duplicate-dm.browser.cjs'
@@ -40,6 +43,8 @@ jobs:
           python3 dm/episode-01/session-console/check_console.py --check --strict
       - name: Verify lake plates, encounter outcomes and silent performance data
         run: node --test tests/lake-projection.test.cjs tests/road-encounters.test.cjs tests/opening-ver4.test.mjs tests/dm-dialogue-reference.test.cjs
+      - name: Verify local startup and port collisions
+        run: python3 tests/dm-local-startup.test.py
       - name: Install pinned Chromium test runner
         run: |
           test_deps="$RUNNER_TEMP/ruosuen-console-tests"
@@ -78,3 +83,5 @@ jobs:
           node tests/setup-assets.browser.cjs
           node tests/field-guide.browser.cjs
           node tests/whale-seat-notes.browser.cjs
+          node tests/dm-local-recovery.browser.cjs
+          node tests/whale-qa-pause.browser.cjs

@@ -1,5 +1,5 @@
 import { mountInnLiving } from "./inn-living/inn-a2.js";
-import { score, rehearsal } from "./ver4-score.js";
+import { score, rehearsal, poseAt } from "./ver4-score.js";
 import { setPortrait } from "./portraits.js";
 
 const $ = id => document.getElementById(id);
@@ -13,6 +13,8 @@ const faces = {
   気づく: ["通常", .73, 0, 0, -.38, 0],
   急ぐ:   ["通常", .5, .32, .28, -.12, .23],
   頼む:   ["通常", .27, -.42, -.23, .11, .19],
+  切実:   ["通常", .04, -.93, -.89, .07, .08],
+  聞く:   ["通常", .12, -.16, -.08, .04, 0],
   待つ:   ["通常", .18, -.14, 0, .07, 0],
   和む:   ["にこ", .12, 0, 0, 0, .07],
   冗談:   ["にこ", .35, .17, .09, -.07, .03],
@@ -116,7 +118,7 @@ function show(role, face, x, y, mouth, lean, lit, entrance, base, accent) {
   root.dataset.face = base ? base[0] : face;
   const img = root.querySelector("img");
   const stillFace = $("stage").dataset.mode !== "running" ? "normal" : (face === "和む" || face === "冗談") ? "smile" :
-    role === "bell" && ["急ぐ","頼む","心配"].includes(face) ? "rush" :
+    role === "bell" && ["急ぐ","頼む","心配","切実"].includes(face) ? "rush" :
     role === "tucker" && face === "気づく" ? "surprise" : "normal";
   if (img.dataset.face !== stillFace) {
     img.dataset.face = stillFace;
@@ -134,6 +136,10 @@ function show(role, face, x, y, mouth, lean, lit, entrance, base, accent) {
     root.dataset.look = x + "," + y;
     root.dataset.mood = face;
     ["browY","browAngle","eyeTilt","irisSize","cheek"].forEach((key,i) => frame.__param(key, params[i]));
+    // 「困り」は口が固定されるので、既存の眉・瞼と閉口時の口角で描き分ける。
+    // 通常値は両モデルの params.mouthForm。発話の開閉とは独立。
+    const form = face === "切実" ? -.78 : face === "聞く" ? -.53 : -.1;
+    frame.__param("mouthForm", base ? -.1 : form);
     frame.dispatchEvent(new frame.PointerEvent("pointermove", {
       clientX: (x+1) * frame.innerWidth / 2, clientY: (y+1) * frame.innerHeight / 2
     }));
@@ -166,7 +172,7 @@ function paint({ mode, row, index, elapsed, duration, total, position }) {
     const actor = $(role);
     actor.dataset.speaking = String(Boolean(active && pair && !comparison && frames.has(role)));
     if (!pair) { actor.style.opacity = "0"; frames.get(role)?.__param("mouthOpen",0); continue; }
-    let [,face,x,y,lean] = row[role].findLast(beat => beat[0] <= ratio);
+    let [,face,x,y,lean] = poseAt(row, role, ratio, style === "earlier" || comparison);
     const previousPose = former[index < 5 ? 7 : index < 8 ? 8 : index < 10 ? 9 : 10][i];
     if (face === "心配" && active) face = "頼む";
     if (comparison) {
@@ -183,7 +189,9 @@ function paint({ mode, row, index, elapsed, duration, total, position }) {
     } else actor.style.transition = "none";
     // 俳優ごとの間。母音・音圧の推定ではない。口は語頭の前と語尾で閉じる。
     const pulse = .36 + .23 * Math.sin(since * (i ? .027 : .021)) + .12 * Math.sin(since * .011);
-    const mouth = active && !comparison ? Math.max(0,pulse) * Math.min(1,since/75,(row.speech-since)/90) : 0;
+    // B4の言葉を継ぐ間だけ口を休める。仮尺の中で収め、録音には流用しない。
+    const gather = !row.clip && face === "切実" && ratio < .4;
+    const mouth = active && !comparison && !gather ? Math.max(0,pulse) * Math.min(1,since/75,(row.speech-since)/90) : 0;
     const enter = index === 2 && running && !still() ? Math.min(1,(since+60)/(i ? 470 : 330)) : 1;
     // No scripted pulse in comparison, reduced-motion, question holds, or other cues.
     const accent = running && !still() && !comparison && role === "tucker" && row.id === "OP-T3"

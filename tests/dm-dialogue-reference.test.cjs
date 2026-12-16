@@ -38,10 +38,18 @@ test('all eleven sections have a reading reference and preserve author condition
   assert.match(refs,/贈らなければ次の受け取りは読まない/);
   assert.equal(data.wolfDefaults.gemGp,200);
 });
+const normalizeAlias = key => key.toLowerCase().replace(/\s+/g,'').replace(/[?？]+$/,'');
+test('each answer lists every normalized alias only once', () => {
+  for (const {q, aliases = []} of data.scenes.flatMap(s=>s.qa)) {
+    const keys = aliases.map(normalizeAlias);
+    assert.equal(new Set(keys).size,keys.length,q);
+  }
+});
+
 test('alternate phrasings are compact, nonempty and unambiguous across scenes', () => {
   const rows = data.scenes.flatMap(s=>s.qa);
   for (const item of rows) for (const key of item.aliases || []) {
-    assert.ok(key && key===key.toLowerCase().replace(/\s+/g,'').replace(/[?？]+$/,''),key);
+    assert.ok(key && key===normalizeAlias(key),key);
     const matches = rows.filter(r=>r.q.toLowerCase().includes(key) || r.a.toLowerCase().includes(key) ||
       r.aliases?.includes(key));
     assert.deepEqual(matches.map(r=>r.q),[item.q],key);

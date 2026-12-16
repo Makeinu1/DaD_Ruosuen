@@ -675,7 +675,7 @@ function closeReferenceDesk() {
 function openReferenceDesk(routeFocus = null) {
   const ws = document.getElementById("workspace");
   if (desk.open) return;
-  // Pause only through this explicitly named control; closing never resumes it.
+  // Opening the reference desk also pauses a countdown; closing never resumes it.
   const previousFocus = stageFocus;
   if (timerRunning) {
     stopCountdown();
@@ -2424,6 +2424,14 @@ function bindWorkspaceEvents(ws, sc) {
       if (state.qaQuery !== qaInp.value) refreshQa();
     };
     qaInp.addEventListener("input", e => {
+      // Pause at the first actual question, including IME pre-edit. Rebuilding
+      // the workspace here would destroy the composing input and its caret.
+      if (timerRunning && qaInp.value.trim()) {
+        stopCountdown();
+        writeContext("btnTimerGo", "▶ 再開");
+        renderTableContext();
+        showToast("質問のため残り" + state.timerSec + "秒で停止。「再開」で続けます");
+      }
       if (!e.isComposing) commitQuery();
     });
     qaInp.addEventListener("compositionend", commitQuery);

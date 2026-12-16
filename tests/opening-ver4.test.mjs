@@ -1,7 +1,7 @@
 // 接続境界だけをテスト。音は生成・再生しない。実音声の校正やブラウザ試演の代わりにはしない。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { score, rehearsal, withTakes } from "../dm/episode-01/session-console/assets/ver4-score.js";
+import { score, rehearsal, withTakes, poseAt } from "../dm/episode-01/session-console/assets/ver4-score.js";
 
 function fixtures() {
   return new Map(score.filter(r => r.take).map(r => [r.id, {
@@ -35,6 +35,22 @@ test("役ごとの節目が有効で、二人が場にいる全行に演技が�
       if (i) assert.ok(row[role][i-1][0]<at);
     }
   }
+});
+
+test("無音試演のベル：本気の一拍と、相手を見てから卓を向く順番", () => {
+  const b4 = score.find(r => r.id === "OP-B4");
+  const b5 = score.find(r => r.id === "OP-B5");
+  assert.equal(poseAt(b4,"bell",.38)[1],"切実");
+  assert.equal(poseAt(b4,"bell",.38,true)[1],"心配");
+  assert.equal(poseAt(b4,"bell",.54)[1],"頼む");
+  assert.equal(poseAt(b4,"tucker",.38)[1],"見る");
+  assert.equal(poseAt(b4,"tucker",.47)[1],"聞く");
+  assert.equal(poseAt(b4,"tucker",.47,true)[1],"待つ");
+  assert.equal(poseAt(b4,"tucker",.58)[1],"待つ");
+  assert.ok(Math.abs(poseAt(b5,"tucker",.5)[2]) < .1);
+  assert.ok(poseAt(b5,"bell",.5)[2] < -.5);
+  assert.ok(Math.abs(poseAt(b5,"bell",.5,true)[2]) < .1);
+  assert.ok(Math.abs(poseAt(b5,"bell",.7)[2]) < .1);
 });
 
 test("仮の再生器：開始・停止・同時点からの復帰・終端・拒否", async t => {
