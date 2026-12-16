@@ -2,6 +2,8 @@ import { DESCENT_MS } from "./home-descent.js";
 import { changeLine, stopLine, voiceButton } from "./opening-voice.js";
 import { openingVer4 } from "./opening-ver4.js";
 import * as session from "./session.js";
+import { createScriptReader } from "./live-script-reader.js";
+import { getLiveScriptCue } from "./live-script-cues.js";
 import { BgmEngine } from "/assets/audio.js";
 import { AmbienceEngine, manualSoundLabel } from "/assets/ambience.js";
 import { mountPortraitRemote, restorePortraits } from "/assets/portraits.js";
@@ -125,6 +127,8 @@ const DEFAULT_STATE = () => ({
   pinnedCamId: "wide",
 });
 
+// The DM's reading position lives only in this window, never in the adventure or its history.
+const reader = createScriptReader();
 let state = DEFAULT_STATE();
 let towerStudy = false; // Only a temporary view, never a saved visit or contract.
 let finale = false; // Only an explicit temporary view, never a saved ending.
@@ -365,8 +369,7 @@ function buildTimeline() {
   ];
 
   const scIntro = getScene("intro");
-  const scHome = getScene("home");
-  const scRoad = getScene("road");
+
   const scCave = getScene("cave");
   const scLake = getScene("lake");
   const scWhale = getScene("whale");
@@ -413,7 +416,7 @@ function buildTimeline() {
           ]
         }
       ],
-      speeches: [...scIntro.scripts.slice(2, 4), ...scIntro.scripts.slice(6, 7)]
+      speeches: scIntro.scripts.slice(2, 4)
     },
     {
       cueId: "map_hall", chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
@@ -442,7 +445,7 @@ function buildTimeline() {
           ]
         }
       ],
-      speeches: scIntro.scripts.slice(5, 6)
+      speeches: [{ speaker: "王立地図院", lines: ["流通地図（改訂03）の確認や会員登録（任意）。"] }]
     },
     {
       cueId: "garland_tower", chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
@@ -458,7 +461,7 @@ function buildTimeline() {
             "1組5GPか帰還後の観測報告の約束で、開花標本と採集記録3件を閲覧。配布しない。",
             "月光開花の答え自体は伏せ、現地での観察に委ねる。"
           ],
-          scripts: scIntro.scripts.slice(4, 5)
+          scripts: scIntro.scripts.slice(4)
         },
         {
           title: "観測報告の約束 ＆ 次の行き先",
@@ -472,27 +475,27 @@ function buildTimeline() {
           ]
         }
       ],
-      speeches: scIntro.scripts.slice(4, 5)
+      speeches: scIntro.scripts.slice(4)
     },
     {
       cueId: "west_plaza_day", chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "西の広場　大昇降機の前", kind: "image", mediaId: "E01-ST-029", bgm: "keep",
       seNote: "", guide: "リフト：会員無料。非会員は初回のみ5GP/人、復路の再徴収なし。地上への最終便は22時。「次へ」で乗り込みます。",
-      speeches: scHome.scripts.slice(0, 1)
+      speeches: [{ speaker: "語り", lines: ["広場の中央に、巨大な木鉄の巻上機がそびえています。"] }]
     },
     {
       cueId: "home_descent", chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "HOME　地下への降下", kind: "image", mediaId: "E01-ST-003", bgm: "keep",
       seNote: "",
       guide: "「次へ」で降下。動きONなら約4秒、もう一度で大空洞の全景へ短縮。",
-      speeches: scHome.scripts.slice(1, 2)
+      speeches:[{speaker:"語り",lines:["足の裏に、短い震えが伝わります。","地上の明かりが、ゆっくり頭の上に遠ざかっていきます。"]}]
     },
     {
       chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "ファーストライト大空洞", kind: "image", mediaId: "E01-ST-023", bgm: "quiet_road",
       seNote: "",
       guide: "視界が開いたらひと呼吸待つ。遠くを見る人がいたら「汽笛で通過を描写」。降りて足を止めたら「中央広場」。",
-      speeches: scHome.scripts.slice(2, 4)
+      speeches:[{speaker:"語り",lines:["そのとき、岩壁が、足元でふっと途切れます。","向こうの桟橋に、人がいます。……その足の下にも、まだ空間が続いています。"]}]
     },
     {
       chapter: "home", group: "02. 地下へ降下", mode: "roleplay", sceneId: "home",
@@ -511,7 +514,7 @@ function buildTimeline() {
           ]
         }
       ],
-      speeches: scHome.scripts.slice(4, 5)
+      speeches: [{ speaker: "語り", lines: ["昇降機を降りると、道は二手です。どちらへ進みますか？"] }]
     },
     {
       chapter: "road", group: "03. 地下街道", mode: "roleplay", sceneId: "road",
@@ -520,7 +523,9 @@ function buildTimeline() {
       defaultSec: "A",
       seNote: "",
       guide: "往路の区間A（GATE〜N103）。PCが物理D100を1回振り、数字を入力。",
-      speeches: scRoad.scripts.slice(0, 1)
+      speeches: [{ speaker: "アルデン大街道 R3（情景）", lines: [
+        "光苔に縁取られた広い地下街道。年の瀬の帰還者や灯守、運搬人が行き交う日常の道。"
+      ]}]
     },
     {
       chapter: "road", group: "03. 地下街道", mode: "roleplay", sceneId: "road",
@@ -529,7 +534,10 @@ function buildTimeline() {
       defaultSec: "B",
       seNote: "",
       guide: "区間B・CでD100を各1回。標高-50付近の短い横道 S34 から洞窟へ。",
-      speeches: scRoad.scripts.slice(1, 4)
+      speeches: [{ speaker: "R65 外縁 → 横道 S34（情景）", lines: [
+        "人の気配がまばらになり、整備された道の外側に手つかずの自然岩が広がる。",
+        "標高マイナス50の近く、GATE側へ折り返す短い横道 S34 が口を開けている。"
+      ]}]
     },
     {
       chapter: "cave", group: "04. 洞窟の巨狼", mode: "combat", sceneId: "cave",
@@ -786,6 +794,18 @@ function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true, de
 
   saveState();
   renderAll();
+  revealScriptGuide();
+}
+
+// Narrow layouts share a scroller across scenes. After a shot change or a
+// speaker entrance, don't leave the new cue above the viewport. Never open it.
+function revealScriptGuide() {
+  const ws = document.getElementById("workspace");
+  if (!ws.scrollTop || reader.isOpen()) return;
+  const trigger = ws.querySelector("#liveScriptTrigger");
+  if (trigger && trigger.getBoundingClientRect().top < ws.getBoundingClientRect().top) {
+    (trigger.closest(".line-guide") || trigger).scrollIntoView({ block: "nearest" });
+  }
 }
 
 function stopCountdown(){
@@ -800,6 +820,7 @@ function navigationBlocked() {
 
 function goToCue(idx, { silent = false, descend = false, returnPicture } = {}) {
   if (navigationBlocked()) return;
+  reader.close({ restore: false });
   towerStudy = false;
   finale = false;
   unlockAudio();
@@ -937,6 +958,7 @@ function rewindPrev(){
   if(state.pinnedMediaId){togglePinMedia(state.pinnedMediaId);return}
   const previous=state.trail.pop();
   if(!previous)return;
+  reader.close({ restore: false });
   stopCountdown();
   const changed=state.cueIndex!==previous.cueIndex;
   if (changed && TIMELINE[state.cueIndex].chapter === "cave") wolfDamageDraft = "";
@@ -948,6 +970,7 @@ function rewindPrev(){
 }
 
 function openDestinations(cur){
+  reader.close({ restore: false });
   const dialog=document.getElementById('destination');
   if (session.atReturnLake(state,cur)) {
     dialog.innerHTML = `<div class="way-head"><h2>帰還の宣言がありましたか？</h2></div>
@@ -1840,6 +1863,7 @@ function renderWorkspace() {
   const cur = TIMELINE[state.cueIndex];
   const sc = getScene(cur.chapter==="return" && state.picture==="E01-ST-016"?"epilogue":cur.sceneId);
 
+  if (state.projectionHold || isStandby()) reader.mount(null, null);
   if(state.projectionHold){
     ws.className="workspace mode-sequence";
     const lake = cur.chapter === "whale" && ["A", "B"].includes(state.whaleLink);
@@ -2036,6 +2060,11 @@ function renderWorkspace() {
   }
   bindWorkspaceEvents(ws, sc);
   bindSession(ws,cur);
+  // Append to the current DM note only. A pin, a later beat or a history entry
+  // must not preload text for a different shot or reopen the panel by itself.
+  const cue = getLiveScriptCue(state, cur);
+  const host = cue && ws.querySelector(".line-guide .aside-line, .seq-cue-note, .reading");
+  reader.mount(host, host ? cue : null);
 }
 
 function bindWorkspaceEvents(ws, sc) {
@@ -2142,6 +2171,7 @@ function bindWorkspaceEvents(ws, sc) {
       if (spec) {
         placePortraitOnStage(spec);
         renderAll();
+        revealScriptGuide();
       }
     });
   });
@@ -2491,6 +2521,7 @@ function renderMicroDock() {
 }
 
 function openOverview() {
+  reader.close({ restore: false });
   const modal = document.getElementById("overviewModal");
   const body = document.getElementById("overviewBody");
 
@@ -2528,6 +2559,7 @@ function openOverview() {
 }
 
 function openPartyModal() {
+  reader.close({ restore: false });
   const modal = document.getElementById("partyModal");
   const body = document.getElementById("partyBody");
 
@@ -2731,6 +2763,7 @@ async function init() {
   const setupPop = document.getElementById("setupPopover");
   document.getElementById("btnSetup").addEventListener("click", (e) => {
     e.stopPropagation();
+    reader.close({ restore: false });
     setupPop.hidden = !setupPop.hidden;
   });
   document.addEventListener("click", (e) => {
@@ -2824,6 +2857,12 @@ async function init() {
       return;
     }
     const isInput = e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT");
+    // The reader handles its own keys. If focus leaves it for a live control,
+    // do not turn reading keys into navigation or Esc into an audio stop.
+    if (reader.isOpen()) {
+      if (e.key === "Escape") { e.preventDefault(); reader.close(); return; }
+      if (!/^[bdm]$/i.test(e.key)) return;
+    }
     if (e.key === "Escape") {
       stopLine(); ver4.pause();
       if (isInput) e.target.blur();
