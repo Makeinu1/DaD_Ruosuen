@@ -34,20 +34,35 @@ const key = 'ruosuen_e01_projector_state_v1';
   await next();await waitScene('image','mediaId','E01-ST-023');
   await next();await waitScene('image','mediaId','E01-ST-004');
   assert.match(await d.locator('#workspace').innerText(),/携行図|改訂03/);
+  const input = d.getByRole('textbox', {name:'D100の出目'});
+  const physicalRoll = async (section, value, title) => {
+    assert.match(await d.locator('[data-rsec="'+section+'"]').getAttribute('class'),/\bon\b/);
+    assert.equal(await input.inputValue(),'');
+    assert.equal(await d.locator('.d100-result').count(),0); // No automatic roll on arrival.
+    await input.fill(value);
+    assert.match(await d.locator('.d100-result-title').innerText(),title);
+  };
+  assert.equal(await input.count(),0); // GATE is not a roll point.
   await next();await waitScene('image','mediaId','E01-ST-005');
-  const roll=async n=>{await d.locator('#roadRollInp').fill(n);await d.waitForTimeout(100)};
-  await roll('37');
+  await physicalRoll('A','３７',/竜骨亭の船材/);
   await next();await waitScene('image','mediaId','E01-ST-006');
-  await roll('6');
+  await physicalRoll('B','16',/陽気な珍獣ハンター/);
   await next();await waitScene('image','mediaId','E01-ST-006');
-  assert.match(await d.locator('[data-rsec="C"]').getAttribute('class'),/\bon\b/);
-  await roll('18');
-  assert.match(await d.locator('[data-rsec="A"]').innerText(),/37/);
-  assert.match(await d.locator('[data-rsec="B"]').innerText(),/6/);
-  assert.match(await d.locator('[data-rsec="C"]').innerText(),/18/);
+  await physicalRoll('C','83',/濡れた斜面/);
   await next();await waitScene('image','mediaId','E01-ST-007v');
+  assert.equal(await input.count(),0); // No fourth roll on the unmaintained stretch.
   await click('#btnPrev');await waitScene('image','mediaId','E01-ST-006');
-  assert.equal(await d.locator('#roadRollInp').inputValue(),'18');
+  assert.equal(await input.inputValue(),'83');
+
+  // Reload starts on a safe black screen. The three entered results remain, with no reroll.
+  await d.reload();
+  await waitScene('blackout');
+  await click('#btnBlackout');
+  await waitScene('image','mediaId','E01-ST-006');
+  for (const [section,result] of [['A','37'],['B','16'],['C','83']]) {
+    await click('[data-rsec="'+section+'"]');
+    assert.equal(await input.inputValue(),result);
+  }
   await next();await waitScene('image','mediaId','E01-ST-007v');
   const visible = id => v.locator('.img-layer.visible[src*="ST-'+id+'-"]').waitFor({timeout:7000});
   const silent = async () => {
@@ -83,6 +98,7 @@ const key = 'ruosuen_e01_projector_state_v1';
   await d.waitForTimeout(400); // 350ms advance guard
   await d.locator('#btnNext').press('Space');
   await click('#confirmReturn');await visible('006');
+  assert.equal(await input.count(),0); // The same painting on the return does not show D100.
   assert.equal(await d.locator('#bgmSelect').inputValue(),'silent');
   await resumeRoadMusic();
   await click('#btnPrev');await visible('010');await silent();

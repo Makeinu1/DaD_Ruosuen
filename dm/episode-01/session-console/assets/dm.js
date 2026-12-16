@@ -1358,7 +1358,7 @@ function buildRoadStageHtml(cur) {
       <div class="d100-controls">
         ${["A", "B", "C"].map(s => `<button data-rsec="${s}" class="${state.roadSec === s ? "on" : ""}" type="button">区間 ${s}${state.rolls[s]?"　"+esc(state.rolls[s]):""}</button>`).join("")}
         <input id="roadRollInp" type="text" inputmode="numeric" maxlength="3" aria-label="D100の出目" placeholder="1-100" value="${esc(state.roadRoll)}" class="d100-input">
-        <button id="btnRollRand" class="${encHit ? "" : "primary"}" type="button">🎲 予備抽選</button>
+        <button id="btnRollRand" ${encHit ? 'disabled title="出目の訂正は手入力"' : 'class="primary"'} type="button">🎲 予備抽選</button>
       </div>
       ${state.roadRoll&&!encHit?'<div role="alert">出目は 1 から 100 までの整数です。</div>':''}
       ${encHit ? `
