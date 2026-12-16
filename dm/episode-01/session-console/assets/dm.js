@@ -126,6 +126,7 @@ let timerRunning = false;
 let timerHandle = null;
 let toastTimer = null;
 let lastAdvanceMs = -ADVANCE_DEBOUNCE_MS; // Guard repeats, not the first click after a reload.
+let wolfDamageDraft = ""; // Not applied or saved as damage until the DM confirms it.
 let shownMomentId = ""; // 読み上げ中の「ひと押し」。場面を移るまで再描画をまたいで残す
 
 const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
@@ -721,6 +722,7 @@ function goToCue(idx, { silent = false, descend = false, returnPicture } = {}) {
   const nextCue = TIMELINE[nextIndex];
   // Keep only the lake view actually revealed at the table, never an insert or the aftermath.
   const from = TIMELINE[state.cueIndex];
+  if (from?.chapter === "cave" && nextCue.chapter !== "cave") wolfDamageDraft = "";
   const lakeView = state.picture || from?.mediaId;
   const observedLake = !state.pinnedMediaId && !state.blackout && /^E01-ST-01[0-3]$/.test(lakeView);
   const keepLake = observedLake && (
@@ -832,6 +834,7 @@ function rewindPrev(){
   if(!previous)return;
   stopCountdown();
   const changed=state.cueIndex!==previous.cueIndex;
+  if (changed && TIMELINE[state.cueIndex].chapter === "cave") wolfDamageDraft = "";
   Object.assign(state,previous);
   state.roadRoll=state.rolls[state.roadSec]||'';
   if(state.flower==='none'&&state.workshopStep==='receive'){state.workshopStep='door';state.art={}}
@@ -1267,7 +1270,7 @@ function buildRefTabsHtml() {
   return `<div class="right-tabs">${tabs.map(([id, label]) => `<button class="right-tab-btn ${(state.rightTab || "qa") === id ? "active" : ""}" data-right-tab="${id}" type="button">${label}</button>`).join("")}</div>`;
 }
 
-function buildReferenceRailHtml(cur, sc) {
+function buildQaResults(sc) {
   const q = state.qaQuery.trim().toLowerCase();
   let pool;
   if (q) {
@@ -1287,7 +1290,16 @@ function buildReferenceRailHtml(cur, sc) {
     : pool;
   const showSceneTag = Boolean(q || state.qaTag !== "scene");
   const autoOpen = Boolean(q && hits.length <= 3);
+  const results = hits.length ? hits.map(h => `
+    <details class="qa-item" ${autoOpen ? "open" : ""}>
+      <summary><span>${showSceneTag ? `<span class="qa-tag">[${esc(h.sceneShort)}]</span>` : ""}${esc(h.q)}</span></summary>
+      <div class="qa-a">${esc(h.a)}</div>
+    </details>
+  `).join("") : `<div style="font-size:12.5px;color:var(--muted);padding:10px 2px;">該当なし</div>`;
+  return { q, count: hits.length, results };
+}
 
+function buildReferenceRailHtml(cur, sc) {
   const pins = getPinListForChapter(cur.chapter);
   const pinHtml = pins.length ? `
     <details class="pin-drawer" ${state.pinnedMediaId ? "open" : ""}>
@@ -1311,27 +1323,23 @@ function buildReferenceRailHtml(cur, sc) {
     `;
   }
 
+  const { q, count, results } = buildQaResults(sc);
   return `
     <aside class="stage-reference" aria-label="Q&A辞書と補助操作">
       ${buildRefTabsHtml()}
       <div class="ref-head">
         <span>聞かれた時の Q&A</span>
-        <span>${hits.length}件</span>
+        <span class="qa-count">${count}件</span>
       </div>
       <div class="search-wrap">
         <input class="search-input" id="qaSearch" type="search" placeholder="質問を検索…" value="${esc(state.qaQuery)}">
-        ${q ? `<button id="btnClearSearch" type="button" style="padding:5px 9px;font-size:11.5px;">消去</button>` : ""}
+        <button id="btnClearSearch" type="button" style="padding:5px 9px;font-size:11.5px;" ${q ? "" : "hidden"}>消去</button>
       </div>
       <div class="tag-bar">
         ${QA_TAGS.map(t => `<button class="tag-chip ${!q && state.qaTag === t.id ? "active" : ""}" data-qa-tag="${esc(t.id)}" type="button">${esc(t.label)}</button>`).join("")}
       </div>
       <div class="scroll-pane qa-list">
-        ${hits.length ? hits.map(h => `
-          <details class="qa-item" ${autoOpen ? "open" : ""}>
-            <summary><span>${showSceneTag ? `<span class="qa-tag">[${esc(h.sceneShort)}]</span>` : ""}${esc(h.q)}</span></summary>
-            <div class="qa-a">${esc(h.a)}</div>
-          </details>
-        `).join("") : `<div style="font-size:12.5px;color:var(--muted);padding:10px 2px;">該当なし</div>`}
+        ${results}
       </div>
       ${pinHtml}
     </aside>
@@ -1435,7 +1443,7 @@ function buildCaveStageHtml(cur) {
           <button data-dmg="10" type="button">-10</button>
           <button data-dmg="15" type="button">-15</button>
           <button data-dmg="-5" type="button">+5</button>
-          <input id="wolfDmgInput" class="dmg-input" type="number" min="1" max="200" placeholder="数値→Enter">
+          <input id="wolfDmgInput" class="dmg-input" type="number" min="1" max="200" placeholder="数値→Enter" value="${esc(wolfDamageDraft)}">
           <button id="btnWolfApplyDmg" class="danger" type="button">減算</button>
           <button id="btnWolfUndo" type="button" ${state.wolfHistory.length ? "" : "disabled"}>↩ 戻す</button>
         </div>
@@ -1825,11 +1833,11 @@ function renderWorkspace() {
     const ref=ws.querySelector('.stage-reference');
     if(caution&&ref)ref.prepend(caution);
   }
-  bindWorkspaceEvents(ws);
+  bindWorkspaceEvents(ws, sc);
   bindSession(ws,cur);
 }
 
-function bindWorkspaceEvents(ws) {
+function bindWorkspaceEvents(ws, sc) {
   const cur = TIMELINE[state.cueIndex];
 
   ws.querySelector("#btnManualSe")?.addEventListener("click", () => {
@@ -1841,9 +1849,11 @@ function bindWorkspaceEvents(ws) {
 
   ws.querySelectorAll("[data-right-tab]").forEach(b => {
     b.addEventListener("click", () => {
+      const focused = b === document.activeElement;
       state.rightTab = b.dataset.rightTab;
       saveState();
       renderWorkspace();
+      if (focused) ws.querySelector(`[data-right-tab="${state.rightTab}"]`)?.focus({ preventScroll: true });
     });
   });
 
@@ -1954,28 +1964,46 @@ function bindWorkspaceEvents(ws) {
     });
   });
 
-  // Q&A
-  ws.querySelectorAll("[data-qa-tag]").forEach(b => {
-    b.addEventListener("click", () => {
-      state.qaTag = b.dataset.qaTag;
-      state.qaQuery = "";
-      saveState();
-      renderWorkspace();
-    });
-  });
+  // Search changes the results, not the search input, the scene, or the combat controls.
   const qaInp = ws.querySelector("#qaSearch");
-  qaInp?.addEventListener("input", () => {
-    state.qaQuery = qaInp.value;
-    saveState();
-    renderWorkspace();
-    const el = document.getElementById("qaSearch");
-    if (el) { el.focus(); el.selectionStart = el.selectionEnd = el.value.length; }
-  });
-  ws.querySelector("#btnClearSearch")?.addEventListener("click", () => {
-    state.qaQuery = "";
-    saveState();
-    renderWorkspace();
-  });
+  if (qaInp) {
+    const clear = ws.querySelector("#btnClearSearch");
+    const list = ws.querySelector(".qa-list");
+    const countLabel = ws.querySelector(".qa-count");
+    const tags = ws.querySelectorAll("[data-qa-tag]");
+    const refreshQa = () => {
+      state.qaQuery = qaInp.value;
+      const { q, count, results } = buildQaResults(sc);
+      countLabel.textContent = count + "件";
+      list.innerHTML = results;
+      list.scrollTop = 0;
+      clear.hidden = !q;
+      tags.forEach(b => b.classList.toggle("active", !q && b.dataset.qaTag === state.qaTag));
+      saveState();
+    };
+    const clearQuery = () => {
+      qaInp.value = "";
+      refreshQa();
+    };
+    tags.forEach(b => b.addEventListener("click", () => {
+      state.qaTag = b.dataset.qaTag;
+      clearQuery();
+    }));
+    const commitQuery = () => {
+      if (state.qaQuery !== qaInp.value) refreshQa();
+    };
+    qaInp.addEventListener("input", e => {
+      if (!e.isComposing) commitQuery();
+    });
+    qaInp.addEventListener("compositionend", commitQuery);
+    qaInp.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229) clearQuery();
+    });
+    clear.addEventListener("click", () => {
+      clearQuery();
+      qaInp.focus();
+    });
+  }
 
   // Road D100
   ws.querySelectorAll("[data-rsec]").forEach(b => {
@@ -2002,13 +2030,24 @@ function bindWorkspaceEvents(ws) {
     b.addEventListener("click", () => applyWolfDamage(parseInt(b.dataset.dmg, 10)));
   });
   const dmgInp = ws.querySelector("#wolfDmgInput");
+  dmgInp?.addEventListener("input", () => { wolfDamageDraft = dmgInp.value; });
   const commitCustomDmg = () => {
     const val = parseInt(dmgInp?.value || "", 10);
-    if (!isNaN(val) && val > 0) applyWolfDamage(val);
+    if (!isNaN(val) && val > 0) {
+      const focused = document.activeElement?.id;
+      wolfDamageDraft = "";
+      applyWolfDamage(val);
+      if (focused === "wolfDmgInput" || focused === "btnWolfApplyDmg") {
+        document.getElementById(focused)?.focus({ preventScroll: true });
+      }
+    }
   };
   ws.querySelector("#btnWolfApplyDmg")?.addEventListener("click", commitCustomDmg);
   dmgInp?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { e.preventDefault(); commitCustomDmg(); }
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      commitCustomDmg();
+    }
   });
   ws.querySelector("#btnWolfUndo")?.addEventListener("click", () => {
     const last = state.wolfHistory.pop();
@@ -2033,6 +2072,7 @@ function bindWorkspaceEvents(ws) {
     showToast(`Round ${state.wolfRound} 開始`);
   });
   ws.querySelector("#btnWolfReset")?.addEventListener("click", () => {
+    wolfDamageDraft = "";
     state.wolfHp = state.wolfMaxHp;
     state.wolfAc = DATA.wolfDefaults.baseAc;
     state.wolfRelentlessUsed = false;
@@ -2513,7 +2553,7 @@ async function init() {
   document.getElementById("btnMute").addEventListener("click", () => !state.projectionHold && bgm.toggleMute());
 
   document.addEventListener("keydown", (e) => {
-    if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.repeat&&!e.target.closest?.('textarea,input,select')&&['arrowleft','arrowright',' ','b','m','d'].includes(e.key.toLowerCase())){e.preventDefault();return}
     if(document.getElementById("destination").open){
       if(e.key.toLowerCase()==='b')toggleBlackout();
@@ -2522,16 +2562,17 @@ async function init() {
     const isInput = e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT");
     if (e.key === "Escape") {
       stopLine();
-      if (isInput) {
-        if (e.target.id === "qaSearch") { state.qaQuery = ""; saveState(); renderWorkspace(); }
-        e.target.blur();
-      }
+      if (isInput) e.target.blur();
       closeAllModals();
       return;
     }
     const setupAudioKey = e.target.closest?.("#setupPopover") && /^[bdm]$/i.test(e.key);
     if ((isInput && !setupAudioKey) || (setupAudioKey && e.repeat)) return;
-    if (e.key === " " && e.target.closest?.("button, summary") && !e.target.closest?.("#btnNext")) return;
+    const focusedControl = e.target.closest?.("button, summary, a");
+    if (focusedControl) {
+      if (e.key === " " && focusedControl.id !== "btnNext") return; // Let the control handle activation.
+      if (["ArrowRight", "ArrowLeft"].includes(e.key) && !["btnNext", "btnPrev"].includes(focusedControl.id)) return;
+    }
 
     const overviewOpen = !document.getElementById("overviewModal").hidden;
     const partyOpen = !document.getElementById("partyModal").hidden;
