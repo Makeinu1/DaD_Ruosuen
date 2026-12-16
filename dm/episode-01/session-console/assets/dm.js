@@ -985,6 +985,10 @@ function selectRoadSection(section) {
   renderAll();
 }
 
+function needsCaveExitConfirm(cur) {
+  return cur.chapter === "cave" && state.picture !== "E01-ST-012v";
+}
+
 function advanceNext() {
   if(state.projectionHold||document.getElementById("destination").open)return;
   const cur = TIMELINE[state.cueIndex];
@@ -1002,7 +1006,7 @@ function advanceNext() {
   }
 
   if(state.blackout){showToast("暗転中。Bで元の画面に復帰してください");return}
-  if(["town","return"].includes(cur.chapter)){openDestinations(cur);return}
+  if(["town","return"].includes(cur.chapter) || needsCaveExitConfirm(cur)){openDestinations(cur);return}
   const section = nextR65Section(cur);
   if (section) return selectRoadSection(section);
   if(cur.chapter==='epilogue'&&!state.beatIndex){
@@ -1053,6 +1057,22 @@ function openDestinations(cur){
     dialog.querySelector("[data-route-reference]").onclick = e => openReferenceDesk(e.currentTarget);
     dialog.showModal();
   };
+  if (needsCaveExitConfirm(cur)) {
+    dialog.innerHTML = `<div class="way-head"><h2>一行は洞窟を抜けましたか？</h2>${referenceLink}</div>
+      <div class="way-choices">
+        <button id="cancelRoute" autofocus>いまは洞窟に留まる<small>Esc</small></button>
+        <button id="confirmCaveExit" class="primary">洞窟を抜けた　→ 湖畔へ</button>
+      </div>`;
+    dialog.querySelector("#cancelRoute").onclick = () => dialog.close();
+    dialog.querySelector("#confirmCaveExit").onclick = () => {
+      dialog.close();
+      if (!state.blackout && !state.projectionHold && TIMELINE[state.cueIndex] === cur) {
+        goToCue(state.cueIndex + 1);
+      }
+    };
+    show();
+    return;
+  }
   if (session.atReturnLake(state,cur)) {
     dialog.innerHTML = `<div class="way-head"><h2>帰還の宣言がありましたか？</h2>${referenceLink}</div>
       <div class="way-choices">
@@ -2601,6 +2621,14 @@ function renderMicroDock() {
     label.textContent=state.projectionHold?"上映中":state.skippedVisit?"面会なしで精算":
       state.blackout?"B で復帰":cur.chapter==="town"?"行き先を選ぶ　→":
       session.atReturnLake(state,cur)?"帰還の宣言を確認　→":"工房へ行くか選ぶ　→";
+    return;
+  }
+  if (needsCaveExitConfirm(cur)) {
+    btnNext.disabled = false;
+    badgesEl.innerHTML = "";
+    thumbWrap.hidden = true;
+    kicker.textContent = "選択するまで洞窟の絵を維持";
+    label.textContent = "洞窟を抜けたか確認　→";
     return;
   }
   if (awaitingDeclarations(cur)) {

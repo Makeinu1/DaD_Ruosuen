@@ -60,6 +60,7 @@ jobs:
           fi
           node tests/early-return.browser.cjs
           node tests/cave-rulings.browser.cjs
+          node tests/cave-exit-confirm.browser.cjs
           node tests/duplicate-dm.browser.cjs
           node tests/dm-context.browser.cjs
           node tests/dm-reference-sections.browser.cjs
