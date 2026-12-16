@@ -451,7 +451,7 @@ function buildTimeline() {
       chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "ファーストライト大空洞", kind: "image", mediaId: "E01-ST-023", bgm: "quiet_road",
       seNote: "",
-      guide: "視界が開いたらひと呼吸待つ。遠くを見る人がいたら「汽笛で通過を描写」。降りて足を止めたら「中央広場」。",
+      guide: "視界が開いたらひと呼吸待つ。遠くを見る人がいたら「汽笛で通過を描写」。降下はここで停止。降りたら「中央広場」を手動で選ぶ。",
       speeches:[{speaker:"語り",lines:["そのとき、岩壁が、足元でふっと途切れます。","向こうの桟橋に、人がいます。……その足の下にも、まだ空間が続いています。"]}]
     },
     {
@@ -604,7 +604,7 @@ function renderTableContext() {
     : cur.title.replace(/^【任意】/, "");
   let scope = "今の場面";
   if (desk.open) scope = deskScene.value === "*"
-    ? (deskQuery.value.trim() ? "全場面の検索" : getScene(cur.sceneId).short)
+    ? (deskQuery.value.trim() ? "全場面の検索" : referenceScene(cur).short)
     : getScene(deskScene.value).short;
   else if (document.querySelector(".stage-reference")) {
     if (state.rightTab === "flavor") scope = "今の場面の情景";
@@ -622,20 +622,47 @@ function renderTableContext() {
   desk.querySelector("#btnReferenceBlackout").disabled = !canBlackoutFromReference();
 }
 
+// Reference only. Section order follows each scene's scripts (like the roleplay cards).
+// A blank result means there is no matching script: never guess a different NPC or outcome.
+function referenceSection(cur) {
+  switch (cur.chapter) {
+    case "op": return cur.opCue >= 6 ? 1 : 0;
+    case "town": return cur.cueId === "inn" ? [2, 3][state.beatIndex]
+      : cur.cueId === "garland_tower" ? 4 : undefined;
+    case "home": return cur.mediaId === "E01-ST-029" ? 0 : 1;
+    case "road": return 0;
+    case "cave": return state.caveTab === "combat" ? 1 : 0;
+    case "lake": return state.beatIndex === 0 ? 0 : state.beatIndex < 4 ? 1 : undefined;
+    case "whale": return !state.beatIndex ? 0 : state.whaleLink === "A" ? 1 : undefined;
+    case "return": return state.beatIndex === 2 ? 0
+      : !state.beatIndex && state.returnOrigin !== "away" ? 2 : undefined;
+    case "epilogue": return state.skippedVisit || state.beatIndex ? undefined
+      : ({door:1, receive:2, story:3, write:4, gift:4})[state.workshopStep];
+  }
+}
+
+function referenceScene(cur) {
+  return getScene(cur.chapter === "return" && state.beatIndex === 2 ? "epilogue" : cur.sceneId);
+}
+
 function showReferenceResults() {
   const current = deskScene.value === "*";
   const all = current && Boolean(deskQuery.value.trim());
-  const sc = getScene(current ? TIMELINE[state.cueIndex].sceneId : deskScene.value);
+  const cur = TIMELINE[state.cueIndex];
+  const sc = current ? referenceScene(cur) : getScene(deskScene.value);
   const { q, count, results } = buildQaResults(sc, {
     query: deskQuery.value, tag: all ? "all" : "scene", sceneOnly: !all
   });
-  const scripts = !q && sc.scripts?.length ? `
-    <details class="reference-script"><summary>この場面の台詞・裁定メモ</summary>
-      ${sc.scripts.map(b => `<h3>${esc(b.speaker)}</h3>
-        ${b.lines.map(line => `<p>${esc(line)}</p>`).join("")}`).join("")}
-    </details>` : "";
+  const active = current ? sc.scripts?.[referenceSection(cur)] : null;
+  const sections = active ? [active, ...sc.scripts.filter(b => b !== active)] : sc.scripts;
+  const scripts = q ? "" : (sections || []).map(b => `
+    <details class="reference-script" ${b === active ? "open" : ""}>
+      <summary>${esc(b.speaker)}</summary>
+      ${b.lines.map(line => `<p${line.startsWith("【DM】") ? ' class="reference-help"' : ""}>${esc(line)}</p>`).join("")}
+    </details>`).join("");
   desk.querySelector("#referenceResults").innerHTML =
     `<p class="reference-count" role="status">${count}件</p>${scripts}<div class="reference-matches">${results}</div>`;
+  desk.querySelector("#referenceResults").scrollTop = 0;
   renderTableContext();
 }
 
@@ -2060,7 +2087,7 @@ function renderWorkspace() {
       ? "GATEへ向かう前に一度だけ：「ここが地下のターミナルです。中央広場の下に、魔導船が泊まる港、PORTがあります。街道へ向かう人たちは、もう一段下のGATEから、別の昇降機に乗ります」" : "";
     const liftLine=cur.mediaId==="E01-ST-003"&&!state.pinnedMediaId
       ? {weight:"重い釣合錘が、すぐ脇を上へ抜けていきます。",fuel:"機関士が、ひとすくいの魔石屑を炉にくべます。"}[state.art.cue] : "";
-    const guide=passing?"船の行方を追う間は待つ。着いたら中央広場へ。急ぐならそのままGATEへ。":square?"誰に声をかけるか、どこへ向かうかを待つ。先を急ぐなら次へ。":cur.guide;
+    const guide=passing?"船を目で追う間は待つ。降車を描いたら「中央広場」を手動で選ぶ。":square?"ポートは閉鎖中。理由や再開時刻は未決。広場での質問や観察を待ち、ゲートへ向かうと決めたら次へ。":cur.guide;
     const speeches=liftLine?[{speaker:"描写のみ",lines:[liftLine]}]:passing?[{speaker:"語り",lines:["右手から、船が一隻。","遠い汽笛が、岩壁に長く響きます。"]}]:square?[{speaker:"語り",lines:["扉が開くと、すぐそこに食堂の灯り。","荷車が行き交う広場の真ん中に、大きな石がひとつ。","近づくと、刻まれた文字が読めます。『ROUTE ZERO』。"]}]:cur.speeches;
     ws.className = "workspace mode-sequence";
     ws.innerHTML = `
