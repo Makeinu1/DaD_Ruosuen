@@ -2,7 +2,7 @@
 
 > DM・制作担当用。台本は[#186 §3.4（固定版）](https://github.com/Makeinu1/DaD_Ruosuen/blob/caba583cb2eb1ddb441f0f4f7a5bfe88549b94bf/dm/episode-01/session-console/FULL_SESSION_DIRECTION_BLUEPRINT.md#L136-L153)。収録前に[現行の演出設計図](../session-console/FULL_SESSION_DIRECTION_BLUEPRINT.md)と文言を再照合する。この票は収録準備であり、台詞・演出の変更や本番実装ではない。
 
-掛け合いは**12本（タッカー7、ベル5）、無言の所作1件（T3）**。2026-12-16時点のリポジトリに、Ver.4として照合できる納品音源は**0/12本**。既存の[旧v9音声7本と通し試聴版](README.md)は別台本の試作。Cue08とT4、Cue10/10bとT8は文言・受け渡しが異なる。加工・継ぎ足しで代用せず、必要12本を別扱いで収録・受領する。
+掛け合いは**12本（タッカー7、ベル5）、無言の所作1件（T3）**。2026-12-16 に Irodori-TTS v5 で全12本（および別途 §3.2 ナレーション6本＋比較試聴版4本）の候補を [`ver4/`](ver4/README.md) へ提出済み（**12/12本・候補提出・作者試聴待ち**）。既存の[旧v9音声7本と通し試聴版](README.md)は別台本の試作であり上書きせず保全。Cue08とT4、Cue10/10bとT8は文言・受け渡しが異なるため、加工・継ぎ足しで代用せず新録している。
 
 ## 順序と演技
 
@@ -35,21 +35,23 @@ PC4人の紹介と応答が終わってからDMが一度開始。採用A2の宿0
 2. 録音原本と軽量版を双方試聴し、台詞・話者・順・読みに加え、音割れ、欠け、ノイズ、余計な無音、音量差を確認。各実尺とWAV/MP3それぞれのSHA-256、版・利用条件・確認日を記録。原本の所在は制作側で管理し、個人の保管先は公開リポジトリへ書かない。実際の素材と確認がない欄は埋めない。
 3. 連結した試聴でT4→B3、無言T3、T8から自由相談への引き渡しを確認。単体の再生可否や実尺記入だけで採用にしない。作者が確認したテイクで次工程へ進む。
 
-| 設計ID | 納品名（同名の .wav / .mp3） | 実尺 WAV / MP3 | SHA-256 WAV / MP3 | 試聴・作者確認 |
+| 設計ID | 納品名（同名の .wav / .mp3） | 実尺 WAV / MP3 | SHA-256 WAV / MP3（先頭12桁・全桁は `ver4/ver4_tts_inputs.json`） | 試聴・作者確認 |
 |---|---|---|---|---|
-| OP-T1 | `ver4_t1_tucker` | 未受領 | — / — | 未確認 |
-| OP-T2 | `ver4_t2_tucker` | 未受領 | — / — | 未確認 |
-| OP-B1 | `ver4_b1_bell` | 未受領 | — / — | 未確認 |
+| OP-T1 | [`ver4/ver4_t1_tucker`](ver4/ver4_t1_tucker.mp3) | 3.485s / 3.528s | `45095227687e` / `f7cd29328eb1` | 候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
+| OP-T2 | [`ver4/ver4_t2_tucker`](ver4/ver4_t2_tucker.mp3) | 3.875s / 3.912s | `6e89d68c368c` / `0bbc01592101` | 候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
+| OP-B1 | [`ver4/ver4_b1_bell`](ver4/ver4_b1_bell.mp3) | 1.285s / 1.320s | `3ce824a7f19c` / `af0324d80ed8` | 候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
 | OP-T3 | なし | 対象外 | — / — | 所作のみ |
-| OP-B2 | `ver4_b2_bell` | 未受領 | — / — | 未確認 |
-| OP-T4 | `ver4_t4_tucker` | 未受領 | — / — | 未確認 |
-| OP-B3 | `ver4_b3_bell` | 未受領 | — / — | 未確認 |
-| OP-T5 | `ver4_t5_tucker` | 未受領 | — / — | 未確認 |
-| OP-B4 | `ver4_b4_bell` | 未受領 | — / — | 未確認 |
-| OP-T6 | `ver4_t6_tucker` | 未受領 | — / — | 未確認 |
-| OP-T7 | `ver4_t7_tucker` | 未受領 | — / — | 未確認 |
-| OP-B5 | `ver4_b5_bell` | 未受領 | — / — | 未確認 |
-| OP-T8 | `ver4_t8_tucker` | 未受領 | — / — | 未確認 |
+| OP-B2 | [`ver4/ver4_b2_bell`](ver4/ver4_b2_bell.mp3) | 3.385s / 3.432s | `442adb6d5ba3` / `6022613197d5` | 候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
+| OP-T4 | [`ver4/ver4_t4_tucker`](ver4/ver4_t4_tucker.mp3) | 4.205s / 4.248s | `071d5c8e26be` / `40d77990abde` | 候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
+| OP-B3 | [`ver4/ver4_b3_bell`](ver4/ver4_b3_bell.mp3) | 1.645s / 1.680s | `399f25a34843` / `b8e76d7599a0` | 候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
+| OP-T5 | [`ver4/ver4_t5_tucker`](ver4/ver4_t5_tucker.mp3) | 4.675s / 4.704s | `ac3b1f9e9f0e` / `54bf5833cf78` | 候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
+| OP-B4 | [`ver4/ver4_b4_bell`](ver4/ver4_b4_bell.mp3) | 5.755s / 5.784s | `71289e2e7bff` / `2184e2a459a8` | 候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
+| OP-T6 | [`ver4/ver4_t6_tucker`](ver4/ver4_t6_tucker.mp3) | 5.975s / 6.000s | `5ec2d864d8dc` / `bb4dfa7578c8` | 候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
+| OP-T7 | [`ver4/ver4_t7_tucker`](ver4/ver4_t7_tucker.mp3) | 3.305s / 3.336s | `ec333d6c3a1a` / `fb526bb32e14` | 候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
+| OP-B5 | [`ver4/ver4_b5_bell`](ver4/ver4_b5_bell.mp3) | 0.325s / 0.360s | `6a7211d2a15d` / `9274bf71cd7f` | 候補提出・作者試聴待ち（2026-12-16 再収録・実聴確認済み） |
+| OP-T8 | [`ver4/ver4_t8_tucker`](ver4/ver4_t8_tucker.mp3) | 4.665s / 4.704s | `8dc094b17bb0` / `9e1d0e64775b` | 候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
+
+※ §3.2 ナレーション6カット（`OP-01`〜`OP-06`: `ver4_n01_narrator`〜`ver4_n06_narrator`）および4本の比較試聴版（[`preview_ver4_dialogue_full.mp3`](ver4/previews/preview_ver4_dialogue_full.mp3) 等）の台帳・再現情報は [`ver4/README.md`](ver4/README.md) と [`ver4/ver4_tts_inputs.json`](ver4/ver4_tts_inputs.json) を参照。エンジン版は `Aratako/Irodori-TTS` (`671c62b`) / `Aratako/Irodori-TTS-v5-Small`、原本 WAV は制作ローカル環境に保全済み。
 
 ## 口の差分：既存素材で試す範囲
 
