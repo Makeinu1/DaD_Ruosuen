@@ -99,6 +99,12 @@ const button=(key,value,label,on=false)=>`<button type="button" data-${key}="${v
 export function atReturnLake(s,c){
  return c.chapter==='return'&&!['E01-ST-006','E01-ST-016'].includes(s.picture);
 }
+// Leaving the lake doesn't by itself establish scattering; 015 is an explicit DM choice.
+export function returnShotAllowed(s, shot){
+ if(shot==='015')return s.returnOrigin==='whale'&&['A','B'].includes(s.whaleLink);
+ if(shot==='010')return ['lake','whale'].includes(s.returnOrigin);
+ return true;
+}
 export function take(s,c,esc){
  if(c.chapter==='op')return '';
  const id=(s.pinnedMediaId||s.picture||c.mediaId||'').slice(7);
@@ -111,7 +117,7 @@ export function take(s,c,esc){
  const atShore=atReturnLake(s,c);
  const shoreCard=atShore&&!s.beatIndex;
  const choices=(shots[c.chapter]||home)
-  .filter(([v])=>v!=='015'||['A','B'].includes(s.whaleLink))
+  .filter(([v])=>c.chapter!=='return'||returnShotAllowed(s,v))
   .filter(([v])=>!shoreCard||v!=='016')
   .map(([v,t])=>button('shot',v,atShore&&v==='016'?'帰還 → 西の広場・夜':t,v===id)).join('');
  if(s.pinnedMediaId||c.chapter==='whale')options=[];
@@ -124,7 +130,7 @@ export function take(s,c,esc){
  <label><input type="checkbox" data-flag="signed" ${s.signed?'checked':''}> 塔と観測報告の約束</label>
  <textarea id="lognote" rows="3" placeholder="出発時刻・契約・光源・目撃者・生花と蕾・残った危険">${esc(s.notes)}</textarea>
  </div></details>`;
- const film=c.chapter==='return'?`<span>${({A:'直接目撃した範囲だけ描写',B:'退避した位置から再開',C:'回想は工房で任意',D:'Fin.後に希望者だけ鑑賞'})[s.whaleLink]}</span>${shoreCard?'':button('finish','skip',atShore?'帰還 → 面会なし・精算':'面会なし・精算へ')}`:'';
+ const film=c.chapter==='return'?`${s.returnOrigin==='away'?'':`<span>${({A:'直接目撃した範囲だけ描写',B:'退避した位置から再開',C:'回想は工房で任意',D:'Fin.後に希望者だけ鑑賞'})[s.whaleLink]}</span>`}${shoreCard?'':button('finish','skip',atShore?'帰還 → 面会なし・精算':'面会なし・精算へ')}`:'';
  return `<div class="take">${tools}${film}${choices||acts?`<fieldset ${s.blackout?'disabled':''}>${choices?'<b>投影</b>'+choices:''}${acts?'<b>'+(id==='008'?'調査（手掛かりは口頭で）・照明':'演出')+'</b>'+acts:''}</fieldset>`:''}</div>`;
 }
 export function outcomes(s){

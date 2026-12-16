@@ -6,9 +6,21 @@
 <title>ルオスエン第一話 DM コックピット v3.4 RC</title>
 <link rel="stylesheet" href="/assets/console.css">
 <link rel="stylesheet" href="/assets/session.css">
+<style>
+  .dm-tab-notice { margin: 1rem; line-height: 1.6; }
+  .dm-tab-advisory {
+    position: fixed; z-index: 30; bottom: 5rem; left: 0;
+    max-width: 29rem; padding: .5rem 1rem;
+    color: CanvasText; background: Canvas; border: 1px solid currentColor; pointer-events: none;
+  }
+</style>
 </head>
 <body>
-<div class="cockpit-shell" id="cockpitShell" data-mode="sequence">
+<aside class="dm-tab-notice" id="dmTabNotice" role="status" hidden>
+  <p id="dmTabMessage"></p>
+  <a id="dmTabReload" href="/dm.html">この画面を再読み込み</a>
+</aside>
+<div class="cockpit-shell" id="cockpitShell" data-mode="sequence" inert>
   <!-- SINGLE QUIET TOP RAIL: CHAPTER PROGRESS + ESSENTIAL LIVE CONTROLS -->
   <header class="top-bar">
     <nav class="chapter-track" id="chapterTrack" aria-label="物語の章ジャンプ"></nav>
@@ -198,6 +210,64 @@
     <p class="portrait-status" role="status"></p>
   </section>
 </template>
-<script type="module" src="/assets/dm.js"></script>
+<script type="module">
+  const shell = document.getElementById("cockpitShell");
+  const notice = document.getElementById("dmTabNotice");
+  const message = document.getElementById("dmTabMessage");
+  const reload = document.getElementById("dmTabReload");
+  let leaving = false;
+  let release;
+
+  function announce(text, blocked = true) {
+    if (leaving) return;
+    shell.hidden = blocked;
+    message.textContent = text;
+    notice.classList.toggle("dm-tab-advisory", !blocked);
+    reload.hidden = !blocked;
+    notice.hidden = false;
+  }
+
+  async function start() {
+    try {
+      await import("/assets/dm.js");
+      if (!leaving) shell.inert = false;
+      return !leaving;
+    } catch {
+      announce("DM画面を読み込めませんでした。起動用のサーバーを確認してから再読み込みしてください。");
+      return false;
+    }
+  }
+
+  addEventListener("pagehide", () => {
+    leaving = true;
+    shell.inert = true;
+    release?.();
+  }, { once: true });
+  // A restored document still has closures with old state; reacquire and load the current save.
+  addEventListener("pageshow", event => {
+    if (event.persisted) location.reload();
+  });
+
+  const locks = navigator.locks;
+  if (!locks?.request) {
+    announce("このブラウザではDM画面の二重起動を確認できません。DM画面を1つだけ使ってください。", false);
+    setTimeout(() => {
+      if (notice.classList.contains("dm-tab-advisory")) notice.hidden = true;
+    }, 10000);
+    void start();
+  } else {
+    void locks.request("ruosuen-e01-dm-controller", { ifAvailable: true }, async lock => {
+      if (leaving) return;
+      if (!lock) {
+        announce("別のDM画面が操作中です。このタブからは投影や進行を変更できません。切り替える場合は、元のDM画面を閉じてから再読み込みしてください。");
+        return;
+      }
+      const untilExit = new Promise(resolve => { release = resolve; });
+      if (await start()) await untilExit;
+    }).catch(() => {
+      announce("DM画面の使用状況を確認できませんでした。元のDM画面を確認してから再読み込みしてください。");
+    });
+  }
+</script>
 </body>
 </html>

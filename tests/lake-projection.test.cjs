@@ -40,13 +40,22 @@ test('shore offers manual petals only for A/B and keeps exit shortcuts off the f
  const {fresh,take}=await import('../dm/episode-01/session-console/assets/session.js');
  for(const whaleLink of 'ABCD'){
   for(const beatIndex of [0,1,2]){
-   const state={...fresh(),picture:'E01-ST-010',whaleLink,beatIndex};
+   const state={...fresh(),returnOrigin:'whale',picture:'E01-ST-010',whaleLink,beatIndex};
    const html=take(state,{chapter:'return'},String);
    assert.equal(html.includes('data-shot="015"'),'AB'.includes(whaleLink));
    assert.ok(html.includes('data-shot="006"'));
    assert.equal(html.includes('data-shot="016"'),beatIndex!==0);
    assert.equal(html.includes('data-finish="skip"'),beatIndex!==0);
   }
+ }
+});
+test('a return without the whale does not offer the petals plate or reveal an unvisited lake',async()=>{
+ const {fresh,take}=await import('../dm/episode-01/session-console/assets/session.js');
+ for (const returnOrigin of ['lake','away','']) {
+  const html=take({...fresh(),returnOrigin,whaleLink:'A',beatIndex:1},{chapter:'return'},String);
+  assert.equal(html.includes('data-shot="010"'),returnOrigin==='lake');
+  assert.ok(!html.includes('data-shot="015"'));
+  assert.ok(html.includes('data-shot="006"'));
  }
 });
 test('gallery entries match all 24 projected stills, including the three cave aliases',()=>{

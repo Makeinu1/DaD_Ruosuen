@@ -98,6 +98,7 @@ const DEFAULT_STATE = () => ({
   qaQuery: "",
   caveTab: "avoid",
   whaleLink: "A",
+  returnOrigin: "",
   wolfMaxHp: 52,
   wolfHp: 52,
   wolfAc: 13,
@@ -595,7 +596,9 @@ function projectionFor(cue) {
   }
   const portraits = supportsPortraits(cue) && !beforeReturnExit(cue) ? state.portraits : [];
   let mediaId = state.pinnedMediaId || state.picture || cue.mediaId;
-  if(mediaId==='E01-ST-015' && (cue.chapter!=='return'||!['A','B'].includes(state.whaleLink))) mediaId=cue.chapter==='return'?'E01-ST-010':cue.mediaId;
+  if (cue.chapter === "return" && /^E01-ST-01[0-35]$/.test(mediaId) &&
+      !session.returnShotAllowed(state, mediaId.endsWith("015") ? "015" : "010")) mediaId = "";
+  else if (mediaId === "E01-ST-015" && cue.chapter !== "return") mediaId = cue.mediaId;
   if (mediaId) {
     const src = getStillUrl(mediaId);
     const cam = DATA.livingWorld?.cameras?.[mediaId]?.find(c => c.id === state[cameraKey()]);
@@ -742,10 +745,11 @@ function goToCue(idx, { silent = false, descend = false, returnPicture } = {}) {
   const from = TIMELINE[state.cueIndex];
   if (from?.chapter === "cave" && nextCue.chapter !== "cave") wolfDamageDraft = "";
   const lakeView = state.picture || from?.mediaId;
-  const observedLake = !state.pinnedMediaId && !state.blackout && /^E01-ST-01[0-3]$/.test(lakeView);
+  const observedLake = ["lake", "whale"].includes(from?.chapter) && !state.pinnedMediaId && !state.blackout && /^E01-ST-01[0-3]$/.test(lakeView);
   const keepLake = observedLake && (
     (nextCue.chapter === "whale" && from?.chapter === "lake") ||
-    (nextCue.chapter === "return" && returnPicture === undefined && state.whaleLink !== "B")
+    (nextCue.chapter === "return" && returnPicture === undefined &&
+      (from?.chapter === "lake" || state.whaleLink !== "B"))
   );
   if (state.cueIndex !== nextIndex || state.skippedVisit) {
     rememberView();
@@ -755,8 +759,11 @@ function goToCue(idx, { silent = false, descend = false, returnPicture } = {}) {
     stopCountdown();
     if(!keepLake){state.picture="";state.art={};}
     if (nextCue.chapter === "return") {
-      // No film: keep the actual shore view. B may be out of sight; narrate without a picture.
-      state.picture = returnPicture ?? (keepLake ? lakeView : state.whaleLink === "A" ? "E01-ST-010" : "");
+      // The default film branch isn't proof that the party reached the lake.
+      state.returnOrigin = returnPicture !== undefined || from?.chapter === "whale" ? "whale"
+        : from?.chapter === "lake" ? "lake" : "away";
+      state.picture = returnPicture ?? (keepLake ? lakeView : "");
+      if (state.returnOrigin === "away") state.beatIndex = 1;
     }
     if(nextCue.chapter==="cave")state.caveTab="avoid";
     state.qaQuery="";state.qaTag="scene";
@@ -839,7 +846,7 @@ function advanceNext() {
 // The DM's route is a stack of views. Clock, purchases and decisions stay in the present.
 function rememberView(){
   if (state.blackout || state.projectionHold) return;
-  const fields=['cueIndex','beatIndex','picture','art','activeCamId','portraits','roadSec','caveTab','workshopStep'];
+  const fields=['cueIndex','beatIndex','picture','art','activeCamId','portraits','roadSec','caveTab','workshopStep','returnOrigin'];
   const view=Object.fromEntries(fields.map(k=>[k,state[k]]));
   state.trail.push(structuredClone(view));
   if(state.trail.length>64)state.trail.shift();
@@ -866,7 +873,7 @@ function openDestinations(cur){
   if (session.atReturnLake(state,cur)) {
     dialog.innerHTML = `<div class="way-head"><h2>帰還の宣言がありましたか？</h2></div>
       <div class="way-choices">
-        <button id="cancelRoute" autofocus>湖畔に残る<small>Esc</small></button>
+        <button id="cancelRoute" autofocus>${state.returnOrigin === "away" ? "今いる場所に留まる" : "湖畔に残る"}<small>Esc</small></button>
         <button id="confirmReturn" class="primary">帰還する　→ 街道</button>
       </div>`;
     dialog.querySelector("#cancelRoute").onclick = () => dialog.close();
@@ -2464,6 +2471,22 @@ async function init() {
   }
   populateBgmSelect();
   state.cueIndex = Number.isInteger(state.cueIndex) ? Math.max(0, Math.min(TIMELINE.length - 1, state.cueIndex)) : 0;
+  // Legacy saves have no return origin. Use their actual preceding scene; if the
+  // history is absent, retain a specific lake plate, not the old automatic 010.
+  let lastNonReturn;
+  for (const view of [...state.trail, state]) {
+    const chapter = TIMELINE[view.cueIndex]?.chapter;
+    if (chapter !== "return") { lastNonReturn = chapter || lastNonReturn; continue; }
+    if (view.returnOrigin) continue;
+    view.returnOrigin = ["lake", "whale"].includes(lastNonReturn) ? lastNonReturn
+      : !lastNonReturn && view.picture === "E01-ST-015" ? "whale"
+      : !lastNonReturn && /^E01-ST-01[1-3]$/.test(view.picture) ? "lake" : "away";
+    if (view.returnOrigin === "away" && !["E01-ST-006", "E01-ST-016"].includes(view.picture)) {
+      view.picture = "";
+      view.art = {};
+      view.beatIndex = 1;
+    }
+  }
   const cue = TIMELINE[state.cueIndex];
   state.portraits = !state.blackout && supportsPortraits(cue) ? restorePortraits(state.portraits, DATA.portraits) : [];
   saveState();
@@ -2709,7 +2732,8 @@ function bindSession(ws,cur){
   });
   ws.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>{
     if(state.blackout)return;
-    if(b.dataset.shot==='015' && (cur.chapter!=='return'||!['A','B'].includes(state.whaleLink)))return;
+    if (cur.chapter === "return" && !session.returnShotAllowed(state, b.dataset.shot)) return;
+    if (b.dataset.shot === "015" && cur.chapter !== "return") return;
     if (!projectionError.hidden && sentMediaId === "E01-ST-" + b.dataset.shot) {
       broadcastProjector(projectionFor(cur));
       return;
