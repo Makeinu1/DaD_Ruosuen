@@ -459,6 +459,7 @@
     .catch(err => console.warn("[title-living]", err));
 </script>
 <script type="module">
+import { playStartSE, playFootstepsSE, playDoorBellSE } from "./assets/opening-se.js";
 import { setPortrait } from "./assets/portraits.js";
 (() => {
   const IN_PROJECTOR = window.self !== window.top;
@@ -498,74 +499,6 @@ import { setPortrait } from "./assets/portraits.js";
       audioCtx.resume().catch(() => {});
     }
     return audioCtx;
-  }
-
-  function playStartSE() {
-    const ctx = getAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    [523.25, 783.99, 1046.5].forEach((f, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = i === 2 ? "triangle" : "sine";
-      osc.frequency.setValueAtTime(f, now + i * 0.045);
-      gain.gain.setValueAtTime(0.0001, now + i * 0.045);
-      gain.gain.linearRampToValueAtTime(0.18 / (i + 1), now + i * 0.045 + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.72);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(now + i * 0.045);
-      osc.stop(now + i * 0.045 + 0.75);
-    });
-  }
-
-  // キュー7 の予兆：外の石畳を駆けてくる軽い足音（4歩、だんだん近く）
-  function playFootstepsSE() {
-    const ctx = getAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    [0, 0.16, 0.31, 0.45].forEach((d, i) => {
-      const len = Math.floor(ctx.sampleRate * 0.07);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let j = 0; j < len; j++) data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (len * 0.18));
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      const f = ctx.createBiquadFilter();
-      f.type = "lowpass"; f.frequency.setValueAtTime(520 + i * 90, now + d);
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.10 + i * 0.05, now + d);
-      src.connect(f).connect(g).connect(ctx.destination);
-      src.start(now + d);
-    });
-  }
-
-  // 扉が開く：重い板の低い音と、扉の鈴（真鍮の小さな鐘。2つの倍音がゆっくり減る）
-  function playDoorBellSE() {
-    const ctx = getAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const o = ctx.createOscillator();
-    const go = ctx.createGain();
-    o.type = "triangle";
-    o.frequency.setValueAtTime(110, now);
-    o.frequency.exponentialRampToValueAtTime(70, now + 0.22);
-    go.gain.setValueAtTime(0.16, now);
-    go.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-    o.connect(go).connect(ctx.destination);
-    o.start(now); o.stop(now + 0.32);
-    [[1318.5, 0.11, 1.4], [2637, 0.045, 0.8], [3520, 0.02, 0.5]].forEach(([f, a, dur]) => {
-      [0.02, 0.2].forEach((d, k) => {
-        const b = ctx.createOscillator();
-        const gb = ctx.createGain();
-        b.type = "sine";
-        b.frequency.setValueAtTime(f * (k ? 1.003 : 1), now + d);
-        gb.gain.setValueAtTime(0.0001, now + d);
-        gb.gain.linearRampToValueAtTime(a * (k ? 0.55 : 1), now + d + 0.006);
-        gb.gain.exponentialRampToValueAtTime(0.0001, now + d + dur);
-        b.connect(gb).connect(ctx.destination);
-        b.start(now + d); b.stop(now + d + dur + 0.05);
-      });
-    });
   }
 
   function playStepTickSE() {
@@ -801,7 +734,7 @@ import { setPortrait } from "./assets/portraits.js";
   }
 
   function setCaption(speaker, line) {
-    if (!line) { capBox.classList.remove("on"); return; }
+    if (!line) { capBox.classList.remove("on"); capSpeaker.textContent = capLine.textContent = ""; return; }
     capSpeaker.textContent = speaker || "";
     capLine.textContent = line;
     capBox.classList.add("on");
@@ -821,7 +754,7 @@ import { setPortrait } from "./assets/portraits.js";
   function triggerStartWithPressFeedback() {
     clearTimeout(startAnimTimer);
     startBtn.classList.add("pressed");
-    playStartSE();
+    if (!currentFrame()) playStartSE(getAudio());
     const living = window.__titleLiving;
     if (!living) {
       triggerFlash();
@@ -845,7 +778,26 @@ import { setPortrait } from "./assets/portraits.js";
     startAnimTimer = setTimeout(go, 2600);   // 画面が隠れていて描画が止まっても進む
   }
 
+  // This frame has no voice player. It receives only the visible line and,
+  // when available, a short-lived level for the speaking character.
+  const currentFrame = () => JSON.parse(window.frameElement?.dataset.ver4 || "null");
+  let mouthTimeout;
+  function mouth(actor, level) {
+    clearTimeout(mouthTimeout);
+    for (const name of ["bell", "tucker"]) {
+      try { K2D[name]?.contentWindow.__param("mouthOpen", actor === name ? level : 0); } catch {}
+    }
+    if (level) mouthTimeout = setTimeout(() => mouth("", 0), 230);
+  }
+
   function goToCue(cue, opts = {}) {
+    const frame = currentFrame();
+    if (frame?.cut === 6) cue = 2;
+    if (frame?.id) {
+      const id = frame.id.slice(3);
+      cue = ["T1","T2"].includes(id) ? 6 : ["B1","T3","B2"].includes(id) ? 7
+        : ["T4","B3","T5"].includes(id) ? 8 : ["B4","T6"].includes(id) ? 9 : 10;
+    }
     const prevCue = currentCue;
     currentCue = Math.max(0, Math.min(10, cue));
     clearTimeout(startAnimTimer);
@@ -857,7 +809,7 @@ import { setPortrait } from "./assets/portraits.js";
     // タイトルと地上の遠景の間は、下の背景（宿・旧タイトル絵）を描かない。重なりの途中で一瞬見えるのを防ぐ。
     document.getElementById("viewport").style.visibility = currentCue <= 1 ? "hidden" : "visible";
     regionalOverlay.classList.toggle("on", currentCue === 1);
-    partyOverlay.classList.toggle("on", currentCue >= 2 && currentCue <= 5);
+    partyOverlay.classList.toggle("on", !frame && currentCue >= 2 && currentCue <= 5);
 
     bgMode = currentCue === 0 ? "title" : "inn";
     innAtmo.classList.toggle("on", currentCue >= 2);
@@ -865,19 +817,29 @@ import { setPortrait } from "./assets/portraits.js";
 
     // 宿：キューごとの止まっている状態。地上の遠景から入ったとき・戻ったときは、一瞬でそろえる。
     const instant = !!opts.silent || currentCue < prevCue || prevCue < 2;
-    if (inn && !(currentCue === 7 && !instant)) inn.applyCue(currentCue, { instant });
+    if (inn && (frame || !(currentCue === 7 && !instant))) inn.applyCue(currentCue, { instant });
     if (inn) inn.setFocus(currentCue >= 7);
     // 寄りはキュー10だけ（キュー6・7で動かすと、絵の中の動きと重なる）
     cameraEl.style.transform = currentCue === 10 ? "scale(1.05) translate(0%, -1.2%)" : "scale(1.0) translate(0%, 0%)";
 
     if (currentCue <= 6) showAdv(null);
-    if (currentCue === 0) {
+    if (frame?.id || frame?.cut === 6) {
+      setPartyFocus(-1);
+      if (frame.door) {
+        showAdv(null);
+        if (!instant && inn && prevCue === 6) inn.doorBurst(() => {});
+      } else if (currentCue >= 7) {
+        showAdv(frame.actor || "both", {hop: frame.id === "OP-B1" && !instant});
+      }
+      mouth("", 0);
+      setCaption(frame.speaker, frame.text);
+    } else if (currentCue === 0) {
       setCaption("", "");
       setPartyFocus(-1);
     } else if (currentCue === 1) {
       setCaption("", "");
       if (!opts.silent && !opts.alreadyPlayedStart && prevCue === 0) {
-        playStartSE();
+        if (!currentFrame()) playStartSE(getAudio());
         triggerFlash();
       }
       notifyParent("opening-started");
@@ -899,8 +861,8 @@ import { setPortrait } from "./assets/portraits.js";
       else {
         // 足音 → タッカーの耳 → 扉と鈴 → 冷気と客の反応 → ベルの影で0.3秒止める → 立ち絵へ切り替え
         setCaption("", "");
-        playFootstepsSE();
-        cueTimers.push(setTimeout(playDoorBellSE, 700));
+        playFootstepsSE(getAudio());
+        cueTimers.push(setTimeout(() => playDoorBellSE(getAudio()), 700));
         inn.applyCue(7);
         inn.doorBurst(() => { if (currentCue === 7) enter(); });
       }
@@ -936,6 +898,18 @@ import { setPortrait } from "./assets/portraits.js";
   window.addEventListener("message", (ev) => {
     const d = ev.data;
     if (!d || d.type !== "ruosuen:op-command") return;
+    if (d.command === "frame" || d.command === "mouth") {
+      if (!IN_PROJECTOR || ev.origin !== location.origin || ev.source !== parent) return;
+      const frame = currentFrame();
+      if (!frame) return;
+      if (d.command === "frame") {
+        if (d.cue === 1 && currentCue === 0 && frame.cut === 1) {
+          if (!startBtn.classList.contains("pressed")) triggerStartWithPressFeedback();
+        }
+        else goToCue(d.cue);
+      } else if (frame.actor && frame.id === d.id) mouth(frame.actor, d.level);
+      return;
+    }
     if (d.command === "cue" && typeof d.cue === "number") {
       if (!d.silent && d.cue === 1 && currentCue === 0) triggerStartWithPressFeedback();
       else goToCue(d.cue, { silent: !!d.silent });
@@ -979,7 +953,7 @@ import { setPortrait } from "./assets/portraits.js";
     f.style.visibility = "hidden";
     f.title = who === "tucker" ? "タッカー" : "ベル";
     f.setAttribute("allowtransparency", "true");
-    f.src = `/k2d/index.html?model=${model}&ui=0&bg=transparent&mx=${mx}&zoom=${K2D_ZOOM}`;
+    f.src = `/k2d/index.html?model=${model}&idleMouth=0&ui=0&bg=transparent&mx=${mx}&zoom=${K2D_ZOOM}`;
     // 読み込みの途中で表情が「通常」へ戻されるので、部品がそろって __ready になってから操る
     f.addEventListener("load", () => {
       const t0 = performance.now();
@@ -992,6 +966,7 @@ import { setPortrait } from "./assets/portraits.js";
           setTimeout(() => {
             if (!f.isConnected) return;
             applyK2D();
+            if (currentFrame()?.id) mouth("", 0);
             host.querySelector("img").hidden = true;
             f.style.visibility = "";
           }, 120);
@@ -1137,7 +1112,8 @@ import { setPortrait } from "./assets/portraits.js";
     const fadeEls = [document.getElementById("titleLiving"), titleOverlay];
     if (initCue > 0) fadeEls.forEach(el => { el.style.transition = "none"; });
     // 投影窓の再読込・暗転復帰は現在位置の復元。開始や入場の演出を鳴らし直さない。
-    goToCue(isNaN(initCue) ? 0 : initCue, { silent: initCue > 0 });
+    const latest = currentFrame();
+    goToCue(latest ? (latest.id ? 6 : 1) : isNaN(initCue) ? 0 : initCue, { silent: !!latest || initCue > 0 });
     if (initCue > 0) { void document.body.offsetWidth; fadeEls.forEach(el => { el.style.transition = ""; }); }
     requestAnimationFrame(renderLoop);
   }

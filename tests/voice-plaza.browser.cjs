@@ -44,6 +44,7 @@ const key = 'ruosuen_e01_dm_presenter_v32';
     await d.waitForFunction(() => document.querySelector('#projConnBadge').textContent === '接続中');
     await click('#btnLaunchAudio'); await d.waitForTimeout(500); await click('#btnLaunchStart');
     await next(); await op.locator('#regionalOverlay.on').waitFor();
+    await click('#legacyOp');
     assert.match(await d.locator('#workspace').innerText(), /レウナ/);
     assert.deepEqual(await d.evaluate(() => lines), []);
     await click('#playLine'); await line('01');

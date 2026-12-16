@@ -41,7 +41,8 @@ with sync_playwright() as pw:
   click('#btnCloseParty');click('#btnLaunchStart')
   q.wait_for_selector('#webappFrame.visible')
   click('#btnApplySuggestedBgm'); p.wait_for_selector('#bgmStatusBadge.playing')
-  for _ in range(4):nxt()
+  nxt();click('#legacyOp')
+  for _ in range(3):nxt()
   assert '非公開19' not in q.evaluate("localStorage.ruosuen_e01_projector_state_v1")
   q.frame_locator('#webappFrame').locator('#pcSpotName').get_by_text('ソラ').first.wait_for(timeout=6500)
   for cue in range(5,11):

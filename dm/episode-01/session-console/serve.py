@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import http.server
 import json
 import mimetypes
@@ -76,6 +77,47 @@ VOICES = {
     for key, actor in [("01","narration"),("06","tucker"),("07","bell"),("08","tucker"),
                        ("09","bell"),("10","tucker"),("10b","bell")]
 }
+
+
+# The score contains no URLs other than IDs in this fixed list. No preview, anchor,
+# alternate take or legacy master is reachable via the new audio endpoint.
+VER4_ORDER = "01 02 03 04 05 06 T1 T2 B1 T3 B2 T4 B3 T5 B4 T6 T7 B5 T8".split()
+VER4_FILES = {}
+
+
+def read_ver4():
+    root = VOICE_DIR / "ver4"
+    data = json.loads((root / "ver4_tts_inputs.json").read_text(encoding="utf-8"))
+    by_id = {c["design_id"]: c for c in data["cues"]}
+    score, paths = [], {}
+    for key in VER4_ORDER:
+        design = "OP-" + key
+        if key == "T3":
+            score.append(dict(id=design, actor="", speaker="", text="", src=None))
+            continue
+        actor = {"B": "bell", "T": "tucker"}.get(key[0], "narrator")
+        name = "n" + key if key.isnumeric() else key.lower()
+        filename = f"ver4_{name}_{actor}"
+        cue = by_id[design]
+        if cue["id"] != filename or cue["speaker"] != actor:
+            raise ValueError(f"unexpected Ver.4 role: {design}")
+        path = root / (filename + ".mp3")
+        src = None
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == cue["mp3_sha256"]:
+            paths["ver4/" + design] = path
+            src = "/media/voice/ver4/" + design
+        score.append(dict(id=design, actor=actor, speaker=cue["speaker_jp"],
+                          text=cue["canon_script"], src=src))
+    VER4_FILES.update(paths)
+    return score
+
+
+try:
+    VER4 = read_ver4()
+except (OSError, KeyError, ValueError, TypeError) as exc:
+    print(f"Ver.4 台帳を読めません。旧版の手動進行のみ: {exc}", file=sys.stderr)
+    VER4 = []
+
 MUSIC_DIR = DM_DIR / "music"
 CACHE_DIR = CONSOLE_DIR / ".audio-cache"
 LOCAL_ASSETS_DIR = CONSOLE_DIR / "local-assets"
@@ -102,7 +144,6 @@ def loop_points(info):
 
 
 def load_music() -> None:
-    import hashlib
     BGM_FILES.clear()
     BGM_LOOPS.clear()
     for name, info in json.loads((MIX_DIR/"mix.json").read_text()).items():
@@ -183,6 +224,7 @@ def scan_assets() -> dict:
         "op3dUrl": "/media/op-3d/index.html" if op3d_ready else "/threejs-op-demo.html",
         "openingStageUrl": "/opening-stage.html",
         "openingAssets": opening_assets,
+        "ver4": VER4,
         "voices": {k: f"/media/voice/{k}" for k, path in VOICES.items() if path.is_file()},
         "keshin2d": {
             "available": k2d_ready and bool(k2d_tucker or k2d_bell),
@@ -311,7 +353,8 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         if req_path.startswith("/media/voice/"):
-            fp = VOICES.get(req_path.removeprefix("/media/voice/"))
+            key = req_path.removeprefix("/media/voice/")
+            fp = VER4_FILES.get(key) or VOICES.get(key)
             if fp and fp.is_file():
                 self._serve_file(fp)
             else:
