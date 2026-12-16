@@ -20,6 +20,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   const webappFrame = document.getElementById("webappFrame");
   const studyFrame = document.getElementById("towerStudyFrame");
   const stage = document.getElementById("stage");
+  const finMark = document.getElementById("finMark");
   const portraitLayer = document.getElementById("portraitLayer");
   const frame = document.getElementById("stillFrame");
 
@@ -180,6 +181,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
 
   function applyState(payload) {
     if (!payload || !payload.mode) return;
+    finMark.hidden = true;
     studyFrame.hidden = payload.mode !== "tower-study";
     if (!studyFrame.hidden && !studyFrame.hasAttribute("src")) studyFrame.src = "/tower-study.html";
     requestedImage = payload.mode === "image" ? payload : null;
@@ -199,7 +201,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       else localStorage.setItem("e01_lift_sound",JSON.stringify({name,at:Date.now()}));
     });
     const hdPixelActive = hdPixelStage.update(payload);
-    if (payload.mode === "webapp" || payload.mode === "blackout" || payload.mode === "tower-study") clearPortraits();
+    if (payload.finale || payload.mode === "webapp" || payload.mode === "blackout" || payload.mode === "tower-study") clearPortraits();
     else {
       const portraits = Array.isArray(payload.portraits) ? payload.portraits : [];
       cast = portraits
@@ -213,6 +215,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
     if (payload.mode === "blackout" || payload.mode === "portraits" || payload.mode === "tower-study") {
       hideImages();
       unloadWebapp();
+      reportImage("frame-ready", payload);
       return;
     }
 
@@ -229,6 +232,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
         setCameraTransform(payload.cameraTransform);
         if (!loopVideo.classList.contains("visible")) showMotion(hdPixelActive ? null : payload.mediaId, !hdPixelActive && payload.motion, activeImage);
         tryAttachLoopVideo(payload.mediaId, payload.motion && payload.video);
+        finMark.hidden = !payload.finale;
         reportImage("image-ready", payload);
         return;
       }
@@ -249,6 +253,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
         const hdOn = HD_PIXEL_MEDIA_IDS.has(request.payload.mediaId) && Boolean(request.payload.motion);
         showMotion(hdOn ? null : request.payload.mediaId, !hdOn && request.payload.motion, nextEl, !request.payload.homeFrame);
         tryAttachLoopVideo(request.payload.mediaId, request.payload.motion && request.payload.video);
+        finMark.hidden = !request.payload.finale;
         reportImage("image-ready", request.payload);
       };
       nextEl.onload = reveal;
@@ -284,6 +289,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       }
       else if(!bc)forwardOpCommand({command:"cue",cue:payload.opCue,silent:true});
       webappFrame.classList.add("visible");
+      reportImage("frame-ready", payload);
     }
   }
 

@@ -93,6 +93,12 @@
   .portrait-layer .mob { height: 58%; --color: .86; }
   .portrait-layer .speaker { z-index: 1; --scale: 1; --light: 1; }
   .portrait-layer .on-stage { opacity: 1; transform: translate(-50%, 0) scale(calc(var(--scale) * var(--flip)), var(--scale)); }
+  #finMark {
+    position: absolute; right: 8%; bottom: 9%; z-index: 3;
+    color: #fff4d8; text-shadow: 0 1px 7px #140d09;
+    font: italic clamp(1.15rem, 5vmin, 2.65rem) Georgia, serif;
+    letter-spacing: .05em;
+  }
   .stage[data-mode="blackout"] { visibility: hidden; }
   .stage[data-mode="portraits"] :is(.still-frame, .webapp-layer) { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) {
@@ -153,6 +159,7 @@
       <div class="light-react door" id="lightDoor" aria-hidden="true"></div>
       <div class="light-react hearth" id="lightHearth" aria-hidden="true"></div>
     </div>
+    <span id="finMark" hidden>Fin.</span>
   </div>
   <iframe class="webapp-layer" id="webappFrame" title="Web Stage" allow="autoplay" tabindex="-1"></iframe>
   <iframe class="webapp-layer visible" id="towerStudyFrame" title="伽藍の塔　閲覧資料" sandbox tabindex="-1" hidden></iframe>

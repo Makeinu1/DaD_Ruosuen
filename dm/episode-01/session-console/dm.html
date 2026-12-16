@@ -89,6 +89,15 @@
     </div>
   </header>
 
+  <aside class="table-context" aria-label="卓の現在の状態">
+    <dl class="table-context-line">
+      <div><dt>冒険</dt><dd id="livePlace">準備中</dd></div>
+      <div><dt>資料</dt><dd id="referencePlace">今の場面</dd></div>
+      <div><dt>PL投影</dt><dd id="liveProjection" role="status">未接続</dd></div>
+    </dl>
+    <button type="button" id="btnReferenceDesk" title="現在の進行を保ったままDM資料を読む [R]">資料を開く</button>
+  </aside>
+
   <div id="projectionError" aria-live="assertive" hidden>
     <span></span>
     <button type="button" id="btnRetryImage">同じ絵を再送</button>
@@ -132,6 +141,22 @@
   </footer>
 </div>
 
+<dialog id="referenceDesk" aria-labelledby="referenceDeskTitle">
+  <div class="reference-head">
+    <h2 id="referenceDeskTitle">DM資料</h2>
+    <button type="button" id="btnReturnToStage">進行に戻る</button>
+  </div>
+  <p class="reference-context" id="referenceContext"></p>
+  <p class="reference-help">別の場面を開いても、一行の位置や投影は変わりません。</p>
+  <div class="reference-filters">
+    <label>閲覧地点 <select id="referenceScene"></select></label>
+    <label>裁定・想定問答を検索 <input id="referenceQuery" type="search" autocomplete="off"></label>
+  </div>
+  <div class="reference-results" id="referenceResults"></div>
+  <div class="reference-actions">
+    <button type="button" id="btnReferenceBlackout">緊急暗転</button>
+  </div>
+</dialog>
 <dialog id="destination" aria-label="移動先"></dialog>
 <!-- OVERLAY: FULL OVERVIEW MAP (Tab) -->
 <div class="modal-backdrop" id="overviewModal" hidden>
@@ -186,6 +211,7 @@
       <div class="help-row"><kbd>Space</kbd> / <kbd>→</kbd><span>場面を進める。町と帰還時は行き先を選択</span></div>
       <div class="help-row"><kbd>←</kbd><span>直前の場面や絵へ静かに戻る（単発SEを鳴らさない）</span></div>
       <div class="help-row"><kbd>Tab</kbd><span>全体マップ（全シーン一覧）の開閉</span></div>
+      <div class="help-row"><kbd>R</kbd><span>DM資料を開く（元の進行へはEsc）</span></div>
       <div class="help-row"><kbd>B</kbd><span>緊急黒画面 ＆ BGM・環境SEフェードアウト</span></div>
       <div class="help-row"><kbd>D</kbd><span>BGM・環境SEを小声にする（0.4秒で28%へ）</span></div>
       <div class="help-row"><kbd>M</kbd><span>BGM・環境SEを消音する</span></div>

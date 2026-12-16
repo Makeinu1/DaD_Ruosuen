@@ -66,6 +66,8 @@ JS_FILES = (
     "assets/inn-notice.js",
     "assets/opening-voice.js",
     "assets/inn-living/inn-a2.js",
+    "assets/opening-ver4.js",
+    "assets/ver4-score.js",
 )
 
 CJS_FILES = (
@@ -86,6 +88,7 @@ ALLOWED_CONSOLE_FILES = {
     "check_console.py",
     "dm.html",
     "opening-stage.html",
+    "opening-ver4.html",
     "projector.html",
     "tower-study.html",
     "serve.py",

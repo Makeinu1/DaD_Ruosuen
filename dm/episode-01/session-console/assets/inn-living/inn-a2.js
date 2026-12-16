@@ -144,6 +144,24 @@ export async function mountInnLiving(host) {
   if (window.frameElement) new MutationObserver(sync).observe(window.frameElement, { attributes: true, attributeFilter: ["data-inn-motion"] });
   models.then(() => { last = undefined; if (!raf && !cut) settle(); });
   return {
+    // DM用の独立試演だけで使用。本番のapplyCue/doorBurstのタイマーとは併用しない。
+    ready: models,
+    rehearse(part, seconds, still) {
+      const running = !still && moving();
+      if (cue !== part || stage.dataset.still !== String(!running)) {
+        cue = part;
+        stage.dataset.still = String(!running);
+        motion("E01-ST-002", running, image);
+        stage.style.filter = part === "pair" ? "blur(2px) brightness(.76)" : "";
+      }
+      const taking = part === "paper" && running && sprites[0] && sprites[1];
+      setNotice(stage, part !== "before" && (!taking || seconds > .73) ? image : null);
+      if (part === "before") paint(sprites[1] ? "reach" : 0, 0);
+      else if (taking && seconds < 1.41) paint("reach", seconds);
+      else if (part === "paper") paint(1);
+      else if (part === "clock" || (part === "door" && seconds < .15)) paint(3);
+      else paint(part === "door" ? 5 : null);
+    },
     applyCue(c, {instant = false} = {}) {
       if (cue === c && raf) return;
       stop(); cut = null; raf = 0;

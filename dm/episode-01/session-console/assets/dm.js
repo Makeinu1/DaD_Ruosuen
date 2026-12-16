@@ -126,6 +126,7 @@ const DEFAULT_STATE = () => ({
 
 let state = DEFAULT_STATE();
 let towerStudy = false; // Only a temporary view, never a saved visit or contract.
+let finale = false; // An explicit closing image, not a saved outcome or film cue.
 let pendingBgmCue = null;
 let timerRunning = false;
 let timerHandle = null;
@@ -551,6 +552,132 @@ let imageRequest = Date.now();
 let sentMediaId = null;
 let failedRequest = null;
 const projectionError = document.getElementById("projectionError");
+// Sender intent and the projector's actual report are separate; neither is saved game state.
+let sentProjection = null;
+let acceptedProjection = false;
+let visibleFailure = null;
+const desk = document.getElementById("referenceDesk");
+const deskScene = document.getElementById("referenceScene");
+const deskQuery = document.getElementById("referenceQuery");
+const deskButton = document.getElementById("btnReferenceDesk");
+let returnFocus = null;
+let stageFocus = null;
+
+function writeContext(id, value) {
+  const el = document.getElementById(id);
+  if (el.textContent !== value) el.textContent = value;
+}
+
+function projectionLabel() {
+  if (!projectorConnected) return "未接続・表示未確認";
+  const p = sentProjection;
+  if (!p) return "接続中・表示未確認";
+  if (visibleFailure === "home-vista-error") return "読込失敗：昇降機を表示";
+  if (visibleFailure) return "読込失敗：黒画面";
+  let target;
+  if (p.finale) target = "終幕画面";
+  else if (p.mode === "blackout") target = state.projectionHold ? "黒画面（外部上映へ）" : "黒画面";
+  else if (p.mode === "tower-study") target = "塔の標本・採集記録（枠）";
+  else if (p.mode === "webapp") target = "開幕演出（枠）";
+  else if (p.mode === "portraits") target = p.portraits?.length ? "立ち絵" : "口頭進行・画像なし";
+  else if (p.mode === "image") {
+    const media = getMedia(p.mediaId);
+    target = (p.pinned && Object.values(PIN_STILLS_BY_CHAPTER).flat().find(pin => pin.id === p.mediaId)?.label || media?.name || p.mediaId?.replace("E01-ST-", "原画 ") || "画像");
+    if (p.pinned) target = "差し込み：" + target;
+    if (p.descentAt && descentTimer !== null) target = "HOME降下 → " + target;
+  } else target = "表示内容不明";
+  return target + (acceptedProjection ? "" : "・表示未確認");
+}
+
+function canBlackoutFromReference() {
+  // A no-visit Fin can be showing even while the saved adventure is black.
+  return !state.projectionHold && (sentProjection ? sentProjection.mode !== "blackout" : !state.blackout);
+}
+
+function renderTableContext() {
+  const cur = TIMELINE[state.cueIndex];
+  if (!cur) return;
+  const place = isStandby() ? "開演前"
+    : cur.sceneId === "cave" && state.caveTab === "combat" ? "洞窟・巨狼戦"
+    : cur.chapter === "whale" ? "地底湖・年渡の鯨"
+    : cur.title.replace(/^【任意】/, "");
+  let scope = "今の場面";
+  if (desk.open) scope = deskScene.value === "*"
+    ? (deskQuery.value.trim() ? "全場面の検索" : getScene(cur.sceneId).short)
+    : getScene(deskScene.value).short;
+  else if (document.querySelector(".stage-reference")) {
+    if (state.rightTab === "flavor") scope = "今の場面の情景";
+    else if (state.rightTab === "npc") scope = "NPC開示";
+    else if (state.qaQuery.trim()) scope = "全場面の検索";
+    else if (state.qaTag === "all") scope = "全場面の裁定";
+    else if (state.qaTag !== "scene") scope = state.qaTag + "で絞り込み";
+  }
+  const projection = projectionLabel();
+  writeContext("livePlace", place);
+  writeContext("referencePlace", scope);
+  writeContext("liveProjection", projection);
+  writeContext("referenceContext", "冒険：" + place + " ／ PL：" + projection);
+  writeContext("btnReferenceDesk", timerRunning ? "質問で停止・資料" : "資料を開く");
+  desk.querySelector("#btnReferenceBlackout").disabled = !canBlackoutFromReference();
+}
+
+function showReferenceResults() {
+  const current = deskScene.value === "*";
+  const all = current && Boolean(deskQuery.value.trim());
+  const sc = getScene(current ? TIMELINE[state.cueIndex].sceneId : deskScene.value);
+  const { q, count, results } = buildQaResults(sc, {
+    query: deskQuery.value, tag: all ? "all" : "scene", sceneOnly: !all
+  });
+  const scripts = !q && sc.scripts?.length ? `
+    <details class="reference-script"><summary>この場面の台詞・裁定メモ</summary>
+      ${sc.scripts.map(b => `<h3>${esc(b.speaker)}</h3>
+        ${b.lines.map(line => `<p>${esc(line)}</p>`).join("")}`).join("")}
+    </details>` : "";
+  desk.querySelector("#referenceResults").innerHTML =
+    `<p class="reference-count" role="status">${count}件</p>${scripts}<div class="reference-matches">${results}</div>`;
+  renderTableContext();
+}
+
+function closeReferenceDesk() {
+  desk.close();
+  renderTableContext();
+  (returnFocus?.isConnected ? returnFocus : deskButton).focus({ preventScroll: true });
+}
+
+function bindReferenceDesk() {
+  const ws = document.getElementById("workspace");
+  ws.addEventListener("focusin", e => { stageFocus = e.target; });
+  deskButton.addEventListener("click", e => {
+    if (desk.open) return;
+    // Pause only through this explicitly named control; closing never resumes it.
+    const previousFocus = stageFocus;
+    if (timerRunning) {
+      stopCountdown();
+      saveAndKeepPosition(ws);
+    }
+    returnFocus = previousFocus?.isConnected ? previousFocus
+      : (previousFocus?.id && ws.querySelector("#" + CSS.escape(previousFocus.id))) || e.currentTarget;
+    deskScene.innerHTML = `<option value="*">今の場面（検索は全場面）</option>` +
+      DATA.scenes.map(s => `<option value="${esc(s.id)}">${esc(s.short)}</option>`).join("");
+    deskScene.value = "*";
+    deskQuery.value = "";
+    desk.showModal();
+    showReferenceResults();
+    deskQuery.focus();
+  });
+  deskScene.addEventListener("change", showReferenceResults);
+  deskQuery.addEventListener("input", e => { if (!e.isComposing) showReferenceResults(); });
+  deskQuery.addEventListener("compositionend", showReferenceResults);
+  document.getElementById("btnReturnToStage").addEventListener("click", closeReferenceDesk);
+  document.getElementById("btnReferenceBlackout").addEventListener("click", () => {
+    if (canBlackoutFromReference()) toggleBlackout();
+  });
+  desk.addEventListener("cancel", e => {
+    e.preventDefault();
+    closeReferenceDesk();
+  });
+}
+
 function finishDescent() {
   clearTimeout(descentTimer);
   // This is the outgoing 003 scene only; don't mute the new ambience.
@@ -558,6 +685,7 @@ function finishDescent() {
   departureBus = null;
   descentTimer = null;
   renderMicroDock();
+  renderTableContext();
 }
 function broadcastProjector(payload) {
   if (payload.mode !== "webapp") stopLine();
@@ -567,12 +695,16 @@ function broadcastProjector(payload) {
   }
   imageRequest++;
   // A reconnect must change the serialized payload in the storage-only transport.
-  if (payload.mode === "image" || payload.mode === "tower-study") payload.imageRequest = imageRequest;
+  payload.imageRequest = imageRequest;
+  sentProjection = { ...payload, pinned: Boolean(state.pinnedMediaId) };
+  acceptedProjection = false;
+  visibleFailure = null;
   if (payload.mediaId !== sentMediaId) projectionError.hidden = true;
   sentMediaId = payload.mediaId;
   if (descentTimer !== null && !payload.descentAt) finishDescent();
   try { localStorage.setItem(PROJ_STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
   if (bc) bc.postMessage({ type: "set-state", payload });
+  renderTableContext();
 }
 
 function supportsPortraits(cue) {
@@ -589,6 +721,9 @@ function cameraKey() {
 }
 
 function projectionFor(cue) {
+  if (finale && canShowFinale(cue)) {
+    return { mode: "image", mediaId: "E01-FIN", src: "/assets/title-living/plate.webp", motion: false, finale: true };
+  }
   if (state.blackout) return { mode: "blackout" };
   if (towerStudy && cue.cueId === "garland_tower") return { mode: "tower-study" };
   if (cue.kind === "op" && !state.pinnedMediaId) {
@@ -738,6 +873,7 @@ function navigationBlocked() {
 function goToCue(idx, { silent = false, descend = false, returnPicture } = {}) {
   if (navigationBlocked()) return;
   towerStudy = false;
+  finale = false;
   unlockAudio();
   const nextIndex = Math.max(0, Math.min(TIMELINE.length - 1, idx));
   const nextCue = TIMELINE[nextIndex];
@@ -858,6 +994,7 @@ function rewindPrev(){
   if(state.pinnedMediaId){togglePinMedia(state.pinnedMediaId);return}
   const previous=state.trail.pop();
   if(!previous)return;
+  finale = false;
   stopCountdown();
   const changed=state.cueIndex!==previous.cueIndex;
   if (changed && TIMELINE[state.cueIndex].chapter === "cave") wolfDamageDraft = "";
@@ -909,6 +1046,7 @@ function openDestinations(cur){
 
 function finishWithoutVisit(){
   if (navigationBlocked()) return;
+  finale = false;
   stopCountdown();
   rememberView();
   state.cueIndex=TIMELINE.findIndex(c=>c.cueId==='workshop');
@@ -927,9 +1065,11 @@ function isStandby() {
 
 function toggleBlackout() {
   document.querySelector('#destination[open]')?.close();
+  if (finale && state.skippedVisit) { setFinale(false); return; }
   if(state.skippedVisit){showToast("面会なしで精算中。工房を映すには「終幕」を選択");return}
   if(state.projectionHold)return;
   towerStudy = false;
+  finale = false;
   stopCountdown();
   state.blackout = !state.blackout;
   state.manualBlackout = state.blackout;
@@ -960,6 +1100,7 @@ function setTowerStudy(show) {
 function togglePinMedia(mediaId) {
   if(state.projectionHold||state.blackout)return;
   towerStudy = false;
+  finale = false;
   unlockAudio();
   state.pinnedCamId = "wide";
   if (state.pinnedMediaId === mediaId) {
@@ -998,19 +1139,31 @@ function setConnBadge(connected) {
   }
   const dot = document.getElementById("connDot");
   if (dot) dot.classList.toggle("ok", connected);
+  if (!connected) acceptedProjection = false;
+  renderTableContext();
   if (TIMELINE.length && isStandby()) renderWorkspace();
 }
 
 function handleImageReport(report) {
-  if (report?.request !== imageRequest || !sentMediaId) return;
+  if (report?.request !== imageRequest) return;
+  if (report.type === "frame-ready") {
+    acceptedProjection = true;
+    renderTableContext();
+    return;
+  }
+  if (!sentMediaId) return;
   if (report.type === "image-ready") {
+    acceptedProjection = true;
     // A second display succeeding cannot clear this attempt's failure on the first.
     if (failedRequest !== imageRequest) projectionError.hidden = true;
+    renderTableContext();
     return;
   }
   if (descentTimer !== null) finishDescent();
   if (report.type === "home-motion-stop") return;
   failedRequest = imageRequest;
+  visibleFailure = report.type;
+  renderTableContext();
   const message = report.type === "home-vista-error"
     ? "大空洞を読み込めません。昇降機を表示中。"
     : `投影窓で画像 ${sentMediaId.replace("E01-ST-", "")} を読み込めません。`;
@@ -1028,7 +1181,7 @@ if (bc) {
   bc.onmessage = (ev) => {
     const d = ev.data;
     if (!d) return;
-    if (["home-vista-error", "home-motion-stop", "image-error", "image-ready"].includes(d.type)) return handleImageReport(d);
+    if (["home-vista-error", "home-motion-stop", "image-error", "image-ready", "frame-ready"].includes(d.type)) return handleImageReport(d);
     if(d.type==="lift-sound"){liftSound(d.name);return}
     if(d.type==="pong"){setConnBadge(true);return}
     if(d.type==="projector-closed"){stopLine();setConnBadge(false);return}
@@ -1070,9 +1223,9 @@ function renderTopBar() {
   shell.dataset.mode = cur.mode;
 
   const curtain=document.getElementById("btnBlackout");
-  curtain.classList.toggle("active",state.blackout);
-  curtain.textContent=state.projectionHold?"上映中":state.skippedVisit?"暗転中":state.blackout?(isStandby()?"待機中":"投影復帰"):"黒画面";
-  curtain.disabled=state.projectionHold||state.skippedVisit;
+  curtain.classList.toggle("active",state.blackout&&!finale);
+  curtain.textContent=state.projectionHold?"上映中":finale?"黒画面":state.skippedVisit?"暗転中":state.blackout?(isStandby()?"待機中":"投影復帰"):"黒画面";
+  curtain.disabled=state.projectionHold||(state.skippedVisit&&!finale);
   document.getElementById("bgmSelect").disabled = state.manualBlackout || !!state.projectionHold;
 
   const curChapIdx = CHAPTERS.findIndex(c => c.id === cur.chapter);
@@ -1312,17 +1465,19 @@ function buildRefTabsHtml() {
   return `<div class="right-tabs">${tabs.map(([id, label]) => `<button class="right-tab-btn ${(state.rightTab || "qa") === id ? "active" : ""}" data-right-tab="${id}" type="button">${label}</button>`).join("")}</div>`;
 }
 
-function buildQaResults(sc) {
-  const q = state.qaQuery.trim().toLowerCase();
+function buildQaResults(sc, { query = state.qaQuery, tag = state.qaTag, sceneOnly = false } = {}) {
+  const q = query.trim().toLowerCase();
   let pool;
-  if (q) {
-    pool = DATA.scenes.flatMap(s => s.qa.map(item => ({ ...normalizeQaItem(item), sceneShort: s.short })));
-  } else if (state.qaTag === "scene") {
+  if (sceneOnly) {
     pool = sc.qa.map(item => ({ ...normalizeQaItem(item), sceneShort: sc.short }));
-  } else if (state.qaTag === "all") {
+  } else if (q) {
+    pool = DATA.scenes.flatMap(s => s.qa.map(item => ({ ...normalizeQaItem(item), sceneShort: s.short })));
+  } else if (tag === "scene") {
+    pool = sc.qa.map(item => ({ ...normalizeQaItem(item), sceneShort: sc.short }));
+  } else if (tag === "all") {
     pool = DATA.scenes.flatMap(s => s.qa.map(item => ({ ...normalizeQaItem(item), sceneShort: s.short })));
   } else {
-    const tagKw = state.qaTag.toLowerCase();
+    const tagKw = tag.toLowerCase();
     pool = DATA.scenes.flatMap(s => s.qa.map(item => ({ ...normalizeQaItem(item), sceneShort: s.short })))
       .filter(i => i.q.toLowerCase().includes(tagKw) || i.a.toLowerCase().includes(tagKw) || i.sceneShort.toLowerCase().includes(tagKw));
   }
@@ -1334,7 +1489,7 @@ function buildQaResults(sc) {
     ? pool.filter(i => i.q.toLowerCase().includes(q) || i.a.toLowerCase().includes(q)
       || (key && (phrase(i.q) === key || i.aliases?.includes(key))))
     : pool;
-  const showSceneTag = Boolean(q || state.qaTag !== "scene");
+  const showSceneTag = Boolean(q || tag !== "scene");
   const autoOpen = Boolean(q && hits.length <= 3);
   const results = hits.length ? hits.map(h => `
     <details class="qa-item" ${autoOpen ? "open" : ""}>
@@ -1621,6 +1776,24 @@ function buildSettlementHtml() {
   `;
 }
 
+function canShowFinale(cue) {
+  return cue?.chapter === "epilogue" && state.beatIndex === 1 && !state.projectionHold &&
+    !state.manualBlackout && !state.pinnedMediaId && (!state.blackout || state.skippedVisit);
+}
+
+function setFinale(show) {
+  const cue = TIMELINE[state.cueIndex];
+  if (show === finale || (show && !canShowFinale(cue))) return;
+  finale = show;
+  broadcastProjector(projectionFor(cue));
+  const button = document.getElementById("btnFinale");
+  if (button) {
+    button.textContent = show ? "Fin.を閉じる" : "Fin.を映す";
+    button.setAttribute("aria-pressed", String(show));
+  }
+  renderTopBar();
+}
+
 function buildEpilogueStageHtml(cur) {
   const activeIdx = Math.max(0, Math.min(1, state.beatIndex || 0));
   const raulCast = cur.beats?.[0]?.cast;
@@ -1653,6 +1826,7 @@ function buildEpilogueStageHtml(cur) {
         ${activeIdx === 1 ? `
           <div class="beat-body">
             ${buildSettlementHtml()}
+            <button id="btnFinale" class="btn-sub" type="button" aria-pressed="${finale}" ${canShowFinale(cur) ? "" : "disabled"}>${finale ? "Fin.を閉じる" : "Fin.を映す"}</button>
             ${state.whaleLink==="D"?'<p class="take">Fin. 後、希望者のみ。卓を閉じ、コンソールの投影と音を止めてから、外部VLCでかつての湖の光景を上映します。希望がなければ上映しません。</p>':""}
           </div>
         ` : ""}
@@ -1954,11 +2128,15 @@ function bindWorkspaceEvents(ws, sc) {
   });
 
   ws.querySelector("#btnTowerStudy")?.addEventListener("click", () => setTowerStudy(!towerStudy));
+  ws.querySelector("#btnFinale")?.addEventListener("click", () => setFinale(!finale));
 
   // Beat Rail events
   ws.querySelectorAll("[data-beat-select]").forEach(b => {
     b.addEventListener("click", () => {
-      if (state.beatIndex !== parseInt(b.dataset.beatSelect, 10)) setTowerStudy(false);
+      if (state.beatIndex !== parseInt(b.dataset.beatSelect, 10)) {
+        setTowerStudy(false);
+        setFinale(false);
+      }
       stopCountdown();state.beatIndex = parseInt(b.dataset.beatSelect, 10);
       saveState();
       renderAll();
@@ -2034,6 +2212,7 @@ function bindWorkspaceEvents(ws, sc) {
       clear.hidden = !q;
       tags.forEach(b => b.classList.toggle("active", !q && b.dataset.qaTag === state.qaTag));
       saveState();
+      renderTableContext();
     };
     const clearQuery = () => {
       qaInp.value = "";
@@ -2174,12 +2353,14 @@ function bindWorkspaceEvents(ws, sc) {
     }
     saveState();
     renderWorkspace();
+    renderTableContext();
   });
   ws.querySelector("#btnTimerRst")?.addEventListener("click", () => {
     stopCountdown();
     state.timerSec = 20;
     saveState();
     renderWorkspace();
+    renderTableContext();
   });
 }
 
@@ -2447,6 +2628,7 @@ function renderAll() {
   renderTopBar();
   renderWorkspace();
   renderMicroDock();
+  renderTableContext();
 }
 
 async function init() {
@@ -2628,6 +2810,18 @@ async function init() {
   document.addEventListener("keydown", (e) => {
     if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.repeat&&!e.target.closest?.('textarea,input,select')&&['arrowleft','arrowright',' ','b','m','d'].includes(e.key.toLowerCase())){e.preventDefault();return}
+    if (desk.open) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeReferenceDesk();
+        return;
+      }
+      if (/^b$/i.test(e.key) && !e.repeat && !e.target.closest?.("input, select, textarea")) {
+        e.preventDefault();
+        if (canBlackoutFromReference()) toggleBlackout();
+      }
+      return; // Native Tab, Escape and text editing; never advance backstage.
+    }
     if(document.getElementById("destination").open){
       if(e.key.toLowerCase()==='b')toggleBlackout();
       return;
@@ -2658,6 +2852,11 @@ async function init() {
       else { closeAllModals(); openOverview(); }
       return;
     }
+    if (e.key.toLowerCase() === "r" && !e.repeat && !overviewOpen && !partyOpen && !pendingOpen && !helpOpen) {
+      e.preventDefault();
+      deskButton.click();
+      return;
+    }
     if (e.key === "?") {
       e.preventDefault();
       if (helpOpen) closeAllModals();
@@ -2665,7 +2864,7 @@ async function init() {
       return;
     }
     if (overviewOpen || partyOpen || pendingOpen || helpOpen){
-      if(e.key.toLowerCase()==='b'&&!state.blackout)toggleBlackout();
+      if(e.key.toLowerCase()==='b'&&(!state.blackout||finale))toggleBlackout();
       return;
     }
 
@@ -2684,6 +2883,7 @@ async function init() {
     }
   });
 
+  bindReferenceDesk();
   updateClock();
   setInterval(updateClock, 1000);
 

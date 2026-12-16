@@ -9,6 +9,13 @@ on:
       - 'tests/lake-projection.test.cjs'
       - 'tests/early-return.browser.cjs'
       - 'tests/duplicate-dm.browser.cjs'
+      - 'tests/dm-context.browser.cjs'
+      - 'tests/session-input.browser.cjs'
+      - 'tests/dm-dialogue*.browser.cjs'
+      - 'tests/finale-projection.browser.cjs'
+      - 'tests/opening-ver4.browser.cjs'
+      - 'tests/opening-ver4.test.mjs'
+      - 'tests/road-encounters.test.cjs'
 permissions:
   contents: read
 jobs:
@@ -24,15 +31,15 @@ jobs:
           python3 dm/episode-01/session-console/check_console.py --build
           git diff --exit-code -- dm/episode-01/session-console/data/source-manifest.json
           python3 dm/episode-01/session-console/check_console.py --check --strict
-      - name: Verify lake plates and overlay exclusion
-        run: node --test tests/lake-projection.test.cjs
+      - name: Verify lake plates, encounter outcomes and silent performance data
+        run: node --test tests/lake-projection.test.cjs tests/road-encounters.test.cjs tests/opening-ver4.test.mjs
       - name: Install pinned Chromium test runner
         run: |
           test_deps="$RUNNER_TEMP/ruosuen-console-tests"
           npm install --prefix "$test_deps" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
           "$test_deps/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Verify early retreat and a single live DM writer in Chromium
-        timeout-minutes: 3
+      - name: Verify DM operation and recovery in Chromium
+        timeout-minutes: 5
         env:
           RUOSUEN_CONSOLE_URL: http://127.0.0.1:8765
         run: |
@@ -46,3 +53,10 @@ jobs:
           fi
           node tests/early-return.browser.cjs
           node tests/duplicate-dm.browser.cjs
+          node tests/dm-context.browser.cjs
+          node tests/session-input.browser.cjs
+          node tests/dm-dialogue.browser.cjs
+          node tests/dm-dialogue-late.browser.cjs
+          node tests/dm-dialogue-first-table.browser.cjs
+          node tests/finale-projection.browser.cjs
+          node tests/opening-ver4.browser.cjs

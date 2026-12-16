@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>仕事納めの、あと一件　｜　開幕 Ver.4 無音試演</title>
+<style>
+  * { box-sizing:border-box }
+  :root { color-scheme:dark; background:#131619; color:#f4e8d3; font:16px/1.5 system-ui,sans-serif }
+  body { margin:0; background:radial-gradient(ellipse at top,#47301f,transparent 70%); min-height:100svh }
+  main { width:min(100% - 24px,1200px,max(660px,(100svh - 260px)*16/9)); margin:auto; padding-block:12px }
+  header,footer,.tools { display:flex; align-items:center; gap:.6rem 1rem; flex-wrap:wrap }
+  header,footer { justify-content:space-between }
+  h1 { margin:0; font:600 clamp(1.04rem,2.5vw,1.55rem) "Yu Mincho","Noto Serif CJK JP",serif; letter-spacing:.08em }
+  small,footer,.note { color:#d6c5ae; font-size:.89rem }
+  #stage { position:relative; isolation:isolate; overflow:hidden; aspect-ratio:16/9; margin-block:10px; background:#201812; container-type:inline-size }
+  #inn,#inn .living-canvas { position:absolute; inset:0; pointer-events:none }
+  #inn { z-index:-1; overflow:hidden }
+  #inn .living-canvas { inset:auto }
+  .actor { position:absolute; bottom:-10%; height:100%; aspect-ratio:3/4; transform-origin:50% 95%; pointer-events:none; opacity:0 }
+  #tucker { left:1% } #bell { right:1% }
+  .actor iframe,.actor img { width:100%; height:100%; object-fit:contain; background:transparent; border:0; vertical-align:top }
+  .actor { filter:sepia(.14) saturate(.94) brightness(.99) drop-shadow(0 10px 12px #1009078f); transition:filter .22s }
+  .actor.listen { filter:sepia(.18) saturate(.85) brightness(.82) drop-shadow(0 8px 10px #10090780) }
+  #caption { position:absolute; inset:auto 0 0; text-shadow:0 2px 3px #120c07; padding:3% 5% 2.5%;
+    text-align:center; color:#fff7e8; background:linear-gradient(transparent, #130f0bee 38%); font:600 2.65cqw/1.46 "Yu Mincho","Noto Serif CJK JP",serif; text-wrap:balance }
+  #speaker { font-size:.76em; color:#ffda92; letter-spacing:.14em }
+  #line { display:block }
+  button,select { font:inherit; color:inherit; padding:8px 14px; background:#242426; border:1px solid #9a815b; border-radius:.3rem; min-height:42px; cursor:pointer }
+  #toggle { background:#f6d89f; color:#2a1c10; font-weight:bold }
+  button:disabled { opacity:.53; cursor:default }
+  button:enabled:hover,select:hover { border-color:#fff4dc }
+  :focus-visible { outline:3px solid #a8e0ff; outline-offset:3px }
+  #position { font-variant-numeric:tabular-nums; margin-left:auto }
+  progress { width:100%; height:5px; border:0; display:block; margin:12px 0; accent-color:#f6d89f }
+  label { display:flex; align-items:center; gap:.4rem; cursor:pointer }
+  input { width:18px; height:18px }
+  #status { margin:8px 0; min-height:1.5em }
+  .note { margin:0 }
+  @media (max-width:650px) {
+    #stage { padding-bottom:6.5rem; aspect-ratio:auto; height:calc((100vw - 24px)*9/16 + 6.5rem) }
+    #inn { bottom:6.5rem }
+    .actor { height:calc(100% - 6.5rem); bottom:calc(6.5rem - 5.6vw); clip-path:inset(0 0 10% 0) }
+    #caption { font-size:1rem; min-height:6.5rem; padding:6px 8px; background:#201812 }
+    #position { margin:0 } .tools { gap:.45rem }
+  }
+  @media (prefers-reduced-motion:reduce) { .actor,#inn>div { transition:none!important } }
+</style>
+<main>
+  <header><h1>仕事納めの、あと一件</h1><small>DM限定　／　開幕 Ver.4　無音・仮尺</small></header>
+  <div id="stage">
+    <div id="inn"></div>
+    <div id="tucker" class="actor"><img alt="タッカー" src="/assets/k2d-stills/tucker_normal.webp"></div>
+    <div id="bell" class="actor"><img alt="ベル" src="/assets/k2d-stills/bell_normal.webp"></div>
+    <div id="caption" hidden><span id="speaker"></span><span id="line"></span></div>
+  </div>
+  <div class="tools">
+    <button id="toggle" type="button" disabled>掛け合いを始める</button>
+    <button id="live" type="button" disabled>生演技に切替</button>
+    <span id="position" aria-live="off">準備中</span>
+  </div>
+  <progress id="meter" aria-label="試演の進み具合" max="1" value="0"></progress>
+  <footer>
+    <label>比較 <select id="style"><option value="play">台詞に沿った演技</option><option value="base">従来の4表情</option><option value="strong">動き強め</option></select></label>
+    <label><input type="checkbox" id="still">動きなし</label>
+    <span id="renderer"></span>
+  </footer>
+  <p id="status" role="status">舞台と二人を準備しています。</p>
+  <p class="note">PC紹介の後からの試演です。比較は台詞と尺は共通。再生中に切り替えられます。Esc で生演技へ。試演は本番の進行や投影に反映されません。</p>
+</main>
+<script type="module" src="/assets/opening-ver4.js"></script>
+</html>
