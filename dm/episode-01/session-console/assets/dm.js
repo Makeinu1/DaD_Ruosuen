@@ -126,6 +126,7 @@ const DEFAULT_STATE = () => ({
 
 let state = DEFAULT_STATE();
 let towerStudy = false; // Only a temporary view, never a saved visit or contract.
+let finale = false; // Only an explicit temporary view, never a saved ending.
 let pendingBgmCue = null;
 let timerRunning = false;
 let timerHandle = null;
@@ -529,7 +530,7 @@ function buildTimeline() {
         {
           id: "read",
           title: "朗読 ＆ 実物カード手渡し",
-          cast: { id: "raul", position: "center", face: "raul_smile", label: "ラウル（笑顔）を出す" }
+          cast: { id: "raul", position: "center", face: "raul_normal", label: "ラウルを出す" }
         },
         {
           id: "settle",
@@ -588,7 +589,16 @@ function cameraKey() {
   return state.pinnedMediaId ? "pinnedCamId" : "activeCamId";
 }
 
+const workshopRoomC = "/assets/workshop/E01-ST-017-C.webp";
+
 function projectionFor(cue) {
+  if (finale && canShowFinale(cue)) {
+    if (finale === "workshop" && canShowWorkshopFinale(cue)) {
+      return { mode: "image", mediaId: "E01-ST-017", src: workshopRoomC,
+        workshopVariant: "ensemble", motion: false, finale: true };
+    }
+    return { mode: "image", mediaId: "E01-FIN", src: "/assets/title-living/plate.webp", motion: false, finale: true };
+  }
   if (state.blackout) return { mode: "blackout" };
   if (towerStudy && cue.cueId === "garland_tower") return { mode: "tower-study" };
   if (cue.kind === "op" && !state.pinnedMediaId) {
@@ -600,13 +610,16 @@ function projectionFor(cue) {
       !session.returnShotAllowed(state, mediaId.endsWith("015") ? "015" : "010")) mediaId = "";
   else if (mediaId === "E01-ST-015" && cue.chapter !== "return") mediaId = cue.mediaId;
   if (mediaId) {
-    const src = getStillUrl(mediaId);
     const cam = DATA.livingWorld?.cameras?.[mediaId]?.find(c => c.id === state[cameraKey()]);
+    const inWorkshopC = cue.chapter === "epilogue" && !state.skippedVisit &&
+      mediaId === "E01-ST-017" && !state.pinnedMediaId && !cam?.transform;
+    const src = inWorkshopC ? workshopRoomC : getStillUrl(mediaId);
     // Discovery notes and the pre-cover lamp state are for the DM only.
     const { clues, beforeCover, ...visual } = state.art;
     const homeFrame = cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId
       ? getStillUrl("E01-ST-003") : undefined;
-    if (src) return { mode: "image", src, mediaId, homeFrame, art:state.pinnedMediaId?{}:{...visual,mossOff:!!state.mossOff}, motion: motionAllowed(), portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
+    if (src) return { mode: "image", src, mediaId, homeFrame,
+      ...(inWorkshopC ? { workshopVariant: "ensemble" } : {}), art:state.pinnedMediaId?{}:{...visual,mossOff:!!state.mossOff}, motion: motionAllowed(), portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
   }
   return supportsPortraits(cue) ? { mode: "portraits", portraits } : { mode: "blackout" };
 }
@@ -738,6 +751,7 @@ function navigationBlocked() {
 function goToCue(idx, { silent = false, descend = false, returnPicture } = {}) {
   if (navigationBlocked()) return;
   towerStudy = false;
+  finale = false;
   unlockAudio();
   const nextIndex = Math.max(0, Math.min(TIMELINE.length - 1, idx));
   const nextCue = TIMELINE[nextIndex];
@@ -853,6 +867,7 @@ function rememberView(){
 }
 
 function rewindPrev(){
+  if (finale) { setFinale(false); return; }
   if(state.projectionHold||state.blackout)return;
   if (towerStudy) { setTowerStudy(false); return; }
   if(state.pinnedMediaId){togglePinMedia(state.pinnedMediaId);return}
@@ -894,7 +909,7 @@ function openDestinations(cur){
     <button id="cancelRoute">閉じる　Esc</button></div><div class="way-choices">`+
     choices.map(({targetCueId:key,label})=>{
       const dest=TIMELINE.find(c=>c.cueId===key);
-      const src=dest?.mediaId&&getStillUrl(dest.mediaId);
+      const src=key === "workshop" ? workshopRoomC : dest?.mediaId&&getStillUrl(dest.mediaId);
       return `<button data-route="${key}">${src?`<img src="${src}" alt="">`:'<span>暗転</span>'}
         <strong>${esc(label)}</strong><small>${state.visitedCues.includes(key)?'訪問済み':'→'}</small></button>`;
     }).join('')+'</div>';
@@ -911,6 +926,7 @@ function finishWithoutVisit(){
   if (navigationBlocked()) return;
   stopCountdown();
   rememberView();
+  finale = false;
   state.cueIndex=TIMELINE.findIndex(c=>c.cueId==='workshop');
   if(state.whaleLink==='C')state.whaleLink='D';
   state.beatIndex=1;state.blackout=true;state.pinnedMediaId=null;
@@ -927,9 +943,11 @@ function isStandby() {
 
 function toggleBlackout() {
   document.querySelector('#destination[open]')?.close();
+  if (state.projectionHold) return;
+  if (finale && state.skippedVisit) { setFinale(false); return; }
   if(state.skippedVisit){showToast("面会なしで精算中。工房を映すには「終幕」を選択");return}
-  if(state.projectionHold)return;
   towerStudy = false;
+  finale = false;
   stopCountdown();
   state.blackout = !state.blackout;
   state.manualBlackout = state.blackout;
@@ -960,6 +978,7 @@ function setTowerStudy(show) {
 function togglePinMedia(mediaId) {
   if(state.projectionHold||state.blackout)return;
   towerStudy = false;
+  finale = false;
   unlockAudio();
   state.pinnedCamId = "wide";
   if (state.pinnedMediaId === mediaId) {
@@ -1070,9 +1089,9 @@ function renderTopBar() {
   shell.dataset.mode = cur.mode;
 
   const curtain=document.getElementById("btnBlackout");
-  curtain.classList.toggle("active",state.blackout);
-  curtain.textContent=state.projectionHold?"上映中":state.skippedVisit?"暗転中":state.blackout?(isStandby()?"待機中":"投影復帰"):"黒画面";
-  curtain.disabled=state.projectionHold||state.skippedVisit;
+  curtain.classList.toggle("active",state.blackout&&!finale);
+  curtain.textContent=state.projectionHold?"上映中":finale?"黒画面":state.skippedVisit?"暗転中":state.blackout?(isStandby()?"待機中":"投影復帰"):"黒画面";
+  curtain.disabled=state.projectionHold||(state.skippedVisit&&!finale);
   document.getElementById("bgmSelect").disabled = state.manualBlackout || !!state.projectionHold;
 
   const curChapIdx = CHAPTERS.findIndex(c => c.id === cur.chapter);
@@ -1094,7 +1113,7 @@ function buildSceneHeadHtml(cur, sc) {
   const manualSe = manualSoundLabel(ambienceFor(cur));
   const seDisabled = !state.ambienceEnabled || bgm.muted || state.ambienceVolume === 0;
   const activeThumbId = state.pinnedMediaId || state.picture || (cur.kind === "image" ? cur.mediaId : cur.thumb);
-  const src = state.blackout ? null : activeThumbId ? getStillUrl(activeThumbId)
+  const src = cur.chapter === "epilogue" ? projectionFor(cur).src : state.blackout ? null : activeThumbId ? getStillUrl(activeThumbId)
     : cur.opCue === 1 ? ASSETS.openingAssets?.regionalBg : null;
   const allPins = Object.values(PIN_STILLS_BY_CHAPTER).flat();
   const pinMeta = state.pinnedMediaId ? allPins.find(c => c.id === state.pinnedMediaId) : null;
@@ -1621,10 +1640,55 @@ function buildSettlementHtml() {
   `;
 }
 
+function canShowFinale(cue) {
+  return cue?.chapter === "epilogue" && state.beatIndex === 1 && !state.projectionHold &&
+    !state.manualBlackout && !state.pinnedMediaId && (!state.blackout || state.skippedVisit);
+}
+
+function canShowWorkshopFinale(cue) {
+  return canShowFinale(cue) && !state.skippedVisit && state.visitedCues.includes(cue.cueId);
+}
+
+function setFinale(show) {
+  const cue = TIMELINE[state.cueIndex];
+  if (show === finale || (show && !canShowFinale(cue)) ||
+      (show === "workshop" && !canShowWorkshopFinale(cue))) return;
+  finale = show;
+  const output = projectionFor(cue);
+  broadcastProjector(output);
+  const preview = document.querySelector(".head-landscape");
+  if (preview && output.src) preview.src = output.src;
+  const titleBtn = document.getElementById("btnFinale");
+  if (titleBtn) {
+    titleBtn.textContent = show === true ? "Fin.を閉じる" : "Fin.を映す";
+    titleBtn.setAttribute("aria-pressed", String(show === true));
+  }
+  const workshopBtn = document.getElementById("btnWorkshopFinale");
+  if (workshopBtn) {
+    workshopBtn.textContent = show === "workshop" ? "工房のFin.を閉じる" : "工房の余韻でFin.";
+    workshopBtn.setAttribute("aria-pressed", String(show === "workshop"));
+  }
+  renderTopBar();
+}
+
+function syncWorkshopControls(ws) {
+  const face = ws.querySelector('[data-work-cast="raul-face"]');
+  if (!face) return; // Not the workshop mise-en-scène sheet.
+  const raul = state.portraits.find(p => p.id === "raul");
+  const bell = state.portraits.some(p => p.id === "bell");
+  ws.querySelector('[data-beat-cast="0"]').hidden = Boolean(raul);
+  ws.querySelector('[data-work-cast="raul-hide"]').hidden = !raul;
+  face.hidden = !raul;
+  face.textContent = raul?.face === "raul_smile" ? "通常の表情に戻す" : "微笑にする";
+  ws.querySelector('[data-work-cast="bell-toggle"]').textContent = bell ? "ベルを隠す" : "ベルを出す";
+}
+
 function buildEpilogueStageHtml(cur) {
   const activeIdx = Math.max(0, Math.min(1, state.beatIndex || 0));
   const raulCast = cur.beats?.[0]?.cast;
-  const raulOn = state.portraits.some(p => p.id === "raul");
+  const raul = state.portraits.find(p => p.id === "raul");
+  const bell = state.portraits.some(p => p.id === "bell");
+  const canChangeCast = !state.blackout && !state.skippedVisit;
   return `
     <div class="beat-rail">
       <section class="beat-card ${activeIdx === 0 ? "active" : "done"}">
@@ -1638,7 +1702,10 @@ function buildEpilogueStageHtml(cur) {
             ${state.whaleLink==="C"?movie("昔、仲間とあの湖で不思議な光景を見たんだ。"):""}
             ${session.workshop(state)}
             <div class="beat-actions">
-              ${raulCast ? `<button class="btn-sub" type="button" data-beat-cast="0" ${state.blackout ? "disabled" : ""}>${raulOn ? "✓ ラウル表示中" : "👤 ラウル（笑顔）を出す"}</button>` : ""}
+              ${raulCast ? `<button class="btn-sub" type="button" data-beat-cast="0" ${raul ? "hidden" : ""} ${canChangeCast ? "" : "disabled"}>ラウルを出す</button>` : ""}
+              <button class="btn-sub" type="button" data-work-cast="raul-face" ${raul ? "" : "hidden"} ${canChangeCast ? "" : "disabled"}>${raul?.face === "raul_smile" ? "通常の表情に戻す" : "微笑にする"}</button>
+              <button class="btn-sub" type="button" data-work-cast="raul-hide" ${raul ? "" : "hidden"} ${canChangeCast ? "" : "disabled"}>ラウルを隠す</button>
+              <button class="btn-sub" type="button" data-work-cast="bell-toggle" ${canChangeCast ? "" : "disabled"}>${bell ? "ベルを隠す" : "ベルを出す"}</button>
               <button class="btn-sub" type="button" data-beat-next="1">精算を開く</button>
             </div>
           </div>
@@ -1653,6 +1720,8 @@ function buildEpilogueStageHtml(cur) {
         ${activeIdx === 1 ? `
           <div class="beat-body">
             ${buildSettlementHtml()}
+            <button id="btnFinale" class="btn-sub" type="button" aria-pressed="${finale === true}" ${canShowFinale(cur) ? "" : "disabled"}>${finale === true ? "Fin.を閉じる" : "Fin.を映す"}</button>
+            ${canShowWorkshopFinale(cur) ? `<button id="btnWorkshopFinale" class="btn-sub" type="button" aria-pressed="${finale === "workshop"}">${finale === "workshop" ? "工房のFin.を閉じる" : "工房の余韻でFin."}</button>` : ""}
             ${state.whaleLink==="D"?'<p class="take">Fin. 後、希望者のみ。卓を閉じ、コンソールの投影と音を止めてから、外部VLCでかつての湖の光景を上映します。希望がなければ上映しません。</p>':""}
           </div>
         ` : ""}
@@ -1871,6 +1940,7 @@ function renderWorkspace() {
       state.portraits = cast;
       saveState();
       broadcastProjector(projectionFor(cur));
+      if (cur.chapter === "epilogue") syncWorkshopControls(ws);
     });
   }
   const rail=document.createElement("div");
@@ -1921,6 +1991,7 @@ function bindWorkspaceEvents(ws, sc) {
 
   ws.querySelectorAll("[data-cam-id]").forEach(b => {
     b.addEventListener("click", () => {
+      if (finale) setFinale(false);
       state[cameraKey()] = b.dataset.camId;
       broadcastProjector(projectionFor(cur));
       saveState();
@@ -1954,11 +2025,17 @@ function bindWorkspaceEvents(ws, sc) {
   });
 
   ws.querySelector("#btnTowerStudy")?.addEventListener("click", () => setTowerStudy(!towerStudy));
+  ws.querySelector("#btnFinale")?.addEventListener("click", () => setFinale(finale !== true));
+  ws.querySelector("#btnWorkshopFinale")?.addEventListener("click", () =>
+    setFinale(finale === "workshop" ? false : "workshop"));
 
   // Beat Rail events
   ws.querySelectorAll("[data-beat-select]").forEach(b => {
     b.addEventListener("click", () => {
-      if (state.beatIndex !== parseInt(b.dataset.beatSelect, 10)) setTowerStudy(false);
+      if (state.beatIndex !== parseInt(b.dataset.beatSelect, 10)) {
+        setTowerStudy(false);
+        if (finale) setFinale(false);
+      }
       stopCountdown();state.beatIndex = parseInt(b.dataset.beatSelect, 10);
       saveState();
       renderAll();
@@ -1985,6 +2062,29 @@ function bindWorkspaceEvents(ws, sc) {
         placePortraitOnStage(spec);
         renderAll();
       }
+    });
+  });
+  ws.querySelectorAll("[data-work-cast]").forEach(b => {
+    b.addEventListener("click", () => {
+      if (state.blackout || state.skippedVisit || cur.chapter !== "epilogue") return;
+      const op = b.dataset.workCast;
+      const bell = state.portraits.some(p => p.id === "bell");
+      if (op === "bell-toggle" && !bell) {
+        placePortraitOnStage({ id: "bell", position: "right", face: "bell_normal" });
+      } else {
+        if (op === "raul-face") {
+          state.portraits = state.portraits.map(p => p.id === "raul" ? {
+            ...p, face: p.face === "raul_smile" ? "raul_normal" : "raul_smile"
+          } : p);
+        } else if (op === "raul-hide" || op === "bell-toggle") {
+          state.portraits = state.portraits.filter(p => p.id !== (op === "raul-hide" ? "raul" : "bell"));
+        } else return;
+        saveState();
+        broadcastProjector(projectionFor(cur));
+      }
+      renderAll();
+      (ws.querySelector('[data-work-cast="' + op + '"]:not([hidden])') ||
+        ws.querySelector('[data-beat-cast="0"]'))?.focus({ preventScroll: true });
     });
   });
   ws.querySelectorAll("[data-jump-cue-id]").forEach(b => {
@@ -2142,6 +2242,7 @@ function bindWorkspaceEvents(ws, sc) {
   ws.querySelector("#skipFilm")?.addEventListener("click", () => jumpToChapter("return"));
   ws.querySelectorAll("#btnVlcBlack,[data-movie]").forEach(btn=>btn.addEventListener("click", () => {
     if (navigationBlocked()) return;
+    finale = false;
     stopCountdown();
     state.wasBlackout=state.blackout;state.projectionHold=true;
     state.wasMuted=bgm.muted;
@@ -2665,7 +2766,7 @@ async function init() {
       return;
     }
     if (overviewOpen || partyOpen || pendingOpen || helpOpen){
-      if(e.key.toLowerCase()==='b'&&!state.blackout)toggleBlackout();
+      if(e.key.toLowerCase()==='b'&&(!state.blackout||finale))toggleBlackout();
       return;
     }
 
@@ -2725,7 +2826,7 @@ function bindSession(ws,cur){
     if(state.blackout)return;
     if(state.workshopStep!==el.dataset.work)rememberView();
     state.workshopStep=el.dataset.work;
-    state.portraits=[];
+    // Same room. Keep the cast and face until the DM changes them.
     session.action(state,el.dataset.gesture);
     performSound(el.dataset.gesture);
     changePicture();

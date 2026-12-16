@@ -103,6 +103,11 @@
     "tucker_normal.webp": "ce6518144aaf60e93ea927e82a50c2f08ec76055af975ae008e9789af36880fd",
     "tucker_talk.webp": "deb4eecd54c1ae39b96caae30b60b7b55e3380b9d310530af5363fdcfd201273"
   },
+  "workshop": {
+    "assets/workshop/E01-ST-017-C.webp": "1c98178f1181cf22681995c7f078dcc099233b8f1f9704d2296314b3b6eb3bda",
+    "assets/workshop/raul-ensemble-normal.webp": "010debf8567d92e4a96f3f582cd4e429f4c12053d008993420893b415eed02a5",
+    "assets/workshop/raul-ensemble-smile.webp": "5b007f378f82cf53939ae71c87174db88ddf9f5bf289aca180b7f34fa3a0411f"
+  },
   "k2dStills": {
     "bell_normal.webp": "291313bdcae57e046f1d4a9a652bcdf9b830f3834892ab398dadfa998c501e85",
     "bell_rush.webp": "9ddf3f57b2cee1380a1227f7b9d2f8ae4ad5f5a345a4215f2ad667eaafd2881a",
