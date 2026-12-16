@@ -143,3 +143,10 @@ button{font-size:14px;border-radius:6px}
 }
 
 #playLine { margin: 0 12px 4px 0; min-height: 38px; }
+
+#v4Controls {display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+#v4Controls button {min-height:38px}
+#v4Controls[hidden], #v4Controls button[hidden] {display:none}
+#v4Play {background:#234e47; color:#d3fff2}
+#v4Controls[data-mode=failed] #v4State {color:#ffcc91}
+#v4Time {width:100%; height:6px; accent-color:#9ad6c9}

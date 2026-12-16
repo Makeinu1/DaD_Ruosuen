@@ -2,7 +2,7 @@
 
 > DM・制作担当用。台本は[#186 §3.4（固定版）](https://github.com/Makeinu1/DaD_Ruosuen/blob/caba583cb2eb1ddb441f0f4f7a5bfe88549b94bf/dm/episode-01/session-console/FULL_SESSION_DIRECTION_BLUEPRINT.md#L136-L153)。収録前に[現行の演出設計図](../session-console/FULL_SESSION_DIRECTION_BLUEPRINT.md)と文言を再照合する。この票は収録準備であり、台詞・演出の変更や本番実装ではない。
 
-掛け合いは**12本（タッカー7、ベル5）、無言の所作1件（T3）**。2026-12-16 に Irodori-TTS v5 で全12本（および別途 §3.2 ナレーション6本＋比較試聴版4本）の候補を [`ver4/`](ver4/README.md) へ提出済み（**12/12本・候補提出・作者試聴待ち**）。既存の[旧v9音声7本と通し試聴版](README.md)は別台本の試作であり上書きせず保全。Cue08とT4、Cue10/10bとT8は文言・受け渡しが異なるため、加工・継ぎ足しで代用せず新録している。
+掛け合いは**12本（タッカー7、ベル5）、無言の所作1件（T3）**。2026-12-16 に Irodori-TTS v5 で全12本（および別途 §3.2 ナレーション6本＋比較試聴版4本）の候補を [`ver4/`](ver4/README.md) へ提出済み（**12/12本・#220統合後に作者指示でDM採用**）。既存の[旧v9音声7本と通し試聴版](README.md)は別台本の試作であり上書きせず保全。Cue08とT4、Cue10/10bとT8は文言・受け渡しが異なるため、加工・継ぎ足しで代用せず新録している。
 
 ## 順序と演技
 
@@ -37,19 +37,19 @@ PC4人の紹介と応答が終わってからDMが一度開始。採用A2の宿0
 
 | 設計ID | 納品名（同名の .wav / .mp3） | 実尺 WAV / MP3 | SHA-256 WAV / MP3（先頭12桁・全桁は `ver4/ver4_tts_inputs.json`） | 試聴・作者確認 |
 |---|---|---|---|---|
-| OP-T1 | [`ver4/ver4_t1_tucker`](ver4/ver4_t1_tucker.mp3) | 3.485s / 3.528s | `00c5d0462889` / `cb037affcdba` | v2候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
-| OP-T2 | [`ver4/ver4_t2_tucker`](ver4/ver4_t2_tucker.mp3) | 3.545s / 3.576s | `43de1cb946df` / `1bed68c2ad54` | v2候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
-| OP-B1 | [`ver4/ver4_b1_bell`](ver4/ver4_b1_bell.mp3) | 1.145s / 1.176s | `5f7bf0ec2b27` / `bef05edd8748` | v2候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
+| OP-T1 | [`ver4/ver4_t1_tucker`](ver4/ver4_t1_tucker.mp3) | 3.485s / 3.528s | `00c5d0462889` / `cb037affcdba` | v2 DM採用（2026-12-16、会場未確認） |
+| OP-T2 | [`ver4/ver4_t2_tucker`](ver4/ver4_t2_tucker.mp3) | 3.545s / 3.576s | `43de1cb946df` / `1bed68c2ad54` | v2 DM採用（2026-12-16、会場未確認） |
+| OP-B1 | [`ver4/ver4_b1_bell`](ver4/ver4_b1_bell.mp3) | 1.145s / 1.176s | `5f7bf0ec2b27` / `bef05edd8748` | v2 DM採用（2026-12-16、会場未確認） |
 | OP-T3 | なし | 対象外 | — / — | 所作のみ |
-| OP-B2 | [`ver4/ver4_b2_bell`](ver4/ver4_b2_bell.mp3) | 3.205s / 3.240s | `d4814a00545a` / `f5e80959cc2a` | v2候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
-| OP-T4 | [`ver4/ver4_t4_tucker`](ver4/ver4_t4_tucker.mp3) | 3.975s / 4.008s | `ed564bf9312e` / `b6584b46547f` | v2候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
-| OP-B3 | [`ver4/ver4_b3_bell`](ver4/ver4_b3_bell.mp3) | 1.335s / 1.368s | `a48637848c5b` / `d38a63891079` | v2候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
-| OP-T5 | [`ver4/ver4_t5_tucker`](ver4/ver4_t5_tucker.mp3) | 4.785s / 4.824s | `07e558cfa02e` / `97d31a4c9a96` | v2候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
-| OP-B4 | [`ver4/ver4_b4_bell`](ver4/ver4_b4_bell.mp3) | 6.075s / 6.120s | `1e5a46e8c413` / `65b170062fd4` | v2候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
-| OP-T6 | [`ver4/ver4_t6_tucker`](ver4/ver4_t6_tucker.mp3) | 6.235s / 6.264s | `3235e1977738` / `c322388b5baf` | v2候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
-| OP-T7 | [`ver4/ver4_t7_tucker`](ver4/ver4_t7_tucker.mp3) | 3.305s / 3.336s | `8c34d943149d` / `e6af9fa5240c` | v2候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
-| OP-B5 | [`ver4/ver4_b5_bell`](ver4/ver4_b5_bell.mp3) | 0.325s / 0.360s | `6a7211d2a15d` / `9274bf71cd7f` | v2候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
-| OP-T8 | [`ver4/ver4_t8_tucker`](ver4/ver4_t8_tucker.mp3) | 4.675s / 4.704s | `8734c1d2213c` / `46703e147c7b` | v2候補提出・作者試聴待ち（2026-12-16 技術/実聴確認済み） |
+| OP-B2 | [`ver4/ver4_b2_bell`](ver4/ver4_b2_bell.mp3) | 3.205s / 3.240s | `d4814a00545a` / `f5e80959cc2a` | v2 DM採用（2026-12-16、会場未確認） |
+| OP-T4 | [`ver4/ver4_t4_tucker`](ver4/ver4_t4_tucker.mp3) | 3.975s / 4.008s | `ed564bf9312e` / `b6584b46547f` | v2 DM採用（2026-12-16、会場未確認） |
+| OP-B3 | [`ver4/ver4_b3_bell`](ver4/ver4_b3_bell.mp3) | 1.335s / 1.368s | `a48637848c5b` / `d38a63891079` | v2 DM採用（2026-12-16、会場未確認） |
+| OP-T5 | [`ver4/ver4_t5_tucker`](ver4/ver4_t5_tucker.mp3) | 4.785s / 4.824s | `07e558cfa02e` / `97d31a4c9a96` | v2 DM採用（2026-12-16、会場未確認） |
+| OP-B4 | [`ver4/ver4_b4_bell`](ver4/ver4_b4_bell.mp3) | 6.075s / 6.120s | `1e5a46e8c413` / `65b170062fd4` | v2 DM採用（2026-12-16、会場未確認） |
+| OP-T6 | [`ver4/ver4_t6_tucker`](ver4/ver4_t6_tucker.mp3) | 6.235s / 6.264s | `3235e1977738` / `c322388b5baf` | v2 DM採用（2026-12-16、会場未確認） |
+| OP-T7 | [`ver4/ver4_t7_tucker`](ver4/ver4_t7_tucker.mp3) | 3.305s / 3.336s | `8c34d943149d` / `e6af9fa5240c` | v2 DM採用（2026-12-16、会場未確認） |
+| OP-B5 | [`ver4/ver4_b5_bell`](ver4/ver4_b5_bell.mp3) | 0.325s / 0.360s | `6a7211d2a15d` / `9274bf71cd7f` | v2 DM採用（2026-12-16、会場未確認） |
+| OP-T8 | [`ver4/ver4_t8_tucker`](ver4/ver4_t8_tucker.mp3) | 4.675s / 4.704s | `8734c1d2213c` / `46703e147c7b` | v2 DM採用（2026-12-16、会場未確認） |
 
 ※ §3.2 ナレーション6カット（`OP-01`〜`OP-06`: `ver4_n01_narrator`〜`ver4_n06_narrator`）および4本の比較試聴版（[`preview_ver4_dialogue_full.mp3`](ver4/previews/preview_ver4_dialogue_full.mp3) 等）の台帳・再現情報は [`ver4/README.md`](ver4/README.md) と [`ver4/ver4_tts_inputs.json`](ver4/ver4_tts_inputs.json) を参照。エンジン版は `Aratako/Irodori-TTS` (`671c62b`) / `Aratako/Irodori-TTS-v5-Small`、原本 WAV は制作ローカル環境に保全済み。
 

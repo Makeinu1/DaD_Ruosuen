@@ -70,6 +70,8 @@ JS_FILES = (
     "assets/inn-guests.js",
     "assets/inn-notice.js",
     "assets/opening-voice.js",
+    "assets/opening-ver4.js",
+    "assets/opening-se.js",
     "assets/inn-living/inn-a2.js",
 )
 

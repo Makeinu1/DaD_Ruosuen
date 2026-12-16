@@ -308,6 +308,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
 
     if (payload.mode === "webapp" && payload.url) {
       hideImages();
+      webappFrame.dataset.ver4 = JSON.stringify(payload.ver4 || null);
       webappFrame.dataset.closed = Boolean(payload.innClosed);
       webappFrame.dataset.innMotion = payload.motion !== false;
       if (payload.party) {
@@ -318,6 +319,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
         currentWebappUrl = payload.url;
         webappFrame.src = payload.url+"?cue="+(payload.opCue||0)+(payload.motion === false ? "&motion=0" : "");
       }
+      else if (payload.ver4) forwardOpCommand({command:"frame", cue:payload.opCue});
       else if(!bc)forwardOpCommand({command:"cue",cue:payload.opCue,silent:true});
       webappFrame.classList.add("visible");
     }
@@ -336,6 +338,12 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   });
 
   let bc = null;
+  const viewer = crypto.randomUUID?.() || Date.now() + ":" + Math.random();
+  function presence(type) {
+    const payload = {type, viewer, at:Date.now()};
+    if (bc) bc.postMessage(payload);
+    else localStorage.setItem(type === "projector-ready" ? "e01_ready" : "e01_pong", JSON.stringify(payload));
+  }
   if (typeof BroadcastChannel !== "undefined") {
     bc = new BroadcastChannel(CHANNEL_NAME);
     bc.onmessage = (ev) => {
@@ -344,13 +352,12 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       if (data.type === "set-state") applyState(data.payload);
       else if (data.type === "op-command") forwardOpCommand(data.payload);
       else if (data.type === "living-fx" && data.payload?.kind) triggerLightFx(data.payload.kind);
-      else if (data.type === "ping") bc.postMessage({ type: "pong" });
+      else if (data.type === "ping") presence("pong");
     };
-    bc.postMessage({ type: "projector-ready" });
   }
 
   window.addEventListener("storage", (ev) => {
-    if(ev.key==='e01_ping'&&!bc)localStorage.setItem('e01_pong',String(Date.now()));
+    if (ev.key === 'e01_ping' && !bc) presence('pong');
     // Don't apply a late storage copy after the channel has already delivered this shot.
     if (!bc && ev.key === STORAGE_KEY && ev.newValue) {
       try { applyState(JSON.parse(ev.newValue)); } catch (_) {}
@@ -358,11 +365,10 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   });
 
   // Start black until the current DM replies. Do not replay an abandoned table.
-  if(!bc)localStorage.setItem('e01_ready',String(Date.now()));
+  presence('projector-ready');
   addEventListener('pagehide',()=>{
     ships.stop();
     descent.stop();
-    if(bc)bc.postMessage({type:'projector-closed'});
-    else localStorage.setItem('e01_pong','closed');
+    presence('projector-closed');
   });
 })();

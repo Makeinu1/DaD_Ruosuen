@@ -86,7 +86,8 @@
 - `python3 dm/episode-01/session-console/check_console.py --check` をコミット前および CI で毎回実行する。
 - `--check --strict` では警告も失敗とする。原画仕様・美術設定を含む正本、投影画・スプライト・ADV立ち絵のハッシュ、Node.jsによるJS構文検証を確認する。
 - `serve.py` を起動した状態で `node tests/session-console.browser.cjs` および `node dm/episode-01/session-console/portraits.browser.cjs` を実行すると、ChromiumとPlaywrightで背景モーション・WebGL復帰（対応時）・暗転・VLC切替・立ち絵2窓同期・入力遮断を検証できる。
-- 開幕の声と広場：`node tests/voice-plaza.browser.cjs`。DM端末の手動再生のみ。個別7本は `../opening-voice/` から `serve.py` が許可したファイルだけ配信。Cue 1の録音は世界説明そのものではなく別台本の宿への導入。Cue 7は扉の演出後、10→10bは先の声が終わってから。再生中の状態は記録しない。
+- 開幕Ver.4：`node tests/opening-ver4.browser.cjs` で本番18本、`INTERRUPTS=1 node tests/opening-ver4.browser.cjs` で中断・復帰・障害を検査。起動時に台帳とSHA-256が一致した個別音源だけを許可する。音声の実時間と終了イベントが進行基準。投影側は現在の台詞と役・口の振幅だけを受け、音声は再生しない。正式な音素同期・ミックス・実機評価ではない。
+- 旧版を明示選択した場合の声と広場：`node tests/voice-plaza.browser.cjs`。DM端末の手動再生のみ。個別7本は `../opening-voice/` から `serve.py` が許可したファイルだけ配信。Cue 1の録音は世界説明そのものではなく別台本の宿への導入。Cue 7は扉の演出後、10→10bは先の声が終わってから。再生中の状態は記録しない。
 - A2の回帰試験：静止24枚は `node tests/projection-stills.browser.cjs`、洞窟の照明は `python3 tests/cave-light-e01.py`、市場・工房は `python3 tests/a2-accents.py`。いずれもサーバー起動後に実行。Pythonの画面比較にはPlaywrightとPillowを使用する。
 - 街道D100：A/B/Cで一度ずつ。1〜100の出目を記録した区間では「予備抽選」を無効にし、誤入力は直接訂正できる。`--check` で [正本](../road-encounters.md) とDMデータを比較する（`node --test tests/road-encounters.test.cjs`）。A19・B19・C17の55枠、全300出目の一意性・分類・本文・裁定を照合する。実画面ではサーバー起動後に `node tests/road-encounters.browser.cjs` で300出目、`node tests/session-flow.browser.cjs` で往路3回の出目保持と帰路の再抽選なしを検証する。
 - 検査項目：①正本ファイルとの同期ハッシュ検証、②全メディア・BGM・シーン参照の実在確認、③`session-console/` 配下の孤立ファイル（ゴミ）検知、④JSON/Python/JS の構文検証、⑤配役台帳と立ち絵の過不足・SHA-256照合。

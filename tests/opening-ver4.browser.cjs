@@ -1,0 +1,161 @@
+// Run with serve.py, Node and Playwright. Real-time media, no clock or DOM substitution.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const { chromium } = require("playwright");
+const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
+const score = fs.readFileSync(__dirname + "/../dm/episode-01/session-console/FULL_SESSION_DIRECTION_BLUEPRINT.md", "utf8");
+const order = "01 02 03 04 05 06 T1 T2 B1 T3 B2 T4 B3 T5 B4 T6 T7 B5 T8".split(" ").map(k => "OP-" + k);
+const short = process.env.INTERRUPTS === "1";
+
+(async () => {
+  const rows = (await (await fetch(base + "/api/assets")).json()).ver4;
+  assert.deepEqual(rows.map(c => c.id), order);
+  const narration = score.split("### 3.2 ")[1].split("### 3.3 ")[0].split(/\r?\n\r?\n/)
+    .map(part => [...part.matchAll(/^> (.+)$/gm)].map(m => m[1].trim()).join("")).filter(Boolean);
+  assert.deepEqual(rows.slice(0,6).map(c => c.text), narration);
+  for (const row of rows.slice(6)) {
+    if (row.id === "OP-T3") { assert.equal(row.src, null); continue; }
+    assert(score.includes("| " + row.id + " | " + row.speaker + " | " + row.text + " |"));
+    assert.equal(row.actor, row.id.startsWith("OP-B") ? "bell" : "tucker");
+  }
+  for (const forbidden of ["OP-T3", "previews", "master", "01", "ver4_b1_bell.mp3"]) {
+    assert.equal((await fetch(base + "/media/voice/ver4/" + forbidden)).status,404);
+  }
+
+  const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+    args:["--disable-webgl"]});
+  try {
+    const c = await browser.newContext({viewport:short ? {width:390,height:844} : {width:1280,height:720},
+      reducedMotion:short ? "reduce" : "no-preference"});
+    const errors = [], requests = [];
+    await c.route("**/*", r => r.request().url().startsWith(base + "/") ? r.continue() : r.abort());
+    c.on("page", p => p.on("pageerror", e => errors.push(e.message)));
+    c.on("request", r => {
+      if (r.url().startsWith(base + "/media/voice/")) requests.push(r.frame().url());
+      else if (r.url().startsWith("http") && !r.url().startsWith(base)) errors.push(r.url());
+    });
+    if (process.env.STORAGE_ONLY) await c.addInitScript(() => { window.BroadcastChannel = undefined; });
+    const dm = await c.newPage();
+    dm.setDefaultTimeout(10000);
+    dm.on("console", m => { if(m.text().startsWith("voice:")) console.log(m.text()); });
+    await dm.addInitScript(() => {
+      const play = HTMLMediaElement.prototype.play;
+      window.played = [];
+      HTMLMediaElement.prototype.play = function() {
+        if (this.src.includes("/media/voice/")) {
+          window.speech = this;
+          if (!this.watched) {
+            this.watched = true;
+            for (const event of ["playing","pause","ended","error"]) {
+              this.addEventListener(event, () => console.log("voice:", this.src.split("/").at(-1), event,
+                this.currentTime.toFixed(3), performance.now().toFixed(0)));
+            }
+            this.addEventListener("playing", () => played.push(this.src.split("/").at(-1)), {once:true});
+          }
+        }
+        return play.call(this);
+      };
+    });
+    await dm.goto(base + "/dm.html");
+    const click = x => dm.locator(x).first().click();
+    const next = async () => { await dm.waitForTimeout(430); await click("#btnNext"); };
+    const [p] = await Promise.all([dm.waitForEvent("popup"),click("#btnLaunchProj")]);
+    await p.setViewportSize({width:854,height:480});
+    await dm.waitForFunction(() => document.querySelector("#projConnBadge").textContent === "接続中");
+    const at = (id, mode) => dm.waitForFunction(([id, mode]) => {
+      const panel = document.getElementById("v4Controls");
+      return panel && !panel.hidden && panel.dataset.id === "OP-" + id && panel.dataset.mode === mode;
+    }, [id, mode], {timeout:30000, polling:25}).catch(async e => {
+      console.error("Waiting for",id,mode,await dm.locator("#workspace").innerText(),errors);
+      throw e;
+    });
+    const lines = () => dm.evaluate(() => window.played);
+    const op = p.frameLocator("#webappFrame");
+    await click("#btnLaunchAudio"); await click("#btnLaunchStart");
+    if (!short) {
+      await click("#btnApplySuggestedBgm");
+      await dm.waitForFunction(() => document.querySelector("#bgmSelect").value === "waltz");
+    }
+    await next();
+    await at("01","ready");
+    await op.locator("#regionalOverlay.on").waitFor();
+    assert.deepEqual(await lines(),[]);
+    if (short) await dm.route("**/media/voice/ver4/OP-02", r => r.abort());
+    await click("#v4Play"); await at("01","playing");
+    if (short) {
+      assert(await dm.evaluate(() => document.body.scrollWidth <= innerWidth));
+      await dm.waitForTimeout(600); await click("#v4Play"); await at("01","paused");
+      const t = await dm.evaluate(() => speech.currentTime);
+      await dm.waitForTimeout(500);
+      assert.equal(await dm.evaluate(() => speech.currentTime),t);
+      await click("#v4Play"); await at("01","playing"); await dm.waitForTimeout(300);
+      assert(await dm.evaluate(t => speech.currentTime > t,t));
+      await click("#btnDuck"); await click("#btnMute"); await at("01","paused"); await click("#btnMute");
+      assert.equal(await dm.locator("#bgmStatusBadge").innerText(),"小声");
+      await click("#v4Play"); await at("01","playing"); await click("#btnBlackout");
+      await click("#btnBlackout"); await at("01","paused");
+      await click("#v4Play"); await at("01","playing");
+      const extra = await c.newPage();
+      await extra.goto(base + "/projector.html");
+      await extra.locator("#webappFrame.visible").waitFor();
+      await extra.close(); await dm.waitForTimeout(450);
+      assert.equal(await dm.evaluate(() => speech.paused),false);
+      await p.reload(); await at("01","paused"); await click("#v4Play"); await at("01","playing");
+      await at("01","ended"); await next(); await at("02","failed"); await click("#v4Live");
+      await at("02","live"); await next(); await at("03","live");
+      await dm.reload();
+      await dm.locator("#workspace .scene-head.blackout").waitFor();
+      await click("#btnBlackout");
+      await at("01","ready"); assert.deepEqual(await lines(),[]);
+      await click("#v4Live");
+      for (let n = 0; n < 9; n++) await next();
+      await next(); await at("T1","playing"); await click("#v4Hold");
+      await at("B1","paused"); assert(await dm.evaluate(() => speech.paused));
+      await click("#v4Play"); await at("B1","playing"); await click("#v4Live");
+      await at("B1","live"); await op.locator("#prologueCaption.on").waitFor({state:"detached"}); await next(); await at("T3","live");
+      await click('[data-jump-chap="town"]'); await dm.waitForTimeout(2000);
+      assert.deepEqual(await lines(),["OP-T1","OP-T2","OP-B1"]);
+      assert(await dm.evaluate(() => speech.paused));
+      console.log("PASS: narrow, stop/resume, mute, blackout, reconnect, failed media, live, reload, break wait and exit");
+    } else {
+      for (let n = 1; n <= 6; n++) {
+        if (n > 1) await next();
+        await at("0" + n,"playing");
+        if (n >= 2 && n <= 4) {
+          await p.locator('.img-layer.visible[src*="ST-'+ ["001","027","029"][n-2] +'-"]').waitFor();
+        }
+        if (n === 5) await p.locator('#stage[data-mode="blackout"]').waitFor({state:"attached"});
+        if (n === 6) {
+          await op.locator("#innLiving").waitFor({state:"attached"});
+          assert.equal(await op.locator("#partyOverlay.on").count(),0);
+        }
+        await at("0" + n,"ended");
+        assert.equal(await dm.locator("#bgmSelect").inputValue(),"theme");
+        console.log("cut",n,await dm.evaluate(() => speech.currentTime));
+      }
+      for (let n = 2; n <= 5; n++) {
+        await next();
+        await op.locator("#partyOverlay.on").waitFor();
+        assert.equal((await lines()).length,6);
+      }
+      await next();
+      for (const item of rows.slice(6)) {
+        await at(item.id.slice(3),item.src ? "playing" : "gap");
+        if (item.src) {
+          await op.locator("#capLine").filter({hasText:item.text}).waitFor({timeout:1500});
+          assert.equal(await op.locator("#capSpeaker").innerText(), item.speaker);
+        } else assert(await dm.evaluate(() => speech.paused));
+        assert.equal(await dm.locator("#bgmStatusBadge").innerText(),"声を優先");
+        if (item.id === "OP-B2") assert.equal(await dm.locator("#bgmSelect").inputValue(),"plaza");
+        console.log(item.id, await dm.evaluate(() => speech.duration));
+      }
+      await at("T8","ended"); await dm.waitForTimeout(1000);
+      assert.deepEqual(await lines(),order.filter(x => x !== "OP-T3"));
+      assert((await dm.locator("#v4State").innerText()).includes("返答"));
+      await next(); await p.locator('.img-layer.visible[src*="ST-002-"]').waitFor();
+      console.log("PASS: 6 independent cuts, 4 PC turns, 1 continuous 12-line exchange + T3, stop at T8");
+    }
+    assert(requests.length && requests.every(url => url.endsWith("/dm.html")));
+    assert.deepEqual(errors,[]);
+  } finally { await browser.close(); }
+})().catch(e => {console.error(e);process.exitCode=1;});

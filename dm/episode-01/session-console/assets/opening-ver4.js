@@ -1,0 +1,300 @@
+import { playFootstepsSE, playDoorBellSE, playStartSE } from "./opening-se.js";
+
+// Live transport belongs to the DM. Only the visible frame crosses to the stage.
+// No media element, clock position or play intent is part of the saved session.
+const cuts = ["遠景", "街並み", "市場", "西広場", "暗転", "モグラの寝床"];
+const art = [null, "001", "027", "029", "029"];
+const rests = { "OP-T2": 1420, "OP-B1": 900, "OP-T4": 90, "OP-B4": 490, "OP-T6": 850 };
+const breaks = ["OP-T2", "OP-B4", "OP-T6"];
+
+export function openingVer4({ files, muted, unlock, update, mouth, context, entrance, speaking, finish, legacy }) {
+  let cue, index, mode = "ready", reason = "", hold = false, black = false;
+  let audio, prepared, timer, watchdog, due, remaining = 0, releaseMeter;
+
+  // Warm just one approved line, never across a PC turn, never call play().
+  // In particular the city plate may be expensive to decode on a shared GPU.
+  function prepareNext() {
+    if (prepared || last()) return;
+    const next = files().slice(index + 1).find(c => c.src);
+    if (!next || !dialogue() && next.actor !== "narrator") return;
+    prepared = new Audio(next.src);
+    prepared.preload = "auto";
+  }
+
+  function forgetNext() {
+    if (!prepared) return;
+    prepared.removeAttribute("src");
+    prepared.load();
+    prepared = null;
+  }
+  let bus, chime, awaitingDoor = false;
+
+  function cutEffects() {
+    clearTimeout(chime);
+    bus?.disconnect();
+    bus = null;
+  }
+
+  function effect(door) {
+    const ctx = context();
+    if (muted() || ctx?.state !== "running") return;
+    cutEffects();
+    bus = ctx.createGain();
+    bus.connect(ctx.destination);
+    if (!door) return playStartSE(ctx, bus);
+    playFootstepsSE(ctx, bus);
+    chime = setTimeout(() => playDoorBellSE(ctx, bus), 700);
+  }
+  const row = () => files()[index];
+  const dialogue = () => cue === 6;
+  const last = () => index === (dialogue() ? files().length - 1 : cuts.length - 1);
+  const active = () => cue === 1 || dialogue();
+  const running = () => ["playing", "loading", "gap"].includes(mode);
+  const message = () => ({
+    playing: "再生中", loading: "読込中", gap: "間", ready: "待機",
+    paused: "一時停止", live: "生演技", failed: "再生できません。台詞を生で読むか再試行",
+    ended: dialogue() ? "返答を待つ。受諾は自由" : "次はDMの合図で"
+  })[mode];
+
+  // A real amplitude envelope, never a simulated mouth animation. The fallback
+  // for a suspended audio graph, storage-only transport or still cast is silent.
+  function meter(a) {
+    const ctx = context();
+    if (!dialogue() || !mouth || ctx?.state !== "running") return;
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    const values = new Float32Array(analyser.fftSize);
+    const source = ctx.createMediaElementSource(a);
+    source.connect(ctx.destination);
+    source.connect(analyser);
+    const line = row();
+    const handle = setInterval(() => {
+      if (mode !== "playing" || audio !== a) return;
+      analyser.getFloatTimeDomainData(values);
+      let sum = 0;
+      for (const v of values) sum += v * v;
+      mouth(line.id, Math.max(0, Math.min(1, (Math.sqrt(sum / values.length) - .018) * 5)));
+    }, 64);
+    releaseMeter = () => {
+      clearInterval(handle);
+      source.disconnect();
+      mouth(line.id, 0);
+    };
+  }
+
+  function release() {
+    clearTimeout(watchdog);
+    clearTimeout(timer);
+    remaining = 0;
+    const a = audio;
+    audio = null;
+    if (!a) return;
+    a.pause();
+    releaseMeter?.();
+    releaseMeter = null;
+  }
+
+  function set(value, why = "") {
+    mode = value;
+    speaking(running());
+    if (!running()) cutEffects();
+    if (mode === "live" || mode === "failed") forgetNext();
+    reason = why;
+    render();
+    update();
+  }
+
+  function pause(why = "") {
+    cutEffects();
+    if (!running()) return;
+    if (mode === "gap") remaining = Math.max(1, due - performance.now());
+    clearTimeout(timer);
+    clearTimeout(watchdog);
+    audio?.pause();
+    set("paused", why);
+  }
+
+  function wait(ms) {
+    if (awaitingDoor) {
+      awaitingDoor = false;
+      entrance();
+      effect(true);
+    }
+    remaining = ms;
+    due = performance.now() + ms;
+    timer = setTimeout(() => {
+      if (mode !== "gap") return;
+      remaining = 0;
+      play();
+    }, ms);
+    set("gap");
+  }
+
+  function ended() {
+    release();
+    if (!dialogue() || last()) return set("ended");
+    const prev = row().id;
+    index++;
+    // T3 is one visible, silent beat, not a thirteenth file.
+    remaining = rests[prev] ?? 310;
+    awaitingDoor = prev === "OP-T2";
+    if (hold && breaks.includes(prev)) {
+      hold = false;
+      return set("paused", "区切りで待機");
+    }
+    wait(remaining);
+  }
+
+  function play() {
+    if (!active() || running() && mode !== "gap") return;
+    if (muted()) return set("paused", "消音中。解除してから再開");
+    unlock();
+    if (remaining) return wait(remaining);
+    if (row().id === "OP-T3") index++;
+    if (!row().src) return set("failed", "音源がありません");
+    const primed = prepared?.getAttribute("src") === row().src && !prepared.error;
+    const a = audio || (primed ? prepared : new Audio(row().src));
+    if (a === prepared) prepared = null;
+    else if (!audio) forgetNext();
+    const fresh = !audio;
+    audio = a;
+    const current = () => audio === a && running();
+    const fail = () => {
+      if (!current()) return;
+      release();
+      set("failed");
+    };
+    const guard = () => {
+      clearTimeout(watchdog);
+      const time = a.currentTime;
+      const ready = a.readyState;
+      watchdog = setTimeout(() => {
+        if (!current()) return;
+        // A blocked event loop can deliver a timeout before queued media events.
+        // Real decoding progress buys another interval; a frozen element cannot.
+        if (a.ended) return ended();
+        if (a.currentTime > time || a.readyState > ready) return guard();
+        fail();
+      }, 8000);
+    };
+    if (fresh) {
+      a.onplaying = () => {
+        if (!current()) { a.pause(); return; }
+        guard();
+        set("playing");
+        prepareNext();
+      };
+      a.onended = () => { if (current()) ended(); };
+      a.onloadedmetadata = a.oncanplay = () => { if (current()) guard(); };
+      a.onpause = () => { if (current() && a.paused && !a.ended) pause("再生が中断されました"); };
+      a.onerror = fail;
+      a.ontimeupdate = () => {
+        if (!current() || a.paused) return;
+        const progress = document.getElementById("v4Time");
+        if (progress && a.duration) progress.value = a.currentTime / a.duration;
+        if (row().id === "OP-05" && !black && a.duration - a.currentTime < 1.55) {
+          black = true;
+          update();
+        }
+      };
+      try { meter(a); } catch { /* Prefer unprocessed playback without mouth data. */ }
+    }
+    set("loading");
+    guard();
+    try {
+      a.play().catch(err => {
+        if (err.name !== "AbortError" || a.paused) fail();
+      });
+    } catch { fail(); }
+  }
+
+  function next() {
+    if (running()) return pause();
+    if (mode !== "live" && mode !== "ended") return play();
+    if (last()) return finish(cue);
+    index++;
+    black = false;
+    if (mode === "live") return set("live");
+    play();
+  }
+
+  function label() {
+    if (running()) return "一時停止";
+    if (mode === "paused") return "再開";
+    if (mode === "failed") return "再試行";
+    if (mode === "ready") return dialogue() ? "掛け合いを始める" : "語りを再生";
+    if (last()) return dialogue() ? "返答を聞いて宿へ" : "PC紹介へ";
+    return mode === "live" ? "次の台本へ" : "次の語りを再生";
+  }
+
+  function snapshot() {
+    if (!active()) return null;
+    if (!dialogue()) {
+      return { cut: index + 1, still: art[index], black: index === 4 && (black || mode === "live") };
+    }
+    const { id, actor, text, speaker } = row();
+    if (id === "OP-B1" && remaining && mode !== "gap") return {id:"OP-T2"};
+    const speaking = mode === "playing";
+    return { id, door: id === "OP-B1" && mode === "gap",
+      actor: speaking ? actor : "", text: speaking ? text : "", speaker: speaking ? speaker : "" };
+  }
+
+  function render() {
+    const panel = document.getElementById("v4Controls");
+    if (!panel || !active()) return;
+    const item = row();
+    const progress = document.getElementById("v4Time");
+    progress.value = audio?.duration ? audio.currentTime / audio.duration : mode === "ended" ? 1 : 0;
+    const btn = document.getElementById("v4Play");
+    btn.textContent = label();
+    btn.hidden = mode === "ended" || mode === "live";
+    const live = document.getElementById("v4Live");
+    live.hidden = mode === "ended" || mode === "live";
+    const waitBtn = document.getElementById("v4Hold");
+    waitBtn.hidden = !dialogue() || index > files().findIndex(c => c.id === "OP-T6") || mode === "live";
+    waitBtn.textContent = hold ? "区切り待ちを解除" : "区切りで待つ";
+    document.getElementById("legacyOp").hidden = dialogue() || index !== 0 || mode !== "ready";
+    document.getElementById("v4State").textContent = [message(), reason].filter(Boolean).join(" · ");
+    document.getElementById("v4Speaker").textContent = "Ver.4  ·  " + item.id + "  " +
+      (dialogue() ? item.speaker || "タッカー" : cuts[index] + " ／ " + item.speaker);
+    document.getElementById("v4Script").textContent = item.text || "（無言。タッカーがベルを見る）";
+    panel.dataset.mode = mode;
+    panel.dataset.id = item.id;
+  }
+
+  function mount(ws) {
+    const note = ws.querySelector(".seq-cue-note");
+    note.innerHTML = '<div id="v4Controls"><button id="v4Play" class="btn-sub"></button>' +
+      '<button id="v4Hold" class="btn-sub"></button><button id="v4Live" class="btn-sub">生演技に切替</button>' +
+      '<button id="legacyOp" class="btn-sub">旧版で進行</button><span id="v4State" role="status"></span></div>';
+    ws.querySelector(".seq-script-stage").innerHTML =
+      '<div><div id="v4Speaker" class="speech-speaker"></div><div id="v4Script" class="speech-line"></div>' +
+      '<progress max="1" id="v4Time" aria-label="音声の進行"></progress></div>';
+    document.getElementById("v4Play").onclick = () => running() ? pause() : play();
+    document.getElementById("v4Hold").onclick = () => { hold = !hold; render(); };
+    document.getElementById("v4Live").onclick = () => {
+      release();
+      awaitingDoor = hold = false;
+      set("live");
+    };
+    document.getElementById("legacyOp").onclick = legacy;
+    render();
+  }
+
+  function sync(nextCue) {
+    if (cue === nextCue) return;
+    release();
+    forgetNext();
+    cutEffects();
+    awaitingDoor = false;
+    cue = nextCue;
+    speaking(false);
+    index = dialogue() ? cuts.length : 0;
+    mode = "ready";
+    reason = "";
+    black = hold = false;
+  }
+
+  window.addEventListener("pagehide", () => { sync(undefined); });
+  return { sync, active, next, mount, pause, label, snapshot, start: () => effect(false) };
+}

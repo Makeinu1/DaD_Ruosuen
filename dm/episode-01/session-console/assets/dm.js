@@ -1,5 +1,6 @@
 import { DESCENT_MS } from "./home-descent.js";
 import { changeLine, stopLine, voiceButton } from "./opening-voice.js";
+import { openingVer4 } from "./opening-ver4.js";
 import * as session from "./session.js";
 import { BgmEngine } from "/assets/audio.js";
 import { AmbienceEngine, manualSoundLabel } from "/assets/ambience.js";
@@ -142,6 +143,45 @@ const bgm = new BgmEngine({
   duckingGain: 0.28,
   duckRampMs: 400,
   onChange: renderBgmBar
+});
+
+let oldOpening = false;
+const useVer4 = () => !oldOpening && ASSETS.ver4?.length === 19;
+const ver4 = openingVer4({
+  files: () => ASSETS.ver4,
+  muted: () => bgm.muted || state.blackout || state.projectionHold || !!state.pinnedMediaId,
+  unlock: unlockAudio,
+  context: () => bgm.context,
+  mouth: bc && ((id, level) => bc.postMessage({type:"op-command",payload:{command:"mouth", id, level}})),
+  speaking: active => bgm.setSpeaking(active),
+  entrance: () => {
+    // Follow the standard score, but do not undo an intentional silence or manual selection.
+    if (bgm.currentTrackId === "theme" && !bgm.pending && ASSETS.bgm.plaza) {
+      evaluateBgmProposal(null);
+      bgm.transitionTo("plaza");
+    } else evaluateBgmProposal({bgm:"plaza"});
+  },
+  finish: cue => cue === 1 ? goToCue(2) : goToCueById("inn"),
+  legacy: () => {
+    oldOpening = true;
+    sendCurrentCueToProjector({silent:true, checkBgmProposal:false});
+  },
+  update: () => {
+    const current = TIMELINE[state.cueIndex];
+    if (!current || state.blackout || state.pinnedMediaId || state.projectionHold) return;
+    broadcastProjector(projectionFor(current));
+    syncAmbience();
+    renderMicroDock();
+    const head = document.querySelector("#workspace .scene-head");
+    if (head && current.opCue === 1) {
+      const visual = projectionFor(current);
+      head.querySelectorAll("img").forEach(img => {
+        img.hidden = visual.mode === "blackout";
+        const src = visual.src || ASSETS.openingAssets?.regionalBg;
+        if (src && img.getAttribute("src") !== src) img.src = src;
+      });
+    }
+  }
 });
 
 // BGMの再生位置をプロジェクターへ知らせる（タイトルの生きた絵が拍に合わせて動くため）。
@@ -602,7 +642,15 @@ function projectionFor(cue) {
   if (state.blackout) return { mode: "blackout" };
   if (towerStudy && cue.cueId === "garland_tower") return { mode: "tower-study" };
   if (cue.kind === "op" && !state.pinnedMediaId) {
-    return { mode: "webapp", motion: motionAllowed(), opCue:cue.opCue,party:state.party.map(({name,role,intro})=>({name,role,intro:intro||""})), url: ASSETS.openingStageUrl || "/opening-stage.html" };
+    const frame = ver4.snapshot();
+    if (frame?.black) return {mode:"blackout"};
+    if (frame?.still) {
+      const mediaId = "E01-ST-" + frame.still;
+      const src = getStillUrl(mediaId);
+      if (src) return {mode:"image", mediaId, src, motion: motionAllowed()};
+      return {mode:"blackout"};
+    }
+    return { mode: "webapp", motion: motionAllowed(), opCue:cue.opCue, ver4:frame, party:state.party.map(({name,role,intro})=>({name,role,intro:intro||""})), url: ASSETS.openingStageUrl || "/opening-stage.html" };
   }
   const portraits = supportsPortraits(cue) && !beforeReturnExit(cue) ? state.portraits : [];
   let mediaId = state.pinnedMediaId || state.picture || cue.mediaId;
@@ -625,6 +673,9 @@ function projectionFor(cue) {
 }
 
 function publishCue(cue, silent, descend = false) {
+  if (cue.opCue === 0) oldOpening = false;
+  ver4.sync(useVer4() ? cue.opCue : undefined);
+  if (state.blackout || state.pinnedMediaId || state.projectionHold) ver4.pause();
   changeLine(cue.opCue, motionAllowed(), silent);
   if (cue.opCue >= 6 && !state.blackout && !state.pinnedMediaId) state.innClosed = true;
   const projection = projectionFor(cue);
@@ -639,7 +690,7 @@ function publishCue(cue, silent, descend = false) {
     }
   }
   broadcastProjector(projection);
-  if (projection.mode === "webapp") {
+  if (projection.mode === "webapp" && !projection.ver4) {
     setTimeout(() => {
       if (bc && TIMELINE[state.cueIndex] === cue && !state.blackout && !state.pinnedMediaId) {
         bc.postMessage({ type: "op-command", payload: { command: "cue", cue: cue.opCue, silent } });
@@ -651,6 +702,7 @@ function publishCue(cue, silent, descend = false) {
 function ambienceFor(cue) {
   if (!cue || state.blackout) return null;
   const output = projectionFor(cue);
+  if (cue.opCue === 1 && ver4.snapshot()?.cut >= 5) return "E01-ST-002";
   if (output.mode === "tower-study") return cue.mediaId;
   if (output.mode === "image") {
     if(["007v","009v","012v"].includes(output.mediaId.slice(7)))return output.mediaId;
@@ -666,7 +718,7 @@ function syncAmbience() {
   const presetId = ambienceFor(TIMELINE[state.cueIndex]);
   ambience.update({
     presetId, enabled: state.ambienceEnabled, volume: state.ambienceVolume,
-    muted: bgm.muted, ducked: bgm.ducked
+    muted: bgm.muted, ducked: bgm.ducked || bgm.speaking
   });
   const button = document.getElementById("btnManualSe");
   if (button) button.disabled = !state.ambienceEnabled || bgm.muted || state.ambienceVolume === 0;
@@ -839,6 +891,20 @@ function advanceNext() {
   }
 
   if(state.blackout){showToast("暗転中。Bで元の画面に復帰してください");return}
+  if (cur.opCue === 0 && useVer4() && !state.pinnedMediaId) {
+    goToCue(1);
+    ver4.start();
+    if (bgm.currentTrackId === "waltz" && !bgm.pending && ASSETS.bgm.theme) {
+      evaluateBgmProposal(null);
+      bgm.transitionTo("theme");
+    }
+    return;
+  }
+  if (!state.pinnedMediaId && ver4.active()) return ver4.next();
+  if (cur.opCue === 5 && useVer4() && !state.pinnedMediaId) {
+    goToCue(6);
+    return ver4.next();
+  }
   if(["town","return"].includes(cur.chapter)){openDestinations(cur);return}
   const section = nextR65Section(cur);
   if (section) return selectRoadSection(section);
@@ -1002,9 +1068,24 @@ function openProjectorWindow() {
   if (bc) setTimeout(() => bc.postMessage({ type: "ping" }), 400);
 }
 
-let lastPong=0;
+// One DM may have more than one audience window. A stale heartbeat or the
+// closing of a second viewer is not proof that the table has lost its picture.
+const viewers = new Map();
+let poll = 0;
+function viewerEvent(type, viewer = "legacy") {
+  if (type === "projector-closed") {
+    if (!viewers.delete(viewer) || viewers.size) return;
+    stopLine();
+    ver4.pause("投影窓が閉じました");
+    setConnBadge(false);
+    return;
+  }
+  viewers.set(viewer, poll);
+  setConnBadge(true);
+  if (type === "projector-ready" && TIMELINE.length) publishCue(TIMELINE[state.cueIndex], true);
+}
+
 function setConnBadge(connected) {
-  if(connected)lastPong=Date.now();
   if(connected===projectorConnected)return;
   projectorConnected = connected;
   const label=document.querySelector('.signal');
@@ -1049,13 +1130,7 @@ if (bc) {
     if (!d) return;
     if (["home-vista-error", "home-motion-stop", "image-error", "image-ready"].includes(d.type)) return handleImageReport(d);
     if(d.type==="lift-sound"){liftSound(d.name);return}
-    if(d.type==="pong"){setConnBadge(true);return}
-    if(d.type==="projector-closed"){stopLine();setConnBadge(false);return}
-    if (d.type === "projector-ready") {
-      setConnBadge(true);
-      const cue = TIMELINE[state.cueIndex];
-      if (cue) publishCue(cue, true);
-    }
+    if (["pong", "projector-ready", "projector-closed"].includes(d.type)) viewerEvent(d.type, d.viewer);
   };
 }
 
@@ -1066,11 +1141,15 @@ window.addEventListener('storage',ev=>{
   if(!bc&&ev.key==='e01_lift_sound'&&ev.newValue){
     try{liftSound(JSON.parse(ev.newValue).name)}catch{}
   }
-  if(ev.key==='e01_ready'&&TIMELINE.length){
-    setConnBadge(true);
-    publishCue(TIMELINE[state.cueIndex],true);
+  if (!bc && ["e01_ready","e01_pong"].includes(ev.key) && ev.newValue) {
+    try {
+      const {type, viewer} = JSON.parse(ev.newValue);
+      if (viewer) viewerEvent(type,viewer);
+      else viewerEvent(ev.key === "e01_ready" ? "projector-ready" : "pong");
+    } catch {
+      if (ev.newValue === "closed") viewerEvent("projector-closed");
+    }
   }
-  if(ev.key==='e01_pong')setConnBadge(ev.newValue!=='closed');
 });
 function populateBgmSelect() {
   const sel = document.getElementById("bgmSelect");
@@ -1868,7 +1947,11 @@ function renderWorkspace() {
         </div>
       </div>
     `;
-    if (cur.kind === "op" && !state.blackout && !state.pinnedMediaId)
+    if (ver4.active() && !state.pinnedMediaId) {
+      ver4.mount(ws);
+      if (state.blackout) ws.querySelector("#v4Controls").hidden = true;
+      ws.querySelector(".scene-title").textContent = cur.opCue === 6 ? "ベルとタッカー" : "街から宿へ";
+    } else if (cur.kind === "op" && !state.blackout && !state.pinnedMediaId)
       voiceButton(ws.querySelector(".seq-cue-note"), cur.opCue, ASSETS.voices,
         () => bgm.muted || state.projectionHold,
         line => bc?.postMessage({ type:"op-command", payload:{command:"voice", line} }), showToast);
@@ -2339,6 +2422,14 @@ function renderMicroDock() {
       session.atReturnLake(state,cur)?"帰還の宣言を確認　→":"工房へ行くか選ぶ　→";
     return;
   }
+  if (!state.pinnedMediaId && (ver4.active() || cur.opCue === 5 && useVer4())) {
+    btnNext.disabled = false;
+    thumbWrap.hidden = true;
+    badgesEl.innerHTML = "";
+    kicker.textContent = cur.opCue === 5 ? "4人全員に発言の機会を" : "Ver.4";
+    label.textContent = cur.opCue === 5 ? "紹介を終えて掛け合いを始める" : ver4.label();
+    return;
+  }
   if (awaitingDeclarations(cur)) {
     btnNext.disabled = true;
     badgesEl.innerHTML = "";
@@ -2515,13 +2606,13 @@ function closeAllModals() {
 }
 
 function renderBgmBar(info) {
-  if (info.muted) stopLine();
+  if (info.muted) { stopLine(); ver4.pause("消音中"); }
   syncAmbience();
   const sel = document.getElementById("bgmSelect");
   if (sel) sel.value = info.trackId || "silent";
   const map = { playing: "再生", silent: "無音", missing: "未配置", blocked: "要解禁", loading: "読込中", failed: "読込失敗" };
   const badge = document.getElementById("bgmStatusBadge");
-  badge.textContent = info.muted ? "消音" : (info.ducked ? "小声" : (map[info.status] || "待機"));
+  badge.textContent = info.muted ? "消音" : bgm.speaking ? "声を優先" : (info.ducked ? "小声" : (map[info.status] || "待機"));
   badge.className = "bgm-dot " + (info.muted ? "danger" : (info.status === "playing" ? "playing" : ""));
   document.getElementById("bgmStrip").classList.toggle("ducked", !!info.ducked);
   document.getElementById("btnDuck").classList.toggle("on", !!info.ducked);
@@ -2589,6 +2680,7 @@ async function init() {
     }
   }
   const cue = TIMELINE[state.cueIndex];
+  ver4.sync(useVer4() ? cue.opCue : undefined);
   state.portraits = !state.blackout && supportsPortraits(cue) ? restorePortraits(state.portraits, DATA.portraits) : [];
   saveState();
   broadcastProjector(projectionFor(cue));
@@ -2735,7 +2827,7 @@ async function init() {
     }
     const isInput = e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT");
     if (e.key === "Escape") {
-      stopLine();
+      stopLine(); ver4.pause();
       if (isInput) e.target.blur();
       closeAllModals();
       return;
@@ -2791,9 +2883,13 @@ async function init() {
   setInterval(()=>{
     if(bc)bc.postMessage({type:"ping"});
     else localStorage.setItem('e01_ping',String(Date.now()));
-    if(projectorConnected&&Date.now()-lastPong>12500)setConnBadge(false);
+    // Count missed probes rather than wall-clock time (suspended laptops, long frames).
+    poll++;
+    for (const [viewer, seen] of viewers) if (poll - seen > 4) viewers.delete(viewer);
+    if (!viewers.size) setConnBadge(false);
   },3500);
   if (bc) bc.postMessage({ type: "ping" });
+  else localStorage.setItem("e01_ping", String(Date.now()));
   syncAmbience();
   renderAll();
 }

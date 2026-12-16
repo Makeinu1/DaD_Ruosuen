@@ -19,6 +19,7 @@ export class BgmEngine {
     this.volume = 0.65;
     this.muted = false;
     this.ducked = false;
+    this.speaking = false;
     this.unlocked = false;
     this.context = null;
 
@@ -96,8 +97,15 @@ export class BgmEngine {
 
   toggleDucking() {
     this.ducked = !this.ducked;
-    const target = this.ducked ? this.duckingGain : 1.0;
-    this._rampDuckFactor(target);
+    this._rampDuckFactor(this.ducked || this.speaking ? this.duckingGain : 1);
+    this._emit();
+  }
+
+  // A voice run may end while the DM still wants a quiet room (D).
+  setSpeaking(active) {
+    if (this.speaking === active) return;
+    this.speaking = active;
+    this._rampDuckFactor(this.ducked || this.speaking ? this.duckingGain : 1);
     this._emit();
   }
 
