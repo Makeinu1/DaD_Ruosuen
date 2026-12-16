@@ -9,10 +9,16 @@ small{font-weight:bold;letter-spacing:.1em;color:#865118}
 b{color:#135b60}p{margin:5px 0 10px}dl{display:grid;grid-template-columns:1fr 5fr;gap:10px 12px}dt,dd{padding-top:9px;border-top:1px solid #c8c6b5;margin:0}dt{font-weight:700;color:#865118}
 aside{background:#e6eee7;padding:12px 16px;border-left:3px solid #28756b;margin:14px 0}
 #line{height:10em;background:repeating-linear-gradient(transparent,transparent calc(2.5em - 1px),#acbebb calc(2.5em - 1px),#acbebb 2.5em)}
+#rehearsal table{border-collapse:collapse;width:100%;font-size:.92em;line-height:1.28}
+#rehearsal th,#rehearsal td{border:1px solid #819593;text-align:center;padding:4px 3px;height:2.25em}
+#rehearsal th{color:#135b60;background:#e6eee7}#rehearsal tbody th{text-align:left;padding-left:.6em}
+#rehearsal thead th:nth-child(3),#rehearsal thead th:nth-child(4){width:11%}
+#rehearsal h2{font-size:1.1em;margin:1em 0 .3em}
+#rehearsal .note{border-bottom:1px solid #819593;padding:.55em 0}
 @page{size:A4;margin:15mm}
-@media print{body{background:white;font-size:10.6pt;line-height:1.57}nav{display:none}article{padding:0;margin:0;background:white}#player{break-before:page;font-size:13pt}body.dm #player,body.player #dm{display:none}body.player #player{break-before:auto}}
+@media print{body{background:white;font-size:10.6pt;line-height:1.57}nav{display:none}article{padding:0;margin:0;background:white}#player{break-before:page;font-size:13pt}body.dm #player,body.player #dm{display:none}body.player #player{break-before:auto}body:not(.rehearsal) #rehearsal,body.rehearsal #dm,body.rehearsal #player{display:none}#rehearsal{font-size:10pt;line-height:1.42}#rehearsal h1{font-size:1.6em;margin:4px 0}#rehearsal aside{margin:8px 0;padding:7px 10px}#rehearsal p{margin:5px 0}}
 </style>
-<nav><a href="dm.html">← DM画面</a><button onclick="sheet('dm')">進行表だけ印刷</button><button onclick="sheet('player')">依頼メモだけ印刷</button></nav>
+<nav><a href="dm.html">← DM画面</a><button onclick="sheet('dm')">進行表だけ印刷</button><button onclick="sheet('player')">依頼メモだけ印刷</button><button onclick="sheet('rehearsal')">リハーサル票だけ印刷</button></nav>
 <article id="dm"><small>RUOSUEN　／　01　　DM専用　・　配布不可</small>
 <h1>ある年の瀬、ルオスエンにて</h1>
 <aside><b>開演前</b>　PCに4人の名前・種族と職・紹介文を入力。投影窓だけを外部画面に移す。音声を解禁し、曲の提案は必要なときに採用。<br>
@@ -28,6 +34,41 @@ aside{background:#e6eee7;padding:12px 16px;border-left:3px solid #28756b;margin:
 <dt>07　帰還</dt><dd>「さて、どうしますか？」　発言を待つ。帰還の宣言後、既知の安全路だけ短縮。HOME地上出口でベルがまず「お帰りなさい！」。花への反応は見てから。工房は任意。譲渡できる余剰だけをカードに添える。面会なしなら直接精算。</dd>
 </dl><aside><b>精算</b>　初期額は0。経路・群生・目撃を個別に確認。売却しないものは加算しない。合意済みの現物払いと前渡しを引く。もう支払った費用は二度引かない。</aside>
 <p>□ 地図　□ 掲示物　□ 依頼メモ・道案内　□ 洞窟図　□ 年末カード4枚　□ 投影・音量確認</p>
+</article>
+<article id="rehearsal"><small>RUOSUEN　／　01　　DM専用　・　記入後は手元で保管</small>
+<h1>初卓リハーサル記録</h1>
+<p>実施日　　　　／　　　　版　　　　　　　　　　今回の確認　□ 機材　□ 分岐　□ 通し</p>
+<h2>① 開演前　／　客席から確かめる</h2>
+<p>□ 拡張表示・通知停止。投影窓だけを客席に向け、Bで暗転と復帰。DMのメモが見えない。<br>
+□ 最遠席で地図、昼と夜の広場、洞窟の暗部、花の変化が分かる。カードは最後まで隠す。<br>
+□ 鎖・湖音・曲の切替中も台詞が聞こえる。VLCで本編（A10・81.25秒）とUSB予備を確認。<br>
+□ 上映中は投影を黒にし、本編以外を消音。終了後は旧曲を戻さず、湖で一行の行動を待つ。</p>
+<aside><b>止まったら</b>　上映中は先にVLCを止め、画面を退けて「上映を中断」。投影の失敗は同じ絵を再送。直らなければ紙・口頭・生演技で続ける。再読込後は場面と暗転を確認してから復帰。</aside>
+<h2>② 4人のPC確定後　／　標準経路のほか、分岐は個別に短く試す</h2>
+<p>□ 狼の回避・治療　□ 撤退・救援　□ 自然開花　□ 鯨への干渉・未上映　□ 花不足・面会辞退<br>
+□ 質問中は20秒を止める。上映だけで目撃にしない。魔石は取得して売る場合のみ200 GP。</p>
+<h2>③ 本番と同じ機材・紙・コマで通す　／　実時間を記録（作中時計とは別）</h2>
+<p>仮配分は計210分。開始・終了は時刻。右4列は重複を除いた内訳（分）。押したら既知の説明から短くし、選択・裁定・余韻は削らない。中断や再開は卓で相談。</p>
+<table><thead><tr><th>場面</th><th>仮・分</th><th>開始</th><th>終了</th><th>RP・相談</th><th>戦闘・裁定</th><th>操作待ち</th><th>休憩・精算</th></tr></thead>
+<tbody>
+<tr><th>OP・PC紹介</th><td>10</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><th>依頼・街</th><td>35</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><th>HOME・GATE</th><td>10</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><th>街道</th><td>25</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><th>休憩</th><td>10</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><th>洞窟・巨狼</th><td>45</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><th>湖</th><td>25</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><th>鯨</th><td>10</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><th>帰還・終幕</th><td>20</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><th>精算・予備</th><td>20</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+<p>残り時間の確認　□ 洞窟前　□ 湖に到着　□ 帰還を選んだ時点　　　 OP実測　　　　分</p>
+<div class="note">最初の自発的な行動　　開始から　　　分後　／　誰が何をした？</div>
+<div class="note">本人が選んだこと　　PC1　　　　　　　　　　　　　　　PC2</div>
+<div class="note">　　　　　　　　　　PC3　　　　　　　　　　　　　　　PC4</div>
+<div class="note">資料探し・操作で待たせた場面　→　どう復帰した？</div>
+<div class="note">プレイヤーの言葉</div>
+<div class="note">DMの観察・次に試すこと</div>
 </article>
 <article id="player"><small>モグラの寝床　　／　　依頼の覚え書き</small>
 <h1>今年も、あの花を</h1>
