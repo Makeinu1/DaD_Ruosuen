@@ -1595,7 +1595,7 @@ function buildEpilogueStageHtml(cur) {
         ${activeIdx === 1 ? `
           <div class="beat-body">
             ${buildSettlementHtml()}
-            ${state.whaleLink==="D"?movie("Fin. 後、希望者のみ。卓外で、かつての湖の光景をお見せします。"):""}
+            ${state.whaleLink==="D"?'<p class="take">Fin. 後、希望者のみ。卓を閉じ、コンソールの投影と音を止めてから、外部VLCでかつての湖の光景を上映します。希望がなければ上映しません。</p>':""}
           </div>
         ` : ""}
       </section>
