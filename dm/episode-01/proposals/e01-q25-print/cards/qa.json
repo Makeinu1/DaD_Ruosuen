@@ -1,0 +1,172 @@
+{
+  "A100-art-A4.pdf": {
+    "trim_mm": [
+      100,
+      150
+    ],
+    "cards": 2,
+    "trim_marks": 16,
+    "bar_mm": 50,
+    "letter_checks": 2,
+    "lettering_clearance_below_nominal_80mm_mm": 8.77,
+    "vector_paths": 993,
+    "images": 0,
+    "embedded": [
+      "NotoSerifCJKjp-Regular",
+      "DejaVuSans",
+      "NotoSansCJKjp-Regular"
+    ],
+    "at_300dpi": [
+      3508,
+      2481
+    ],
+    "sha256": "cf389c1a5713d49207dbec81790d05045974300ed3d78d9d4115e8ec50ea49e8"
+  },
+  "A100-bare-A4.pdf": {
+    "trim_mm": [
+      100,
+      150
+    ],
+    "cards": 2,
+    "trim_marks": 16,
+    "bar_mm": 50,
+    "letter_checks": 2,
+    "lettering_clearance_below_nominal_80mm_mm": 8.77,
+    "vector_paths": 73,
+    "images": 0,
+    "embedded": [
+      "NotoSerifCJKjp-Regular",
+      "DejaVuSans",
+      "NotoSansCJKjp-Regular"
+    ],
+    "at_300dpi": [
+      3508,
+      2481
+    ],
+    "sha256": "2900ddf866cef8b904c4b69544a3517cd013b11574386578aea0bf33595807de"
+  },
+  "A110-art-A4.pdf": {
+    "trim_mm": [
+      110,
+      170
+    ],
+    "cards": 2,
+    "trim_marks": 16,
+    "bar_mm": 50,
+    "letter_checks": 2,
+    "lettering_clearance_below_nominal_80mm_mm": 15.84,
+    "vector_paths": 1001,
+    "images": 0,
+    "embedded": [
+      "NotoSerifCJKjp-Regular",
+      "DejaVuSans",
+      "NotoSansCJKjp-Regular"
+    ],
+    "at_300dpi": [
+      3508,
+      2481
+    ],
+    "sha256": "d4b43b1a42170908e9dbc1f6598528109657a4f5bdceb35bd63bede74918ce2c"
+  },
+  "A110-bare-A4.pdf": {
+    "trim_mm": [
+      110,
+      170
+    ],
+    "cards": 2,
+    "trim_marks": 16,
+    "bar_mm": 50,
+    "letter_checks": 2,
+    "lettering_clearance_below_nominal_80mm_mm": 15.84,
+    "vector_paths": 81,
+    "images": 0,
+    "embedded": [
+      "NotoSerifCJKjp-Regular",
+      "DejaVuSans",
+      "NotoSansCJKjp-Regular"
+    ],
+    "at_300dpi": [
+      3508,
+      2481
+    ],
+    "sha256": "e0aa3c9795cd1eecbd4e9148e5e8df80ac996d9fdc014e354fd7beb6ec0ea7ac"
+  },
+  "C110-art-A4.pdf": {
+    "trim_mm": [
+      110,
+      170
+    ],
+    "cards": 2,
+    "trim_marks": 16,
+    "bar_mm": 50,
+    "letter_checks": 2,
+    "lettering_clearance_below_nominal_80mm_mm": 22.84,
+    "vector_paths": 1519,
+    "images": 0,
+    "embedded": [
+      "NotoSerifCJKjp-Regular",
+      "DejaVuSans",
+      "NotoSansCJKjp-Regular"
+    ],
+    "at_300dpi": [
+      3508,
+      2481
+    ],
+    "sha256": "6251bc21f2a8cbdb1a6a482bf91576ec1836fe0d932f0eb4dd1abe4d9257c2a1"
+  },
+  "C110-bare-A4.pdf": {
+    "trim_mm": [
+      110,
+      170
+    ],
+    "cards": 2,
+    "trim_marks": 16,
+    "bar_mm": 50,
+    "letter_checks": 2,
+    "lettering_clearance_below_nominal_80mm_mm": 22.84,
+    "vector_paths": 599,
+    "images": 0,
+    "embedded": [
+      "NotoSerifCJKjp-Regular",
+      "DejaVuSans",
+      "NotoSansCJKjp-Regular"
+    ],
+    "at_300dpi": [
+      3508,
+      2481
+    ],
+    "sha256": "4811abe4d2fc8a6275b44abe7c7165057e53f7792c282ce3f0bb9182589942f0"
+  },
+  "test-fit-A4.pdf": {
+    "outlines_mm": [
+      [
+        90,
+        130
+      ],
+      [
+        100,
+        150
+      ],
+      [
+        110,
+        170
+      ],
+      [
+        120,
+        180
+      ],
+      [
+        80,
+        80
+      ],
+      [
+        40,
+        2.5
+      ]
+    ],
+    "bar_mm": 50,
+    "slot_gap_mm": 9,
+    "slot_length_mm": 4,
+    "sha256": "4ef48cb8759d204abd2fa80ae0fcb166e2f8f29011e75966980d5d110e69d317"
+  }
+}

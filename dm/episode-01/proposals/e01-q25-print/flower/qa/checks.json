@@ -1,0 +1,73 @@
+{
+  "01-together": {
+    "observations": 3,
+    "editable_text_layers": 32,
+    "flower_vector_parts": "5+5",
+    "size_mm": [
+      210.0,
+      297.0
+    ],
+    "ppis": [
+      303.18,
+      303.18
+    ],
+    "calibration_mm": 50.001,
+    "min_type_margin_mm": 12.39,
+    "embedded_font": "Noto Serif CJK JP Regular + Bold",
+    "sha256": "d765e5df49733de084c61f0ab6c9f5221e801e219ce596a4bfae752095af2e0e",
+    "bytes": 1540918
+  },
+  "02-specimen": {
+    "observations": 0,
+    "editable_text_layers": 25,
+    "flower_vector_parts": "5+5",
+    "size_mm": [
+      210.0,
+      297.0
+    ],
+    "ppis": [
+      303.18,
+      303.18
+    ],
+    "calibration_mm": 50.001,
+    "min_type_margin_mm": 12.39,
+    "embedded_font": "Noto Serif CJK JP Regular + Bold",
+    "sha256": "08ac5d73a778d92f06e2edc9900f7b2b1c0ae267e8ae1c0088d1788681a554b6",
+    "bytes": 1129546
+  },
+  "03-observations": {
+    "observations": 3,
+    "editable_text_layers": 12,
+    "flower_vector_parts": null,
+    "size_mm": [
+      210.0,
+      297.0
+    ],
+    "ppis": [],
+    "calibration_mm": 50.001,
+    "min_type_margin_mm": 12.39,
+    "embedded_font": "Noto Serif CJK JP Regular + Bold",
+    "sha256": "60a2cb478840bbdaa44bb9c61138cc1fddd5727ddd1d1a357c75b231bf9daa7b",
+    "bytes": 528427
+  },
+  "projection-01": {
+    "observations": 0,
+    "editable_text_layers": 6,
+    "flower_vector_parts": "5+5",
+    "dimensions": "2560x1440",
+    "min_em_at_480_px": 18.0,
+    "png_bytes": 2260325,
+    "bytes": 393870,
+    "sha256": "b4e16bef5785cd196807f1fd1f5d4ec4a88f31e563c1907f3183dce6c13eb497"
+  },
+  "projection-02": {
+    "observations": 3,
+    "editable_text_layers": 8,
+    "flower_vector_parts": null,
+    "dimensions": "2560x1440",
+    "min_em_at_480_px": 19.3,
+    "png_bytes": 195682,
+    "bytes": 79272,
+    "sha256": "333db2284ed3f03189d0b03eb691c7785356392624ec989628ba36078ce9ab15"
+  }
+}

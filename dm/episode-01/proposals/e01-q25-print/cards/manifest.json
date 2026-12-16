@@ -1,0 +1,66 @@
+{
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 6181,
+      "sha256": "eb035404cf2ea75899e221b1c88f2f2f1b2aa284da7f3081c9ce614221834c3c"
+    },
+    {
+      "path": "preview.jpg",
+      "bytes": 159178,
+      "sha256": "3cd3623d8fafee3517155b083903340c3908dff41858b009eaddf849f8a6fa07"
+    },
+    {
+      "path": "build.py",
+      "bytes": 18094,
+      "sha256": "3081620c9c73d393c0ab18836ea45f560b3c53ac7cabf9f1d5be3135c6e3554f"
+    },
+    {
+      "path": "verify.py",
+      "bytes": 3774,
+      "sha256": "b122b06016132c66d9ed989b3bbd2a19d7147ad55db4ff627992e8778f2d6eaf"
+    },
+    {
+      "path": "qa.json",
+      "bytes": 3381,
+      "sha256": "ad4025fda66c5fb4a35c73fdd39b281ea2acd842ee50449f0554ec520958ac39"
+    },
+    {
+      "path": "print/test-fit-A4.pdf",
+      "bytes": 980903,
+      "sha256": "4ef48cb8759d204abd2fa80ae0fcb166e2f8f29011e75966980d5d110e69d317"
+    },
+    {
+      "path": "print/AC/A100-art-A4.pdf",
+      "bytes": 210098,
+      "sha256": "cf389c1a5713d49207dbec81790d05045974300ed3d78d9d4115e8ec50ea49e8"
+    },
+    {
+      "path": "print/AC/A100-bare-A4.pdf",
+      "bytes": 119090,
+      "sha256": "2900ddf866cef8b904c4b69544a3517cd013b11574386578aea0bf33595807de"
+    },
+    {
+      "path": "print/AC/A110-art-A4.pdf",
+      "bytes": 210571,
+      "sha256": "d4b43b1a42170908e9dbc1f6598528109657a4f5bdceb35bd63bede74918ce2c"
+    },
+    {
+      "path": "print/AC/A110-bare-A4.pdf",
+      "bytes": 119698,
+      "sha256": "e0aa3c9795cd1eecbd4e9148e5e8df80ac996d9fdc014e354fd7beb6ec0ea7ac"
+    },
+    {
+      "path": "print/AC/C110-art-A4.pdf",
+      "bytes": 232161,
+      "sha256": "6251bc21f2a8cbdb1a6a482bf91576ec1836fe0d932f0eb4dd1abe4d9257c2a1"
+    },
+    {
+      "path": "print/AC/C110-bare-A4.pdf",
+      "bytes": 141821,
+      "sha256": "4811abe4d2fc8a6275b44abe7c7165057e53f7792c282ce3f0bb9182589942f0"
+    }
+  ],
+  "count_excluding_manifest": 12,
+  "bytes_excluding_manifest": 2204950
+}
