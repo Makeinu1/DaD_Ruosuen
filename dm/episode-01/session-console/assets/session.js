@@ -134,7 +134,7 @@ export function take(s,c,esc){
  return `<div class="take">${tools}${film}${choices||acts?`<fieldset ${s.blackout?'disabled':''}>${choices?'<b>投影</b>'+choices:''}${acts?'<b>'+(id==='008'?'調査（手掛かりは口頭で）・照明':'演出')+'</b>'+acts:''}</fieldset>`:''}</div>`;
 }
 export function outcomes(s){
- return `<div class="take"><b>結果を記録</b>${['回避','撤退','異物除去','吐き出し','討伐','即死'].map(v=>button('result',v,v,s.wolfResult===v)).join('')}
+ return `<div class="take"><b>結果を記録</b>${['回避','撤退','異物除去','吐き出し','討伐','即死'].map(v=>button('result',v,({異物除去:'異物除去（非戦闘）',吐き出し:'吐き出し（戦闘・HP1）'})[v]||v,s.wolfResult===v)).join('')}
  <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 巨狼の魔石を取得</label></div>`;
 }
 export function evidence(s){

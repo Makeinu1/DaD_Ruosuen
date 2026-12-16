@@ -76,6 +76,9 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       assert.match(await hp(),/HP 47 \/ 52/);
 
       await dm.locator("#btnNext").press("Enter");
+      await dm.locator("#destination[open]").waitFor();
+      await safe();
+      await dm.locator("#confirmCaveExit").press("Enter");
       await projected("010");
       await dm.locator("#btnPrev").press("Enter");
       await projected("007v");

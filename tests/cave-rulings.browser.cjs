@@ -226,6 +226,8 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     }
     await click('#btnWolfRea');
     await next.click();
+    assert.match(await dm.locator('[data-result="異物除去"]').first().innerText(), /非戦闘/);
+    assert.match(await dm.locator('[data-result="吐き出し"]').first().innerText(), /戦闘・HP1/);
     await outcome('吐き出し');
     await outcome('吐き出し'); // repeated confirmation must not bury the round edit
     assert.match(await undo.innerText(), /結果/);
