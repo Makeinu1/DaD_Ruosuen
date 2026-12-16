@@ -49,3 +49,18 @@ test('shore offers manual petals only for A/B and keeps exit shortcuts off the f
   }
  }
 });
+test('gallery entries match all 24 projected stills, including the three cave aliases',()=>{
+ const catalog=JSON.parse(read('../art-gallery/catalog.json')).items;
+ const flow=JSON.parse(read('../art-gallery/dm-flow.json')).columns.flatMap(c=>c.nodes);
+ const images=media.filter(m=>m.type==='image');
+ assert.equal(images.length,24);
+ for(const {id,file,name} of images){
+  const scene=id.slice('E01-ST-'.length);
+  const entry=catalog.find(e=>e.id===flow.find(n=>n.mediaId===id)?.catalogId);
+  assert.equal(entry?.scene,scene,id);
+  if(scene.endsWith('v'))assert.equal(entry.scene_title,name,id);
+  const plate=scene==='012v'?'projection/'+file:'hd-pixel-a2/'+(scene==='007v'?'007':scene)+'.webp';
+  assert.equal(entry.path,'dm/episode-01/stills/'+plate,id);
+  assert.equal(crypto.createHash('sha256').update(read('stills/'+plate)).digest('hex'),manifest.stills[file],id);
+ }
+});
