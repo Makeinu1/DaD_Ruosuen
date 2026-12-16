@@ -100,6 +100,41 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       await safe();
     });
 
+    await check("D05: approved questions and exact synonyms stay on the DM screen",async({dm,pl,query,damage,click,hp,safe})=>{
+      await damage.pressSequentially("17");
+      const results = dm.locator(".qa-item");
+      const before = await pl.evaluate(() => localStorage.ruosuen_e01_projector_state_v1);
+      for (const [text, answer] of [
+        ["地図を買わないと地下へ行けない？", /道案内メモ.*加入は任意/],
+        ["地図 なしで　行ける?", /口頭案内/],
+        ["鏡", /自然の月光.*十分.*未確定/],
+        ["花を 鏡で照らしたい？", /自然の月光/],
+        ["花が無い", /わざわざ行ってくれたんだな/],
+        ["花　が ない?", /わざわざ行ってくれたんだな/],
+        ["ラウルには会わない", /工房.*買付/],
+        ["面会なし？", /買付/]
+      ]) {
+        await query.fill(text);
+        assert.equal(await results.count(), 1, text);
+        assert.match(await results.locator(".qa-a").innerText(), answer, text);
+        assert.ok(await results.evaluate(el => el.open), text);
+      }
+      for (const text of ["タッカーって信用していいの？","あいさつ","狼を治療したら？","鯨に魔法をかけたい","花が無いと契約違反？","ラウルに会わないわけではない"]) {
+        await query.fill(text);
+        assert.equal(await results.count(), 0, text);
+        assert.match(await dm.locator(".qa-list").innerText(), /該当なし/);
+      }
+      await query.fill("薬");
+      assert.equal(await results.count(), 2);
+      await click('[data-qa-tag="scene"]');
+      assert.equal(await query.inputValue(), "");
+      assert.match(await results.first().innerText(), /狼に気づかれる/);
+      assert.equal(await damage.inputValue(), "17");
+      assert.match(await hp(), /HP 47 \/ 52/);
+      assert.equal(await pl.evaluate(() => localStorage.ruosuen_e01_projector_state_v1), before);
+      await safe();
+    });
+
     await check("C03 control: navigation keys do not commit damage; Enter commits once",async({dm,click,damage,hp,safe})=>{
       await damage.pressSequentially("17");
       await damage.press("ArrowRight");
