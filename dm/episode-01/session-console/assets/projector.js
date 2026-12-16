@@ -18,6 +18,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   const lightDoor = document.getElementById("lightDoor");
   const lightHearth = document.getElementById("lightHearth");
   const webappFrame = document.getElementById("webappFrame");
+  const studyFrame = document.getElementById("towerStudyFrame");
   const stage = document.getElementById("stage");
   const portraitLayer = document.getElementById("portraitLayer");
   const frame = document.getElementById("stillFrame");
@@ -179,6 +180,8 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
 
   function applyState(payload) {
     if (!payload || !payload.mode) return;
+    studyFrame.hidden = payload.mode !== "tower-study";
+    if (!studyFrame.hidden && !studyFrame.hasAttribute("src")) studyFrame.src = "/tower-study.html";
     requestedImage = payload.mode === "image" ? payload : null;
     if (requestedImage && reducedMotion.matches) {
       if (payload.descentAt) reportImage("home-motion-stop", payload);
@@ -196,7 +199,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       else localStorage.setItem("e01_lift_sound",JSON.stringify({name,at:Date.now()}));
     });
     const hdPixelActive = hdPixelStage.update(payload);
-    if (payload.mode === "webapp" || payload.mode === "blackout") clearPortraits();
+    if (payload.mode === "webapp" || payload.mode === "blackout" || payload.mode === "tower-study") clearPortraits();
     else {
       const portraits = Array.isArray(payload.portraits) ? payload.portraits : [];
       cast = portraits
@@ -207,7 +210,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       syncPortraits();
     }
 
-    if (payload.mode === "blackout" || payload.mode === "portraits") {
+    if (payload.mode === "blackout" || payload.mode === "portraits" || payload.mode === "tower-study") {
       hideImages();
       unloadWebapp();
       return;

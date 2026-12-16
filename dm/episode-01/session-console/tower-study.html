@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'">
+<title>伽藍の塔　空雪花の閲覧資料</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6efdf;color:#2f2118;font-family:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif}
+main{min-height:100vh;padding:clamp(16px,4vmin,38px) clamp(22px,5vw,84px);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:clamp(18px,5vw,90px)}
+figure{margin:0;text-align:center}
+header{color:#684823;font-size:clamp(14px,3.4vmin,35px);letter-spacing:.08em}
+h1{margin:.16em 0 .2em;font-size:clamp(30px,8vmin,88px);line-height:1.2}
+h1 rt{font-size:.34em;letter-spacing:.08em}
+svg{display:block;margin:auto;width:100%;height:auto}
+.plate-source{width:100%;height:100%;background:url("/media/tower-specimen/bloom.png") 0 0/100% 100% no-repeat}
+.bloom{max-height:34vh}
+.leaf{max-height:19vh}
+figcaption{font-size:clamp(14px,3.3vmin,34px);line-height:1.5;margin-top:.35em}
+section{padding:clamp(12px,3vmin,25px) clamp(13px,3vw,44px);border:1px solid #9b7f5e;background:#fffaf0}
+h2{font-size:clamp(21px,5vmin,52px);margin:0;padding-bottom:.45em;border-bottom:1px solid #9b7f5e}
+ol{margin:.45em 0 0;padding-left:1.35em;font-size:clamp(18px,4.9vmin,51px);line-height:1.55}
+li{text-wrap:balance}
+li span{display:inline-block;white-space:nowrap}
+li + li{margin-top:.65em}
+@media(max-width:580px){main{grid-template-columns:1fr}.bloom,.leaf{max-height:24vh}li span{display:inline;white-space:normal}}
+@media print{main{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <figure>
+    <header>伽藍の塔　開花標本</header>
+    <h1><ruby>空雪花<rt>くうせつか</rt></ruby></h1>
+    <svg class="bloom" viewBox="921 406 354 335" role="img" aria-label="乳白色の二重の星形と金色の花芯">
+      <defs><clipPath id="bloom-crop"><path d="M921 477H990V410H1184V455H1275V741H921Z"/></clipPath></defs>
+      <foreignObject width="1448" height="1086" clip-path="url(#bloom-crop)"><div class="plate-source"></div></foreignObject>
+    </svg>
+    <svg class="leaf" viewBox="119 776 438 276" role="img" aria-label="幅広くふちがぎざぎざした葉">
+      <defs><clipPath id="leaf-crop"><path d="M119 862H225V776H557V1052H119Z"/></clipPath></defs>
+      <foreignObject width="1448" height="1086" clip-path="url(#leaf-crop)"><div class="plate-source"></div></foreignObject>
+    </svg>
+    <figcaption>白い二重の星形。中心は金色。<br>幅広く、ふちがぎざぎざした葉。</figcaption>
+  </figure>
+  <section aria-labelledby="records">
+    <h2 id="records">採集記録</h2>
+    <ol>
+      <li><span>湖畔に多数の空雪花が</span><span>咲いていた。</span></li>
+      <li><span>同じ湖畔を調査したが、</span><span>空雪花は発見できなかった。</span></li>
+      <li><span>湖畔の一部でのみ</span><span>開花を確認した。</span></li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>

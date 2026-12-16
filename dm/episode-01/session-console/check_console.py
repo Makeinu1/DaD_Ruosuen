@@ -87,6 +87,7 @@ ALLOWED_CONSOLE_FILES = {
     "dm.html",
     "opening-stage.html",
     "projector.html",
+    "tower-study.html",
     "serve.py",
     "threejs-op-demo.html",
     *JS_FILES,

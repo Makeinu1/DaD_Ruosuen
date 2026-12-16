@@ -124,6 +124,7 @@ const DEFAULT_STATE = () => ({
 });
 
 let state = DEFAULT_STATE();
+let towerStudy = false; // Only a temporary view, never a saved visit or contract.
 let pendingBgmCue = null;
 let timerRunning = false;
 let timerHandle = null;
@@ -564,7 +565,8 @@ function broadcastProjector(payload) {
     payload.motion = motionAllowed();
   }
   imageRequest++;
-  if (payload.mode === "image") payload.imageRequest = imageRequest;
+  // A reconnect must change the serialized payload in the storage-only transport.
+  if (payload.mode === "image" || payload.mode === "tower-study") payload.imageRequest = imageRequest;
   if (payload.mediaId !== sentMediaId) projectionError.hidden = true;
   sentMediaId = payload.mediaId;
   if (descentTimer !== null && !payload.descentAt) finishDescent();
@@ -587,6 +589,7 @@ function cameraKey() {
 
 function projectionFor(cue) {
   if (state.blackout) return { mode: "blackout" };
+  if (towerStudy && cue.cueId === "garland_tower") return { mode: "tower-study" };
   if (cue.kind === "op" && !state.pinnedMediaId) {
     return { mode: "webapp", motion: motionAllowed(), opCue:cue.opCue,party:state.party.map(({name,role,intro})=>({name,role,intro:intro||""})), url: ASSETS.openingStageUrl || "/opening-stage.html" };
   }
@@ -632,6 +635,7 @@ function publishCue(cue, silent, descend = false) {
 function ambienceFor(cue) {
   if (!cue || state.blackout) return null;
   const output = projectionFor(cue);
+  if (output.mode === "tower-study") return cue.mediaId;
   if (output.mode === "image") {
     if(["007v","009v","012v"].includes(output.mediaId.slice(7)))return output.mediaId;
     if(["027","028"].includes(output.mediaId.slice(7)))return output.mediaId.endsWith("027")?"E01-ST-001":"E01-ST-021";
@@ -730,6 +734,7 @@ function navigationBlocked() {
 
 function goToCue(idx, { silent = false, descend = false, returnPicture } = {}) {
   if (navigationBlocked()) return;
+  towerStudy = false;
   unlockAudio();
   const nextIndex = Math.max(0, Math.min(TIMELINE.length - 1, idx));
   const nextCue = TIMELINE[nextIndex];
@@ -842,6 +847,7 @@ function rememberView(){
 
 function rewindPrev(){
   if(state.projectionHold||state.blackout)return;
+  if (towerStudy) { setTowerStudy(false); return; }
   if(state.pinnedMediaId){togglePinMedia(state.pinnedMediaId);return}
   const previous=state.trail.pop();
   if(!previous)return;
@@ -916,6 +922,7 @@ function toggleBlackout() {
   document.querySelector('#destination[open]')?.close();
   if(state.skippedVisit){showToast("面会なしで精算中。工房を映すには「終幕」を選択");return}
   if(state.projectionHold)return;
+  towerStudy = false;
   stopCountdown();
   state.blackout = !state.blackout;
   state.manualBlackout = state.blackout;
@@ -929,8 +936,23 @@ function getPinListForChapter(chapterId) {
   return list.filter(c => getStillUrl(c.id));
 }
 
+function setTowerStudy(show) {
+  const cue = TIMELINE[state.cueIndex];
+  if (state.blackout || state.projectionHold || state.pinnedMediaId ||
+      cue?.cueId !== "garland_tower" || show === towerStudy) return;
+  towerStudy = show;
+  broadcastProjector(projectionFor(cue));
+  const button = document.getElementById("btnTowerStudy");
+  if (button) {
+    button.textContent = show ? "塔の絵に戻す" : "標本・採集記録を映す";
+    button.setAttribute("aria-pressed", String(show));
+  }
+  renderMicroDock();
+}
+
 function togglePinMedia(mediaId) {
   if(state.projectionHold||state.blackout)return;
+  towerStudy = false;
   unlockAudio();
   state.pinnedCamId = "wide";
   if (state.pinnedMediaId === mediaId) {
@@ -1144,6 +1166,7 @@ function buildBeatRailHtml(cur) {
                 ${scriptsHtml}
                 <div class="beat-actions">
                   ${b.cast && !beforeReturnExit(cur) ? `<button class="btn-sub" type="button" data-beat-cast="${i}" ${state.blackout ? "disabled" : ""}>${esc(castBtnLabel)}</button>` : ""}
+                  ${cur.cueId === "garland_tower" && !i && !state.pinnedMediaId ? `<button id="btnTowerStudy" type="button" class="btn-sub" aria-pressed="${towerStudy}" ${state.blackout ? "disabled" : ""}>${towerStudy ? "塔の絵に戻す" : "標本・採集記録を映す"}</button>` : ""}
                   ${nextBeat ? `<button class="primary" type="button" data-beat-next="${i + 1}">次へ：${esc(nextBeat.title.split("（")[0])} →</button>` : ""}
                   ${(b.choices || []).map(ch => {
                     const visited = state.visitedCues.includes(ch.targetCueId) && ch.targetCueId !== "west_plaza_day" && ch.targetCueId !== "inn";
@@ -1921,9 +1944,12 @@ function bindWorkspaceEvents(ws, sc) {
     b.addEventListener("click", () => togglePinMedia(b.dataset.pinMedia));
   });
 
+  ws.querySelector("#btnTowerStudy")?.addEventListener("click", () => setTowerStudy(!towerStudy));
+
   // Beat Rail events
   ws.querySelectorAll("[data-beat-select]").forEach(b => {
     b.addEventListener("click", () => {
+      if (state.beatIndex !== parseInt(b.dataset.beatSelect, 10)) setTowerStudy(false);
       stopCountdown();state.beatIndex = parseInt(b.dataset.beatSelect, 10);
       saveState();
       renderAll();
@@ -1932,6 +1958,7 @@ function bindWorkspaceEvents(ws, sc) {
   ws.querySelectorAll("[data-beat-next]").forEach(b => {
     b.addEventListener("click", () => {
       const nextIdx = parseInt(b.dataset.beatNext, 10);
+      setTowerStudy(false);
       stopCountdown();state.beatIndex = nextIdx;
       const nextBeat = cur?.beats?.[nextIdx];
       if (nextBeat?.cast && !state.blackout && cur.chapter!=="return") {
@@ -2167,8 +2194,8 @@ function renderMicroDock() {
   const nxt = TIMELINE[state.cueIndex + 1] || null;
 
   const btnPrev = document.getElementById("btnPrev");
-  btnPrev.disabled = state.blackout || state.projectionHold || (!prev&&!state.pinnedMediaId);
-  document.getElementById("prevBtnLabel").textContent = state.pinnedMediaId?"差し込みを終了":
+  btnPrev.disabled = state.blackout || state.projectionHold || (!prev&&!state.pinnedMediaId&&!towerStudy);
+  document.getElementById("prevBtnLabel").textContent = towerStudy ? "塔の絵に戻す" : state.pinnedMediaId?"差し込みを終了":
     prev ? (prev.chapter==="epilogue" ? "工房　"+({door:"扉",receive:"花を渡す",story:"昔の話",write:"製本の手元",gift:"手渡し"}[past.workshopStep]||"会話") : getMedia(past.picture)?.name||prev.title) : "履歴なし";
 
   const btnNext = document.getElementById("btnNext");
@@ -2360,6 +2387,7 @@ function openPendingModal() {
   body.insertAdjacentHTML("beforeend",'<p><a href="/field-guide.html" target="_blank">卓の早見表・配布用の依頼メモ ↗</a></p><button id="restartTable">新しい卓を開始（PC入力を残す）</button>');
   body.querySelector("#restartTable").onclick=()=>{
     if(!confirm("PC入力以外の進行・時計・精算を消して開演前に戻りますか？"))return;
+    towerStudy = false;
     stopCountdown();state={...DEFAULT_STATE(),party:state.party};saveState();
     broadcastProjector({mode:"blackout"});location.reload();
   };
