@@ -1438,7 +1438,7 @@ function buildCaveStageHtml(cur) {
           <span>洞窟の巨狼　Round ${state.wolfRound}</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button id="btnWolfNextR" class="primary" type="button">▶ 次ラウンド</button>
-            <button id="btnWolfReset" type="button">初期化</button>
+            <button id="btnWolfReset" type="button">巨狼戦を初期化</button>
           </div>
         </div>
 
@@ -2090,13 +2090,14 @@ function bindWorkspaceEvents(ws, sc) {
     showToast(`Round ${state.wolfRound} 開始`);
   });
   ws.querySelector("#btnWolfReset")?.addEventListener("click", () => {
+    if (!confirm("巨狼戦のHP・AC・ラウンド・リアクション・結果・入力履歴を初期化します。取得済みの魔石と精算は残ります。続けますか？")) return;
     wolfDamageDraft = "";
     state.wolfHp = state.wolfMaxHp;
     state.wolfAc = DATA.wolfDefaults.baseAc;
     state.wolfRelentlessUsed = false;
     state.wolfReactionUsed = false;
     state.wolfRound = 1;
-    state.wolfHistory = [];state.wolfResult="";state.gem=false;state.settleGem=0;
+    state.wolfHistory = [];state.wolfResult="";
     saveState();
     renderAll();
   });
@@ -2336,11 +2337,12 @@ function openPendingModal() {
   const modal = document.getElementById("pendingModal");
   const body = document.getElementById("pendingBody");
 
-  const missingStills = (DATA.mediaItems || []).filter(m => m.type === "image" && !ASSETS.stills[m.file]);
+  const stills = (DATA.mediaItems || []).filter(m => m.type === "image");
+  const missingStills = stills.filter(m => !ASSETS.stills[m.file]);
   const missingBgms = Object.values(DATA.bgmTracks || {}).filter(t => !ASSETS.bgm[t.id]);
 
   const items = [
-    {title:"投影 "+(21-missingStills.length)+" / 21　音楽 "+(6-missingBgms.length)+" / 6",
+    {title:"投影 "+(stills.length-missingStills.length)+" / "+stills.length+"　音楽 "+(6-missingBgms.length)+" / 6",
      status:missingStills.length||missingBgms.length?"要確認":"読込可",pill:"pill-muted",
      desc:[...missingStills,...missingBgms].map(x=>x.name).join("、")||"湖の絵とループ音源は試演用。映像本編は別途VLCで開いてください。"},
     {title:"PC紹介と手渡し",status:"卓前確認",pill:"pill-muted",desc:"PC欄の名前・種族職・紹介文は投影されます。光源やメモは手元のみ。紙カードと花を準備。"}

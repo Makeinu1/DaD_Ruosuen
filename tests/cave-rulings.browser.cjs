@@ -107,8 +107,63 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     assert.match(await total(), /精算額 0 GP/);
     await click('[data-flag="gem"]');
     assert.match(await total(), /精算額 0 GP/);
+
+    // Cancel is safe, and confirming a battle reset cannot erase a settled transaction.
+    await sell().click();
+    await click('[data-flag="witness"]');
+    await click('#btnBlackout');
+    await click('[data-jump-chap="cave"]');
+    await click('[data-cave-tab="combat"]');
+    await click('[data-dmg="5"]');
+    await click('#btnWolfNextR');
+    await click('#btnWolfRea');
+    const pending = dm.locator('#wolfDmgInput');
+    await pending.fill('17');
+    const state = () => dm.evaluate(() => JSON.parse(localStorage.getItem('ruosuen_e01_dm_presenter_v32')));
+    const damaged = await state();
+    const reset = dm.locator('#btnWolfReset');
+    const dialogs = [];
+    dm.once('dialog', async dialog => {
+      dialogs.push(dialog.message());
+      await dialog.dismiss();
+    });
+    await reset.click();
+    assert.match(dialogs[0] || '', /初期化.*魔石.*精算/);
+    assert.equal(await reset.innerText(), '巨狼戦を初期化');
+    assert.deepEqual(await state(), damaged);
+    assert.equal(await pending.inputValue(), '17');
+    await projected();
+
+    const approve = async () => {
+      dm.once('dialog', dialog => dialog.accept());
+      await reset.click();
+      await projected();
+      assert.match(await hp(), /HP 52 \/ 52/);
+      const cleared = await state();
+      assert.equal(cleared.wolfRound, 1);
+      assert.equal(cleared.wolfResult, '');
+      assert.equal(await reaction(), '未使用');
+      assert.equal(await pending.inputValue(), '');
+      assert.equal(await dm.locator('#btnWolfUndo').isDisabled(), true);
+      assert.equal(await gem(), true);
+      assert.equal(cleared.witness, true);
+    };
+    await approve();
+    assert.equal((await state()).settleGem, 200);
+
+    // Simulate loading a pre-200 GP save; reset must leave the explicitly recorded 40 GP alone.
+    await dm.evaluate(() => {
+      const key = 'ruosuen_e01_dm_presenter_v32';
+      const saved = JSON.parse(localStorage.getItem(key));
+      localStorage.setItem(key, JSON.stringify({ ...saved, settleGem: 40 }));
+    });
+    await dm.reload();
+    await click('#btnBlackout');
+    await approve();
+    await settlement();
+    assert.match(await total(), /精算額 40 GP/);
     assert.deepEqual(errors, []);
-    console.log('PASS: DM-only wolf reaction timing, normal/escape opportunity attacks, retreat/rescue references, damage/Undo, retained explicit loot and sale');
+    console.log('PASS: DM-only wolf reaction timing, normal/escape opportunity attacks, retreat/rescue references, damage/Undo, retained explicit loot and sale, reset confirmation');
   } finally {
     await browser.close();
   }
