@@ -18,6 +18,9 @@ on:
       - 'tests/opening-ver4.test.mjs'
       - 'tests/road-encounters.test.cjs'
       - 'tests/raul-workshop.browser.cjs'
+      - 'tests/setup-assets.browser.cjs'
+      - 'tests/field-guide.browser.cjs'
+      - 'tests/whale-seat-notes.browser.*'
 permissions:
   contents: read
 jobs:
@@ -61,6 +64,10 @@ jobs:
           node tests/dm-dialogue.browser.cjs
           node tests/dm-dialogue-late.browser.cjs
           node tests/dm-dialogue-first-table.browser.cjs
+          node tests/dm-dialogue-whale-brief.browser.cjs
           node tests/finale-projection.browser.cjs
           node tests/opening-ver4.browser.cjs
           node tests/raul-workshop.browser.cjs
+          node tests/setup-assets.browser.cjs
+          node tests/field-guide.browser.cjs
+          node tests/whale-seat-notes.browser.cjs

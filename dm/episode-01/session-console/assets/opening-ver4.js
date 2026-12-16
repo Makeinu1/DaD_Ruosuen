@@ -99,13 +99,19 @@ async function loadCast() {
   $("renderer").textContent = "Keshin2D　／　2人";
 }
 
-function show(role, face, x, y, mouth, lean, lit, entrance, base) {
+// T3 is explicitly a silent breath and glance, not a new line or a general idle loop.
+function thoughtfulBreath(ms) {
+  const breathe = Math.max(0, Math.min(1, (ms - 80) / 790));
+  return { breathe: Math.sin(breathe * Math.PI) ** 2, blink: ms >= 225 && ms < 515 };
+}
+function show(role, face, x, y, mouth, lean, lit, entrance, base, accent) {
   const root = $(role), frame = frames.get(role), side = role === "tucker" ? 1 : -1;
   root.classList.toggle("listen", !lit);
   root.style.opacity = String(Math.min(1, entrance * 2));
   const height = role === "bell" ? 20 * (1 - entrance) - 3.8 * Math.sin(entrance*Math.PI) : 8 * (1 - entrance);
+  const rise = accent ? .95 * accent.breathe : 0;
   root.style.transform = still() ? "none" :
-    "translate(" + side * (lean*11 - (1-entrance)*5) + "%," + height + "%) rotate(" +
+    "translate(" + side * (lean*11 - (1-entrance)*5) + "%," + (height - rise) + "%) rotate(" +
     (side * lean * 2.6) + "deg) scale(" + (1 + lean*.055) + ")";
   root.dataset.face = base ? base[0] : face;
   const img = root.querySelector("img");
@@ -118,7 +124,7 @@ function show(role, face, x, y, mouth, lean, lit, entrance, base) {
   }
   if (!frame) return;
   const [expr, ...params] = faces[base ? "見る" : face];
-  const expression = base ? base[0] : expr;
+  const expression = base ? base[0] : accent?.blink ? "閉じ目" : expr;
   const changed = root.dataset.expression !== expression;
   if (changed) {
     root.dataset.expression = expression;
@@ -179,7 +185,10 @@ function paint({ mode, row, index, elapsed, duration, total, position }) {
     const pulse = .36 + .23 * Math.sin(since * (i ? .027 : .021)) + .12 * Math.sin(since * .011);
     const mouth = active && !comparison ? Math.max(0,pulse) * Math.min(1,since/75,(row.speech-since)/90) : 0;
     const enter = index === 2 && running && !still() ? Math.min(1,(since+60)/(i ? 470 : 330)) : 1;
-    show(role,face,x,y,mouth,lean,live || !speaking || active,enter,comparison ? previousPose : null);
+    // No scripted pulse in comparison, reduced-motion, question holds, or other cues.
+    const accent = running && !still() && !comparison && role === "tucker" && row.id === "OP-T3"
+      ? thoughtfulBreath(elapsed) : null;
+    show(role,face,x,y,mouth,lean,live || !speaking || active,enter,comparison ? previousPose : null,accent);
   }
   const changed = [mode,row.id,since>=0,style].join(":");
   if (previous !== changed) {

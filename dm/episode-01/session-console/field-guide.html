@@ -16,37 +16,46 @@ aside{background:#e6eee7;padding:12px 16px;border-left:3px solid #28756b;margin:
 #rehearsal h2{font-size:1.1em;margin:1em 0 .3em}
 #rehearsal .note{border-bottom:1px solid #819593;padding:.55em 0}
 @page{size:A4;margin:15mm}
-@media print{body{background:white;font-size:10.6pt;line-height:1.57}nav{display:none}article{padding:0;margin:0;background:white}#player{break-before:page;font-size:13pt}body.dm #player,body.player #dm{display:none}body.player #player{break-before:auto}body:not(.rehearsal) #rehearsal,body.rehearsal #dm,body.rehearsal #player{display:none}#rehearsal{font-size:10pt;line-height:1.42}#rehearsal h1{font-size:1.6em;margin:4px 0}#rehearsal aside{margin:8px 0;padding:7px 10px}#rehearsal p{margin:5px 0}}
+@media print{body{background:white;font-size:10.6pt;line-height:1.57}nav{display:none}article{padding:0;margin:0;background:white}
+/* Never combine the handout and private sheets. Explicit print buttons override the URL. */
+article{display:none}
+body.dm #dm,body.player #player,body.rehearsal #rehearsal,
+body:not(.dm,.player,.rehearsal) article:target{display:block}
+body:not(.dm,.player,.rehearsal) article:has(:target),
+body:not(.dm,.player,.rehearsal):not(:has(article:target,article :target)) #dm{display:block}
+#player{font-size:13pt}
+#rehearsal{font-size:10pt;line-height:1.42}#rehearsal h1{font-size:1.6em;margin:4px 0}#rehearsal aside{margin:8px 0;padding:7px 10px}#rehearsal p{margin:5px 0}}
 </style>
-<nav><a href="dm.html">← DM画面</a><a href="opening-ver4.html" target="_blank" rel="noopener">開幕 Ver.4 無音試演 ↗</a><button onclick="sheet('dm')">進行表だけ印刷</button><button onclick="sheet('player')">依頼メモだけ印刷</button><button onclick="sheet('rehearsal')">リハーサル票だけ印刷</button></nav>
+<nav><a href="dm.html">← DM画面</a><a href="opening-ver4.html" target="_blank" rel="noopener">開幕 Ver.4 無音試演 ↗</a><button onclick="sheet('dm')">進行表だけ印刷</button><button onclick="sheet('player')">依頼メモだけ印刷</button><button onclick="sheet('rehearsal')">リハーサル票だけ印刷</button>
+<span style="color:#fff">この画面はDM専用。配布は「依頼メモ」の紙か単独PDFだけ。A4縦・片面・100%・ヘッダーとフッターなし。</span></nav>
 <article id="dm"><small>RUOSUEN　／　01　　DM専用　・　配布不可</small>
 <h1>ある年の瀬、ルオスエンにて</h1>
-<aside><b>開演前</b>　PCに4人の名前・種族と職・紹介文を入力。投影窓だけを外部画面に移す。音声を解禁し、曲の提案は必要なときに採用。<br>
+<aside><b>開演前</b>　本人と確認したPC情報だけを入力。投影窓だけを客席へ。音声を解禁し、必要な曲だけ選ぶ。<br>
 <b>B</b> 暗転と復帰　 <b>D</b> 小声　 <b>M</b> 消音　 <b>Tab</b> 進行一覧　 <b>← →</b> 前の表示・次へ</aside>
 <dl>
 <dt>01　宿と街</dt><dd>「この店で今、どんなふうに過ごしていますか？」　ベルの依頼とタッカーの任意買付を分けて相談。道案内を渡し、街地図で行き先を聞く。塔は1組5 GPか報告の約束で標本と3記録を閲覧。市場の夜目薬（100 GP）は在庫なし。</dd>
-<dt>02　地下へ</dt><dd>リフト：会員無料、非会員は初回のみ1人5 GP。復路は再徴収なし。最終便22時。降下後、中央広場の下に港、その下にGATE。別の昇降機で街道入口へ。携行図（改訂03）を開き、最初の道・隊列・灯り・暗視を確認。「作中」に出発時刻を入力。</dd>
+<dt>02　地下へ</dt><dd>リフト：会員無料、非会員は初回のみ1人5 GP。復路は再徴収なし。最終便は22時目安。降下後、中央広場の下に港、その下にGATE。別の昇降機で街道入口へ。携行図か道案内メモで道・隊列・灯り・暗視を確認。「作中」に出発時刻を入力。</dd>
 <dt>03　街道</dt><dd>R3でA、R65でB→C。往路は各1回、交替でD100。Bの「次へ」は絵を変えずにCへ。横道は一行に探してもらう。別の道なら目的を聞く。同時に行った準備は最長の時間だけ進める。</dd>
 <dt>04　洞窟</dt><dd>足を止めたら骨と抜け毛。耳を澄ませたら「奥の息遣い」。広間では回避も可。巨狼の魔石は実際に取得し売却する場合のみ200 GP。帰路の危険をメモ。</dd>
 <dt>05　地底湖</dt><dd>どこへ向かうかを聞く。水際の一輪は判定不要。比較に時間をかけたら「岩の影を動かす」。開花は別操作。開花の理由を言えなくても採集できる。生花・蕾・余剰を分ける。</dd>
-<dt>06　鯨</dt><dd>影を描写して反応を待つ。距離と退路を伝え、低空接近で意図を決める20秒。質問中は停止。各宣言を処理し、映像より実際の結果を優先。</dd>
-<dt>上映の位置</dt><dd><b>A 直接</b> 湖で上映後、現在地へ。 <b>B 俯瞰</b> PCの視点を離れたと伝え、退避先へ。<br><b>C 過去</b> 工房で任意。 <b>D 卓外</b> Fin.後の希望者のみ。すべて省略可。<br>暗転・消音後にVLC。退けたら湖面か口頭。散布を見られる場合だけ015。</dd>
-<dt>07　帰還</dt><dd>「さて、どうしますか？」　発言を待つ。帰還の宣言後、既知の安全路だけ短縮。HOME地上出口でベルがまず「お帰りなさい！」。花への反応は見てから。工房は任意。譲渡できる余剰だけをカードに添える。面会なしなら直接精算。</dd>
+<dt>06　鯨</dt><dd>影を描写し、反応を待つ。距離と退路を伝え、接近時の20秒は意図だけ。質問中は止める。宣言を処理し、上映なしでも続けられると伝える。映像だけでは目撃にならない。</dd>
+<dt>上映の位置</dt><dd>暗転・全消音後にVLC。終わったらVLCを退け、<b>実際の居場所</b>から再開。<br><b>A 直接</b> 湖畔。散布が見えた時だけ015。 <b>B 俯瞰</b> 視点変更を告げ、退避先から。<br><b>C 昔の回想</b> 工房の会話へ戻る。 <b>D 卓外</b> Fin.後の希望者のみ。本編に戻さない。</dd>
+<dt>07　帰還</dt><dd>「さて、どうしますか？」　発言を待つ。帰還の宣言後、既知の安全路だけ短縮。夜なら西広場016→右にベル「あっ、皆さん！ お帰りなさい！」。返事を待ち、花の反応は見てから。工房・贈呈は任意。依頼分とPC保管分を除き、譲渡に同意した余剰だけを添える。面会なしも可。</dd>
 </dl><aside><b>精算</b>　初期額は0。経路・群生・目撃を個別に確認。売却しないものは加算しない。合意済みの現物払いと前渡しを引く。もう支払った費用は二度引かない。</aside>
-<p>□ 地図　□ 掲示物　□ 依頼メモ・道案内　□ 洞窟図　□ 年末カード4枚　□ 投影・音量確認</p>
+<p>□ 依頼メモ・街図　□ 標本・携行図　□ 洞窟図・遮蔽紙・駒　□ カードは伏せる　□ 投影・音量</p>
 </article>
 <article id="rehearsal"><small>RUOSUEN　／　01　　DM専用　・　記入後は手元で保管</small>
 <h1>初卓リハーサル記録</h1>
 <p>実施日　　　　／　　　　版　　　　　　　　　　今回の確認　□ 機材　□ 分岐　□ 通し</p>
 <h2>① 開演前　／　客席から確かめる</h2>
 <p>□ 拡張表示・通知停止。投影窓だけを客席に向け、Bで暗転と復帰。DMのメモが見えない。<br>
-□ 最遠席で地図、昼と夜の広場、洞窟の暗部、花の変化が分かる。カードは最後まで隠す。<br>
+□ 最遠席で地図・昼の広場・洞窟の暗部・花の変化、夜の広場→右のベル→工房のラウル→Fin.が分かる。<br>
 □ 鎖・湖音・曲の切替中も台詞が聞こえる。VLCで本編（A10・81.25秒）とUSB予備を確認。<br>
-□ 上映中は投影を黒にし、本編以外を消音。終了後は旧曲を戻さず、湖で一行の行動を待つ。</p>
+□ 黒・全消音でVLCへ。終了後は A 湖畔／B 退避先／C 工房の会話。D はFin.後の希望者だけで、卓外。</p>
 <aside><b>止まったら</b>　上映中は先にVLCを止め、画面を退けて「上映を中断」。投影の失敗は同じ絵を再送。直らなければ紙・口頭・生演技で続ける。再読込後は場面と暗転を確認してから復帰。</aside>
 <h2>② 4人のPC確定後　／　標準経路のほか、分岐は個別に短く試す</h2>
-<p>□ 狼の回避・治療　□ 撤退・救援　□ 自然開花　□ 鯨への干渉・未上映　□ 花不足・面会辞退<br>
-□ 質問中は20秒を止める。上映だけで目撃にしない。魔石は取得して売る場合のみ200 GP。</p>
+<p>□ 狼の回避・治療　□ 撤退・救援　□ 自然開花　□ 鯨への干渉・未上映　□ 花不足・面会辞退・贈呈なし<br>
+□ 質問中は20秒停止。上映だけで目撃にしない。魔石は取得し売却時のみ200 GP。カードは終幕まで伏せる。</p>
 <h2>③ 本番と同じ機材・紙・コマで通す　／　実時間を記録（作中時計とは別）</h2>
 <p>仮配分は計210分。開始・終了は時刻。右4列は重複を除いた内訳（分）。押したら既知の説明から短くし、選択・裁定・余韻は削らない。中断や再開は卓で相談。</p>
 <table><thead><tr><th>場面</th><th>仮・分</th><th>開始</th><th>終了</th><th>RP・相談</th><th>戦闘・裁定</th><th>操作待ち</th><th>休憩・精算</th></tr></thead>

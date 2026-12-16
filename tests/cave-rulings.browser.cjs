@@ -157,6 +157,100 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     await approve();
     assert.equal((await state()).settleGem, 200);
 
+    // Only the last combat edit is undone. Reading, projection and loot have their own state.
+    await pl.setViewportSize({width:854,height:480});
+    const undo = dm.locator('#btnWolfUndo');
+    const next = dm.locator('#btnWolfNextR');
+    const focus = () => dm.evaluate(() => document.activeElement.id);
+    const checkCombat = async (round, used, hp) => {
+      const s = await state();
+      assert.deepEqual([s.wolfRound,s.wolfReactionUsed,s.wolfHp], [round,used,hp]);
+      assert.deepEqual([s.witness,s.gem,s.settleGem], [true,true,200]);
+      assert.equal(await reaction(), used ? '使用済' : '未使用');
+      assert.match(await dm.locator('.box-title').first().innerText(), new RegExp('Round ' + round));
+      assert.equal(await pending.inputValue(), '17');
+    };
+    const output = () => pl.evaluate(() => localStorage.getItem('ruosuen_e01_projector_state_v1'));
+    for (const [width,height] of [[854,480],[1366,768],[1024,600]]) {
+      await dm.setViewportSize({width,height});
+      const view = await output();
+      await pending.fill('17');
+      await next.click();
+      await click('[data-dmg="-5"]'); // full HP: no extra Undo step
+      assert.equal(await undo.isEnabled(), true, 'next round with no HP edit must be reversible');
+      await undo.click();
+      await checkCombat(1,false,52);
+      assert.equal(await focus(), 'wolfDmgInput');
+      await click('[data-dmg="5"]');
+      await click('#btnWolfRea');
+      const script = dm.locator('.beat-script-details').first();
+      await script.locator('summary').click();
+      await next.focus();
+      const offset = () => dm.locator('.stage-primary>.scroll-pane').evaluate(p => p.scrollTop);
+      const top = await offset();
+      await dm.keyboard.down('Enter');
+      await dm.keyboard.down('Enter'); // held key is not a second command
+      await dm.keyboard.up('Enter');
+      await checkCombat(2,false,47);
+      assert.equal(await focus(), 'btnWolfNextR');
+      assert.match(await undo.innerText(), /R1/);
+      assert.equal(await script.evaluate(el => el.open), true);
+      assert.equal(await offset(), top);
+      assert.ok(await undo.evaluate(el => {
+        const a = el.getBoundingClientRect(), b = document.getElementById('btnWolfNextR').getBoundingClientRect();
+        return Math.abs(a.y - b.y) < 2 && a.right <= innerWidth && a.left >= b.right;
+      }), 'undo and next round stay side by side');
+      await click('#btnReferenceDesk');
+      const query = dm.locator('#referenceQuery');
+      const ime = await context.newCDPSession(dm);
+      await ime.send('Input.imeSetComposition',{text:'おおかみ',selectionStart:4,selectionEnd:4});
+      await ime.send('Input.insertText',{text:'巨狼'});
+      assert.equal(await query.inputValue(), '巨狼');
+      await dm.locator('#referenceResults .qa-item').first().waitFor();
+      await ime.detach();
+      await dm.keyboard.press('Escape');
+      assert.equal(await focus(), 'btnWolfNextR');
+      await undo.click();
+      await checkCombat(1,true,47);
+      assert.equal(await focus(), 'btnWolfUndo');
+      assert.match(await undo.innerText(), /反応/);
+      await undo.press('Space');
+      await checkCombat(1,false,47);
+      assert.match(await undo.innerText(), /HP/);
+      await undo.click();
+      await checkCombat(1,false,52);
+      assert.equal(await undo.isDisabled(), true);
+      assert.equal(await output(), view);
+      await script.locator('summary').click();
+      await projected();
+    }
+    await click('#btnWolfRea');
+    await next.click();
+    await outcome('吐き出し');
+    await outcome('吐き出し'); // repeated confirmation must not bury the round edit
+    assert.match(await undo.innerText(), /結果/);
+    await undo.click();
+    await checkCombat(2,false,52);
+    await click('#btnReferenceDesk');
+    await click('#btnReferenceBlackout');
+    await pl.locator('#stage[data-mode="blackout"]').waitFor({state:'attached'});
+    await click('#btnReturnToStage');
+    await undo.click();
+    await checkCombat(1,true,52);
+    await pl.locator('#stage[data-mode="blackout"]').waitFor({state:'attached'});
+    await click('#btnBlackout');
+    await projected();
+    await next.click();
+    await dm.reload();
+    await undo.waitFor();
+    await undo.click();
+    const restored = await state();
+    assert.deepEqual([restored.wolfRound,restored.wolfReactionUsed,restored.wolfHp],[1,true,52]);
+    assert.equal(await pending.inputValue(), '', 'uncommitted damage is not a saved action');
+    await click('#btnBlackout');
+    await approve();
+    console.log('PASS: round / reaction / HP / result Undo, 3 DM widths, IME, interruption, blackout, reload');
+
     // Simulate loading a pre-200 GP save; reset must leave the explicitly recorded 40 GP alone.
     await dm.evaluate(() => {
       const key = 'ruosuen_e01_dm_presenter_v32';

@@ -130,6 +130,7 @@ let finale = false; // Only an explicit temporary view, never a saved ending.
 let pendingBgmCue = null;
 let timerRunning = false;
 let timerHandle = null;
+let whaleSeatNotesOpen = false; // DM view preference; not part of the adventure or the timer.
 let toastTimer = null;
 let lastAdvanceMs = -ADVANCE_DEBOUNCE_MS; // Guard repeats, not the first click after a reload.
 let wolfDamageDraft = ""; // Not applied or saved as damage until the DM confirms it.
@@ -1638,10 +1639,10 @@ function buildCaveStageHtml(cur) {
     ` : `
       <div class="box">
         <div class="box-title">
-          <span>洞窟の巨狼　Round ${state.wolfRound}</span>
-          <div style="display:flex;gap:6px;align-items:center;">
+          <span role="status">洞窟の巨狼　Round ${state.wolfRound}</span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <button id="btnWolfNextR" class="primary" type="button">▶ 次ラウンド</button>
-            <button id="btnWolfReset" type="button">巨狼戦を初期化</button>
+            <button id="btnWolfUndo" type="button" ${state.wolfHistory.length ? "" : "disabled"}>↩ ${esc(wolfUndoLabel())}</button>
           </div>
         </div>
 
@@ -1665,7 +1666,6 @@ function buildCaveStageHtml(cur) {
           <button data-dmg="-5" type="button">+5</button>
           <input id="wolfDmgInput" class="dmg-input" type="number" min="1" max="200" placeholder="数値→Enter" value="${esc(wolfDamageDraft)}">
           <button id="btnWolfApplyDmg" class="danger" type="button">減算</button>
-          <button id="btnWolfUndo" type="button" ${state.wolfHistory.length ? "" : "disabled"}>↩ 戻す</button>
         </div>
 
         ${bloodied ? `<div class="alert-banner">重傷（HP50%以下）：咽せが激化し、腹への一撃で喉を鳴らす描写を入れる。</div>` : ""}
@@ -1677,7 +1677,7 @@ function buildCaveStageHtml(cur) {
         </div>
         <div class="action-item">
           <span><strong>《荒ぶる足取り》</strong>：他者のターン終了時、リアクションで1R1回・最大15ft。通常の機会攻撃を誘発。</span>
-          <button id="btnWolfRea" class="${state.wolfReactionUsed ? "" : "on"}" type="button">
+          <button id="btnWolfRea" class="${state.wolfReactionUsed ? "" : "on"}" type="button" aria-label="リアクション：${state.wolfReactionUsed ? "使用済" : "未使用"}">
             ${state.wolfReactionUsed ? "使用済" : "未使用"}
           </button>
         </div>
@@ -1686,6 +1686,7 @@ function buildCaveStageHtml(cur) {
           <span class="pill ${fleeing ? "pill-safe" : "pill-muted"}">${fleeing ? "発動済" : "自動"}</span>
         </div>
         <p>救援：初めてPCが死亡したとき、または全員が戦闘不能になったときだけ確認。劣勢だけでは乱入しない。</p>
+        <button id="btnWolfReset" type="button">巨狼戦を初期化</button>
       </div>
     `}
     <details class="beat-script-details" style="margin-top:6px;">
@@ -1700,6 +1701,31 @@ function buildCaveStageHtml(cur) {
 // Space / ArrowRight cannot skip a running countdown or the declaration review.
 function awaitingDeclarations(cur) {
   return cur.chapter === "whale" && (timerRunning || state.beatIndex < 2);
+}
+
+const WHALE_NOTE_FIELDS = [
+  ["intent", "宣言"],
+  ["effect", "継続中の効果・解除の条件"],
+  ["seen", "実際に見聞きした範囲"],
+];
+const WHALE_NOTE_LIMIT = 160;
+function whaleNoteAt(seat, field) {
+  const saved = state.whaleSeatNotes?.[seat]?.[field];
+  return typeof saved === "string" ? saved.slice(0, WHALE_NOTE_LIMIT) : "";
+}
+function whaleSeatNotesHtml() {
+  return `<details class="reply" id="whaleSeatNotes" ${whaleSeatNotesOpen ? "open" : ""}>
+    <summary>4席の宣言メモ（DM専用・任意）</summary>
+    <p>宣言は短く。上映前に継続中の効果や、追跡・騎乗を確認。分からないことは空欄で構いません。メモだけで裁定・目撃・報酬は変わりません。</p>
+    ${Array.from({ length: 4 }, (_, seat) => `<div class="take">
+      <fieldset data-seat="${seat}"><legend>${seat + 1}席</legend>
+        ${WHALE_NOTE_FIELDS.map(([key, label]) => `<label>${label}
+          <input type="text" size="14" maxlength="${WHALE_NOTE_LIMIT}" autocomplete="off"
+            data-whale-note="${key}" value="${esc(whaleNoteAt(seat, key))}">
+        </label>`).join("")}
+      </fieldset>
+    </div>`).join("")}
+  </details>`;
 }
 
 function buildWhaleStageHtml() {
@@ -1765,6 +1791,7 @@ function buildWhaleStageHtml() {
         ` : ""}
       </section>
     </div>
+    ${whaleSeatNotesHtml()}
   `;
 }
 
@@ -1884,15 +1911,45 @@ function buildEpilogueStageHtml(cur) {
   `;
 }
 
-function applyWolfDamage(dmg) {
-  if (!Number.isFinite(dmg) || dmg === 0) return;
-  state.wolfHistory.push({
-    hp: state.wolfHp,
-    ac: state.wolfAc,
-    relentless: state.wolfRelentlessUsed, result:state.wolfResult
-  });
-  if (state.wolfHistory.length > 20) state.wolfHistory.shift();
+function wolfUndoLabel() {
+  const step = state.wolfHistory.at(-1);
+  if (!step) return "戻す";
+  if (step.kind === "round") return "R" + step.round + " に戻す";
+  if (step.kind === "reaction") return "反応を戻す";
+  if (step.kind === "result") return "結果を戻す";
+  return "HPを戻す";
+}
 
+function wolfStep(kind) {
+  // Keep the original HP fields for saves opened on an older console.
+  return {
+    kind, round: state.wolfRound, reaction: state.wolfReactionUsed,
+    hp: state.wolfHp, ac: state.wolfAc,
+    relentless: state.wolfRelentlessUsed, result: state.wolfResult
+  };
+}
+
+function saveWolfEdit(ws, before) {
+  // A no-op (e.g. healing at maximum HP) must not bury the last reversible action.
+  if (before) {
+    const after = wolfStep(before.kind);
+    if (Object.keys(before).some(key => before[key] !== after[key])) {
+      state.wolfHistory.push(before);
+      if (state.wolfHistory.length > 20) state.wolfHistory.shift();
+    }
+  }
+  const active = document.activeElement;
+  const target = active.id ? "#" + CSS.escape(active.id)
+    : active.hasAttribute("data-dmg") ? '[data-dmg="' + active.dataset.dmg + '"]'
+    : active.hasAttribute("data-result") ? '[data-result="' + CSS.escape(active.dataset.result) + '"]' : null;
+  saveAndKeepPosition(ws, ".journal,.beat-script-details,.qa-item");
+  const control = target && ws.querySelector(target);
+  if (control) (control.disabled ? ws.querySelector("#wolfDmgInput") : control)?.focus();
+}
+
+function applyWolfDamage(ws, dmg) {
+  if (!Number.isFinite(dmg) || dmg === 0) return;
+  const before = wolfStep("hp");
   const nxt = state.wolfHp - dmg;
   if (nxt <= -state.wolfMaxHp) {
     state.wolfHp=0;state.wolfResult='即死';
@@ -1907,8 +1964,7 @@ function applyWolfDamage(dmg) {
     state.wolfHp = Math.max(0, Math.min(state.wolfMaxHp, nxt));
     if(!state.wolfHp)state.wolfResult="討伐";
   }
-  saveState();
-  renderAll();
+  saveWolfEdit(ws, before);
 }
 
 function movie(line){return `<div class="take">${line}<button data-movie>暗転・消音して上映</button></div>`}
@@ -2255,6 +2311,25 @@ function bindWorkspaceEvents(ws, sc) {
     });
   });
 
+  const notes = ws.querySelector("#whaleSeatNotes");
+  if (notes) {
+    notes.addEventListener("toggle", () => {
+      if (notes.isConnected) whaleSeatNotesOpen = notes.open;
+    });
+    notes.querySelectorAll("[data-whale-note]").forEach(input => {
+      input.addEventListener("input", () => {
+        const seat = Number(input.closest("[data-seat]").dataset.seat);
+        const rows = Array.from({ length: 4 }, (_, i) =>
+          Object.fromEntries(WHALE_NOTE_FIELDS.map(([key]) => [key, whaleNoteAt(i, key)])));
+        rows[seat][input.dataset.whaleNote] = input.value.slice(0, WHALE_NOTE_LIMIT);
+        // Free notes never become outcomes, projection data or an advance signal.
+        if (rows.some(row => Object.values(row).some(Boolean))) state.whaleSeatNotes = rows;
+        else delete state.whaleSeatNotes;
+        saveState();
+      });
+    });
+  }
+
   // Whale link picker
   ws.querySelectorAll("[data-whale-link]").forEach(b => {
     b.addEventListener("click", () => {
@@ -2336,48 +2411,51 @@ function bindWorkspaceEvents(ws, sc) {
 
   // Wolf combat
   ws.querySelectorAll("[data-dmg]").forEach(b => {
-    b.addEventListener("click", () => applyWolfDamage(parseInt(b.dataset.dmg, 10)));
+    b.addEventListener("click", () => applyWolfDamage(ws, parseInt(b.dataset.dmg, 10)));
   });
   const dmgInp = ws.querySelector("#wolfDmgInput");
   dmgInp?.addEventListener("input", () => { wolfDamageDraft = dmgInp.value; });
   const commitCustomDmg = () => {
     const val = parseInt(dmgInp?.value || "", 10);
     if (!isNaN(val) && val > 0) {
-      const focused = document.activeElement?.id;
       wolfDamageDraft = "";
-      applyWolfDamage(val);
-      if (focused === "wolfDmgInput" || focused === "btnWolfApplyDmg") {
-        document.getElementById(focused)?.focus({ preventScroll: true });
-      }
+      applyWolfDamage(ws, val);
     }
   };
   ws.querySelector("#btnWolfApplyDmg")?.addEventListener("click", commitCustomDmg);
   dmgInp?.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
       e.preventDefault();
-      commitCustomDmg();
+      if (!e.repeat) commitCustomDmg();
     }
   });
   ws.querySelector("#btnWolfUndo")?.addEventListener("click", () => {
     const last = state.wolfHistory.pop();
     if (!last) return;
-    state.wolfHp = last.hp;
-    state.wolfAc = last.ac;
-    state.wolfRelentlessUsed = last.relentless;state.wolfResult=last.result||"";
-    saveState();
-    renderAll();
-    showToast("巨狼のHPを1手前に戻しました");
+    if (last.kind === "round" || last.kind === "reaction") {
+      if (last.kind === "round") state.wolfRound = last.round;
+      state.wolfReactionUsed = last.reaction;
+      showToast(`Round ${state.wolfRound}・リアクション${last.reaction ? "使用済" : "未使用"} に戻しました`);
+    } else {
+      // Older saves contain only HP edits. Never infer a previous round from them.
+      state.wolfHp = last.hp;
+      state.wolfAc = last.ac;
+      state.wolfRelentlessUsed = last.relentless;
+      state.wolfResult = last.result || "";
+      showToast(last.kind === "result" ? "巨狼の結果を戻しました" : "巨狼のHPを1手前に戻しました");
+    }
+    saveWolfEdit(ws);
   });
   ws.querySelector("#btnWolfRea")?.addEventListener("click", () => {
+    const before = wolfStep("reaction");
     state.wolfReactionUsed = !state.wolfReactionUsed;
-    saveState();
-    renderWorkspace();
+    saveWolfEdit(ws, before);
   });
   ws.querySelector("#btnWolfNextR")?.addEventListener("click", () => {
+    const before = wolfStep("round");
     state.wolfRound += 1;
     state.wolfReactionUsed = false;
-    saveState();
-    renderWorkspace();
+    saveWolfEdit(ws, before);
     showToast(`Round ${state.wolfRound} 開始`);
   });
   ws.querySelector("#btnWolfReset")?.addEventListener("click", () => {
@@ -2421,9 +2499,11 @@ function bindWorkspaceEvents(ws, sc) {
         if (readout) readout.textContent = `${state.timerSec}s`;
         if (state.timerSec === 0) {
           stopCountdown();
-          state.beatIndex = 1;
-          showToast("20秒経過。各自の意図を確認し、宣言を解決してください");
-          renderAll();
+          const timerButton = document.getElementById("btnTimerGo");
+          if (timerButton) timerButton.textContent = "20秒カウント開始";
+          showToast("20秒経過。各自の意図を確認し、準備ができたら上映方法へ");
+          // Keep the DM in the same beat and leave any in-progress note focused.
+          renderTableContext();
         }
         saveState(); // Save the remaining seconds only. Reload never starts a timer.
       }, 1000);
@@ -2886,6 +2966,10 @@ async function init() {
 
   document.addEventListener("keydown", (e) => {
     if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
+    if (e.repeat && e.key === "Enter" && e.target.closest?.('[id^="btnWolf"],[data-dmg],[data-result]')) {
+      e.preventDefault();
+      return;
+    }
     if(e.repeat&&!e.target.closest?.('textarea,input,select')&&['arrowleft','arrowright',' ','b','m','d'].includes(e.key.toLowerCase())){e.preventDefault();return}
     if (desk.open) {
       if (e.key === "Escape") {
@@ -2983,12 +3067,12 @@ async function init() {
 
 init();
 
-function saveAndKeepPosition(ws){
+function saveAndKeepPosition(ws, sections = ".journal"){
   const selector=".scroll-pane,.seq-script-stage,.workspace-body";
   const positions=[...ws.querySelectorAll(selector)].map(n=>n.scrollTop);
-  const opened=ws.querySelector(".journal")?.open;
+  const opened = [...ws.querySelectorAll(sections)].map(el => el.open);
   saveState();renderAll();
-  if(opened&&ws.querySelector(".journal"))ws.querySelector(".journal").open=true;
+  ws.querySelectorAll(sections).forEach((el,i) => { if (i < opened.length) el.open = opened[i]; });
   ws.querySelectorAll(selector).forEach((n,i)=>n.scrollTop=positions[i]||0);
 }
 function performSound(action){
@@ -3064,13 +3148,14 @@ function bindSession(ws,cur){
     refresh();
   });
   ws.querySelectorAll('[data-result]').forEach(el=>el.onclick=()=>{
+    const before = wolfStep("result");
     state.wolfResult=el.dataset.result;
     if(['即死','討伐'].includes(state.wolfResult)){
       state.wolfHp=0;
       if(state.wolfResult==='即死'){state.wolfRelentlessUsed=false;state.wolfAc=13}
     }
     if(state.wolfResult==='吐き出し'){state.wolfHp=1;state.wolfAc=16;state.wolfRelentlessUsed=true}
-    refresh();
+    saveWolfEdit(ws, before);
   });
   ws.querySelector('[data-finish]')?.addEventListener('click',finishWithoutVisit);
   ws.querySelector('#lognote')?.addEventListener('input',e=>{state.notes=e.target.value;saveState()});
