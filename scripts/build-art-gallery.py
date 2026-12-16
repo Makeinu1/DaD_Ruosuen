@@ -22,9 +22,9 @@ ROOT = Path(__file__).resolve().parent.parent
 IMG_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 
 SCENE_TITLES_EXTRA = {
-    "007v": "未整備横道の先の洞窟入口（縦構図）",
-    "009v": "はぐれ狼の棲む広間（縦構図）",
-    "012v": "洞窟の閉じた蕾（縦構図）",
+    "007v": "洞窟の入口",
+    "009v": "岩柱の広間",
+    "012v": "湖への通路",
     "027": "年末市場",
     "028": "星路教会",
 }
@@ -59,6 +59,10 @@ def get_image_dimensions_file(path: Path) -> tuple[int | None, int | None]:
 
 def extract_scene_id(path: str) -> str | None:
     name = Path(path).name
+    if path.startswith("dm/episode-01/stills/hd-pixel-a2/"):
+        for scene, filename in A2_SCENE_FILE_MAP.items():
+            if name == filename:
+                return scene
     m = re.search(r"E01-ST-(\d{3}v?)", name, re.IGNORECASE)
     if m:
         return m.group(1)
@@ -780,8 +784,6 @@ def main() -> None:
         size_bytes = abs_path.stat().st_size if abs_path.exists() else 0
         w, h = get_image_dimensions_file(abs_path) if abs_path.exists() else (None, None)
         scene_id = extract_scene_id(rel)
-        if rel.endswith("/hd-pixel-a2/009v.webp"):
-            scene_id = "009"  # 横長の広間。従来の縦構図ラベルを避ける
         scene_title = scene_titles.get(scene_id, "") if scene_id else ""
 
         items.append(
