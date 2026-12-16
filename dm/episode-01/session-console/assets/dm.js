@@ -2,6 +2,8 @@ import { DESCENT_MS } from "./home-descent.js";
 import { changeLine, stopLine, voiceButton } from "./opening-voice.js";
 import { openingVer4 } from "./opening-ver4.js";
 import * as session from "./session.js";
+import { createScriptReader } from "./live-script-reader.js";
+import { getLiveScriptCue } from "./live-script-cues.js";
 import { BgmEngine } from "/assets/audio.js";
 import { AmbienceEngine, manualSoundLabel } from "/assets/ambience.js";
 import { mountPortraitRemote, restorePortraits } from "/assets/portraits.js";
@@ -125,6 +127,8 @@ const DEFAULT_STATE = () => ({
   pinnedCamId: "wide",
 });
 
+// The DM's reading position lives only in this window, never in the adventure or its history.
+const reader = createScriptReader();
 let state = DEFAULT_STATE();
 let towerStudy = false; // Only a temporary view, never a saved visit or contract.
 let finale = false; // Only an explicit temporary view, never a saved ending.
@@ -790,6 +794,18 @@ function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true, de
 
   saveState();
   renderAll();
+  revealScriptGuide();
+}
+
+// Narrow layouts share a scroller across scenes. After a shot change or a
+// speaker entrance, don't leave the new cue above the viewport. Never open it.
+function revealScriptGuide() {
+  const ws = document.getElementById("workspace");
+  if (!ws.scrollTop || reader.isOpen()) return;
+  const trigger = ws.querySelector("#liveScriptTrigger");
+  if (trigger && trigger.getBoundingClientRect().top < ws.getBoundingClientRect().top) {
+    (trigger.closest(".line-guide") || trigger).scrollIntoView({ block: "nearest" });
+  }
 }
 
 function stopCountdown(){
@@ -804,6 +820,7 @@ function navigationBlocked() {
 
 function goToCue(idx, { silent = false, descend = false, returnPicture } = {}) {
   if (navigationBlocked()) return;
+  reader.close({ restore: false });
   towerStudy = false;
   finale = false;
   unlockAudio();
@@ -941,6 +958,7 @@ function rewindPrev(){
   if(state.pinnedMediaId){togglePinMedia(state.pinnedMediaId);return}
   const previous=state.trail.pop();
   if(!previous)return;
+  reader.close({ restore: false });
   stopCountdown();
   const changed=state.cueIndex!==previous.cueIndex;
   if (changed && TIMELINE[state.cueIndex].chapter === "cave") wolfDamageDraft = "";
@@ -952,6 +970,7 @@ function rewindPrev(){
 }
 
 function openDestinations(cur){
+  reader.close({ restore: false });
   const dialog=document.getElementById('destination');
   if (session.atReturnLake(state,cur)) {
     dialog.innerHTML = `<div class="way-head"><h2>帰還の宣言がありましたか？</h2></div>
@@ -1844,6 +1863,7 @@ function renderWorkspace() {
   const cur = TIMELINE[state.cueIndex];
   const sc = getScene(cur.chapter==="return" && state.picture==="E01-ST-016"?"epilogue":cur.sceneId);
 
+  if (state.projectionHold || isStandby()) reader.mount(null, null);
   if(state.projectionHold){
     ws.className="workspace mode-sequence";
     const lake = cur.chapter === "whale" && ["A", "B"].includes(state.whaleLink);
@@ -2040,6 +2060,11 @@ function renderWorkspace() {
   }
   bindWorkspaceEvents(ws, sc);
   bindSession(ws,cur);
+  // Append to the current DM note only. A pin, a later beat or a history entry
+  // must not preload text for a different shot or reopen the panel by itself.
+  const cue = getLiveScriptCue(state, cur);
+  const host = cue && ws.querySelector(".line-guide .aside-line, .seq-cue-note, .reading");
+  reader.mount(host, host ? cue : null);
 }
 
 function bindWorkspaceEvents(ws, sc) {
@@ -2146,6 +2171,7 @@ function bindWorkspaceEvents(ws, sc) {
       if (spec) {
         placePortraitOnStage(spec);
         renderAll();
+        revealScriptGuide();
       }
     });
   });
@@ -2495,6 +2521,7 @@ function renderMicroDock() {
 }
 
 function openOverview() {
+  reader.close({ restore: false });
   const modal = document.getElementById("overviewModal");
   const body = document.getElementById("overviewBody");
 
@@ -2532,6 +2559,7 @@ function openOverview() {
 }
 
 function openPartyModal() {
+  reader.close({ restore: false });
   const modal = document.getElementById("partyModal");
   const body = document.getElementById("partyBody");
 
@@ -2735,6 +2763,7 @@ async function init() {
   const setupPop = document.getElementById("setupPopover");
   document.getElementById("btnSetup").addEventListener("click", (e) => {
     e.stopPropagation();
+    reader.close({ restore: false });
     setupPop.hidden = !setupPop.hidden;
   });
   document.addEventListener("click", (e) => {
@@ -2828,6 +2857,12 @@ async function init() {
       return;
     }
     const isInput = e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT");
+    // The reader handles its own keys. If focus leaves it for a live control,
+    // do not turn reading keys into navigation or Esc into an audio stop.
+    if (reader.isOpen()) {
+      if (e.key === "Escape") { e.preventDefault(); reader.close(); return; }
+      if (!/^[bdm]$/i.test(e.key)) return;
+    }
     if (e.key === "Escape") {
       stopLine(); ver4.pause();
       if (isInput) e.target.blur();

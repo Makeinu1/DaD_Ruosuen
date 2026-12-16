@@ -71,6 +71,10 @@ const short = process.env.INTERRUPTS === "1";
     });
     const lines = () => dm.evaluate(() => window.played);
     const op = p.frameLocator("#webappFrame");
+    // The same overlay stays on for all four PCs. Wait for this turn’s own cue
+    // before observing the exchange, not a late PC transition sound.
+    const waitForPC = n => op.locator("#partyOverlay.on #pcSpotlight.show #pcSpotRole")
+      .filter({hasText:"PC " + n}).waitFor();
     const watchInn = () => op.locator("#innTucker").evaluate(canvas => {
       // Observe the existing stage without changing any of its presentation state.
       const counts = window.innEvents = {paper:0, door:0, sounds:0};
@@ -139,6 +143,7 @@ const short = process.env.INTERRUPTS === "1";
       await at("01","ready"); assert.deepEqual(await lines(),[]);
       await click("#v4Live");
       for (let n = 0; n < 9; n++) await next();
+      await waitForPC(4);
       const origin = await watchInn();
       await next(); await at("T1","playing"); await click("#v4Hold");
       await at("B1","paused"); assert(await dm.evaluate(() => speech.paused));
@@ -167,7 +172,7 @@ const short = process.env.INTERRUPTS === "1";
       }
       for (let n = 2; n <= 5; n++) {
         await next();
-        await op.locator("#partyOverlay.on").waitFor();
+        await waitForPC(n - 1);
         assert.equal((await lines()).length,6);
       }
       const origin = await watchInn();
