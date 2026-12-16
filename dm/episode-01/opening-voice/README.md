@@ -1,6 +1,8 @@
 # 第一話 オープニング フルボイス試作（v9 マスター）
 
 > **DM専用・プレイヤー閲覧禁止／SPOILER WARNING: DM only.**
+> **現行 Ver.4 正式音声候補（全18本＋比較試聴版4本・作者試聴待ち）** は **[`ver4/README.md`](ver4/README.md)** および **[`VER4_RECORDING_HANDOFF.md`](VER4_RECORDING_HANDOFF.md)** を参照してください。以下は旧台本（v9）の試作記録です（保全のため上書き・削除していません）。
+>
 > 2026-12-15 試作完了。[`opening-stage.html`](../session-console/opening-stage.html) の Cue 1（暗転プロローグ）および Cue 6〜10＋10b（タッカー＆ベル掛け合い）に対応する 128kbps モノラル MP3 音声一式。
 
 声質の再現手順・固定ボイスアンカー・パラメータ・原本 WAV の保全先とハッシュ台帳は **[声優設計資料（`dm/npcs/voice-casting-v01.md`）](../../npcs/voice-casting-v01.md)** を参照。
