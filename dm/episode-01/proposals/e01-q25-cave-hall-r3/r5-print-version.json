@@ -1,0 +1,79 @@
+{
+  "version": "R5",
+  "label": "岩に残ったもの",
+  "status": "checkpoint-draft",
+  "adopted": false,
+  "artifacts_published": false,
+  "followup": "later-separate-revision",
+  "scope": [
+    "cave-exploration",
+    "wolf-hall"
+  ],
+  "selection": {
+    "cave": {
+      "layout": "C",
+      "variant": "A"
+    },
+    "hall": {
+      "variant": "B",
+      "grid": "standard"
+    },
+    "counterproposal": "blue-ooze-decoration-only"
+  },
+  "paper_mm": [
+    594,
+    420
+  ],
+  "hall_grid": {
+    "columns": 16,
+    "rows": 14,
+    "cells": 224,
+    "cell_mm": 25.4,
+    "cell_ft": 5,
+    "check_mm": 50.8
+  },
+  "cave_check_mm": 60,
+  "owner_package": {
+    "name": "Ruosuen-洞窟と広間-R5-作者限定.zip",
+    "location": "author-only Library; available in the original delivery",
+    "file_count": 29,
+    "bytes": 101838621,
+    "sha256": "52233abccb933bd1e8a941870ab1502a828fd8d891342dfc6bc33e857549575c",
+    "manifest_sha256": "4333fa4406722d3db02a108add7b371eb35d22ca138945a6c9244dc3f28682c0"
+  },
+  "comparison_booklet": {
+    "pages": 5,
+    "paper": "A3-landscape",
+    "archive_pdf": {
+      "bytes": 5694395,
+      "sha256": "9b89416eca240c394c114f3fa2fb5dcc6dca74027549712f8e826043d3802d17"
+    },
+    "separately_saved_library_pdf": {
+      "name": "Ruosuen-洞窟と広間-R5-比較冊子.pdf",
+      "bytes": 5719344,
+      "sha256": "ab8d8b3f9ece4929777336bcf53b21af67050bfbf847ab1785668ba37c5e4f19"
+    }
+  },
+  "cave_a2": {
+    "bytes": 7273779,
+    "sha256": "986f63dedfc1d647e8264aa46b67d9dc96bbb2acced9b40358cc155d6ed31cf6"
+  },
+  "hall_a2": {
+    "bytes": 6873581,
+    "sha256": "4a10aa98dbb887e2926382d526a7c71bb9b5b7ba7c4a05d5629dbaddb194bda9"
+  },
+  "editable_sources": {
+    "bytes": 33403388,
+    "sha256": "874adc92cd7d2cbbbc7a30605db9a2a88200b4bbe92384ae4af07f33461e1411"
+  },
+  "verification": {
+    "zip_crc": true,
+    "owner_zip_materialized_byte_identical": true,
+    "a2_rebuilt_byte_identical": 4,
+    "cover_shift_max_tested_mm": 2,
+    "unrevealed_cover_leak": false,
+    "physical_print_or_venue": false,
+    "reader_test": "AI only"
+  },
+  "artwork_or_private_links_in_public_tree": false
+}
