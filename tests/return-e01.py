@@ -70,6 +70,18 @@ with sync_playwright() as pw:
         hit('#btnTimerGo')
         remaining=dm.inner_text('#whaleTimerReadout')
         assert 0 < int(remaining[:-1]) < 20
+        before_search = still()
+        for question, ruling in [
+            ('抱腹絶倒は効く？', '空中に静止'),
+            ('鯨を拘束すると落ちる？', 'ホバー中なら落下しない'),
+        ]:
+            dm.fill('#qaSearch', question)
+            assert dm.inner_text('.qa-count') == '1件'
+            assert ruling in dm.inner_text('.qa-list')
+        dm.fill('#qaSearch', '拘束しなくても落ちる？')
+        assert dm.inner_text('.qa-count') == '0件'
+        dm.locator('#qaSearch').press('Escape')
+        assert dm.inner_text('#whaleTimerReadout') == remaining and still() == before_search
         dm.reload()
         dm.wait_for_selector('#btnTimerGo')
         blank()
