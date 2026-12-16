@@ -39,6 +39,8 @@
 - 「世界のひと押し」は中央の進行内容の下に置く。宿（宿のキューのみ）、大空洞【解放】、街道、終幕に表示し、解放前の昇降路や地図院には出さない。黒画面中は押せない。
 - 宿（002）と大空洞（023）は、場面見出しの下でカメラの寄り引きを選べる。
 
+- **上映のD（卓外）**：精算画面では上映ボタンを出さず、本編を閉じた後の任意鑑賞だけを案内する。Fin. 後、希望者がいる場合に限って、コンソールの投影と音を停止してから外部VLCで手動上映。鑑賞だけでは目撃・報酬は変更しない。工房でのCは会話に合う場合の任意上映を維持。
+
 ### 2.1 ADV立ち絵リモコン（v2.4）
 
 芝居・探索（`roleplay`）と終幕（`epilogue` 章）の台本の上に「👤 ADV立ち絵リモコン」を置く。宿はベル・タッカー、王立地図院と伽藍の塔は学者・技師、R3は灯守、ラウル宅はラウル・ベルを先頭候補にする。候補の選択やキューへの移動だけで人物を自動登場させることはない。
@@ -84,6 +86,7 @@
 - `serve.py` を起動した状態で `node tests/session-console.browser.cjs` および `node dm/episode-01/session-console/portraits.browser.cjs` を実行すると、ChromiumとPlaywrightで背景モーション・WebGL復帰（対応時）・暗転・VLC切替・立ち絵2窓同期・入力遮断を検証できる。
 - 開幕の声と広場：`node tests/voice-plaza.browser.cjs`。DM端末の手動再生のみ。個別7本は `../opening-voice/` から `serve.py` が許可したファイルだけ配信。Cue 1の録音は世界説明そのものではなく別台本の宿への導入。Cue 7は扉の演出後、10→10bは先の声が終わってから。再生中の状態は記録しない。
 - A2の回帰試験：静止24枚は `node tests/projection-stills.browser.cjs`、洞窟の照明は `python3 tests/cave-light-e01.py`、市場・工房は `python3 tests/a2-accents.py`。いずれもサーバー起動後に実行。Pythonの画面比較にはPlaywrightとPillowを使用する。
+- 街道D100：A/B/Cで一度ずつ。1〜100の出目を記録した区間では「予備抽選」を無効にし、誤入力は直接訂正できる。`--check` で [正本](../road-encounters.md) とDMデータを比較する（`node --test tests/road-encounters.test.cjs`）。A19・B19・C17の55枠、全300出目の一意性・分類・本文・裁定を照合する。実画面ではサーバー起動後に `node tests/road-encounters.browser.cjs` で300出目、`node tests/session-flow.browser.cjs` で往路3回の出目保持と帰路の再抽選なしを検証する。
 - 検査項目：①正本ファイルとの同期ハッシュ検証、②全メディア・BGM・シーン参照の実在確認、③`session-console/` 配下の孤立ファイル（ゴミ）検知、④JSON/Python/JS の構文検証、⑤配役台帳と立ち絵の過不足・SHA-256照合。
 
 ## 5. 背景モーションと環境SE（v3.4・A2統合）

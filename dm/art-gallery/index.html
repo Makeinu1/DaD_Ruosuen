@@ -1715,7 +1715,8 @@
       }
       const groups = new Map();
       withScene.forEach(it => {
-        const key = it.scene.replace(/v$/, '');
+        // 012v は湖への通路。012（閉じた蕾）の別構図ではない。
+        const key = it.scene === '012v' ? it.scene : it.scene.replace(/v$/, '');
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(it);
       });
