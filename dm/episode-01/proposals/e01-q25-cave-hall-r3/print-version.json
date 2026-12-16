@@ -1,0 +1,36 @@
+{
+  "status": "author-review-only",
+  "scope": [
+    "cave-exploration",
+    "wolf-hall"
+  ],
+  "geometry_basis": "unchanged from R2/#152",
+  "paper_mm": [
+    594,
+    420
+  ],
+  "hall": {
+    "count": 224,
+    "columns": 16,
+    "rows": 14,
+    "inches_to_5_feet": 1,
+    "spacing_mm": 25.4,
+    "check_mm": 50.8,
+    "print": {
+      "bytes": 6484790,
+      "sha256": "d3c2902381961f064440687844fc69cb3c0fec048b0e81f58dda951a276eb020"
+    }
+  },
+  "cave": {
+    "check_mm": 60,
+    "cover_max_shift_mm": 2,
+    "cover_test_samples": 18612,
+    "print": {
+      "bytes": 6896335,
+      "sha256": "be3a7de57933b3ec3da4a39b19685e36dee5467c6db28ae0638d2ef49187a0ac"
+    }
+  },
+  "artwork_in_public_tree": false,
+  "approval": false,
+  "physical_print_test": false
+}
