@@ -112,14 +112,17 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
         ["花が無い", /わざわざ行ってくれたんだな/],
         ["花　が ない?", /わざわざ行ってくれたんだな/],
         ["ラウルには会わない", /工房.*買付/],
-        ["面会なし？", /買付/]
+        ["面会なし？", /買付/],
+        ["タッカーって信用していいの？", /信頼できると断言せず.*買付に応じるかは自由/],
+        ["狼を治療したら？", /安全に近づく方法.*友情や成功を約束しない/],
+        ["鯨に魔法をかけたい", /呪文ごとに対象・射程・視界.*結果を戻さない/]
       ]) {
         await query.fill(text);
         assert.equal(await results.count(), 1, text);
         assert.match(await results.locator(".qa-a").innerText(), answer, text);
         assert.ok(await results.evaluate(el => el.open), text);
       }
-      for (const text of ["タッカーって信用していいの？","あいさつ","狼を治療したら？","鯨に魔法をかけたい","花が無いと契約違反？","ラウルに会わないわけではない"]) {
+      for (const text of ["あいさつ","狼は治療しません","印刷機に魔法をかけたい","花が無いと契約違反？","ラウルに会わないわけではない"]) {
         await query.fill(text);
         assert.equal(await results.count(), 0, text);
         assert.match(await dm.locator(".qa-list").innerText(), /該当なし/);
