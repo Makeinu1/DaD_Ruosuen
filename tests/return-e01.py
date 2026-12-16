@@ -225,6 +225,7 @@ with sync_playwright() as pw:
         assert '年渡の鯨' not in dm.inner_text('.reading')
         choose('work','write')
         wait_cue('fold')
+        dm.wait_for_timeout(400)  # The workshop route and this cue share the 350ms advance guard.
         hit('#btnNext')
         wait_cue('give')
         assert 'モグラの寝床' in dm.inner_text('.reading')
