@@ -10,6 +10,10 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
 (() => {
   const CHANNEL_NAME = "ruosuen-e01-projector";
   const STORAGE_KEY = "ruosuen_e01_projector_state_v1";
+  const WORKSHOP_RAUL = {
+    raul_normal: "/assets/workshop/raul-seated-normal.webp",
+    raul_smile: "/assets/workshop/raul-seated-smile.webp"
+  };
 
   const imgA = document.getElementById("imgA");
   const imgB = document.getElementById("imgB");
@@ -93,8 +97,24 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       img.dataset.position = person.position;
       img.dataset.flip = person.flip ? "true" : "false";
       img.classList.toggle("speaker", i === cast.length - 1);
-      if (img.dataset.face !== person.face) {
-        img.dataset.face = person.face;
+      const workshopSrc = person.id === "raul" && stage.dataset.workshop
+        ? WORKSHOP_RAUL[person.face] : null;
+      const asset = workshopSrc || person.face;
+      if (img.dataset.asset === asset) return;
+      img.dataset.face = person.face;
+      img.dataset.asset = asset;
+      delete img.dataset.workshopArt;
+      if (workshopSrc) {
+        img.style.visibility = "";
+        img.dataset.workshopArt = "seated";
+        img.onerror = () => {
+          // If the optional workshop sprite fails, keep room and cast using the older face.
+          if (img.dataset.asset !== asset) return;
+          delete img.dataset.workshopArt;
+          setPortrait(img, person.id, person.face);
+        };
+        img.src = workshopSrc;
+      } else {
         setPortrait(img, person.id, person.face);
       }
     });
@@ -195,6 +215,14 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
     if (payload.homeFrame) delete document.getElementById("stillPlane").dataset.camera;
     descent.update(payload, activeImage);
     ships.update(payload, activeImage);
+    // The table mask needs the exact workshop plate, not a pin or an inserted close-up.
+    if (payload.mode === "image" && payload.mediaId === "E01-ST-017" && !payload.pinned && !payload.cameraTransform) {
+      stage.dataset.workshop = activeImage.getAttribute("src") === payload.src &&
+        activeImage.classList.contains("visible") ? "existing" : "pending";
+    } else {
+      delete stage.dataset.workshop;
+    }
+
     stage.dataset.mode = payload.mode;
     stageCue(payload,name=>{
       if(bc)bc.postMessage({type:"lift-sound",name});
@@ -246,6 +274,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
         activeImage.classList.remove("visible");
         nextEl.classList.add("visible");
         activeImage = nextEl;
+        if (stage.dataset.workshop === "pending") stage.dataset.workshop = "existing";
         setNotice(document.getElementById("stillPlane"), request.payload.innClosed ? nextEl : null);
         ships.update(request.payload, nextEl);
         caveLight(nextEl, request.payload);

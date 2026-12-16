@@ -530,7 +530,7 @@ function buildTimeline() {
         {
           id: "read",
           title: "朗読 ＆ 実物カード手渡し",
-          cast: { id: "raul", position: "center", face: "raul_smile", label: "ラウル（笑顔）を出す" }
+          cast: { id: "raul", position: "center", face: "raul_normal", label: "ラウルを出す" }
         },
         {
           id: "settle",
@@ -1803,10 +1803,24 @@ function setFinale(show) {
   renderTopBar();
 }
 
+function syncWorkshopControls(ws) {
+  const face = ws.querySelector('[data-work-cast="raul-face"]');
+  if (!face) return; // Not the workshop mise-en-scène sheet.
+  const raul = state.portraits.find(p => p.id === "raul");
+  const bell = state.portraits.some(p => p.id === "bell");
+  ws.querySelector('[data-beat-cast="0"]').hidden = Boolean(raul);
+  ws.querySelector('[data-work-cast="raul-hide"]').hidden = !raul;
+  face.hidden = !raul;
+  face.textContent = raul?.face === "raul_smile" ? "通常の表情に戻す" : "微笑にする";
+  ws.querySelector('[data-work-cast="bell-toggle"]').textContent = bell ? "ベルを隠す" : "ベルを出す";
+}
+
 function buildEpilogueStageHtml(cur) {
   const activeIdx = Math.max(0, Math.min(1, state.beatIndex || 0));
   const raulCast = cur.beats?.[0]?.cast;
-  const raulOn = state.portraits.some(p => p.id === "raul");
+  const raul = state.portraits.find(p => p.id === "raul");
+  const bell = state.portraits.some(p => p.id === "bell");
+  const canChangeCast = !state.blackout && !state.skippedVisit;
   return `
     <div class="beat-rail">
       <section class="beat-card ${activeIdx === 0 ? "active" : "done"}">
@@ -1820,7 +1834,10 @@ function buildEpilogueStageHtml(cur) {
             ${state.whaleLink==="C"?movie("昔、仲間とあの湖で不思議な光景を見たんだ。"):""}
             ${session.workshop(state)}
             <div class="beat-actions">
-              ${raulCast ? `<button class="btn-sub" type="button" data-beat-cast="0" ${state.blackout ? "disabled" : ""}>${raulOn ? "✓ ラウル表示中" : "👤 ラウル（笑顔）を出す"}</button>` : ""}
+              ${raulCast ? `<button class="btn-sub" type="button" data-beat-cast="0" ${raul ? "hidden" : ""} ${canChangeCast ? "" : "disabled"}>ラウルを出す</button>` : ""}
+              <button class="btn-sub" type="button" data-work-cast="raul-face" ${raul ? "" : "hidden"} ${canChangeCast ? "" : "disabled"}>${raul?.face === "raul_smile" ? "通常の表情に戻す" : "微笑にする"}</button>
+              <button class="btn-sub" type="button" data-work-cast="raul-hide" ${raul ? "" : "hidden"} ${canChangeCast ? "" : "disabled"}>ラウルを隠す</button>
+              <button class="btn-sub" type="button" data-work-cast="bell-toggle" ${canChangeCast ? "" : "disabled"}>${bell ? "ベルを隠す" : "ベルを出す"}</button>
               <button class="btn-sub" type="button" data-beat-next="1">精算を開く</button>
             </div>
           </div>
@@ -2054,6 +2071,7 @@ function renderWorkspace() {
       state.portraits = cast;
       saveState();
       broadcastProjector(projectionFor(cur));
+      if (cur.chapter === "epilogue") syncWorkshopControls(ws);
     });
   }
   const rail=document.createElement("div");
@@ -2172,6 +2190,29 @@ function bindWorkspaceEvents(ws, sc) {
         placePortraitOnStage(spec);
         renderAll();
       }
+    });
+  });
+  ws.querySelectorAll("[data-work-cast]").forEach(b => {
+    b.addEventListener("click", () => {
+      if (state.blackout || state.skippedVisit || cur.chapter !== "epilogue") return;
+      const op = b.dataset.workCast;
+      const bell = state.portraits.some(p => p.id === "bell");
+      if (op === "bell-toggle" && !bell) {
+        placePortraitOnStage({ id: "bell", position: "right", face: "bell_normal" });
+      } else {
+        if (op === "raul-face") {
+          state.portraits = state.portraits.map(p => p.id === "raul" ? {
+            ...p, face: p.face === "raul_smile" ? "raul_normal" : "raul_smile"
+          } : p);
+        } else if (op === "raul-hide" || op === "bell-toggle") {
+          state.portraits = state.portraits.filter(p => p.id !== (op === "raul-hide" ? "raul" : "bell"));
+        } else return;
+        saveState();
+        broadcastProjector(projectionFor(cur));
+      }
+      renderAll();
+      (ws.querySelector('[data-work-cast="' + op + '"]:not([hidden])') ||
+        ws.querySelector('[data-beat-cast="0"]'))?.focus({ preventScroll: true });
     });
   });
   ws.querySelectorAll("[data-jump-cue-id]").forEach(b => {
@@ -2941,7 +2982,7 @@ function bindSession(ws,cur){
     if(state.blackout)return;
     if(state.workshopStep!==el.dataset.work)rememberView();
     state.workshopStep=el.dataset.work;
-    state.portraits=[];
+    // These are cues within the same room. Keep both characters still until the DM asks otherwise.
     session.action(state,el.dataset.gesture);
     performSound(el.dataset.gesture);
     changePicture();

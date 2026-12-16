@@ -1,0 +1,55 @@
+diff --git a/dm/episode-01/session-console/projector.html b/dm/episode-01/session-console/projector.html
+index 554aa57..0efc6eb 100644
+--- a/dm/episode-01/session-console/projector.html
++++ b/dm/episode-01/session-console/projector.html
+@@ -99,6 +99,32 @@
+     font: italic clamp(1.15rem, 5vmin, 2.65rem) Georgia, serif;
+     letter-spacing: .05em;
+   }
++  /* #215 / A: 017's unoccluded plate is the coordinate system. The desk's
++     rear edge (about y=309/480 in the default shot) hides the cropped torso.
++     This is a geometric mask on Raul, so Bell can stand on the visitor side. */
++  .stage[data-workshop="existing"] .portrait-layer [data-id="raul"] {
++    --scale: 1; --light: 1.03;
++    left: 68%; top: 29.7%; bottom: auto; height: 64%;
++    clip-path: polygon(0 0, 100% 0, 100% 54.7%, 0 53.9%);
++    filter: brightness(var(--light)) contrast(.94) sepia(.15) saturate(1.10);
++  }
++  .stage[data-workshop="existing"] .portrait-layer [data-id="raul"][data-position="left"] {
++    left: 35%;
++    clip-path: polygon(0 0, 100% 0, 100% 49%, 0 47%);
++  }
++  .stage[data-workshop="existing"] .portrait-layer [data-id="raul"][data-position="right"] {
++    left: 75%;
++  }
++  .stage[data-workshop="existing"] .portrait-layer [data-id="raul"].speaker { --light: 1.15; }
++  .stage[data-workshop="existing"] .portrait-layer [data-id="bell"] {
++    --color: .92; --light: .84;
++    height: 44%;
++    filter: brightness(var(--light)) saturate(var(--color)) sepia(.20);
++  }
++  .stage[data-workshop="existing"] .portrait-layer [data-id="bell"][data-position="right"] { left: 89%; }
++  .stage[data-workshop="existing"] .portrait-layer [data-id="bell"][data-position="left"] { left: 14%; }
++  .stage[data-workshop="existing"] .portrait-layer [data-id="bell"].speaker { --light: .94; }
++
+   .stage[data-mode="blackout"] { visibility: hidden; }
+   .stage[data-mode="portraits"] :is(.still-frame, .webapp-layer) { visibility: hidden; }
+   @media (prefers-reduced-motion: reduce) {
+diff --git a/dm/episode-01/session-console/assets/projector.js b/dm/episode-01/session-console/assets/projector.js
+index 09eaa2b..4b4d8bb 100644
+--- a/dm/episode-01/session-console/assets/projector.js
++++ b/dm/episode-01/session-console/assets/projector.js
+@@ -195,6 +195,13 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
+     if (payload.homeFrame) delete document.getElementById("stillPlane").dataset.camera;
+     descent.update(payload, activeImage);
+     ships.update(payload, activeImage);
++    // #215 / A: the mask coordinates match only the unzoomed 017 plate.
++    if (payload.mode === "image" && payload.mediaId === "E01-ST-017" && !payload.pinned && !payload.cameraTransform) {
++      stage.dataset.workshop = "existing";
++    } else {
++      delete stage.dataset.workshop;
++    }
++
+     stage.dataset.mode = payload.mode;
+     stageCue(payload,name=>{
+       if(bc)bc.postMessage({type:"lift-sound",name});

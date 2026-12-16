@@ -102,6 +102,8 @@ ALLOWED_CONSOLE_FILES = {
     "assets/fonts/kaisei-decol-title.woff2",
     "assets/fonts/OFL-KaiseiDecol.txt",
     "assets/regional-meadow.webp",
+    "assets/workshop/raul-seated-normal.webp",
+    "assets/workshop/raul-seated-smile.webp",
     "assets/title-living/plate.webp",
     "assets/title-living/mana_glow.webp",
     "assets/title-living/dragon_Body.webp",
