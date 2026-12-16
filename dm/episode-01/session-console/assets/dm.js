@@ -1297,8 +1297,12 @@ function buildQaResults(sc) {
       .filter(i => i.q.toLowerCase().includes(tagKw) || i.a.toLowerCase().includes(tagKw) || i.sceneShort.toLowerCase().includes(tagKw));
   }
 
+  // Keep literal search. Match alternate phrasings only in full, so negation is not lost.
+  const phrase = text => text.toLowerCase().replace(/\s+/g, "").replace(/[?？]+$/, "");
+  const key = phrase(q);
   const hits = q
-    ? pool.filter(i => i.q.toLowerCase().includes(q) || i.a.toLowerCase().includes(q))
+    ? pool.filter(i => i.q.toLowerCase().includes(q) || i.a.toLowerCase().includes(q)
+      || (key && (phrase(i.q) === key || i.aliases?.includes(key))))
     : pool;
   const showSceneTag = Boolean(q || state.qaTag !== "scene");
   const autoOpen = Boolean(q && hits.length <= 3);
@@ -1423,6 +1427,7 @@ function buildCaveStageHtml(cur) {
           <div class="avoid-chip"><strong>威嚇 DC14 / 動物使い DC13</strong>工夫でDC12 or 有利。追い払い可</div>
           <div class="avoid-chip"><strong>特殊解（戦わず治療）</strong>対話＋動物使い13＋医術13で異物除去</div>
         </div>
+        <p>撤退：攻撃をやめ、広間Cから接近通路Bへ退けば原則追わない。広間内は救助・機会攻撃・死亡セーヴを通常どおり扱う。</p>
         <div style="margin-top:12px;display:flex;justify-content:flex-end;">
           <button class="primary" data-cave-tab="combat" type="button">戦闘に入る（HP管理へ）→</button>
         </div>
@@ -1461,22 +1466,23 @@ function buildCaveStageHtml(cur) {
         </div>
 
         ${bloodied ? `<div class="alert-banner">重傷（HP50%以下）：咽せが激化し、腹への一撃で喉を鳴らす描写を入れる。</div>` : ""}
-        ${fleeing ? `<div class="alert-banner flee">《不屈の吐き出し》発動済：魔石を吐き出し戦意喪失。機会攻撃すべて不利・早足(120ft)で北東裂け目へ逃走。</div>` : ""}
+        ${fleeing ? `<div class="alert-banner flee">《不屈の吐き出し》発動済：魔石を吐き出し戦意喪失。直後、リアクションが残っていれば30ft後退。使用済みなら即時移動なし。<br>逃走中の狼への機会攻撃は不利。自身のターンに離脱または早足（最大120ft）で北東の裂け目へ。早足中は瓦礫を無視。</div>` : ""}
 
         <div class="action-item">
           <span><strong>噛みつき</strong>：+5 命中 ／ 2d6+3 刺突</span>
           <span class="pill pill-muted">通常</span>
         </div>
         <div class="action-item">
-          <span><strong>《荒ぶる足取り》</strong>：被弾時 ${fleeing ? "30ft" : "15ft"} 移動（機会攻撃なし）</span>
+          <span><strong>《荒ぶる足取り》</strong>：他者のターン終了時、リアクションで1R1回・最大15ft。通常の機会攻撃を誘発。</span>
           <button id="btnWolfRea" class="${state.wolfReactionUsed ? "" : "on"}" type="button">
             ${state.wolfReactionUsed ? "使用済" : "未使用"}
           </button>
         </div>
         <div class="action-item">
-          <span><strong>《不屈の吐き出し》</strong>：HP0→1・魔石吐出・AC16・戦意喪失</span>
+          <span><strong>《不屈の吐き出し》</strong>：1戦闘1回、即死を除くHP0→1。魔石吐出・AC16・戦意喪失。</span>
           <span class="pill ${fleeing ? "pill-safe" : "pill-muted"}">${fleeing ? "発動済" : "自動"}</span>
         </div>
+        <p>救援：初めてPCが死亡したとき、または全員が戦闘不能になったときだけ確認。劣勢だけでは乱入しない。</p>
       </div>
     `}
     <details class="beat-script-details" style="margin-top:6px;">
@@ -2719,7 +2725,6 @@ function bindSession(ws,cur){
   });
   ws.querySelectorAll('[data-result]').forEach(el=>el.onclick=()=>{
     state.wolfResult=el.dataset.result;
-    if(['回避','撤退'].includes(state.wolfResult)){state.gem=false;state.settleGem=0}
     if(['即死','討伐'].includes(state.wolfResult)){
       state.wolfHp=0;
       if(state.wolfResult==='即死'){state.wolfRelentlessUsed=false;state.wolfAc=13}
