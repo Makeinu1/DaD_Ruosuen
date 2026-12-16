@@ -25,6 +25,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict');
       const next=async()=>{await d.waitForTimeout(420);await d.click('#btnNext')};
       await next();
       await op.locator('#regionalOverlay.on').waitFor();
+      await d.click('#legacyOp'); // This suite exercises the original manual cue positions.
       await d.waitForTimeout(1400);
       await next();
       await pose('reach');

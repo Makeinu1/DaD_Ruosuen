@@ -71,6 +71,25 @@ const short = process.env.INTERRUPTS === "1";
     });
     const lines = () => dm.evaluate(() => window.played);
     const op = p.frameLocator("#webappFrame");
+    const watchInn = () => op.locator("#innTucker").evaluate(canvas => {
+      // Observe the existing stage without changing any of its presentation state.
+      const counts = window.innEvents = {paper:0, door:0, sounds:0};
+      new MutationObserver(records => {
+        for (const m of records) {
+          if (m.type === "childList") {
+            for (const added of m.addedNodes) if (added.matches?.(".taken-slip")) counts.paper++;
+          } else if (m.target === canvas && canvas.dataset.pose === "5" && m.oldValue !== "5") counts.door++;
+        }
+      }).observe(canvas.parentNode,{childList:true,subtree:true,attributeOldValue:true,attributeFilter:["data-pose"]});
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function(...args) { counts.sounds++; return start.apply(this,args); };
+      return performance.timeOrigin;
+    });
+    const checkInn = async (origin, motion) => {
+      const actual = await op.locator("#innTucker").evaluate(() => ({origin:performance.timeOrigin,...window.innEvents}));
+      assert.deepEqual(actual,{origin, paper:1, door:motion ? 1 : 0, sounds:0});
+      console.log("PASS: one inn frame, one notice removed, door poses:",actual.door,"projector oscillators:",actual.sounds);
+    };
     await click("#btnLaunchAudio"); await click("#btnLaunchStart");
     if (!short) {
       await click("#btnApplySuggestedBgm");
@@ -120,10 +139,12 @@ const short = process.env.INTERRUPTS === "1";
       await at("01","ready"); assert.deepEqual(await lines(),[]);
       await click("#v4Live");
       for (let n = 0; n < 9; n++) await next();
+      const origin = await watchInn();
       await next(); await at("T1","playing"); await click("#v4Hold");
       await at("B1","paused"); assert(await dm.evaluate(() => speech.paused));
       await click("#v4Play"); await at("B1","playing"); await click("#v4Live");
       await at("B1","live"); await op.locator("#prologueCaption.on").waitFor({state:"detached"}); await next(); await at("T3","live");
+      await checkInn(origin,false);
       await click('[data-jump-chap="town"]'); await dm.waitForTimeout(2000);
       assert.deepEqual(await lines(),["OP-T1","OP-T2","OP-B1"]);
       assert(await dm.evaluate(() => speech.paused));
@@ -149,6 +170,7 @@ const short = process.env.INTERRUPTS === "1";
         await op.locator("#partyOverlay.on").waitFor();
         assert.equal((await lines()).length,6);
       }
+      const origin = await watchInn();
       await next();
       for (const item of rows.slice(6)) {
         await at(item.id.slice(3),item.src ? "playing" : "gap");
@@ -161,6 +183,7 @@ const short = process.env.INTERRUPTS === "1";
         console.log(item.id, await dm.evaluate(() => speech.duration));
       }
       await at("T8","ended"); await dm.waitForTimeout(1000);
+      await checkInn(origin,true);
       assert.deepEqual(await lines(),order.filter(x => x !== "OP-T3"));
       assert((await dm.locator("#v4State").innerText()).includes("返答"));
       await next(); await p.locator('.img-layer.visible[src*="ST-002-"]').waitFor();
