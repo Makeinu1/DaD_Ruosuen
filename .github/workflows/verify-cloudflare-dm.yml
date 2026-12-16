@@ -1,0 +1,40 @@
+name: Verify Cloudflare DM
+on:
+  pull_request:
+    paths:
+      - 'tools/cloudflare-dm/**'
+      - 'dm/episode-01/**'
+      - 'dm/music/**'
+      - 'tools/portrait-motion-lab/keshin2d/**'
+      - '.github/workflows/verify-cloudflare-dm.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 tools/cloudflare-dm/build.py
+      - run: node --test tools/cloudflare-dm/worker.test.mjs
+      - name: Install local Worker and browser test tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ruosuen-cf-tests" --no-save --no-package-lock wrangler@4 playwright@1.62.1
+          "$RUNNER_TEMP/ruosuen-cf-tests/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Local Worker routing and browser smoke test
+        working-directory: tools/cloudflare-dm
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/ruosuen-cf-tests/node_modules"
+          # Test-only, local credentials; no production secret or cloud deploy.
+          "$RUNNER_TEMP/ruosuen-cf-tests/node_modules/.bin/wrangler" dev --local --port 8790 --var DM_ACCESS_PASSWORD:test_only_0123456789abcdef0123456789 > "$RUNNER_TEMP/ruosuen-worker.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -s -u 'dm:test_only_0123456789abcdef0123456789' --fail http://127.0.0.1:8790/api/version; then break; fi
+            sleep 1
+          done
+          if ! node smoke.cjs; then cat "$RUNNER_TEMP/ruosuen-worker.log"; exit 1; fi
