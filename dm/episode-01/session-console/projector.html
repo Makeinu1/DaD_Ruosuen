@@ -135,6 +135,43 @@
   .stage[data-workshop="existing"] .portrait-layer [data-id="bell"][data-position="left"] { left: 14%; }
   .stage[data-workshop="existing"] .portrait-layer [data-id="bell"].speaker { --light: .94; }
 
+  /* C uses a separately composed door-eye view, not a zoom of 017/B. */
+  .stage[data-workshop="ensemble-pending"] .portrait-layer { visibility: hidden; }
+  .stage[data-workshop="ensemble"] .portrait-layer > [data-id="raul"][data-workshop-art="ensemble"] {
+    --scale: 1;
+    left: 56%; bottom: 5.1%; height: 67.8%;
+    transform: translate(-50%, 0);
+    filter: brightness(.96) contrast(.98) saturate(.89);
+  }
+  /* The optional old bust remains useful if the C cutout is absent, without implying unseen feet. */
+  .stage[data-workshop="ensemble"] .portrait-layer > [data-id="raul"][data-position="center"][data-flip="false"]:not([data-workshop-art="ensemble"]) {
+    top: 29%; height: 54%; bottom: auto;
+    clip-path: polygon(0 0, 100% 0, 100% 63%, 0 57%);
+  }
+  .stage[data-workshop="ensemble"] .portrait-layer > [data-id="bell"][data-position="right"] {
+    --scale: 1;
+    height: 50%; left: 82%; bottom: 0; z-index: 3;
+    filter: brightness(.9) saturate(.92) sepia(.18);
+  }
+  .stage[data-workshop="ensemble"] .portrait-layer:has(> [data-workshop-art="ensemble"].on-stage)::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 3.2% 1.10% at 48.2% 91.1%, #25150970, transparent),
+      radial-gradient(ellipse 3.1% 1.15% at 58% 93.0%, #2515098c, transparent);
+  }
+  /* Clip the original C pixels at the actual near table lip, not over the palm. */
+  .stage[data-workshop="ensemble"] .portrait-layer:has(> img[data-id="raul"][data-position="center"][data-flip="false"].on-stage)::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: url("/assets/workshop/E01-ST-017-C.webp") left top / 100% 100% no-repeat;
+    clip-path: polygon(38.88% 64.29%, 41.69% 62.91%, 44.50% 61.21%, 46.89% 59.83%, 48.44% 58.77%, 48.62% 59.30%, 48.56% 61.64%, 47.01% 62.27%, 46.65% 68.12%, 44.56% 71.84%, 39.17% 76.83%);
+    z-index: 2;
+  }
+  .stage[data-workshop="ensemble"] .still-plane[data-accent="E01-ST-017"]::after {
+    left: 13%; top: 38.8%; width: 5.9%; height: 15.1%;
+  }
+
   .stage[data-mode="blackout"] { visibility: hidden; }
   .stage[data-mode="portraits"] :is(.still-frame, .webapp-layer) { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) {

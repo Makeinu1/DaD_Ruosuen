@@ -724,8 +724,14 @@ function cameraKey() {
   return state.pinnedMediaId ? "pinnedCamId" : "activeCamId";
 }
 
+const workshopRoomC = "/assets/workshop/E01-ST-017-C.webp";
+
 function projectionFor(cue) {
   if (finale && canShowFinale(cue)) {
+    if (finale === "workshop" && canShowWorkshopFinale(cue)) {
+      return { mode: "image", mediaId: "E01-ST-017", src: workshopRoomC,
+        workshopVariant: "ensemble", motion: false, finale: true };
+    }
     return { mode: "image", mediaId: "E01-FIN", src: "/assets/title-living/plate.webp", motion: false, finale: true };
   }
   if (state.blackout) return { mode: "blackout" };
@@ -739,13 +745,16 @@ function projectionFor(cue) {
       !session.returnShotAllowed(state, mediaId.endsWith("015") ? "015" : "010")) mediaId = "";
   else if (mediaId === "E01-ST-015" && cue.chapter !== "return") mediaId = cue.mediaId;
   if (mediaId) {
-    const src = getStillUrl(mediaId);
     const cam = DATA.livingWorld?.cameras?.[mediaId]?.find(c => c.id === state[cameraKey()]);
+    const inWorkshopC = cue.chapter === "epilogue" && !state.skippedVisit &&
+      mediaId === "E01-ST-017" && !state.pinnedMediaId && !cam?.transform;
+    const src = inWorkshopC ? workshopRoomC : getStillUrl(mediaId);
     // Discovery notes and the pre-cover lamp state are for the DM only.
     const { clues, beforeCover, ...visual } = state.art;
     const homeFrame = cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId
       ? getStillUrl("E01-ST-003") : undefined;
-    if (src) return { mode: "image", src, mediaId, homeFrame, art:state.pinnedMediaId?{}:{...visual,mossOff:!!state.mossOff}, motion: motionAllowed(), portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
+    if (src) return { mode: "image", src, mediaId, homeFrame,
+      ...(inWorkshopC ? { workshopVariant: "ensemble" } : {}), art:state.pinnedMediaId?{}:{...visual,mossOff:!!state.mossOff}, motion: motionAllowed(), portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
   }
   return supportsPortraits(cue) ? { mode: "portraits", portraits } : { mode: "blackout" };
 }
@@ -1790,15 +1799,25 @@ function canShowFinale(cue) {
     !state.manualBlackout && !state.pinnedMediaId && (!state.blackout || state.skippedVisit);
 }
 
+function canShowWorkshopFinale(cue) {
+  return canShowFinale(cue) && !state.skippedVisit && state.visitedCues.includes(cue.cueId);
+}
+
 function setFinale(show) {
   const cue = TIMELINE[state.cueIndex];
-  if (show === finale || (show && !canShowFinale(cue))) return;
+  if (show === finale || (show && !canShowFinale(cue)) ||
+      (show === "workshop" && !canShowWorkshopFinale(cue))) return;
   finale = show;
   broadcastProjector(projectionFor(cue));
-  const button = document.getElementById("btnFinale");
-  if (button) {
-    button.textContent = show ? "Fin.を閉じる" : "Fin.を映す";
-    button.setAttribute("aria-pressed", String(show));
+  const titleBtn = document.getElementById("btnFinale");
+  if (titleBtn) {
+    titleBtn.textContent = show === true ? "Fin.を閉じる" : "Fin.を映す";
+    titleBtn.setAttribute("aria-pressed", String(show === true));
+  }
+  const workshopBtn = document.getElementById("btnWorkshopFinale");
+  if (workshopBtn) {
+    workshopBtn.textContent = show === "workshop" ? "工房のFin.を閉じる" : "工房の余韻でFin.";
+    workshopBtn.setAttribute("aria-pressed", String(show === "workshop"));
   }
   renderTopBar();
 }
@@ -1852,7 +1871,8 @@ function buildEpilogueStageHtml(cur) {
         ${activeIdx === 1 ? `
           <div class="beat-body">
             ${buildSettlementHtml()}
-            <button id="btnFinale" class="btn-sub" type="button" aria-pressed="${finale}" ${canShowFinale(cur) ? "" : "disabled"}>${finale ? "Fin.を閉じる" : "Fin.を映す"}</button>
+            <button id="btnFinale" class="btn-sub" type="button" aria-pressed="${finale === true}" ${canShowFinale(cur) ? "" : "disabled"}>${finale === true ? "Fin.を閉じる" : "Fin.を映す"}</button>
+            ${canShowWorkshopFinale(cur) ? `<button id="btnWorkshopFinale" class="btn-sub" type="button" aria-pressed="${finale === "workshop"}">${finale === "workshop" ? "工房のFin.を閉じる" : "工房の余韻でFin."}</button>` : ""}
             ${state.whaleLink==="D"?'<p class="take">Fin. 後、希望者のみ。卓を閉じ、コンソールの投影と音を止めてから、外部VLCでかつての湖の光景を上映します。希望がなければ上映しません。</p>':""}
           </div>
         ` : ""}
@@ -2155,7 +2175,9 @@ function bindWorkspaceEvents(ws, sc) {
   });
 
   ws.querySelector("#btnTowerStudy")?.addEventListener("click", () => setTowerStudy(!towerStudy));
-  ws.querySelector("#btnFinale")?.addEventListener("click", () => setFinale(!finale));
+  ws.querySelector("#btnFinale")?.addEventListener("click", () => setFinale(finale !== true));
+  ws.querySelector("#btnWorkshopFinale")?.addEventListener("click", () =>
+    setFinale(finale === "workshop" ? false : "workshop"));
 
   // Beat Rail events
   ws.querySelectorAll("[data-beat-select]").forEach(b => {

@@ -15,6 +15,11 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
     raul_smile: "/assets/workshop/raul-seated-smile.webp"
   };
 
+  const WORKSHOP_C_RAUL = {
+    raul_normal: "/assets/workshop/raul-ensemble-normal.webp",
+    raul_smile: "/assets/workshop/raul-ensemble-smile.webp"
+  };
+
   const imgA = document.getElementById("imgA");
   const imgB = document.getElementById("imgB");
   const loopVideo = document.getElementById("loopVideo");
@@ -97,8 +102,10 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       img.dataset.position = person.position;
       img.dataset.flip = person.flip ? "true" : "false";
       img.classList.toggle("speaker", i === cast.length - 1);
+      const inC = stage.dataset.workshop === "ensemble" || stage.dataset.workshop === "ensemble-pending";
       const workshopSrc = person.id === "raul" && stage.dataset.workshop
-        ? WORKSHOP_RAUL[person.face] : null;
+        ? (inC ? person.position === "center" && !person.flip && WORKSHOP_C_RAUL[person.face] : WORKSHOP_RAUL[person.face])
+        : null;
       const asset = workshopSrc || person.face;
       if (img.dataset.asset === asset) return;
       img.dataset.face = person.face;
@@ -106,7 +113,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       delete img.dataset.workshopArt;
       if (workshopSrc) {
         img.style.visibility = "";
-        img.dataset.workshopArt = "seated";
+        img.dataset.workshopArt = inC ? "ensemble" : "seated";
         img.onerror = () => {
           // If the optional workshop sprite fails, keep room and cast using the older face.
           if (img.dataset.asset !== asset) return;
@@ -217,8 +224,9 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
     ships.update(payload, activeImage);
     // The table mask needs the exact workshop plate, not a pin or an inserted close-up.
     if (payload.mode === "image" && payload.mediaId === "E01-ST-017" && !payload.pinned && !payload.cameraTransform) {
-      stage.dataset.workshop = activeImage.getAttribute("src") === payload.src &&
-        activeImage.classList.contains("visible") ? "existing" : "pending";
+      const ready = activeImage.getAttribute("src") === payload.src && activeImage.classList.contains("visible");
+      stage.dataset.workshop = payload.workshopVariant === "ensemble"
+        ? (ready ? "ensemble" : "ensemble-pending") : (ready ? "existing" : "pending");
     } else {
       delete stage.dataset.workshop;
     }
@@ -275,6 +283,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
         nextEl.classList.add("visible");
         activeImage = nextEl;
         if (stage.dataset.workshop === "pending") stage.dataset.workshop = "existing";
+        else if (stage.dataset.workshop === "ensemble-pending") stage.dataset.workshop = "ensemble";
         setNotice(document.getElementById("stillPlane"), request.payload.innClosed ? nextEl : null);
         ships.update(request.payload, nextEl);
         caveLight(nextEl, request.payload);
