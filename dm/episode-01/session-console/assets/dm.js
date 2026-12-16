@@ -1536,6 +1536,7 @@ function buildWhaleStageHtml() {
         </button>
         ${activeIdx === 0 ? `
           <div class="beat-body">
+            <p class="beat-points" id="whaleCueBeforeTimer">カウント前に、巨体の位置と進む向き、今いる場所から分かる距離を伝える。水面の動きや飛沫は別に、実際に見聞きできることだけ。退路と遮蔽物も、ここから分かるものだけを伝える。</p>
             <div class="whale-timer-big" id="whaleTimerReadout">${state.timerSec}s</div>
             <div class="beat-actions">
               <button class="primary" id="btnTimerGo" type="button">${timerRunning ? "⏸ 一時停止" : state.timerSec > 0 && state.timerSec < 20 ? "▶ 再開" : "▶ 20秒カウント開始"}</button>
@@ -1553,6 +1554,7 @@ function buildWhaleStageHtml() {
         </button>
         ${activeIdx === 1 ? `
           <div class="beat-body">
+            <p class="beat-points" id="whaleCueBeforeFilm">上映は任意。映像も見たいかを尋ねる。上映しなくても、今いる場面で自由行動を続ける。</p>
             <div class="abcd-pick-row">
               ${WHALE_ABCD_LINKS.map(x => `<button data-whale-link="${x.id}" class="${state.whaleLink === x.id ? "active" : ""}" type="button">${esc(x.code)}</button>`).join("")}
             </div>

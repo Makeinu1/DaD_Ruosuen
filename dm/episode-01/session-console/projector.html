@@ -10,6 +10,13 @@
     background: #000; overflow: hidden; user-select: none;
     cursor: none;
   }
+  /* Keep intentional blackout dark even when the OS forces a light canvas. */
+  @media (forced-colors: active) {
+    body:has(> .stage[data-mode="blackout"])::before {
+      content: ""; position: fixed; inset: 0; background: #000;
+      pointer-events: none; forced-color-adjust: none;
+    }
+  }
   .stage {
     --ratio: 1.77777778;
     position: fixed; inset: 0; background: #000;
