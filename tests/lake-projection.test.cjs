@@ -36,7 +36,16 @@ test('lake old living stage is reset before drawing or loading old layers',()=>{
  assert.match(src,/adoptedLake\(id\)\|\|!images\[id\+'_M'\]\)\{resetStage\(\);return\}/);
  assert.doesNotMatch(src,/async function lakeshore/);
 });
-test('past-film routes do not offer the post-whale painting',()=>{
- const src=read('session-console/assets/session.js').toString();
- assert.match(src,/filter\(\(\[v\]\)=>v!=='015'\|\|\['A','B'\]\.includes\(s\.whaleLink\)\)/);
+test('shore offers manual petals only for A/B and keeps exit shortcuts off the free-action card',async()=>{
+ const {fresh,take}=await import('../dm/episode-01/session-console/assets/session.js');
+ for(const whaleLink of 'ABCD'){
+  for(const beatIndex of [0,1,2]){
+   const state={...fresh(),picture:'E01-ST-010',whaleLink,beatIndex};
+   const html=take(state,{chapter:'return'},String);
+   assert.equal(html.includes('data-shot="015"'),'AB'.includes(whaleLink));
+   assert.ok(html.includes('data-shot="006"'));
+   assert.equal(html.includes('data-shot="016"'),beatIndex!==0);
+   assert.equal(html.includes('data-finish="skip"'),beatIndex!==0);
+  }
+ }
 });

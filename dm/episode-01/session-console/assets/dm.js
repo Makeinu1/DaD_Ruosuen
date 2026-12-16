@@ -125,7 +125,7 @@ let pendingBgmCue = null;
 let timerRunning = false;
 let timerHandle = null;
 let toastTimer = null;
-let lastAdvanceMs = 0;
+let lastAdvanceMs = -ADVANCE_DEBOUNCE_MS; // Guard repeats, not the first click after a reload.
 let shownMomentId = ""; // 読み上げ中の「ひと押し」。場面を移るまで再描画をまたいで残す
 
 const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
@@ -498,7 +498,7 @@ function buildTimeline() {
     },
     {
       chapter: "whale", group: "06. 鯨・上映", mode: "combat", sceneId: "whale",
-      title: "年渡の鯨 → 外部VLC上映", kind: "image", mediaId: "E01-ST-010", bgm: "keep",
+      title: "年渡の鯨 → 外部VLC上映", kind: "image", mediaId: "E01-ST-010", bgm: "silent",
       seNote: "",
       guide: "低空接近で20秒。目撃と行動によって、上映の時機を選ぶ。",
       beats: [
@@ -621,7 +621,8 @@ function ambienceFor(cue) {
   if (output.mode === "image") {
     if(["007v","009v","012v"].includes(output.mediaId.slice(7)))return output.mediaId;
     if(["027","028"].includes(output.mediaId.slice(7)))return output.mediaId.endsWith("027")?"E01-ST-001":"E01-ST-021";
-    return getMedia(output.mediaId)?.tier === 3 ? "lake" : output.mediaId;
+    if (getMedia(output.mediaId)?.tier === 3) return cue.chapter === "return" ? "ripples" : "lake";
+    return output.mediaId;
   }
   if (output.mode === "webapp") return cue.thumb;
   return cue.chapter === "lake" || cue.chapter === "whale" ? "lake" : null;
@@ -635,6 +636,21 @@ function syncAmbience() {
   });
   const button = document.getElementById("btnManualSe");
   if (button) button.disabled = !state.ambienceEnabled || bgm.muted || state.ambienceVolume === 0;
+}
+
+function sceneBgm(cue) {
+  if (cue.chapter === "return") {
+    if (state.picture === "E01-ST-006") return "underfield";
+    if (state.picture === "E01-ST-016") return "theme";
+  }
+  return cue.bgm;
+}
+
+// Only the score fades. The lake bed and the DM's mute/duck settings stay intact.
+function fadeMusic() {
+  pendingBgmCue = null;
+  renderBgmPromptBar();
+  bgm.transitionTo("silent");
 }
 
 function evaluateBgmProposal(cue) {
@@ -677,10 +693,11 @@ function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true, de
   publishCue(cue, silent, descend);
   syncAmbience();
   if (state.blackout) {
-    bgm.transitionTo("silent");
-    pendingBgmCue = null;
+    fadeMusic();
   } else if (!state.pinnedMediaId && checkBgmProposal) {
-    evaluateBgmProposal(cue);
+    const track = sceneBgm(cue);
+    if (track === "silent") fadeMusic();
+    else evaluateBgmProposal({ bgm: track });
   }
 
   saveState();
@@ -697,14 +714,19 @@ function navigationBlocked() {
   return true;
 }
 
-function goToCue(idx, { silent = false, descend = false } = {}) {
+function goToCue(idx, { silent = false, descend = false, returnPicture } = {}) {
   if (navigationBlocked()) return;
   unlockAudio();
   const nextIndex = Math.max(0, Math.min(TIMELINE.length - 1, idx));
   const nextCue = TIMELINE[nextIndex];
   // Keep only the lake view actually revealed at the table, never an insert or the aftermath.
-  const keepLake = nextCue.chapter === "whale" && TIMELINE[state.cueIndex]?.chapter === "lake"
-    && !state.pinnedMediaId && !state.blackout && /^E01-ST-01[0-3]$/.test(state.picture || TIMELINE[state.cueIndex].mediaId);
+  const from = TIMELINE[state.cueIndex];
+  const lakeView = state.picture || from?.mediaId;
+  const observedLake = !state.pinnedMediaId && !state.blackout && /^E01-ST-01[0-3]$/.test(lakeView);
+  const keepLake = observedLake && (
+    (nextCue.chapter === "whale" && from?.chapter === "lake") ||
+    (nextCue.chapter === "return" && returnPicture === undefined && state.whaleLink !== "B")
+  );
   if (state.cueIndex !== nextIndex || state.skippedVisit) {
     rememberView();
     state.skippedVisit=false;state.workshopStep='door';
@@ -712,7 +734,10 @@ function goToCue(idx, { silent = false, descend = false } = {}) {
     state.beatIndex = 0;
     stopCountdown();
     if(!keepLake){state.picture="";state.art={};}
-    if(nextCue.chapter==="return" && state.whaleLink==="A")state.picture="E01-ST-010";
+    if (nextCue.chapter === "return") {
+      // No film: keep the actual shore view. B may be out of sight; narrate without a picture.
+      state.picture = returnPicture ?? (keepLake ? lakeView : state.whaleLink === "A" ? "E01-ST-010" : "");
+    }
     if(nextCue.chapter==="cave")state.caveTab="avoid";
     state.qaQuery="";state.qaTag="scene";
     if (nextCue?.defaultSec) {
@@ -736,11 +761,11 @@ function goToCueById(cueId) {
   if (idx >= 0) goToCue(idx, { silent: false });
 }
 
-function jumpToChapter(chapterId) {
+function jumpToChapter(chapterId, options) {
   // A direct chapter jump still means the lift itself. The on-foot route visits 029 first.
   const idx = TIMELINE.findIndex(c => c.chapter === chapterId && c.cueId !== "west_plaza_day");
   if (idx < 0) return;
-  goToCue(idx, { silent: false });
+  goToCue(idx, options);
 }
 
 // R65 has two encounter sections but a single painting. Keep the projection still.
@@ -758,6 +783,8 @@ function selectRoadSection(section) {
 
 function advanceNext() {
   if(state.projectionHold||document.getElementById("destination").open)return;
+  const cur = TIMELINE[state.cueIndex];
+  if (awaitingDeclarations(cur)) return;
   const now = performance.now();
   if (now - lastAdvanceMs < ADVANCE_DEBOUNCE_MS) return;
   lastAdvanceMs = now;
@@ -771,7 +798,6 @@ function advanceNext() {
   }
 
   if(state.blackout){showToast("暗転中。Bで元の画面に復帰してください");return}
-  const cur=TIMELINE[state.cueIndex];
   if(["town","return"].includes(cur.chapter)){openDestinations(cur);return}
   const section = nextR65Section(cur);
   if (section) return selectRoadSection(section);
@@ -810,11 +836,25 @@ function rewindPrev(){
   state.roadRoll=state.rolls[state.roadSec]||'';
   if(state.flower==='none'&&state.workshopStep==='receive'){state.workshopStep='door';state.art={}}
   shownMomentId='';
-  sendCurrentCueToProjector({silent:true,checkBgmProposal:changed});
+  sendCurrentCueToProjector({silent:true,checkBgmProposal:changed || TIMELINE[state.cueIndex].chapter === "return"});
 }
 
 function openDestinations(cur){
   const dialog=document.getElementById('destination');
+  if (session.atReturnLake(state,cur)) {
+    dialog.innerHTML = `<div class="way-head"><h2>帰還の宣言がありましたか？</h2></div>
+      <div class="way-choices">
+        <button id="cancelRoute" autofocus>湖畔に残る<small>Esc</small></button>
+        <button id="confirmReturn" class="primary">帰還する　→ 街道</button>
+      </div>`;
+    dialog.querySelector("#cancelRoute").onclick = () => dialog.close();
+    dialog.querySelector("#confirmReturn").onclick = () => {
+      dialog.close();
+      document.querySelector('[data-shot="006"]').click();
+    };
+    dialog.showModal();
+    return;
+  }
   const town=cur.chapter==='town';
   const choices=town?cur.beats.at(-1).choices:[
     {label:'工房を訪ねる',targetCueId:'workshop'},
@@ -1040,7 +1080,7 @@ function buildSceneHeadHtml(cur, sc) {
           ${state.pinnedMediaId ? `<button id="btnClearPin" type="button" style="margin-left:auto;padding:3px 9px;font-size:11.5px;">元の絵に戻す</button>` : ""}
         </div>
         <div class="scene-meta">
-          <span>選曲　${esc(trackShortName(cur.bgm))}</span>
+          <span>選曲　${esc(trackShortName(sceneBgm(cur)))}</span>
           ${manualSe ? `<button class="manual-se" id="btnManualSe" type="button" ${seDisabled ? "disabled" : ""}>${esc(manualSe)}</button>` : ""}
           ${buildCameraStripHtml(cur)}
         </div>
@@ -1428,9 +1468,15 @@ function buildCaveStageHtml(cur) {
   `;
 }
 
+// Space / ArrowRight cannot skip a running countdown or the declaration review.
+function awaitingDeclarations(cur) {
+  return cur.chapter === "whale" && (timerRunning || state.beatIndex < 2);
+}
+
 function buildWhaleStageHtml() {
   const activeIdx = Math.max(0, Math.min(2, state.beatIndex || 0));
   const picked = WHALE_ABCD_LINKS.find(x => x.id === state.whaleLink) || WHALE_ABCD_LINKS[0];
+  const deferred = ["C", "D"].includes(picked.id);
 
   return `
     <div class="beat-rail">
@@ -1443,9 +1489,9 @@ function buildWhaleStageHtml() {
           <div class="beat-body">
             <div class="whale-timer-big" id="whaleTimerReadout">${state.timerSec}s</div>
             <div class="beat-actions">
-              <button class="primary" id="btnTimerGo" type="button">${timerRunning ? "⏸ 一時停止" : "▶ 20秒カウント開始"}</button>
+              <button class="primary" id="btnTimerGo" type="button">${timerRunning ? "⏸ 一時停止" : state.timerSec > 0 && state.timerSec < 20 ? "▶ 再開" : "▶ 20秒カウント開始"}</button>
               <button class="btn-sub" id="btnTimerRst" type="button">20秒に戻す</button>
-              <button class="btn-sub" type="button" data-beat-next="1">次へ：接続台詞を選ぶ →</button>
+              <button class="btn-sub" type="button" data-beat-next="1">宣言を解決して上映方法を選ぶ →</button>
             </div>
           </div>
         ` : ""}
@@ -1454,7 +1500,7 @@ function buildWhaleStageHtml() {
       <section class="beat-card ${activeIdx === 1 ? "active" : (activeIdx > 1 ? "done" : "")}">
         <button class="beat-head" type="button" data-beat-select="1">
           <span class="beat-num">${activeIdx > 1 ? "✓" : "2"}</span>
-          <span class="beat-title">上映接続台詞（A / B / C / D）を選ぶ</span>
+          <span class="beat-title">各自の宣言を解決し、上映方法（A / B / C / D）を選ぶ</span>
         </button>
         ${activeIdx === 1 ? `
           <div class="beat-body">
@@ -1466,7 +1512,7 @@ function buildWhaleStageHtml() {
               <div class="abcd-quote-text">${esc(picked.quote)}</div>
             </div>
             <div class="beat-actions">
-              <button class="primary" type="button" data-beat-next="2">${["C","D"].includes(state.whaleLink)?"上映の時機を確認":"次へ：VLC上映へ切替 →"}</button>
+              <button class="primary" type="button" data-beat-next="2">${deferred?"上映の時機を確認":"次へ：VLC上映へ切替 →"}</button>
             </div>
           </div>
         ` : ""}
@@ -1475,13 +1521,14 @@ function buildWhaleStageHtml() {
       <section class="beat-card ${activeIdx === 2 ? "active" : ""}">
         <button class="beat-head" type="button" data-beat-select="2">
           <span class="beat-num">3</span>
-          <span class="beat-title">${["C","D"].includes(state.whaleLink)?"後で上映する":"黒画面＆無音にして VLC 上映へ"}</span>
+          <span class="beat-title">${deferred?"後で上映する場合":"外部VLC上映・省略"}</span>
         </button>
         ${activeIdx === 2 ? `
           <div class="beat-body">
-            ${["C","D"].includes(state.whaleLink)?'<p>ここでは上映しません。帰還へ進み、工房または卓外で上映します。</p>':`<p style="margin:0;font-size:13.5px;color:var(--text-soft);">宣言を解決してから、プロジェクターを黒画面＆BGM消音にし、外部VLCで『空に降る雪』を上映します。</p>
+            <p>${deferred ? (picked.id === "C" ? "工房で昔の話になったら回想として上映できます。" : "Fin. 後、希望があれば卓外で上映します。") : "宣言と継続中の行動を解決してから、外部VLCで『空に降る雪』を上映します。"}</p>
             <div class="beat-actions">
-              <button class="danger" id="btnVlcBlack" type="button" style="padding:10px 18px;font-size:14px;">🎬 黒画面＆無音にしてVLCへ</button>`}
+              ${deferred ? "" : '<button class="danger" id="btnVlcBlack" type="button">黒画面・全消音でVLCへ</button>'}
+              <button id="skipFilm" type="button">上映せずに湖畔の自由行動へ</button>
             </div>
           </div>
         ` : ""}
@@ -1547,7 +1594,8 @@ function buildEpilogueStageHtml(cur) {
         </button>
         ${activeIdx === 1 ? `
           <div class="beat-body">
-            ${state.whaleLink==="D"?movie("卓外で、かつての湖の光景をお見せします。"):""}${buildSettlementHtml()}
+            ${buildSettlementHtml()}
+            ${state.whaleLink==="D"?movie("Fin. 後、希望者のみ。卓外で、かつての湖の光景をお見せします。"):""}
           </div>
         ` : ""}
       </section>
@@ -1590,21 +1638,30 @@ function renderWorkspace() {
 
   if(state.projectionHold){
     ws.className="workspace mode-sequence";
+    const lake = cur.chapter === "whale" && ["A", "B"].includes(state.whaleLink);
     ws.innerHTML=`<div class="launch-card"><h1>外部上映中　投影は黒・音は停止中</h1>
       <p>宣言があればVLCを一時停止。実際の位置と作中時刻で裁定します。映像の尺を作中時計に加えません。</p>
-      <button class="primary" id="afterFilm">${cur.chapter==="whale"?"上映終了　帰還へ":"上映終了　手元の進行に戻る"}</button>
+      ${lake ? `<div>上映終了後は実際に見える景色へ。目撃・報酬は別に確認。</div>
+        <button class="${state.whaleLink === "A" ? "primary" : ""}" id="afterFilm">湖畔へ　湖面のみ</button>
+        <button id="afterFilmPetals">湖畔へ　散布を確認・花びらが見える</button>
+        ${state.whaleLink === "B" ? '<button class="primary" id="afterFilmOral">視界外　退避先から口頭で続ける</button>' : ""}`
+        : '<button class="primary" id="afterFilm">上映終了　手元の進行に戻る</button>'}
       <button id="stopFilm">上映を中断・元の操作へ</button></div>`;
-    const back=(end)=>{
-      state.projectionHold=false;bgm.setMute(!!state.wasMuted);
-      if (end && cur.chapter === "whale") {
-        state.manualBlackout = false; // Explicit "上映終了　帰還へ".
-        jumpToChapter("return");
+    const back = returnPicture => {
+      state.projectionHold = false;
+      bgm.setMute(!!state.wasMuted);
+      if (lake && returnPicture !== undefined && !state.manualBlackout) {
+        jumpToChapter("return", { returnPicture });
         return;
       }
-      state.blackout=!!state.wasBlackout;sendCurrentCueToProjector({silent:true});
+      state.blackout = !!state.wasBlackout || state.manualBlackout;
+      if (!state.blackout) unlockAudio();
+      sendCurrentCueToProjector({silent:true});
     };
-    ws.querySelector("#afterFilm").onclick=()=>back(true);
-    ws.querySelector("#stopFilm").onclick=()=>back(false);
+    ws.querySelector("#afterFilm").onclick = () => back("E01-ST-010");
+    ws.querySelector("#afterFilmPetals")?.addEventListener("click", () => back("E01-ST-015"));
+    ws.querySelector("#afterFilmOral")?.addEventListener("click", () => back(""));
+    ws.querySelector("#stopFilm").onclick = () => back();
     return;
   }
   if (isStandby()) {
@@ -1777,7 +1834,9 @@ function bindWorkspaceEvents(ws) {
 
   ws.querySelector("#btnManualSe")?.addEventListener("click", () => {
     unlockAudio();
-    ambience.playManual(ambienceFor(cur));
+    const preset = ambienceFor(cur);
+    if (preset === "lake") fadeMusic();
+    ambience.playManual(preset);
   });
 
   ws.querySelectorAll("[data-right-tab]").forEach(b => {
@@ -1985,20 +2044,23 @@ function bindWorkspaceEvents(ws) {
   });
 
   // Whale timer & VLC
+  ws.querySelector("#skipFilm")?.addEventListener("click", () => jumpToChapter("return"));
   ws.querySelectorAll("#btnVlcBlack,[data-movie]").forEach(btn=>btn.addEventListener("click", () => {
+    if (navigationBlocked()) return;
     stopCountdown();
     state.wasBlackout=state.blackout;state.projectionHold=true;
     state.wasMuted=bgm.muted;
     state.blackout = true;
     bgm.setMute(true);
+    bgm.stopAll();
+    ambience.stopAll();
     pendingBgmCue = null;
     sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
     showToast("黒画面＆全ミュート完了 → 外部VLCで『空に降る雪』を上映");
   }));
   ws.querySelector("#btnTimerGo")?.addEventListener("click", () => {
     if (timerRunning) {
-      clearInterval(timerHandle);
-      timerRunning = false;
+      stopCountdown();
     } else {
       if (state.timerSec <= 0) state.timerSec = 20;
       timerRunning = true;
@@ -2007,21 +2069,21 @@ function bindWorkspaceEvents(ws) {
         const readout = document.getElementById("whaleTimerReadout");
         if (readout) readout.textContent = `${state.timerSec}s`;
         if (state.timerSec === 0) {
-          clearInterval(timerHandle);
-          timerRunning = false;
+          stopCountdown();
           state.beatIndex = 1;
-          saveState();
-          showToast("20秒経過 → 接続台詞を選んでください");
+          showToast("20秒経過。各自の意図を確認し、宣言を解決してください");
           renderAll();
         }
+        saveState(); // Save the remaining seconds only. Reload never starts a timer.
       }, 1000);
     }
+    saveState();
     renderWorkspace();
   });
   ws.querySelector("#btnTimerRst")?.addEventListener("click", () => {
-    clearInterval(timerHandle);
-    timerRunning = false;
+    stopCountdown();
     state.timerSec = 20;
+    saveState();
     renderWorkspace();
   });
 }
@@ -2077,7 +2139,16 @@ function renderMicroDock() {
     badgesEl.innerHTML="";thumbWrap.hidden=true;
     kicker.textContent=btnNext.disabled?"投影停止中":"選択するまで投影を維持";
     label.textContent=state.projectionHold?"上映中":state.skippedVisit?"面会なしで精算":
-      state.blackout?"B で復帰":cur.chapter==="town"?"行き先を選ぶ　→":"工房へ行くか選ぶ　→";
+      state.blackout?"B で復帰":cur.chapter==="town"?"行き先を選ぶ　→":
+      session.atReturnLake(state,cur)?"帰還の宣言を確認　→":"工房へ行くか選ぶ　→";
+    return;
+  }
+  if (awaitingDeclarations(cur)) {
+    btnNext.disabled = true;
+    badgesEl.innerHTML = "";
+    thumbWrap.hidden = true;
+    kicker.textContent = "湖の投影を維持";
+    label.textContent = "各自の宣言を解決してから上映へ";
     return;
   }
   if (descentTimer !== null) {
@@ -2131,7 +2202,7 @@ function renderMicroDock() {
     badges.push(`<span class="pill pill-muted">BGM→${esc(trackShortName(nxt.bgm))}</span>`);
   }
   badgesEl.innerHTML = badges.join("");
-  label.textContent = `▶ ${nxt.title}`;
+  label.textContent = cur.chapter === "whale" ? "上映せずに湖畔の自由行動へ" : `▶ ${nxt.title}`;
 }
 
 function openOverview() {
@@ -2534,7 +2605,7 @@ function bindSession(ws,cur){
   const refresh=()=>saveAndKeepPosition(ws);
   const changePicture=()=>{
     state.pinnedMediaId=null;
-    sendCurrentCueToProjector({silent:true,checkBgmProposal:false});
+    sendCurrentCueToProjector({silent:true,checkBgmProposal:cur.chapter === "return"});
   };
   ws.querySelectorAll('[data-work]').forEach(el=>el.onclick=()=>{
     if(state.blackout)return;
@@ -2568,7 +2639,6 @@ function bindSession(ws,cur){
         night:!!previous.night&&['008','009v'].includes(b.dataset.shot),
         beforeCover:previous.beforeCover==='torch'?'torch':null};
     }
-    if(cur.chapter==="return"&&b.dataset.shot==="016")evaluateBgmProposal({bgm:"theme"});
     changePicture();
   });
   ws.querySelectorAll('[data-art]').forEach(b=>b.onclick=()=>{

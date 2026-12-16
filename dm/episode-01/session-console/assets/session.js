@@ -50,7 +50,7 @@ export function arrange(op,main,state){
   chapter:'return',sceneId:'lake',cueId:'return',mode:'roleplay',group:'帰還',title:'静寂から街へ',
   kind:'blackout',mediaId:null,bgm:'silent',seNote:'',guide:'現在地を優先',portraitChoices:['bell','mob_explorer'],
   beats:[
-   {title:'最後の自由行動',points:['数秒待つ。実際に見えている情景を一言だけ伝え、「さて、どうしますか？」','生花・蕾・散布体を区別。経路、目撃者、負傷と未解決の危険をメモ。']},
+   {title:'最後の自由行動',points:['2〜5秒、発言があればそちらを優先。実際に見えている情景を一言だけ伝え、「さて、どうしますか？」','散布があり、安全に拾えるものは判定不要。採集した生花・蕾とは別に記録。','帰ると決めたら、経路、目撃者、負傷と未解決の危険を確認。']},
    {title:'帰り道を選ぶ',points:['「ここまで通った道を戻りますか？」既知の安全な道なら短く。危険が残っていれば先に扱う。']},
    {title:'HOME地上出口でベルに会う',points:['時計から顔を上げたベルが「お帰りなさい！」。返事を待つ。生花を見せたときだけ「……空雪花！　採れたんですね！」。タッカーはここには出さない。','「ラウルさんのところ、一緒に行きませんか？」。花なしでも誘える。会わない場合は「面会なし」を選ぶ。'],cast:{id:'bell',position:'right',label:'ベルを右に出す'}}
   ]});
@@ -74,7 +74,7 @@ const cues={
 };
 const shots={cave:[['007v','入口'],['008','接近通路'],['009v','広間'],['012v','湖への道']],
  lake:[['010','到着'],['011','最初の一輪'],['012','閉じた蕾'],['013','開花後']],
- return:[['015','散った花びら'],['010','湖面'],['006','街道'],['016','HOME地上出口（西の広場・夜）']]};
+ return:[['015','散布が見える → 花びら'],['010','湖面'],['006','帰還 → 街道'],['016','HOME地上出口（西の広場・夜）']]};
 export function action(s,k){
  const art=s.art;
  if(['night','floor','torch','cover'].includes(k)){
@@ -95,6 +95,10 @@ export function clock(s){
  return (t>=1440?'翌日 ':'')+String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
 }
 const button=(key,value,label,on=false)=>`<button type="button" data-${key}="${value}" aria-pressed="${on}">${label}</button>`;
+// Looking ahead in the DM's notes must not move the party away from the shore.
+export function atReturnLake(s,c){
+ return c.chapter==='return'&&!['E01-ST-006','E01-ST-016'].includes(s.picture);
+}
 export function take(s,c,esc){
  if(c.chapter==='op')return '';
  const id=(s.pinnedMediaId||s.picture||c.mediaId||'').slice(7);
@@ -104,7 +108,12 @@ export function take(s,c,esc){
  const art=s.art;
  const active=k=>k==='mossOff'?s.mossOff:k==='none'?!art.clues:k==='bone'?art.clues===1:k==='trace'?art.clues===2:!!art[k]||art.cue===k;
  const home=c.mediaId==='E01-ST-023'&&!s.pinnedMediaId?[['023','大空洞'],['024','中央広場']]:[];
- const choices=(shots[c.chapter]||home).filter(([v])=>v!=='015'||['A','B'].includes(s.whaleLink)).map(([v,t])=>button('shot',v,t,v===id)).join('');
+ const atShore=atReturnLake(s,c);
+ const shoreCard=atShore&&!s.beatIndex;
+ const choices=(shots[c.chapter]||home)
+  .filter(([v])=>v!=='015'||['A','B'].includes(s.whaleLink))
+  .filter(([v])=>!shoreCard||v!=='016')
+  .map(([v,t])=>button('shot',v,atShore&&v==='016'?'帰還 → 西の広場・夜':t,v===id)).join('');
  if(s.pinnedMediaId||c.chapter==='whale')options=[];
  const acts=options.map(([k,t])=>button('art',k,t,active(k))).join('');
  const w=s.minutes===null?'':clock(s).split(' ').at(-1);
@@ -115,7 +124,7 @@ export function take(s,c,esc){
  <label><input type="checkbox" data-flag="signed" ${s.signed?'checked':''}> 塔と観測報告の約束</label>
  <textarea id="lognote" rows="3" placeholder="出発時刻・契約・光源・目撃者・生花と蕾・残った危険">${esc(s.notes)}</textarea>
  </div></details>`;
- const film=c.chapter==='return'?`<span>${({A:'直接目撃した範囲だけ描写',B:'退避した位置から再開',C:'回想は工房で',D:'過去の映像は卓外で'})[s.whaleLink]}</span>${button('finish','skip','面会なし・精算へ')}`:'';
+ const film=c.chapter==='return'?`<span>${({A:'直接目撃した範囲だけ描写',B:'退避した位置から再開',C:'回想は工房で任意',D:'Fin.後に希望者だけ鑑賞'})[s.whaleLink]}</span>${shoreCard?'':button('finish','skip',atShore?'帰還 → 面会なし・精算':'面会なし・精算へ')}`:'';
  return `<div class="take">${tools}${film}${choices||acts?`<fieldset ${s.blackout?'disabled':''}>${choices?'<b>投影</b>'+choices:''}${acts?'<b>'+(id==='008'?'調査（手掛かりは口頭で）・照明':'演出')+'</b>'+acts:''}</fieldset>`:''}</div>`;
 }
 export function outcomes(s){
@@ -148,7 +157,7 @@ export function voice(s,c){
   if(s.beatIndex===2 && id!=='016')return ['投影','「HOME地上出口（西の広場・夜）」を選ぶとベルを出せます。','時刻に合わなければ口頭で。'];
   if(s.beatIndex===2)return ['ベル','「あっ、皆さん！　お帰りなさい！」','扉が開き、時計から顔を上げる。返事を待ち、花は見せてもらってから。'];
   if(s.beatIndex>0)return ['一行へ','「ここまで通った道を戻りますか？」',s.wolfResult?'往路の巨狼　'+s.wolfResult+'。帰路の安全を確認。':'残る危険を先に解決。安全な既知の道なら短く。'];
-  return ['自由行動','「さて、どうしますか？」','数秒待って、今いる場所から。上映だけで目撃にしない。'];
+  return ['自由行動','「さて、どうしますか？」','発言を待ち、今いる場所から。映像を見ただけでは目撃にしない。'];
  }
  if(c.cueId==='inn')return [
   ['ベル','「花便りに使えるくらい、持ち帰っていただけませんか？」','報酬は一行全体の額。引き受ける理由を一人ずつ聞く。'],

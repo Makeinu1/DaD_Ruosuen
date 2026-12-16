@@ -49,13 +49,44 @@ const key = 'ruosuen_e01_projector_state_v1';
   await click('#btnPrev');await waitScene('image','mediaId','E01-ST-006');
   assert.equal(await d.locator('#roadRollInp').inputValue(),'18');
   await next();await waitScene('image','mediaId','E01-ST-007v');
+  const visible = id => v.locator('.img-layer.visible[src*="ST-'+id+'-"]').waitFor({timeout:7000});
+  const silent = async () => {
+    assert.equal(await d.locator('#bgmSelect').inputValue(),'silent');
+    assert.equal(await d.locator('#bgmStatusBadge').innerText(),'無音');
+    assert.equal(await d.locator('#bgmPromptBar').isVisible(),false);
+  };
+  const resumeRoadMusic = async () => {
+    await click('#btnApplySuggestedBgm');
+    await d.waitForSelector('#bgmStatusBadge.playing');
+    assert.equal(await d.locator('#bgmSelect').inputValue(),'underfield');
+  };
   await jump('lake');await waitScene('image','mediaId','E01-ST-010');
+  await resumeRoadMusic();
   await click('[data-shot="013"]');await waitScene('image','mediaId','E01-ST-013');
+  await click('[data-beat-select="4"]'); // Looking ahead at W is not the sound cue.
+  assert.equal(await d.locator('#bgmSelect').inputValue(),'underfield');
+  await click('#btnManualSe');await silent(); // The score stops, not a global mute.
   await jump('whale');await waitScene('image','mediaId','E01-ST-013');
   await click('[data-beat-select="2"]');await click('#btnVlcBlack');await waitScene('blackout');
   await click('#stopFilm');await waitScene('image','mediaId','E01-ST-013');
   await click('[data-beat-select="2"]');await click('#btnVlcBlack');await waitScene('blackout');
   await click('#afterFilm');await waitScene('image','mediaId','E01-ST-010');
+  await visible('010');await silent();
+  assert.equal(await d.locator('#btnManualSe').count(),0);
+  assert.match(await d.locator('.beat-card.active').innerText(),/自由行動/);
+
+  // Reading ahead, Next or Space cannot take the party straight to the workshop.
+  await click('[data-beat-select="1"]');
+  await next();
+  assert.equal(await d.locator('#destination [data-route]').count(),0);
+  await click('#cancelRoute');await visible('010');await silent();
+  await d.waitForTimeout(400); // 350ms advance guard
+  await d.locator('#btnNext').press('Space');
+  await click('#confirmReturn');await visible('006');
+  assert.equal(await d.locator('#bgmSelect').inputValue(),'silent');
+  await resumeRoadMusic();
+  await click('#btnPrev');await visible('010');await silent();
+  await click('[data-beat-select="2"]');await visible('010');
   await click('[data-shot="016"]');await waitScene('image','mediaId','E01-ST-016');
   assert.match(await d.locator('#workspace').innerText(),/昇降機|HOME/);
   assert.match(await d.locator('#workspace').innerText(),/ベル/);
@@ -63,6 +94,6 @@ const key = 'ruosuen_e01_projector_state_v1';
   await v.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).portraits.some(p=>p.id==='bell'),key,{timeout:7000});
   await next();assert.match(await d.locator('#destination').innerText(),/工房/);
   assert.deepEqual(errors,[]);
-  console.log('PASS: 導入映像・依頼後西広場・GATE改訂03・街道A/B/C・鯨暗転中断と復帰・HOME出迎え');
+  console.log('PASS: 導入映像・依頼後西広場・GATE改訂03・街道A/B/C・鯨暗転中断と復帰・湖畔待機と帰還確認・復路選曲・HOME出迎え');
  } finally {await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

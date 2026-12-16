@@ -16,6 +16,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     await click('#btnLaunchStart');
     await click('[data-jump-chap="town"]');
     await click('[data-beat-select="2"]');
+    await dm.waitForTimeout(400); // Launch and Next share the 350 ms repeat guard.
     await click('#btnNext');
     await click('[data-route="market"]');
     assert.match(await workspace(), /夜目薬.*100GP.*在庫なし/);
@@ -26,6 +27,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     assert.match(await workspace(), /会員無料.*初回.*5GP.*復路.*再徴収なし/);
 
     await click('[data-jump-chap="return"]');
+    await click('[data-beat-select="1"]');
     await click('[data-finish="skip"]');
     assert.deepEqual(await options(), ['0 GP']);
     await click('[data-flag="gem"]');

@@ -1,5 +1,6 @@
 // All sound is synthesized in the DM window. A preset owns one bed, one timer
 // and a gain bus shared by the bed, its passing sounds and the DM's one-shots.
+const lake = { cutoff: 116, air: 0.003, events: ["lakeDrop", "ripple"] };
 const presets = {
   "E01-ST-001": { cutoff: 158, air: 0.007, events: ["bird", "cart", "bell"] },
   "E01-ST-002": { cutoff: 118, air: 0.003, hum: 53, events: ["log", "mug", "floorboard"] },
@@ -15,7 +16,8 @@ const presets = {
   "E01-ST-008": { cutoff:84, air:0.005, hum:48, torch:true, events:["heavyDrop","pebbles"] },
   "E01-ST-009v": { cutoff:84, air:0.005, hum:48, torch:true, events:["heavyDrop","distantDrop"] },
   "E01-ST-012v": { cutoff:100, air:0.003, events:["heavyDrop","drop","distantDrop"] },
-  lake:          { cutoff: 116, air: 0.003, events: ["lakeDrop", "ripple"] },
+  lake,
+  ripples: { ...lake, events: ["ripple"] },
   "E01-ST-017": { cutoff: 96, air: 0.002, events: ["fold", "clock", "floorboard"] }
 };
 
@@ -197,7 +199,7 @@ function ramp(ctx, param, target, seconds) {
   param.linearRampToValueAtTime(target, now + seconds);
 }
 
-function startBed(ctx, buffer, profile, bus) {
+function startBed({ ctx, buffer, playing }, profile, bus) {
   const wind = ctx.createBufferSource();
   wind.buffer = buffer;
   wind.loop = true;
@@ -239,16 +241,17 @@ function startBed(ctx, buffer, profile, bus) {
     nodes.push(level);
     sources.push(hum);
   }
-  sources.forEach(source => source.start());
+  sources.forEach(source => { playing.add(source); source.start(); });
   return (when) => {
     wind.onended = () => {
+      for (const source of sources) playing.delete(source);
       for (const node of [...sources, ...nodes, bus]) node.disconnect();
     };
     sources.forEach(source => source.stop(when));
   };
 }
 
-function playSound(ctx, buffer, bus, name) {
+function playSound({ ctx, buffer, playing }, bus, name) {
   const pan = ctx.createStereoPanner(), gain = ctx.createGain();
   const pitch = between(0.90, 1.10), start = ctx.currentTime;
   // Place foreground sounds at their point of origin on the projected painting.
@@ -280,7 +283,9 @@ function playSound(ctx, buffer, bus, name) {
     env.gain.exponentialRampToValueAtTime(0.00002, end);
     (filter || source).connect(env).connect(gain);
     voices++;
+    playing.add(source);
     source.onended = () => {
+      playing.delete(source);
       source.disconnect();
       filter?.disconnect();
       env.disconnect();
@@ -306,6 +311,7 @@ export class AmbienceEngine {
     this.lastEvent = null;
     this.mix = { presetId: null, enabled: true, volume: 0.35, muted: false, ducked: false };
     this.lastPlayed = new Map();
+    this.playing = new Set();
   }
 
   attach(ctx) {
@@ -319,6 +325,18 @@ export class AmbienceEngine {
     for (let i = 0; i < samples.length; i++) samples[i] = between(-1, 1);
     ctx.addEventListener("statechange", () => this.sync());
     this.sync();
+  }
+
+  // Unlike a regular mute, also cut outgoing beds and scheduled one-shots for VLC.
+  stopAll() {
+    this.update({ ...this.mix, muted: true });
+    this.master?.gain.cancelScheduledValues(0).setValueAtTime(0, this.ctx.currentTime);
+    for (const source of this.playing) {
+      source.stop();
+      source.disconnect();
+    }
+    // A resume() in flight belongs to the previous set, even if we return to the same lake.
+    this.playing = new Set();
   }
 
   update(mix) {
@@ -350,10 +368,11 @@ export class AmbienceEngine {
     const bus = ctx.createGain();
     bus.gain.value = 0;
     bus.connect(this.master);
-    const stopProc = startBed(ctx, this.buffer, profile, bus);
+    const stopProc = startBed(this, profile, bus);
     const sceneObj = { id, bus, profile, remaining: [], stopBed: stopProc, manualUntil: 0 };
     this.scene = sceneObj;
     ramp(ctx, bus.gain, profile.level || 1, 1.2);
+    if (id === "ripples") playSound(this, bus, "ripple");
     this.schedule(this.scene);
   }
 
@@ -362,10 +381,10 @@ export class AmbienceEngine {
     this.timer = setTimeout(() => {
       if (this.scene !== scene || this.ctx.state !== "running") return;
       if (!scene.remaining.length) scene.remaining = [...scene.profile.events];
-      const choices = scene.remaining.filter(name => name !== this.lastEvent);
+      const choices = scene.remaining.length === 1 ? scene.remaining : scene.remaining.filter(name => name !== this.lastEvent);
       this.lastEvent = choices[Math.floor(Math.random() * choices.length)];
       scene.remaining.splice(scene.remaining.indexOf(this.lastEvent), 1);
-      playSound(this.ctx, this.buffer, scene.bus, this.lastEvent);
+      playSound(this, scene.bus, this.lastEvent);
       this.schedule(scene);
     }, delay);
   }
@@ -373,12 +392,14 @@ export class AmbienceEngine {
   async playManual(id) {
     if (!manual[id] || !this.ctx) return;
     if (this.ctx.state !== "running") {
+      const playing = this.playing;
       try { await this.ctx.resume(); } catch (_) { return; }
+      if (playing !== this.playing) return;
     }
     this.sync();
     const scene = this.scene;
     if (scene?.id !== id || this.ctx.currentTime < scene.manualUntil) return;
-    scene.manualUntil = playSound(this.ctx, this.buffer, scene.bus, manual[id].sound);
+    scene.manualUntil = playSound(this, scene.bus, manual[id].sound);
   }
 
   async playLivingCue(name) {
@@ -388,9 +409,11 @@ export class AmbienceEngine {
     this.lastPlayed.set(name,now);
     const target=this.mix.presetId;
     if (this.ctx.state !== "running") {
+      const playing = this.playing;
       try { await this.ctx.resume(); } catch (_) { return; }
+      if (playing !== this.playing) return;
     }
     this.sync();
-    if(this.scene?.id===target&&target)playSound(this.ctx,this.buffer,this.scene.bus,name);
+    if(this.scene?.id===target&&target)playSound(this,this.scene.bus,name);
   }
 }
