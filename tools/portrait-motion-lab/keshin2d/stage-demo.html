@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立ち絵の確認｜ベルとタッカー</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#182627;color:#fbeccc;font:15px/1.55 system-ui,sans-serif}main{display:grid;grid-template-columns:minmax(0,1fr) 268px;height:100dvh;max-width:1480px;margin:auto}section{display:grid;place-items:end center;min-height:0;position:relative;overflow:hidden;background:radial-gradient(ellipse at 52% 46%,#627673,#2b3f41 65%,#1d2b2c)}iframe{color-scheme:dark;width:min(100%,110dvh);height:min(100dvh,87cqw);border:none;align-self:end;display:block}section{container-type:inline-size}aside{background:#182627;padding:28px 20px;overflow:auto}h1{font-size:21px;margin:0 0 28px}h2{margin:23px 0 7px;font-size:12px;letter-spacing:.12em;color:#beccbf}div{display:grid;grid-template-columns:1fr 1fr;gap:7px}button{background:#283a3a;color:#f9f0db;border:1px solid #53675f;border-radius:7px;font:inherit;min-height:43px;cursor:pointer}button[aria-pressed=true]{color:#182627;background:#efc881;border-color:transparent;font-weight:600}button:hover{border-color:#efc881}button:disabled{opacity:.4;cursor:default}p{color:#b8c7bc;font-size:13px}.full{grid-column:1/-1}small{font-size:11px;letter-spacing:.1em;color:#d7b879}output{display:block;font-size:12px;color:#e2cfaa;min-height:25px}fieldset{padding:0;border:none;margin:0;min-width:0}
+@media(max-width:740px){main{grid-template-columns:1fr;grid-template-rows:minmax(235px,1fr) auto}aside{padding:12px;max-height:46dvh}h1,small,p{display:none}h2{margin:8px 0 4px}div{grid-template-columns:repeat(3,1fr);gap:5px}button{font-size:13px;min-height:36px}iframe{height:min(100%,88cqw)}.full{grid-column:auto}}
+</style>
+<main><section><iframe id="actor" title="立ち絵の動作"></iframe></section><aside>
+<small>RUOSUEN · 01</small><h1>立ち絵の動作確認</h1>
+<h2>人物</h2><div id="who"><button data-model="bell">ベル</button><button data-model="tucker">タッカー</button></div>
+<fieldset disabled id="controls">
+<h2>腕の仕草</h2><div id="poses"><button data-pose="idle">待機</button><button data-pose="explain">説明</button><button data-pose="think">思案</button><button data-pose="hip">腰に手</button><button data-pose="wave">呼びかけ</button><button data-pose="surprise">驚き</button></div>
+<h2>画角と下端</h2><div id="lens"><button data-view="near">腰上</button><button data-view="wide">太もも</button><button data-view="peak">跳ねの頂点</button><button data-view="jump">跳ねを確認</button></div>
+</fieldset>
+<p>原画のある太ももまで。顔の向きは絵の上でマウスを動かしてください。「跳ね」は下端の検査用です。</p>
+<output id="status" aria-live="polite"></output>
+</aside></main>
+<script>
+const actor=document.querySelector('#actor'),ctl=document.querySelector('#controls'),out=document.querySelector('output');
+let loadId=0,probeId=0,wide=true,selected;
+const select=(group,attr,val)=>document.querySelectorAll('#'+group+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val));
+function choose(model){
+ if(model===selected&&(!ctl.disabled||out.textContent==='読み込み中…'))return;
+ // The hidden viewer has many large textures. Release its context before
+ // switching instead of relying on when iframe GC happens on a slower PC.
+ const previous=actor.contentWindow;
+ if(previous?.__ready){
+   const gl=previous.document.querySelector('#view')?.getContext('webgl2');
+   gl?.getExtension('WEBGL_lose_context')?.loseContext();
+ }
+ selected=model;
+ const seq=++loadId;++probeId;ctl.disabled=true;wide=true;out.textContent='読み込み中…';select('who','model',model);
+ actor.src='index.html?model=ruosuen_'+model+'&rig=knee&bodyTest=1&ui=0&bg=transparent&idleMouth=0&cy=830&zoom=.7';
+ actor.onload=()=>{const t=performance.now();function check(){
+ if(seq!==loadId)return;const w=actor.contentWindow;
+ if(w.__ready&&w.__rigTest){ctl.disabled=false;select('poses','pose','idle');select('lens','view','wide');out.textContent='表示中：太ももまで';}
+ else if(w.__ready||performance.now()-t>18000)out.textContent='立ち絵の拡張を読み込めません。';
+ else setTimeout(check,60);
+ }check()};
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const {model,pose,view}=b.dataset;
+ if(model)return choose(model);const w=actor.contentWindow;if(!w.__rigTest)return;
+ if(pose){if(w.__cue('hand:'+pose))select('poses','pose',pose);return}
+ if(!view)return;
+ const id=++probeId;select('lens','view',view);
+ if(view==='near'||view==='wide')wide=view==='wide';
+ const done=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(id===probeId)out.textContent='下端の余裕：'+Math.round(w.__bodyRig().occupied)+' モデル単位';}));
+ if(view!=='jump'){w.__rigTest(wide,view==='peak'?1:0);done();return}
+ const t=performance.now();function test(now){
+ if(id!==probeId)return; const u=Math.min(1,(now-t)/720);
+ w.__rigTest(wide,4*u*(1-u));if(u<1)requestAnimationFrame(test);else{select('lens','view',wide?'wide':'near');done()}
+ }requestAnimationFrame(test)
+});
+choose('bell');
+</script></html>

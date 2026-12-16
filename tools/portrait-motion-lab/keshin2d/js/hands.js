@@ -406,3 +406,6 @@ export async function setupHands(env) {
     last: () => last,
     state: () => ({ mic: holding('mic'), on: inUse(), name: last ? last.name : '', u: last ? now - last.t0 : 0, liftL: arms.L && arms.L.on ? 1 - arms.L.y : 0, liftR: arms.R && arms.R.on ? 1 - arms.R.y : 0 }) };
 }
+
+// Separate Ruosuen shoulder rig; the original overlay-style setupHands is unchanged.
+export {setupBodyRig} from './shoulder-rig.js';
