@@ -35,7 +35,7 @@ function choose(model){
  actor.src='index.html?model=ruosuen_'+model+'&rig=knee&bodyTest=1&ui=0&bg=transparent&idleMouth=0&cy=830&zoom=.7';
  actor.onload=()=>{const t=performance.now();function check(){
  if(seq!==loadId)return;const w=actor.contentWindow;
- if(w.__ready&&w.__rigTest){ctl.disabled=false;select('poses','pose','idle');select('lens','view','wide');out.textContent='表示中：太ももまで';}
+ if(w.__ready&&w.__rigTest){ctl.disabled=false;for(const button of document.querySelectorAll('#poses button'))button.disabled=!w.__handCan(button.dataset.pose);select('poses','pose','idle');select('lens','view','wide');out.textContent='表示中：太ももまで';}
  else if(w.__ready||performance.now()-t>18000)out.textContent='立ち絵の拡張を読み込めません。';
  else setTimeout(check,60);
  }check()};
