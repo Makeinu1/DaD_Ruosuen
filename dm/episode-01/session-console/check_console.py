@@ -87,6 +87,7 @@ ALLOWED_CONSOLE_FILES = {
     "dm.html",
     "opening-stage.html",
     "projector.html",
+    "tower-study.html",
     "serve.py",
     "threejs-op-demo.html",
     *JS_FILES,
@@ -353,6 +354,12 @@ def cmd_check(strict: bool = False) -> int:
             if res.returncode != 0:
                 errors.append(f"JS 構文エラー ({cjs_rel}): {res.stderr.strip()}")
 
+        # A rebuilt hash alone cannot detect stale or overlapping D100 rows.
+        road_test = REPO_ROOT / "tests" / "road-encounters.test.cjs"
+        result = subprocess.run([node_bin, "--test", str(road_test)], capture_output=True, text=True)
+        if result.returncode:
+            errors.append(f"街道D100の正本と実データの照合に失敗: {result.stdout.strip()} {result.stderr.strip()}")
+
         op_html = CONSOLE_DIR / "opening-stage.html"
         if op_html.exists():
             m = re.search(r"<script>(.*?)</script>", op_html.read_text(encoding="utf-8"), re.S)
@@ -361,7 +368,7 @@ def cmd_check(strict: bool = False) -> int:
                 if res.returncode != 0:
                     errors.append(f"JS 構文エラー (opening-stage.html): {res.stderr.strip()}")
     else:
-        warnings.append("Node.js が見つからず JS 構文を検証できません")
+        warnings.append("Node.js が見つからず JS 構文と街道D100を検証できません")
 
     if strict:
         errors.extend(warnings)

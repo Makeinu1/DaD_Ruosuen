@@ -47,6 +47,8 @@ button{font-size:14px;border-radius:6px}
 .signal{position:absolute;right:12px;bottom:10px;font-size:12px;font-weight:600;color:#f7bd86;background:#071316d9;padding:3px 9px;border-radius:5px}
 .signal:before{content:"";display:inline-block;background:currentColor;border-radius:50%;width:7px;height:7px;margin:0 7px 1px 0}
 .linked .signal{color:#9ae6c7}
+#projectionError{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 10px;background:#692720;color:#fff;font-weight:700}
+#btnRetryImage{flex-shrink:0;border-color:currentColor;color:#fff;background:#461612}
 .cam-strip button,.manual-se{background:#172326eb;border-color:#445254;font-size:13px}
 .line-guide{padding:8px 12px 8px 14px;border-left:3px solid #77bfad;background:linear-gradient(90deg,#1c3537,#182b3000);flex:none;margin:3px 0}
 .line-guide b,.reading b{display:inline-block;font-size:14px;color:#9bdbce;margin-right:12px}

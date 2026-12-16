@@ -45,7 +45,9 @@ const PIN_STILLS_BY_CHAPTER = {
   town: [
     { id: "E01-ST-001", label: "街の俯瞰" },
     { id: "E01-ST-019", label: "王立地図院" },
-    { id: "E01-ST-021", label: "伽藍の塔" }
+    { id: "E01-ST-021", label: "伽藍の塔" },
+    { id: "E01-ST-027", label: "市場" },
+    { id: "E01-ST-028", label: "星路教会" }
   ],
   home: [
     { id: "E01-ST-029", label: "西の広場（昼）" },
@@ -89,12 +91,14 @@ const DEFAULT_STATE = () => ({
   beatIndex: 0,
   visitedCues: [],
   blackout: true,
+  manualBlackout: false,
   pinnedMediaId: null,
   portraits: [],
   qaTag: "scene",
   qaQuery: "",
   caveTab: "avoid",
   whaleLink: "A",
+  returnOrigin: "",
   wolfMaxHp: 52,
   wolfHp: 52,
   wolfAc: 13,
@@ -117,14 +121,17 @@ const DEFAULT_STATE = () => ({
   usedFlavors: [],
   ambientFirst: false,
   activeCamId: "wide",
+  pinnedCamId: "wide",
 });
 
 let state = DEFAULT_STATE();
+let towerStudy = false; // Only a temporary view, never a saved visit or contract.
 let pendingBgmCue = null;
 let timerRunning = false;
 let timerHandle = null;
 let toastTimer = null;
-let lastAdvanceMs = 0;
+let lastAdvanceMs = -ADVANCE_DEBOUNCE_MS; // Guard repeats, not the first click after a reload.
+let wolfDamageDraft = ""; // Not applied or saved as damage until the DM confirms it.
 let shownMomentId = ""; // 読み上げ中の「ひと押し」。場面を移るまで再描画をまたいで残す
 
 const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
@@ -160,6 +167,12 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       state = { ...DEFAULT_STATE(), ...parsed, plazaTimeline: !!parsed.plazaTimeline };
+      // Older saves only recorded the insert's framing while it was on screen.
+      if (state.pinnedMediaId && !parsed.pinnedCamId) {
+        state.pinnedCamId = state.activeCamId;
+        state.activeCamId = "wide";
+      }
+      if (!state.gem || ![0, 40, session.wolfStonePrice].includes(state.settleGem)) state.settleGem = 0;
       if (!Array.isArray(state.wolfHistory)) state.wolfHistory = [];
       if (!Array.isArray(state.visitedCues)) state.visitedCues = [];
       if (!Array.isArray(state.party) || state.party.length !== 4) state.party = DEFAULT_PARTY();
@@ -340,7 +353,7 @@ function buildTimeline() {
           cast: { id: "tucker", position: "left", face: "tucker_normal", label: "タッカーを左に出す" },
           points: [
             "道の現況 10GP（迷わず行ける詳細なら 20GP）／ 群生地 20GP（採れる条件まで分かれば 40GP）。",
-            "道案内：HOME降下 → GATE → アルデン大街道 R3 → R65 → 標高-50の短い横道 S34。",
+            "道案内メモを手渡す。リフトは地図院会員なら無料。紹介先はミラ。",
             "珍しいものを見つけたらその話も買う。受ける仕事は選んで構わない。"
           ],
           scripts: scIntro.scripts.slice(3, 4)
@@ -376,9 +389,9 @@ function buildTimeline() {
           ]
         },
         {
-          title: "探索者登録の判断（任意・20GP）＆ 次の行き先",
+          title: "探索者登録の判断（任意）＆ 次の行き先",
           points: [
-            "登録20GPは任意。地図は1枚をパーティーで共同利用できる。"
+            "年末は今年分と来年分で20GP/人。PCが自らミラにタッカーの紹介を伝えたら来年分10GPのみ。今回から会員。代表携行図は共同利用可。"
           ],
           choices: [
             { targetCueId: "west_plaza_day", label: "▶ 地下へ出発（HOME降下）", primary: true },
@@ -387,7 +400,7 @@ function buildTimeline() {
           ]
         }
       ],
-      speeches: [{ speaker: "王立地図院", lines: ["流通地図（改訂03）の確認や探索者登録（任意20GP）。"] }]
+      speeches: [{ speaker: "王立地図院", lines: ["流通地図（改訂03）の確認や会員登録（任意）。"] }]
     },
     {
       cueId: "garland_tower", chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
@@ -400,15 +413,15 @@ function buildTimeline() {
           title: "空雪花の標本閲覧",
           cast: { id: "mob_scholar", position: "center", label: "学者を出す" },
           points: [
-            "空雪花の標本を見せ、花びらの特徴を共有する。",
+            "1組5GPか帰還後の観測報告の約束で、開花標本と採集記録3件を閲覧。配布しない。",
             "月光開花の答え自体は伏せ、現地での観察に委ねる。"
           ],
           scripts: scIntro.scripts.slice(4)
         },
         {
-          title: "後払い報告契約 ＆ 次の行き先",
+          title: "観測報告の約束 ＆ 次の行き先",
           points: [
-            "持ち帰り・観察記録に応じた帰還後の後払い報告契約を確認。"
+            "約束した場合は代表者の名前を記録。見つからなかったという報告でもよい。"
           ],
           choices: [
             { targetCueId: "west_plaza_day", label: "▶ 地下へ出発（HOME降下）", primary: true },
@@ -422,7 +435,7 @@ function buildTimeline() {
     {
       cueId: "west_plaza_day", chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "西の広場　大昇降機の前", kind: "image", mediaId: "E01-ST-029", bgm: "keep",
-      seNote: "", guide: "地図院と大昇降機を指し、乗る準備を確認。「次へ」で乗り込みます。",
+      seNote: "", guide: "リフト：会員無料。非会員は初回のみ5GP/人、復路の再徴収なし。地上への最終便は22時。「次へ」で乗り込みます。",
       speeches: [{ speaker: "語り", lines: ["広場の中央に、巨大な木鉄の巻上機がそびえています。"] }]
     },
     {
@@ -496,7 +509,7 @@ function buildTimeline() {
     },
     {
       chapter: "whale", group: "06. 鯨・上映", mode: "combat", sceneId: "whale",
-      title: "年渡の鯨 → 外部VLC上映", kind: "image", mediaId: "E01-ST-010", bgm: "keep",
+      title: "年渡の鯨 → 外部VLC上映", kind: "image", mediaId: "E01-ST-010", bgm: "silent",
       seNote: "",
       guide: "低空接近で20秒。目撃と行動によって、上映の時機を選ぶ。",
       beats: [
@@ -533,7 +546,11 @@ function buildTimeline() {
 // Never put transition progress in the saved table or its history.
 let descentTimer = null;
 let departureBus = null;
-let homeRequest = 0;
+// Projection feedback is transient. Never replay a saved error or a previous shot's reply.
+let imageRequest = Date.now();
+let sentMediaId = null;
+let failedRequest = null;
+const projectionError = document.getElementById("projectionError");
 function finishDescent() {
   clearTimeout(descentTimer);
   // This is the outgoing 003 scene only; don't mute the new ambience.
@@ -548,8 +565,11 @@ function broadcastProjector(payload) {
     payload.innClosed = state.innClosed;
     payload.motion = motionAllowed();
   }
-  homeRequest++;
-  if (payload.mediaId === "E01-ST-023") payload.homeRequest = homeRequest;
+  imageRequest++;
+  // A reconnect must change the serialized payload in the storage-only transport.
+  if (payload.mode === "image" || payload.mode === "tower-study") payload.imageRequest = imageRequest;
+  if (payload.mediaId !== sentMediaId) projectionError.hidden = true;
+  sentMediaId = payload.mediaId;
   if (descentTimer !== null && !payload.descentAt) finishDescent();
   try { localStorage.setItem(PROJ_STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
   if (bc) bc.postMessage({ type: "set-state", payload });
@@ -563,17 +583,25 @@ function beforeReturnExit(cue) {
   return cue.chapter === "return" && (state.picture !== "E01-ST-016" || !!state.pinnedMediaId);
 }
 
+// A temporary painting may have its own zoom. Leave the adventure camera untouched.
+function cameraKey() {
+  return state.pinnedMediaId ? "pinnedCamId" : "activeCamId";
+}
+
 function projectionFor(cue) {
   if (state.blackout) return { mode: "blackout" };
+  if (towerStudy && cue.cueId === "garland_tower") return { mode: "tower-study" };
   if (cue.kind === "op" && !state.pinnedMediaId) {
     return { mode: "webapp", motion: motionAllowed(), opCue:cue.opCue,party:state.party.map(({name,role,intro})=>({name,role,intro:intro||""})), url: ASSETS.openingStageUrl || "/opening-stage.html" };
   }
   const portraits = supportsPortraits(cue) && !beforeReturnExit(cue) ? state.portraits : [];
   let mediaId = state.pinnedMediaId || state.picture || cue.mediaId;
-  if(mediaId==='E01-ST-015' && (cue.chapter!=='return'||!['A','B'].includes(state.whaleLink))) mediaId=cue.chapter==='return'?'E01-ST-010':cue.mediaId;
+  if (cue.chapter === "return" && /^E01-ST-01[0-35]$/.test(mediaId) &&
+      !session.returnShotAllowed(state, mediaId.endsWith("015") ? "015" : "010")) mediaId = "";
+  else if (mediaId === "E01-ST-015" && cue.chapter !== "return") mediaId = cue.mediaId;
   if (mediaId) {
     const src = getStillUrl(mediaId);
-    const cam = DATA.livingWorld?.cameras?.[mediaId]?.find(c => c.id === state.activeCamId);
+    const cam = DATA.livingWorld?.cameras?.[mediaId]?.find(c => c.id === state[cameraKey()]);
     // Discovery notes and the pre-cover lamp state are for the DM only.
     const { clues, beforeCover, ...visual } = state.art;
     const homeFrame = cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId
@@ -610,10 +638,12 @@ function publishCue(cue, silent, descend = false) {
 function ambienceFor(cue) {
   if (!cue || state.blackout) return null;
   const output = projectionFor(cue);
+  if (output.mode === "tower-study") return cue.mediaId;
   if (output.mode === "image") {
     if(["007v","009v","012v"].includes(output.mediaId.slice(7)))return output.mediaId;
     if(["027","028"].includes(output.mediaId.slice(7)))return output.mediaId.endsWith("027")?"E01-ST-001":"E01-ST-021";
-    return getMedia(output.mediaId)?.tier === 3 ? "lake" : output.mediaId;
+    if (getMedia(output.mediaId)?.tier === 3) return cue.chapter === "return" ? "ripples" : "lake";
+    return output.mediaId;
   }
   if (output.mode === "webapp") return cue.thumb;
   return cue.chapter === "lake" || cue.chapter === "whale" ? "lake" : null;
@@ -627,6 +657,21 @@ function syncAmbience() {
   });
   const button = document.getElementById("btnManualSe");
   if (button) button.disabled = !state.ambienceEnabled || bgm.muted || state.ambienceVolume === 0;
+}
+
+function sceneBgm(cue) {
+  if (cue.chapter === "return") {
+    if (state.picture === "E01-ST-006") return "underfield";
+    if (state.picture === "E01-ST-016") return "theme";
+  }
+  return cue.bgm;
+}
+
+// Only the score fades. The lake bed and the DM's mute/duck settings stay intact.
+function fadeMusic() {
+  pendingBgmCue = null;
+  renderBgmPromptBar();
+  bgm.transitionTo("silent");
 }
 
 function evaluateBgmProposal(cue) {
@@ -669,10 +714,11 @@ function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true, de
   publishCue(cue, silent, descend);
   syncAmbience();
   if (state.blackout) {
-    bgm.transitionTo("silent");
-    pendingBgmCue = null;
+    fadeMusic();
   } else if (!state.pinnedMediaId && checkBgmProposal) {
-    evaluateBgmProposal(cue);
+    const track = sceneBgm(cue);
+    if (track === "silent") fadeMusic();
+    else evaluateBgmProposal({ bgm: track });
   }
 
   saveState();
@@ -682,14 +728,29 @@ function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true, de
 function stopCountdown(){
   clearInterval(timerHandle);timerRunning=false;
 }
-function goToCue(idx, { silent = false, descend = false } = {}) {
-  if(state.projectionHold)return;
+function navigationBlocked() {
+  if (state.projectionHold) return true;
+  if (!state.manualBlackout) return false;
+  showToast("暗転中。場面は変わっていません。「投影復帰」（B）で元の画面へ");
+  return true;
+}
+
+function goToCue(idx, { silent = false, descend = false, returnPicture } = {}) {
+  if (navigationBlocked()) return;
+  towerStudy = false;
   unlockAudio();
   const nextIndex = Math.max(0, Math.min(TIMELINE.length - 1, idx));
   const nextCue = TIMELINE[nextIndex];
   // Keep only the lake view actually revealed at the table, never an insert or the aftermath.
-  const keepLake = nextCue.chapter === "whale" && TIMELINE[state.cueIndex]?.chapter === "lake"
-    && !state.pinnedMediaId && !state.blackout && /^E01-ST-01[0-3]$/.test(state.picture || TIMELINE[state.cueIndex].mediaId);
+  const from = TIMELINE[state.cueIndex];
+  if (from?.chapter === "cave" && nextCue.chapter !== "cave") wolfDamageDraft = "";
+  const lakeView = state.picture || from?.mediaId;
+  const observedLake = ["lake", "whale"].includes(from?.chapter) && !state.pinnedMediaId && !state.blackout && /^E01-ST-01[0-3]$/.test(lakeView);
+  const keepLake = observedLake && (
+    (nextCue.chapter === "whale" && from?.chapter === "lake") ||
+    (nextCue.chapter === "return" && returnPicture === undefined &&
+      (from?.chapter === "lake" || state.whaleLink !== "B"))
+  );
   if (state.cueIndex !== nextIndex || state.skippedVisit) {
     rememberView();
     state.skippedVisit=false;state.workshopStep='door';
@@ -697,7 +758,13 @@ function goToCue(idx, { silent = false, descend = false } = {}) {
     state.beatIndex = 0;
     stopCountdown();
     if(!keepLake){state.picture="";state.art={};}
-    if(nextCue.chapter==="return" && state.whaleLink==="A")state.picture="E01-ST-010";
+    if (nextCue.chapter === "return") {
+      // The default film branch isn't proof that the party reached the lake.
+      state.returnOrigin = returnPicture !== undefined || from?.chapter === "whale" ? "whale"
+        : from?.chapter === "lake" ? "lake" : "away";
+      state.picture = returnPicture ?? (keepLake ? lakeView : "");
+      if (state.returnOrigin === "away") state.beatIndex = 1;
+    }
     if(nextCue.chapter==="cave")state.caveTab="avoid";
     state.qaQuery="";state.qaTag="scene";
     if (nextCue?.defaultSec) {
@@ -721,11 +788,11 @@ function goToCueById(cueId) {
   if (idx >= 0) goToCue(idx, { silent: false });
 }
 
-function jumpToChapter(chapterId) {
+function jumpToChapter(chapterId, options) {
   // A direct chapter jump still means the lift itself. The on-foot route visits 029 first.
   const idx = TIMELINE.findIndex(c => c.chapter === chapterId && c.cueId !== "west_plaza_day");
   if (idx < 0) return;
-  goToCue(idx, { silent: false });
+  goToCue(idx, options);
 }
 
 // R65 has two encounter sections but a single painting. Keep the projection still.
@@ -743,11 +810,13 @@ function selectRoadSection(section) {
 
 function advanceNext() {
   if(state.projectionHold||document.getElementById("destination").open)return;
+  const cur = TIMELINE[state.cueIndex];
+  if (awaitingDeclarations(cur)) return;
   const now = performance.now();
   if (now - lastAdvanceMs < ADVANCE_DEBOUNCE_MS) return;
   lastAdvanceMs = now;
 
-  if (state.blackout && state.cueIndex === 0) {
+  if (isStandby()) {
     state.blackout = false;
     unlockAudio();
     sendCurrentCueToProjector({ silent: false, checkBgmProposal: true });
@@ -756,7 +825,6 @@ function advanceNext() {
   }
 
   if(state.blackout){showToast("暗転中。Bで元の画面に復帰してください");return}
-  const cur=TIMELINE[state.cueIndex];
   if(["town","return"].includes(cur.chapter)){openDestinations(cur);return}
   const section = nextR65Section(cur);
   if (section) return selectRoadSection(section);
@@ -778,7 +846,7 @@ function advanceNext() {
 // The DM's route is a stack of views. Clock, purchases and decisions stay in the present.
 function rememberView(){
   if (state.blackout || state.projectionHold) return;
-  const fields=['cueIndex','beatIndex','picture','art','activeCamId','portraits','roadSec','caveTab','workshopStep'];
+  const fields=['cueIndex','beatIndex','picture','art','activeCamId','portraits','roadSec','caveTab','workshopStep','returnOrigin'];
   const view=Object.fromEntries(fields.map(k=>[k,state[k]]));
   state.trail.push(structuredClone(view));
   if(state.trail.length>64)state.trail.shift();
@@ -786,20 +854,36 @@ function rememberView(){
 
 function rewindPrev(){
   if(state.projectionHold||state.blackout)return;
+  if (towerStudy) { setTowerStudy(false); return; }
   if(state.pinnedMediaId){togglePinMedia(state.pinnedMediaId);return}
   const previous=state.trail.pop();
   if(!previous)return;
   stopCountdown();
   const changed=state.cueIndex!==previous.cueIndex;
+  if (changed && TIMELINE[state.cueIndex].chapter === "cave") wolfDamageDraft = "";
   Object.assign(state,previous);
   state.roadRoll=state.rolls[state.roadSec]||'';
   if(state.flower==='none'&&state.workshopStep==='receive'){state.workshopStep='door';state.art={}}
   shownMomentId='';
-  sendCurrentCueToProjector({silent:true,checkBgmProposal:changed});
+  sendCurrentCueToProjector({silent:true,checkBgmProposal:changed || TIMELINE[state.cueIndex].chapter === "return"});
 }
 
 function openDestinations(cur){
   const dialog=document.getElementById('destination');
+  if (session.atReturnLake(state,cur)) {
+    dialog.innerHTML = `<div class="way-head"><h2>帰還の宣言がありましたか？</h2></div>
+      <div class="way-choices">
+        <button id="cancelRoute" autofocus>${state.returnOrigin === "away" ? "今いる場所に留まる" : "湖畔に残る"}<small>Esc</small></button>
+        <button id="confirmReturn" class="primary">帰還する　→ 街道</button>
+      </div>`;
+    dialog.querySelector("#cancelRoute").onclick = () => dialog.close();
+    dialog.querySelector("#confirmReturn").onclick = () => {
+      dialog.close();
+      document.querySelector('[data-shot="006"]').click();
+    };
+    dialog.showModal();
+    return;
+  }
   const town=cur.chapter==='town';
   const choices=town?cur.beats.at(-1).choices:[
     {label:'工房を訪ねる',targetCueId:'workshop'},
@@ -824,6 +908,7 @@ function openDestinations(cur){
 }
 
 function finishWithoutVisit(){
+  if (navigationBlocked()) return;
   stopCountdown();
   rememberView();
   state.cueIndex=TIMELINE.findIndex(c=>c.cueId==='workshop');
@@ -835,12 +920,19 @@ function finishWithoutVisit(){
   sendCurrentCueToProjector({silent:true,checkBgmProposal:false});
 }
 
+// The initial black screen allows a direct chapter start; an emergency stop does not.
+function isStandby() {
+  return state.blackout && !state.manualBlackout && state.cueIndex === 0;
+}
+
 function toggleBlackout() {
   document.querySelector('#destination[open]')?.close();
   if(state.skippedVisit){showToast("面会なしで精算中。工房を映すには「終幕」を選択");return}
   if(state.projectionHold)return;
+  towerStudy = false;
   stopCountdown();
   state.blackout = !state.blackout;
+  state.manualBlackout = state.blackout;
   if (!state.blackout) unlockAudio();
   sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
   showToast(state.blackout ? "黒画面 [B]" : "投影を再開しました");
@@ -851,18 +943,32 @@ function getPinListForChapter(chapterId) {
   return list.filter(c => getStillUrl(c.id));
 }
 
+function setTowerStudy(show) {
+  const cue = TIMELINE[state.cueIndex];
+  if (state.blackout || state.projectionHold || state.pinnedMediaId ||
+      cue?.cueId !== "garland_tower" || show === towerStudy) return;
+  towerStudy = show;
+  broadcastProjector(projectionFor(cue));
+  const button = document.getElementById("btnTowerStudy");
+  if (button) {
+    button.textContent = show ? "塔の絵に戻す" : "標本・採集記録を映す";
+    button.setAttribute("aria-pressed", String(show));
+  }
+  renderMicroDock();
+}
+
 function togglePinMedia(mediaId) {
   if(state.projectionHold||state.blackout)return;
+  towerStudy = false;
   unlockAudio();
+  state.pinnedCamId = "wide";
   if (state.pinnedMediaId === mediaId) {
     state.pinnedMediaId = null;
-    state.activeCamId = "wide";
     sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
     showToast("元のシーンに戻しました");
   } else {
     state.blackout = false;
     state.pinnedMediaId = mediaId;
-    state.activeCamId = "wide";
     sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
     const allPins = Object.values(PIN_STILLS_BY_CHAPTER).flat();
     const cand = allPins.find(c => c.id === mediaId);
@@ -892,15 +998,25 @@ function setConnBadge(connected) {
   }
   const dot = document.getElementById("connDot");
   if (dot) dot.classList.toggle("ok", connected);
-  if (TIMELINE.length && state.blackout && state.cueIndex === 0) renderWorkspace();
+  if (TIMELINE.length && isStandby()) renderWorkspace();
 }
 
-function handleHomeReport(report) {
-  if (report?.request !== homeRequest) return; // Ignore feedback on a replaced shot.
-  if (descentTimer !== null) finishDescent();
-  if (report.type === "home-vista-error") {
-    showToast("大空洞を読み込めません。昇降機を表示中。「大空洞」で再送");
+function handleImageReport(report) {
+  if (report?.request !== imageRequest || !sentMediaId) return;
+  if (report.type === "image-ready") {
+    // A second display succeeding cannot clear this attempt's failure on the first.
+    if (failedRequest !== imageRequest) projectionError.hidden = true;
+    return;
   }
+  if (descentTimer !== null) finishDescent();
+  if (report.type === "home-motion-stop") return;
+  failedRequest = imageRequest;
+  const message = report.type === "home-vista-error"
+    ? "大空洞を読み込めません。昇降機を表示中。"
+    : `投影窓で画像 ${sentMediaId.replace("E01-ST-", "")} を読み込めません。`;
+  projectionError.querySelector("span").textContent = message;
+  projectionError.hidden = false;
+  if (report.type === "home-vista-error") showToast(message + "「大空洞」で再送");
 }
 
 function liftSound(name){
@@ -912,7 +1028,7 @@ if (bc) {
   bc.onmessage = (ev) => {
     const d = ev.data;
     if (!d) return;
-    if (d.type === "home-vista-error" || d.type === "home-motion-stop") return handleHomeReport(d);
+    if (["home-vista-error", "home-motion-stop", "image-error", "image-ready"].includes(d.type)) return handleImageReport(d);
     if(d.type==="lift-sound"){liftSound(d.name);return}
     if(d.type==="pong"){setConnBadge(true);return}
     if(d.type==="projector-closed"){stopLine();setConnBadge(false);return}
@@ -925,8 +1041,8 @@ if (bc) {
 }
 
 window.addEventListener('storage',ev=>{
-  if (!bc && ev.key === "e01_home_report" && ev.newValue) {
-    try { handleHomeReport(JSON.parse(ev.newValue)); } catch {}
+  if (!bc && ev.key === "e01_image_report" && ev.newValue) {
+    try { handleImageReport(JSON.parse(ev.newValue)); } catch {}
   }
   if(!bc&&ev.key==='e01_lift_sound'&&ev.newValue){
     try{liftSound(JSON.parse(ev.newValue).name)}catch{}
@@ -955,8 +1071,9 @@ function renderTopBar() {
 
   const curtain=document.getElementById("btnBlackout");
   curtain.classList.toggle("active",state.blackout);
-  curtain.textContent=state.projectionHold?"上映中":state.skippedVisit?"暗転中":state.blackout?(state.cueIndex===0?"待機中":"投影復帰"):"黒画面";
+  curtain.textContent=state.projectionHold?"上映中":state.skippedVisit?"暗転中":state.blackout?(isStandby()?"待機中":"投影復帰"):"黒画面";
   curtain.disabled=state.projectionHold||state.skippedVisit;
+  document.getElementById("bgmSelect").disabled = state.manualBlackout || !!state.projectionHold;
 
   const curChapIdx = CHAPTERS.findIndex(c => c.id === cur.chapter);
   const track = document.getElementById("chapterTrack");
@@ -1007,7 +1124,7 @@ function buildSceneHeadHtml(cur, sc) {
           ${state.pinnedMediaId ? `<button id="btnClearPin" type="button" style="margin-left:auto;padding:3px 9px;font-size:11.5px;">元の絵に戻す</button>` : ""}
         </div>
         <div class="scene-meta">
-          <span>選曲　${esc(trackShortName(cur.bgm))}</span>
+          <span>選曲　${esc(trackShortName(sceneBgm(cur)))}</span>
           ${manualSe ? `<button class="manual-se" id="btnManualSe" type="button" ${seDisabled ? "disabled" : ""}>${esc(manualSe)}</button>` : ""}
           ${buildCameraStripHtml(cur)}
         </div>
@@ -1056,6 +1173,7 @@ function buildBeatRailHtml(cur) {
                 ${scriptsHtml}
                 <div class="beat-actions">
                   ${b.cast && !beforeReturnExit(cur) ? `<button class="btn-sub" type="button" data-beat-cast="${i}" ${state.blackout ? "disabled" : ""}>${esc(castBtnLabel)}</button>` : ""}
+                  ${cur.cueId === "garland_tower" && !i && !state.pinnedMediaId ? `<button id="btnTowerStudy" type="button" class="btn-sub" aria-pressed="${towerStudy}" ${state.blackout ? "disabled" : ""}>${towerStudy ? "塔の絵に戻す" : "標本・採集記録を映す"}</button>` : ""}
                   ${nextBeat ? `<button class="primary" type="button" data-beat-next="${i + 1}">次へ：${esc(nextBeat.title.split("（")[0])} →</button>` : ""}
                   ${(b.choices || []).map(ch => {
                     const visited = state.visitedCues.includes(ch.targetCueId) && ch.targetCueId !== "west_plaza_day" && ch.targetCueId !== "inn";
@@ -1086,7 +1204,7 @@ function normalizeQaItem(item) {
 function buildCameraStripHtml(cur) {
   const cams = DATA.livingWorld?.cameras?.[state.pinnedMediaId || state.picture || cur.mediaId];
   if (!cams || !cams.length || state.blackout) return "";
-  return `<span class="cam-strip">${cams.map(c => `<button class="cam-chip ${(state.activeCamId || "wide") === c.id ? "active" : ""}" data-cam-id="${esc(c.id)}" type="button">${esc(c.label)}</button>`).join("")}</span>`;
+  return `<span class="cam-strip">${cams.map(c => `<button class="cam-chip ${(state[cameraKey()] || "wide") === c.id ? "active" : ""}" data-cam-id="${esc(c.id)}" type="button">${esc(c.label)}</button>`).join("")}</span>`;
 }
 
 function momentsFor(cur) {
@@ -1194,7 +1312,7 @@ function buildRefTabsHtml() {
   return `<div class="right-tabs">${tabs.map(([id, label]) => `<button class="right-tab-btn ${(state.rightTab || "qa") === id ? "active" : ""}" data-right-tab="${id}" type="button">${label}</button>`).join("")}</div>`;
 }
 
-function buildReferenceRailHtml(cur, sc) {
+function buildQaResults(sc) {
   const q = state.qaQuery.trim().toLowerCase();
   let pool;
   if (q) {
@@ -1209,12 +1327,25 @@ function buildReferenceRailHtml(cur, sc) {
       .filter(i => i.q.toLowerCase().includes(tagKw) || i.a.toLowerCase().includes(tagKw) || i.sceneShort.toLowerCase().includes(tagKw));
   }
 
+  // Keep literal search. Match alternate phrasings only in full, so negation is not lost.
+  const phrase = text => text.toLowerCase().replace(/\s+/g, "").replace(/[?？]+$/, "");
+  const key = phrase(q);
   const hits = q
-    ? pool.filter(i => i.q.toLowerCase().includes(q) || i.a.toLowerCase().includes(q))
+    ? pool.filter(i => i.q.toLowerCase().includes(q) || i.a.toLowerCase().includes(q)
+      || (key && (phrase(i.q) === key || i.aliases?.includes(key))))
     : pool;
   const showSceneTag = Boolean(q || state.qaTag !== "scene");
   const autoOpen = Boolean(q && hits.length <= 3);
+  const results = hits.length ? hits.map(h => `
+    <details class="qa-item" ${autoOpen ? "open" : ""}>
+      <summary><span>${showSceneTag ? `<span class="qa-tag">[${esc(h.sceneShort)}]</span>` : ""}${esc(h.q)}</span></summary>
+      <div class="qa-a">${esc(h.a)}</div>
+    </details>
+  `).join("") : `<div style="font-size:12.5px;color:var(--muted);padding:10px 2px;">該当なし</div>`;
+  return { q, count: hits.length, results };
+}
 
+function buildReferenceRailHtml(cur, sc) {
   const pins = getPinListForChapter(cur.chapter);
   const pinHtml = pins.length ? `
     <details class="pin-drawer" ${state.pinnedMediaId ? "open" : ""}>
@@ -1238,27 +1369,23 @@ function buildReferenceRailHtml(cur, sc) {
     `;
   }
 
+  const { q, count, results } = buildQaResults(sc);
   return `
     <aside class="stage-reference" aria-label="Q&A辞書と補助操作">
       ${buildRefTabsHtml()}
       <div class="ref-head">
         <span>聞かれた時の Q&A</span>
-        <span>${hits.length}件</span>
+        <span class="qa-count">${count}件</span>
       </div>
       <div class="search-wrap">
         <input class="search-input" id="qaSearch" type="search" placeholder="質問を検索…" value="${esc(state.qaQuery)}">
-        ${q ? `<button id="btnClearSearch" type="button" style="padding:5px 9px;font-size:11.5px;">消去</button>` : ""}
+        <button id="btnClearSearch" type="button" style="padding:5px 9px;font-size:11.5px;" ${q ? "" : "hidden"}>消去</button>
       </div>
       <div class="tag-bar">
         ${QA_TAGS.map(t => `<button class="tag-chip ${!q && state.qaTag === t.id ? "active" : ""}" data-qa-tag="${esc(t.id)}" type="button">${esc(t.label)}</button>`).join("")}
       </div>
       <div class="scroll-pane qa-list">
-        ${hits.length ? hits.map(h => `
-          <details class="qa-item" ${autoOpen ? "open" : ""}>
-            <summary><span>${showSceneTag ? `<span class="qa-tag">[${esc(h.sceneShort)}]</span>` : ""}${esc(h.q)}</span></summary>
-            <div class="qa-a">${esc(h.a)}</div>
-          </details>
-        `).join("") : `<div style="font-size:12.5px;color:var(--muted);padding:10px 2px;">該当なし</div>`}
+        ${results}
       </div>
       ${pinHtml}
     </aside>
@@ -1285,7 +1412,7 @@ function buildRoadStageHtml(cur) {
       <div class="d100-controls">
         ${["A", "B", "C"].map(s => `<button data-rsec="${s}" class="${state.roadSec === s ? "on" : ""}" type="button">区間 ${s}${state.rolls[s]?"　"+esc(state.rolls[s]):""}</button>`).join("")}
         <input id="roadRollInp" type="text" inputmode="numeric" maxlength="3" aria-label="D100の出目" placeholder="1-100" value="${esc(state.roadRoll)}" class="d100-input">
-        <button id="btnRollRand" class="${encHit ? "" : "primary"}" type="button">🎲 予備抽選</button>
+        <button id="btnRollRand" ${encHit ? 'disabled title="出目の訂正は手入力"' : 'class="primary"'} type="button">🎲 予備抽選</button>
       </div>
       ${state.roadRoll&&!encHit?'<div role="alert">出目は 1 から 100 までの整数です。</div>':''}
       ${encHit ? `
@@ -1328,8 +1455,9 @@ function buildCaveStageHtml(cur) {
           <div class="avoid-chip"><strong>隠密 DC12</strong>覆いランタン最小5ft／無灯火暗視は不発覚（南壁沿い風下）</div>
           <div class="avoid-chip"><strong>餌で釣る DC10</strong>干し肉などで注意を逸らし、脇を抜ける</div>
           <div class="avoid-chip"><strong>威嚇 DC14 / 動物使い DC13</strong>工夫でDC12 or 有利。追い払い可</div>
-          <div class="avoid-chip"><strong>特殊解（魔石40GP）</strong>対話＋動物使い13＋医術13で異物除去</div>
+          <div class="avoid-chip"><strong>特殊解（戦わず治療）</strong>対話＋動物使い13＋医術13で異物除去</div>
         </div>
+        <p>撤退：攻撃をやめ、広間Cから接近通路Bへ退けば原則追わない。広間内は救助・機会攻撃・死亡セーヴを通常どおり扱う。</p>
         <div style="margin-top:12px;display:flex;justify-content:flex-end;">
           <button class="primary" data-cave-tab="combat" type="button">戦闘に入る（HP管理へ）→</button>
         </div>
@@ -1340,14 +1468,14 @@ function buildCaveStageHtml(cur) {
           <span>洞窟の巨狼　Round ${state.wolfRound}</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <button id="btnWolfNextR" class="primary" type="button">▶ 次ラウンド</button>
-            <button id="btnWolfReset" type="button">初期化</button>
+            <button id="btnWolfReset" type="button">巨狼戦を初期化</button>
           </div>
         </div>
 
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <span class="pill pill-muted">AC ${state.wolfAc}${fleeing ? "（逃走↑16）" : ""}</span>
           <span class="pill pill-muted">移動 60ft</span>
-          <span class="pill ${fleeing ? "pill-safe" : "pill-muted"}">魔石(40GP)：${fleeing ? "ドロップ済" : "胃の中"}</span>
+          <span class="pill ${fleeing ? "pill-safe" : "pill-muted"}">魔石（買付${session.wolfStonePrice}GP）：${state.gem ? "取得済" : fleeing ? "吐き出し済" : "未取得"}</span>
         </div>
 
         <div class="hp-bar">
@@ -1362,28 +1490,29 @@ function buildCaveStageHtml(cur) {
           <button data-dmg="10" type="button">-10</button>
           <button data-dmg="15" type="button">-15</button>
           <button data-dmg="-5" type="button">+5</button>
-          <input id="wolfDmgInput" class="dmg-input" type="number" min="1" max="200" placeholder="数値→Enter">
+          <input id="wolfDmgInput" class="dmg-input" type="number" min="1" max="200" placeholder="数値→Enter" value="${esc(wolfDamageDraft)}">
           <button id="btnWolfApplyDmg" class="danger" type="button">減算</button>
           <button id="btnWolfUndo" type="button" ${state.wolfHistory.length ? "" : "disabled"}>↩ 戻す</button>
         </div>
 
         ${bloodied ? `<div class="alert-banner">重傷（HP50%以下）：咽せが激化し、腹への一撃で喉を鳴らす描写を入れる。</div>` : ""}
-        ${fleeing ? `<div class="alert-banner flee">《不屈の吐き出し》発動済：魔石を吐き出し戦意喪失。機会攻撃すべて不利・早足(120ft)で北東裂け目へ逃走。</div>` : ""}
+        ${fleeing ? `<div class="alert-banner flee">《不屈の吐き出し》発動済：魔石を吐き出し戦意喪失。直後、リアクションが残っていれば30ft後退。使用済みなら即時移動なし。<br>逃走中の狼への機会攻撃は不利。自身のターンに離脱または早足（最大120ft）で北東の裂け目へ。早足中は瓦礫を無視。</div>` : ""}
 
         <div class="action-item">
           <span><strong>噛みつき</strong>：+5 命中 ／ 2d6+3 刺突</span>
           <span class="pill pill-muted">通常</span>
         </div>
         <div class="action-item">
-          <span><strong>《荒ぶる足取り》</strong>：被弾時 ${fleeing ? "30ft" : "15ft"} 移動（機会攻撃なし）</span>
+          <span><strong>《荒ぶる足取り》</strong>：他者のターン終了時、リアクションで1R1回・最大15ft。通常の機会攻撃を誘発。</span>
           <button id="btnWolfRea" class="${state.wolfReactionUsed ? "" : "on"}" type="button">
             ${state.wolfReactionUsed ? "使用済" : "未使用"}
           </button>
         </div>
         <div class="action-item">
-          <span><strong>《不屈の吐き出し》</strong>：HP0→1・魔石吐出・AC16・戦意喪失</span>
+          <span><strong>《不屈の吐き出し》</strong>：1戦闘1回、即死を除くHP0→1。魔石吐出・AC16・戦意喪失。</span>
           <span class="pill ${fleeing ? "pill-safe" : "pill-muted"}">${fleeing ? "発動済" : "自動"}</span>
         </div>
+        <p>救援：初めてPCが死亡したとき、または全員が戦闘不能になったときだけ確認。劣勢だけでは乱入しない。</p>
       </div>
     `}
     <details class="beat-script-details" style="margin-top:6px;">
@@ -1395,9 +1524,15 @@ function buildCaveStageHtml(cur) {
   `;
 }
 
+// Space / ArrowRight cannot skip a running countdown or the declaration review.
+function awaitingDeclarations(cur) {
+  return cur.chapter === "whale" && (timerRunning || state.beatIndex < 2);
+}
+
 function buildWhaleStageHtml() {
   const activeIdx = Math.max(0, Math.min(2, state.beatIndex || 0));
   const picked = WHALE_ABCD_LINKS.find(x => x.id === state.whaleLink) || WHALE_ABCD_LINKS[0];
+  const deferred = ["C", "D"].includes(picked.id);
 
   return `
     <div class="beat-rail">
@@ -1408,11 +1543,12 @@ function buildWhaleStageHtml() {
         </button>
         ${activeIdx === 0 ? `
           <div class="beat-body">
+            <p class="beat-points" id="whaleCueBeforeTimer">カウント前に、巨体の位置と進む向き、今いる場所から分かる距離を伝える。水面の動きや飛沫は別に、実際に見聞きできることだけ。退路と遮蔽物も、ここから分かるものだけを伝える。</p>
             <div class="whale-timer-big" id="whaleTimerReadout">${state.timerSec}s</div>
             <div class="beat-actions">
-              <button class="primary" id="btnTimerGo" type="button">${timerRunning ? "⏸ 一時停止" : "▶ 20秒カウント開始"}</button>
+              <button class="primary" id="btnTimerGo" type="button">${timerRunning ? "⏸ 一時停止" : state.timerSec > 0 && state.timerSec < 20 ? "▶ 再開" : "▶ 20秒カウント開始"}</button>
               <button class="btn-sub" id="btnTimerRst" type="button">20秒に戻す</button>
-              <button class="btn-sub" type="button" data-beat-next="1">次へ：接続台詞を選ぶ →</button>
+              <button class="btn-sub" type="button" data-beat-next="1">宣言を解決して上映方法を選ぶ →</button>
             </div>
           </div>
         ` : ""}
@@ -1421,10 +1557,11 @@ function buildWhaleStageHtml() {
       <section class="beat-card ${activeIdx === 1 ? "active" : (activeIdx > 1 ? "done" : "")}">
         <button class="beat-head" type="button" data-beat-select="1">
           <span class="beat-num">${activeIdx > 1 ? "✓" : "2"}</span>
-          <span class="beat-title">上映接続台詞（A / B / C / D）を選ぶ</span>
+          <span class="beat-title">各自の宣言を解決し、上映方法（A / B / C / D）を選ぶ</span>
         </button>
         ${activeIdx === 1 ? `
           <div class="beat-body">
+            <p class="beat-points" id="whaleCueBeforeFilm">上映は任意。映像も見たいかを尋ねる。上映しなくても、今いる場面で自由行動を続ける。</p>
             <div class="abcd-pick-row">
               ${WHALE_ABCD_LINKS.map(x => `<button data-whale-link="${x.id}" class="${state.whaleLink === x.id ? "active" : ""}" type="button">${esc(x.code)}</button>`).join("")}
             </div>
@@ -1433,7 +1570,7 @@ function buildWhaleStageHtml() {
               <div class="abcd-quote-text">${esc(picked.quote)}</div>
             </div>
             <div class="beat-actions">
-              <button class="primary" type="button" data-beat-next="2">${["C","D"].includes(state.whaleLink)?"上映の時機を確認":"次へ：VLC上映へ切替 →"}</button>
+              <button class="primary" type="button" data-beat-next="2">${deferred?"上映の時機を確認":"次へ：VLC上映へ切替 →"}</button>
             </div>
           </div>
         ` : ""}
@@ -1442,13 +1579,14 @@ function buildWhaleStageHtml() {
       <section class="beat-card ${activeIdx === 2 ? "active" : ""}">
         <button class="beat-head" type="button" data-beat-select="2">
           <span class="beat-num">3</span>
-          <span class="beat-title">${["C","D"].includes(state.whaleLink)?"後で上映する":"黒画面＆無音にして VLC 上映へ"}</span>
+          <span class="beat-title">${deferred?"後で上映する場合":"外部VLC上映・省略"}</span>
         </button>
         ${activeIdx === 2 ? `
           <div class="beat-body">
-            ${["C","D"].includes(state.whaleLink)?'<p>ここでは上映しません。帰還へ進み、工房または卓外で上映します。</p>':`<p style="margin:0;font-size:13.5px;color:var(--text-soft);">宣言を解決してから、プロジェクターを黒画面＆BGM消音にし、外部VLCで『空に降る雪』を上映します。</p>
+            <p>${deferred ? (picked.id === "C" ? "工房で昔の話になったら回想として上映できます。" : "Fin. 後、希望があれば卓外で上映します。") : "宣言と継続中の行動を解決してから、外部VLCで『空に降る雪』を上映します。"}</p>
             <div class="beat-actions">
-              <button class="danger" id="btnVlcBlack" type="button" style="padding:10px 18px;font-size:14px;">🎬 黒画面＆無音にしてVLCへ</button>`}
+              ${deferred ? "" : '<button class="danger" id="btnVlcBlack" type="button">黒画面・全消音でVLCへ</button>'}
+              <button id="skipFilm" type="button">上映せずに湖畔の自由行動へ</button>
             </div>
           </div>
         ` : ""}
@@ -1474,7 +1612,7 @@ function buildSettlementHtml() {
     ${row("タッカー：経路現況", "settleRoute", [0, 10, 20])}
     ${row("タッカー：群生地・条件", "settleColony", [0, 20, 40])}
     ${row("タッカー：年渡の鯨（直接目撃のみ）", "settleWhale", state.witness?[0,50,100]:[0])}
-    ${row("洞窟の巨狼：小粒魔石（売却目安）", "settleGem", state.gem?[0,40]:[0])}
+    ${row("洞窟の巨狼：魔石（取得後に売却）", "settleGem", state.gem?[0,session.wolfStonePrice]:[0])}
     ${session.account(state)}
     <div class="settle-total">
       <span>精算額 ${Number(total.toFixed(2))} GP</span>
@@ -1514,7 +1652,8 @@ function buildEpilogueStageHtml(cur) {
         </button>
         ${activeIdx === 1 ? `
           <div class="beat-body">
-            ${state.whaleLink==="D"?movie("卓外で、かつての湖の光景をお見せします。"):""}${buildSettlementHtml()}
+            ${buildSettlementHtml()}
+            ${state.whaleLink==="D"?'<p class="take">Fin. 後、希望者のみ。卓を閉じ、コンソールの投影と音を止めてから、外部VLCでかつての湖の光景を上映します。希望がなければ上映しません。</p>':""}
           </div>
         ` : ""}
       </section>
@@ -1557,20 +1696,33 @@ function renderWorkspace() {
 
   if(state.projectionHold){
     ws.className="workspace mode-sequence";
+    const lake = cur.chapter === "whale" && ["A", "B"].includes(state.whaleLink);
     ws.innerHTML=`<div class="launch-card"><h1>外部上映中　投影は黒・音は停止中</h1>
       <p>宣言があればVLCを一時停止。実際の位置と作中時刻で裁定します。映像の尺を作中時計に加えません。</p>
-      <button class="primary" id="afterFilm">${cur.chapter==="whale"?"上映終了　帰還へ":"上映終了　手元の進行に戻る"}</button>
+      ${lake ? `<div>上映終了後は実際に見える景色へ。目撃・報酬は別に確認。</div>
+        <button class="${state.whaleLink === "A" ? "primary" : ""}" id="afterFilm">湖畔へ　湖面のみ</button>
+        <button id="afterFilmPetals">湖畔へ　散布を確認・花びらが見える</button>
+        ${state.whaleLink === "B" ? '<button class="primary" id="afterFilmOral">視界外　退避先から口頭で続ける</button>' : ""}`
+        : '<button class="primary" id="afterFilm">上映終了　手元の進行に戻る</button>'}
       <button id="stopFilm">上映を中断・元の操作へ</button></div>`;
-    const back=(end)=>{
-      state.projectionHold=false;bgm.setMute(!!state.wasMuted);
-      if(end&&cur.chapter==="whale"){jumpToChapter("return");return}
-      state.blackout=!!state.wasBlackout;sendCurrentCueToProjector({silent:true});
+    const back = returnPicture => {
+      state.projectionHold = false;
+      bgm.setMute(!!state.wasMuted);
+      if (lake && returnPicture !== undefined && !state.manualBlackout) {
+        jumpToChapter("return", { returnPicture });
+        return;
+      }
+      state.blackout = !!state.wasBlackout || state.manualBlackout;
+      if (!state.blackout) unlockAudio();
+      sendCurrentCueToProjector({silent:true});
     };
-    ws.querySelector("#afterFilm").onclick=()=>back(true);
-    ws.querySelector("#stopFilm").onclick=()=>back(false);
+    ws.querySelector("#afterFilm").onclick = () => back("E01-ST-010");
+    ws.querySelector("#afterFilmPetals")?.addEventListener("click", () => back("E01-ST-015"));
+    ws.querySelector("#afterFilmOral")?.addEventListener("click", () => back(""));
+    ws.querySelector("#stopFilm").onclick = () => back();
     return;
   }
-  if (state.blackout && state.cueIndex === 0) {
+  if (isStandby()) {
     ws.className = "workspace mode-sequence";
     ws.innerHTML = `
       <div class="launch-card overture">
@@ -1731,23 +1883,27 @@ function renderWorkspace() {
     const ref=ws.querySelector('.stage-reference');
     if(caution&&ref)ref.prepend(caution);
   }
-  bindWorkspaceEvents(ws);
+  bindWorkspaceEvents(ws, sc);
   bindSession(ws,cur);
 }
 
-function bindWorkspaceEvents(ws) {
+function bindWorkspaceEvents(ws, sc) {
   const cur = TIMELINE[state.cueIndex];
 
   ws.querySelector("#btnManualSe")?.addEventListener("click", () => {
     unlockAudio();
-    ambience.playManual(ambienceFor(cur));
+    const preset = ambienceFor(cur);
+    if (preset === "lake") fadeMusic();
+    ambience.playManual(preset);
   });
 
   ws.querySelectorAll("[data-right-tab]").forEach(b => {
     b.addEventListener("click", () => {
+      const focused = b === document.activeElement;
       state.rightTab = b.dataset.rightTab;
       saveState();
       renderWorkspace();
+      if (focused) ws.querySelector(`[data-right-tab="${state.rightTab}"]`)?.focus({ preventScroll: true });
     });
   });
 
@@ -1765,7 +1921,7 @@ function bindWorkspaceEvents(ws) {
 
   ws.querySelectorAll("[data-cam-id]").forEach(b => {
     b.addEventListener("click", () => {
-      state.activeCamId = b.dataset.camId;
+      state[cameraKey()] = b.dataset.camId;
       broadcastProjector(projectionFor(cur));
       saveState();
       ws.querySelectorAll("[data-cam-id]").forEach(x => x.classList.toggle("active", x === b));
@@ -1797,9 +1953,12 @@ function bindWorkspaceEvents(ws) {
     b.addEventListener("click", () => togglePinMedia(b.dataset.pinMedia));
   });
 
+  ws.querySelector("#btnTowerStudy")?.addEventListener("click", () => setTowerStudy(!towerStudy));
+
   // Beat Rail events
   ws.querySelectorAll("[data-beat-select]").forEach(b => {
     b.addEventListener("click", () => {
+      if (state.beatIndex !== parseInt(b.dataset.beatSelect, 10)) setTowerStudy(false);
       stopCountdown();state.beatIndex = parseInt(b.dataset.beatSelect, 10);
       saveState();
       renderAll();
@@ -1808,6 +1967,7 @@ function bindWorkspaceEvents(ws) {
   ws.querySelectorAll("[data-beat-next]").forEach(b => {
     b.addEventListener("click", () => {
       const nextIdx = parseInt(b.dataset.beatNext, 10);
+      setTowerStudy(false);
       stopCountdown();state.beatIndex = nextIdx;
       const nextBeat = cur?.beats?.[nextIdx];
       if (nextBeat?.cast && !state.blackout && cur.chapter!=="return") {
@@ -1858,28 +2018,46 @@ function bindWorkspaceEvents(ws) {
     });
   });
 
-  // Q&A
-  ws.querySelectorAll("[data-qa-tag]").forEach(b => {
-    b.addEventListener("click", () => {
-      state.qaTag = b.dataset.qaTag;
-      state.qaQuery = "";
-      saveState();
-      renderWorkspace();
-    });
-  });
+  // Search changes the results, not the search input, the scene, or the combat controls.
   const qaInp = ws.querySelector("#qaSearch");
-  qaInp?.addEventListener("input", () => {
-    state.qaQuery = qaInp.value;
-    saveState();
-    renderWorkspace();
-    const el = document.getElementById("qaSearch");
-    if (el) { el.focus(); el.selectionStart = el.selectionEnd = el.value.length; }
-  });
-  ws.querySelector("#btnClearSearch")?.addEventListener("click", () => {
-    state.qaQuery = "";
-    saveState();
-    renderWorkspace();
-  });
+  if (qaInp) {
+    const clear = ws.querySelector("#btnClearSearch");
+    const list = ws.querySelector(".qa-list");
+    const countLabel = ws.querySelector(".qa-count");
+    const tags = ws.querySelectorAll("[data-qa-tag]");
+    const refreshQa = () => {
+      state.qaQuery = qaInp.value;
+      const { q, count, results } = buildQaResults(sc);
+      countLabel.textContent = count + "件";
+      list.innerHTML = results;
+      list.scrollTop = 0;
+      clear.hidden = !q;
+      tags.forEach(b => b.classList.toggle("active", !q && b.dataset.qaTag === state.qaTag));
+      saveState();
+    };
+    const clearQuery = () => {
+      qaInp.value = "";
+      refreshQa();
+    };
+    tags.forEach(b => b.addEventListener("click", () => {
+      state.qaTag = b.dataset.qaTag;
+      clearQuery();
+    }));
+    const commitQuery = () => {
+      if (state.qaQuery !== qaInp.value) refreshQa();
+    };
+    qaInp.addEventListener("input", e => {
+      if (!e.isComposing) commitQuery();
+    });
+    qaInp.addEventListener("compositionend", commitQuery);
+    qaInp.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229) clearQuery();
+    });
+    clear.addEventListener("click", () => {
+      clearQuery();
+      qaInp.focus();
+    });
+  }
 
   // Road D100
   ws.querySelectorAll("[data-rsec]").forEach(b => {
@@ -1906,13 +2084,24 @@ function bindWorkspaceEvents(ws) {
     b.addEventListener("click", () => applyWolfDamage(parseInt(b.dataset.dmg, 10)));
   });
   const dmgInp = ws.querySelector("#wolfDmgInput");
+  dmgInp?.addEventListener("input", () => { wolfDamageDraft = dmgInp.value; });
   const commitCustomDmg = () => {
     const val = parseInt(dmgInp?.value || "", 10);
-    if (!isNaN(val) && val > 0) applyWolfDamage(val);
+    if (!isNaN(val) && val > 0) {
+      const focused = document.activeElement?.id;
+      wolfDamageDraft = "";
+      applyWolfDamage(val);
+      if (focused === "wolfDmgInput" || focused === "btnWolfApplyDmg") {
+        document.getElementById(focused)?.focus({ preventScroll: true });
+      }
+    }
   };
   ws.querySelector("#btnWolfApplyDmg")?.addEventListener("click", commitCustomDmg);
   dmgInp?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { e.preventDefault(); commitCustomDmg(); }
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      commitCustomDmg();
+    }
   });
   ws.querySelector("#btnWolfUndo")?.addEventListener("click", () => {
     const last = state.wolfHistory.pop();
@@ -1937,31 +2126,36 @@ function bindWorkspaceEvents(ws) {
     showToast(`Round ${state.wolfRound} 開始`);
   });
   ws.querySelector("#btnWolfReset")?.addEventListener("click", () => {
+    if (!confirm("巨狼戦のHP・AC・ラウンド・リアクション・結果・入力履歴を初期化します。取得済みの魔石と精算は残ります。続けますか？")) return;
+    wolfDamageDraft = "";
     state.wolfHp = state.wolfMaxHp;
     state.wolfAc = DATA.wolfDefaults.baseAc;
     state.wolfRelentlessUsed = false;
     state.wolfReactionUsed = false;
     state.wolfRound = 1;
-    state.wolfHistory = [];state.wolfResult="";state.gem=false;state.settleGem=0;
+    state.wolfHistory = [];state.wolfResult="";
     saveState();
     renderAll();
   });
 
   // Whale timer & VLC
+  ws.querySelector("#skipFilm")?.addEventListener("click", () => jumpToChapter("return"));
   ws.querySelectorAll("#btnVlcBlack,[data-movie]").forEach(btn=>btn.addEventListener("click", () => {
+    if (navigationBlocked()) return;
     stopCountdown();
     state.wasBlackout=state.blackout;state.projectionHold=true;
     state.wasMuted=bgm.muted;
     state.blackout = true;
     bgm.setMute(true);
+    bgm.stopAll();
+    ambience.stopAll();
     pendingBgmCue = null;
     sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
     showToast("黒画面＆全ミュート完了 → 外部VLCで『空に降る雪』を上映");
   }));
   ws.querySelector("#btnTimerGo")?.addEventListener("click", () => {
     if (timerRunning) {
-      clearInterval(timerHandle);
-      timerRunning = false;
+      stopCountdown();
     } else {
       if (state.timerSec <= 0) state.timerSec = 20;
       timerRunning = true;
@@ -1970,27 +2164,27 @@ function bindWorkspaceEvents(ws) {
         const readout = document.getElementById("whaleTimerReadout");
         if (readout) readout.textContent = `${state.timerSec}s`;
         if (state.timerSec === 0) {
-          clearInterval(timerHandle);
-          timerRunning = false;
+          stopCountdown();
           state.beatIndex = 1;
-          saveState();
-          showToast("20秒経過 → 接続台詞を選んでください");
+          showToast("20秒経過。各自の意図を確認し、宣言を解決してください");
           renderAll();
         }
+        saveState(); // Save the remaining seconds only. Reload never starts a timer.
       }, 1000);
     }
+    saveState();
     renderWorkspace();
   });
   ws.querySelector("#btnTimerRst")?.addEventListener("click", () => {
-    clearInterval(timerHandle);
-    timerRunning = false;
+    stopCountdown();
     state.timerSec = 20;
+    saveState();
     renderWorkspace();
   });
 }
 
 function isNextSceneReady(cur) {
-  if (state.blackout && state.cueIndex === 0) return true;
+  if (isStandby()) return true;
   if (cur.beats && cur.beats.length) {
     const activeBeat = cur.beats[state.beatIndex || 0];
     if (activeBeat?.choices?.length) return false;
@@ -2009,8 +2203,8 @@ function renderMicroDock() {
   const nxt = TIMELINE[state.cueIndex + 1] || null;
 
   const btnPrev = document.getElementById("btnPrev");
-  btnPrev.disabled = state.blackout || state.projectionHold || (!prev&&!state.pinnedMediaId);
-  document.getElementById("prevBtnLabel").textContent = state.pinnedMediaId?"差し込みを終了":
+  btnPrev.disabled = state.blackout || state.projectionHold || (!prev&&!state.pinnedMediaId&&!towerStudy);
+  document.getElementById("prevBtnLabel").textContent = towerStudy ? "塔の絵に戻す" : state.pinnedMediaId?"差し込みを終了":
     prev ? (prev.chapter==="epilogue" ? "工房　"+({door:"扉",receive:"花を渡す",story:"昔の話",write:"製本の手元",gift:"手渡し"}[past.workshopStep]||"会話") : getMedia(past.picture)?.name||prev.title) : "履歴なし";
 
   const btnNext = document.getElementById("btnNext");
@@ -2021,9 +2215,9 @@ function renderMicroDock() {
   const thumbImg = document.getElementById("nextBtnThumbImg");
 
   const ready = isNextSceneReady(cur);
-  btnNext.classList.toggle("ready", ready && Boolean(nxt || (state.blackout && state.cueIndex === 0)));
+  btnNext.classList.toggle("ready", ready && Boolean(nxt || isStandby()));
 
-  if (state.blackout && state.cueIndex === 0 && !state.projectionHold) {
+  if (isStandby() && !state.projectionHold) {
     btnNext.disabled = false;
     kicker.textContent = "開演スタート";
     badgesEl.innerHTML = "";
@@ -2040,7 +2234,16 @@ function renderMicroDock() {
     badgesEl.innerHTML="";thumbWrap.hidden=true;
     kicker.textContent=btnNext.disabled?"投影停止中":"選択するまで投影を維持";
     label.textContent=state.projectionHold?"上映中":state.skippedVisit?"面会なしで精算":
-      state.blackout?"B で復帰":cur.chapter==="town"?"行き先を選ぶ　→":"工房へ行くか選ぶ　→";
+      state.blackout?"B で復帰":cur.chapter==="town"?"行き先を選ぶ　→":
+      session.atReturnLake(state,cur)?"帰還の宣言を確認　→":"工房へ行くか選ぶ　→";
+    return;
+  }
+  if (awaitingDeclarations(cur)) {
+    btnNext.disabled = true;
+    badgesEl.innerHTML = "";
+    thumbWrap.hidden = true;
+    kicker.textContent = "湖の投影を維持";
+    label.textContent = "各自の宣言を解決してから上映へ";
     return;
   }
   if (descentTimer !== null) {
@@ -2094,7 +2297,7 @@ function renderMicroDock() {
     badges.push(`<span class="pill pill-muted">BGM→${esc(trackShortName(nxt.bgm))}</span>`);
   }
   badgesEl.innerHTML = badges.join("");
-  label.textContent = `▶ ${nxt.title}`;
+  label.textContent = cur.chapter === "whale" ? "上映せずに湖畔の自由行動へ" : `▶ ${nxt.title}`;
 }
 
 function openOverview() {
@@ -2170,11 +2373,12 @@ function openPendingModal() {
   const modal = document.getElementById("pendingModal");
   const body = document.getElementById("pendingBody");
 
-  const missingStills = (DATA.mediaItems || []).filter(m => m.type === "image" && !ASSETS.stills[m.file]);
+  const stills = (DATA.mediaItems || []).filter(m => m.type === "image");
+  const missingStills = stills.filter(m => !ASSETS.stills[m.file]);
   const missingBgms = Object.values(DATA.bgmTracks || {}).filter(t => !ASSETS.bgm[t.id]);
 
   const items = [
-    {title:"投影 "+(21-missingStills.length)+" / 21　音楽 "+(6-missingBgms.length)+" / 6",
+    {title:"投影 "+(stills.length-missingStills.length)+" / "+stills.length+"　音楽 "+(6-missingBgms.length)+" / 6",
      status:missingStills.length||missingBgms.length?"要確認":"読込可",pill:"pill-muted",
      desc:[...missingStills,...missingBgms].map(x=>x.name).join("、")||"湖の絵とループ音源は試演用。映像本編は別途VLCで開いてください。"},
     {title:"PC紹介と手渡し",status:"卓前確認",pill:"pill-muted",desc:"PC欄の名前・種族職・紹介文は投影されます。光源やメモは手元のみ。紙カードと花を準備。"}
@@ -2192,6 +2396,7 @@ function openPendingModal() {
   body.insertAdjacentHTML("beforeend",'<p><a href="/field-guide.html" target="_blank">卓の早見表・配布用の依頼メモ ↗</a></p><button id="restartTable">新しい卓を開始（PC入力を残す）</button>');
   body.querySelector("#restartTable").onclick=()=>{
     if(!confirm("PC入力以外の進行・時計・精算を消して開演前に戻りますか？"))return;
+    towerStudy = false;
     stopCountdown();state={...DEFAULT_STATE(),party:state.party};saveState();
     broadcastProjector({mode:"blackout"});location.reload();
   };
@@ -2266,6 +2471,22 @@ async function init() {
   }
   populateBgmSelect();
   state.cueIndex = Number.isInteger(state.cueIndex) ? Math.max(0, Math.min(TIMELINE.length - 1, state.cueIndex)) : 0;
+  // Legacy saves have no return origin. Use their actual preceding scene; if the
+  // history is absent, retain a specific lake plate, not the old automatic 010.
+  let lastNonReturn;
+  for (const view of [...state.trail, state]) {
+    const chapter = TIMELINE[view.cueIndex]?.chapter;
+    if (chapter !== "return") { lastNonReturn = chapter || lastNonReturn; continue; }
+    if (view.returnOrigin) continue;
+    view.returnOrigin = ["lake", "whale"].includes(lastNonReturn) ? lastNonReturn
+      : !lastNonReturn && view.picture === "E01-ST-015" ? "whale"
+      : !lastNonReturn && /^E01-ST-01[1-3]$/.test(view.picture) ? "lake" : "away";
+    if (view.returnOrigin === "away" && !["E01-ST-006", "E01-ST-016"].includes(view.picture)) {
+      view.picture = "";
+      view.art = {};
+      view.beatIndex = 1;
+    }
+  }
   const cue = TIMELINE[state.cueIndex];
   state.portraits = !state.blackout && supportsPortraits(cue) ? restorePortraits(state.portraits, DATA.portraits) : [];
   saveState();
@@ -2371,6 +2592,9 @@ async function init() {
   document.getElementById("btnNext").addEventListener("click", advanceNext);
   document.getElementById("btnPrev").addEventListener("click", rewindPrev);
   document.getElementById("btnBlackout").addEventListener("click", toggleBlackout);
+  document.getElementById("btnRetryImage").addEventListener("click", () => {
+    if (!projectionError.hidden) broadcastProjector(projectionFor(TIMELINE[state.cueIndex]));
+  });
   document.getElementById("btnOverview").addEventListener("click", openOverview);
   document.getElementById("btnParty").addEventListener("click", openPartyModal);
   document.getElementById("btnPending").addEventListener("click", () => {
@@ -2402,7 +2626,7 @@ async function init() {
   document.getElementById("btnMute").addEventListener("click", () => !state.projectionHold && bgm.toggleMute());
 
   document.addEventListener("keydown", (e) => {
-    if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.repeat&&!e.target.closest?.('textarea,input,select')&&['arrowleft','arrowright',' ','b','m','d'].includes(e.key.toLowerCase())){e.preventDefault();return}
     if(document.getElementById("destination").open){
       if(e.key.toLowerCase()==='b')toggleBlackout();
@@ -2411,16 +2635,17 @@ async function init() {
     const isInput = e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT");
     if (e.key === "Escape") {
       stopLine();
-      if (isInput) {
-        if (e.target.id === "qaSearch") { state.qaQuery = ""; saveState(); renderWorkspace(); }
-        e.target.blur();
-      }
+      if (isInput) e.target.blur();
       closeAllModals();
       return;
     }
     const setupAudioKey = e.target.closest?.("#setupPopover") && /^[bdm]$/i.test(e.key);
-    if (isInput && !setupAudioKey) return;
-    if (e.key === " " && e.target.closest?.("button, summary") && !e.target.closest?.("#btnNext")) return;
+    if ((isInput && !setupAudioKey) || (setupAudioKey && e.repeat)) return;
+    const focusedControl = e.target.closest?.("button, summary, a");
+    if (focusedControl) {
+      if (e.key === " " && focusedControl.id !== "btnNext") return; // Let the control handle activation.
+      if (["ArrowRight", "ArrowLeft"].includes(e.key) && !["btnNext", "btnPrev"].includes(focusedControl.id)) return;
+    }
 
     const overviewOpen = !document.getElementById("overviewModal").hidden;
     const partyOpen = !document.getElementById("partyModal").hidden;
@@ -2494,7 +2719,7 @@ function bindSession(ws,cur){
   const refresh=()=>saveAndKeepPosition(ws);
   const changePicture=()=>{
     state.pinnedMediaId=null;
-    sendCurrentCueToProjector({silent:true,checkBgmProposal:false});
+    sendCurrentCueToProjector({silent:true,checkBgmProposal:cur.chapter === "return"});
   };
   ws.querySelectorAll('[data-work]').forEach(el=>el.onclick=()=>{
     if(state.blackout)return;
@@ -2507,7 +2732,12 @@ function bindSession(ws,cur){
   });
   ws.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>{
     if(state.blackout)return;
-    if(b.dataset.shot==='015' && (cur.chapter!=='return'||!['A','B'].includes(state.whaleLink)))return;
+    if (cur.chapter === "return" && !session.returnShotAllowed(state, b.dataset.shot)) return;
+    if (b.dataset.shot === "015" && cur.chapter !== "return") return;
+    if (!projectionError.hidden && sentMediaId === "E01-ST-" + b.dataset.shot) {
+      broadcastProjector(projectionFor(cur));
+      return;
+    }
     if(!state.pinnedMediaId && (state.picture||cur.mediaId)==="E01-ST-"+b.dataset.shot && state.art.cue!=="moon"){
       if (b.dataset.shot === "023") publishCue(cur, true);
       return;
@@ -2524,7 +2754,6 @@ function bindSession(ws,cur){
         night:!!previous.night&&['008','009v'].includes(b.dataset.shot),
         beforeCover:previous.beforeCover==='torch'?'torch':null};
     }
-    if(cur.chapter==="return"&&b.dataset.shot==="016")evaluateBgmProposal({bgm:"theme"});
     changePicture();
   });
   ws.querySelectorAll('[data-art]').forEach(b=>b.onclick=()=>{
@@ -2552,7 +2781,6 @@ function bindSession(ws,cur){
   });
   ws.querySelectorAll('[data-result]').forEach(el=>el.onclick=()=>{
     state.wolfResult=el.dataset.result;
-    if(['回避','撤退'].includes(state.wolfResult)){state.gem=false;state.settleGem=0}
     if(['即死','討伐'].includes(state.wolfResult)){
       state.wolfHp=0;
       if(state.wolfResult==='即死'){state.wolfRelentlessUsed=false;state.wolfAc=13}

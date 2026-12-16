@@ -22,7 +22,7 @@ export function arrange(op,main,state){
  });
  main.splice(3,0,town('market','027','年末市場','mob_innkeeper',[
   '「今年のうちに地下へ？　なら、灯と縄は足りてるかい？」',
-  '干物、携行灯、縄。何を探すか聞く。月視薬の完成品は品切れ。買うかどうかは一行に任せる。']),
+  '何を探すか聞く。魔法の品はポーション類のみ。夜目薬（100GP、暗視60ft・3時間）は完成品の在庫なし。']),
   town('church','028','星路教会','mob_citizen',[
   '目で線を追い、奥も調べたときに、後陣の星図の漆喰が剥がれていると伝える。',
   '足を止めた理由を尋ねる。由来や失われた星路の行き先は断定しない。']));
@@ -50,17 +50,20 @@ export function arrange(op,main,state){
   chapter:'return',sceneId:'lake',cueId:'return',mode:'roleplay',group:'帰還',title:'静寂から街へ',
   kind:'blackout',mediaId:null,bgm:'silent',seNote:'',guide:'現在地を優先',portraitChoices:['bell','mob_explorer'],
   beats:[
-   {title:'最後の自由行動',points:['数秒待つ。実際に見えている情景を一言だけ伝え、「さて、どうしますか？」','生花・蕾・散布体を区別。経路、目撃者、負傷と未解決の危険をメモ。']},
+   {title:'最後の自由行動',points:['2〜5秒、発言があればそちらを優先。実際に見えている情景を一言だけ伝え、「さて、どうしますか？」','散布があり、安全に拾えるものは判定不要。採集した生花・蕾とは別に記録。','帰ると決めたら、経路、目撃者、負傷と未解決の危険を確認。']},
    {title:'帰り道を選ぶ',points:['「ここまで通った道を戻りますか？」既知の安全な道なら短く。危険が残っていれば先に扱う。']},
    {title:'HOME地上出口でベルに会う',points:['時計から顔を上げたベルが「お帰りなさい！」。返事を待つ。生花を見せたときだけ「……空雪花！　採れたんですね！」。タッカーはここには出さない。','「ラウルさんのところ、一緒に行きませんか？」。花なしでも誘える。会わない場合は「面会なし」を選ぶ。'],cast:{id:'bell',position:'right',label:'ベルを右に出す'}}
   ]});
  return [...op,...main];
 }
+export const wolfStonePrice=200;
 export function totals(s){
  const bell=s.flower==='none'?0:s.settleBell;
  const buy=s.settleRoute+s.settleColony+(s.witness?s.settleWhale:0);
  const goods=Math.min(buy,s.goods),paid=Math.min(bell+buy-goods,s.paid);
- return {gross:bell+buy+(s.gem?s.settleGem:0),sum:bell+buy+(s.gem?s.settleGem:0)-goods-paid,goods,paid};
+ // Preserve a previously agreed sale until the DM explicitly changes it.
+ const gross=bell+buy+(s.gem?s.settleGem:0);
+ return {gross,sum:gross-goods-paid,goods,paid};
 }
 const cues={
  '012':[['moon','岩の影の変化を説明']],
@@ -71,7 +74,7 @@ const cues={
 };
 const shots={cave:[['007v','入口'],['008','接近通路'],['009v','広間'],['012v','湖への道']],
  lake:[['010','到着'],['011','最初の一輪'],['012','閉じた蕾'],['013','開花後']],
- return:[['015','散った花びら'],['010','湖面'],['006','街道'],['016','HOME地上出口（西の広場・夜）']]};
+ return:[['015','散布が見える → 花びら'],['010','湖面'],['006','帰還 → 街道'],['016','HOME地上出口（西の広場・夜）']]};
 export function action(s,k){
  const art=s.art;
  if(['night','floor','torch','cover'].includes(k)){
@@ -92,6 +95,16 @@ export function clock(s){
  return (t>=1440?'翌日 ':'')+String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
 }
 const button=(key,value,label,on=false)=>`<button type="button" data-${key}="${value}" aria-pressed="${on}">${label}</button>`;
+// Looking ahead in the DM's notes must not move the party away from the shore.
+export function atReturnLake(s,c){
+ return c.chapter==='return'&&!['E01-ST-006','E01-ST-016'].includes(s.picture);
+}
+// Leaving the lake doesn't by itself establish scattering; 015 is an explicit DM choice.
+export function returnShotAllowed(s, shot){
+ if(shot==='015')return s.returnOrigin==='whale'&&['A','B'].includes(s.whaleLink);
+ if(shot==='010')return ['lake','whale'].includes(s.returnOrigin);
+ return true;
+}
 export function take(s,c,esc){
  if(c.chapter==='op')return '';
  const id=(s.pinnedMediaId||s.picture||c.mediaId||'').slice(7);
@@ -101,7 +114,12 @@ export function take(s,c,esc){
  const art=s.art;
  const active=k=>k==='mossOff'?s.mossOff:k==='none'?!art.clues:k==='bone'?art.clues===1:k==='trace'?art.clues===2:!!art[k]||art.cue===k;
  const home=c.mediaId==='E01-ST-023'&&!s.pinnedMediaId?[['023','大空洞'],['024','中央広場']]:[];
- const choices=(shots[c.chapter]||home).filter(([v])=>v!=='015'||['A','B'].includes(s.whaleLink)).map(([v,t])=>button('shot',v,t,v===id)).join('');
+ const atShore=atReturnLake(s,c);
+ const shoreCard=atShore&&!s.beatIndex;
+ const choices=(shots[c.chapter]||home)
+  .filter(([v])=>c.chapter!=='return'||returnShotAllowed(s,v))
+  .filter(([v])=>!shoreCard||v!=='016')
+  .map(([v,t])=>button('shot',v,atShore&&v==='016'?'帰還 → 西の広場・夜':t,v===id)).join('');
  if(s.pinnedMediaId||c.chapter==='whale')options=[];
  const acts=options.map(([k,t])=>button('art',k,t,active(k))).join('');
  const w=s.minutes===null?'':clock(s).split(' ').at(-1);
@@ -109,20 +127,21 @@ export function take(s,c,esc){
  <div class="log-body"><div>時刻はDMが指定。並行行動は最長の時間だけ加算。</div>
  <label>現在 <input type="time" id="fiction" value="${w}"></label>
  ${[-5,1,5,10,15].map(v=>button('mins',v,(v>0?'+':'')+v+'分')).join('')}
- <label><input type="checkbox" data-flag="signed" ${s.signed?'checked':''}> 塔と後払い契約</label>
+ <label><input type="checkbox" data-flag="signed" ${s.signed?'checked':''}> 塔と観測報告の約束</label>
  <textarea id="lognote" rows="3" placeholder="出発時刻・契約・光源・目撃者・生花と蕾・残った危険">${esc(s.notes)}</textarea>
  </div></details>`;
- const film=c.chapter==='return'?`<span>${({A:'直接目撃した範囲だけ描写',B:'退避した位置から再開',C:'回想は工房で',D:'過去の映像は卓外で'})[s.whaleLink]}</span>${button('finish','skip','面会なし・精算へ')}`:'';
+ const film=c.chapter==='return'?`${s.returnOrigin==='away'?'':`<span>${({A:'直接目撃した範囲だけ描写',B:'退避した位置から再開',C:'回想は工房で任意',D:'Fin.後に希望者だけ鑑賞'})[s.whaleLink]}</span>`}${shoreCard?'':button('finish','skip',atShore?'帰還 → 面会なし・精算':'面会なし・精算へ')}`:'';
  return `<div class="take">${tools}${film}${choices||acts?`<fieldset ${s.blackout?'disabled':''}>${choices?'<b>投影</b>'+choices:''}${acts?'<b>'+(id==='008'?'調査（手掛かりは口頭で）・照明':'演出')+'</b>'+acts:''}</fieldset>`:''}</div>`;
 }
 export function outcomes(s){
  return `<div class="take"><b>結果を記録</b>${['回避','撤退','異物除去','吐き出し','討伐','即死'].map(v=>button('result',v,v,s.wolfResult===v)).join('')}
- <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 魔石を取得</label></div>`;
+ <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 巨狼の魔石を取得</label></div>`;
 }
 export function evidence(s){
  return `<div class="take"><label><input type="checkbox" data-flag="witness" ${s.witness?'checked':''}> PCが実際に鯨を目撃</label>
- <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 魔石を取得</label>
- ${s.signed?'塔の報告契約を確認。':''} 売却に同意した分だけ。上映のみの知識は除外。</div>`;
+ <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 巨狼の魔石を取得</label>
+ ${s.signed?'塔の報告契約を確認。':''} 売却に同意した分だけ。上映のみの知識は除外。
+ ${s.gem&&s.settleGem===40?'旧セーブの魔石売却額40GPを合計に含めています。変更する場合のみ、下で0GPか新価格200GPを選択。':''}</div>`;
 }
 export function gifts(s){
  const help={unknown:'依頼に使える花と譲ってよい余剰を確認。',none:'「わざわざ行ってくれたんだな。ありがとう」紙カードは任意。',paper:'依頼分は確保。余りなし、または譲渡なし。紙カードを渡す。',few:'余剰の数だけ花付きにし、残りは紙カード。',all:'各自に一輪を添えたカード。読む間を置く。'};
@@ -144,7 +163,7 @@ export function voice(s,c){
   if(s.beatIndex===2 && id!=='016')return ['投影','「HOME地上出口（西の広場・夜）」を選ぶとベルを出せます。','時刻に合わなければ口頭で。'];
   if(s.beatIndex===2)return ['ベル','「あっ、皆さん！　お帰りなさい！」','扉が開き、時計から顔を上げる。返事を待ち、花は見せてもらってから。'];
   if(s.beatIndex>0)return ['一行へ','「ここまで通った道を戻りますか？」',s.wolfResult?'往路の巨狼　'+s.wolfResult+'。帰路の安全を確認。':'残る危険を先に解決。安全な既知の道なら短く。'];
-  return ['自由行動','「さて、どうしますか？」','数秒待って、今いる場所から。上映だけで目撃にしない。'];
+  return ['自由行動','「さて、どうしますか？」','発言を待ち、今いる場所から。映像を見ただけでは目撃にしない。'];
  }
  if(c.cueId==='inn')return [
   ['ベル','「花便りに使えるくらい、持ち帰っていただけませんか？」','報酬は一行全体の額。引き受ける理由を一人ずつ聞く。'],
@@ -153,7 +172,7 @@ export function voice(s,c){
  ][s.beatIndex];
  const lines={
   '019':['地図院','「この先を、地図の上でたどってみましょうか」','地図の所持と利用権を分ける。登録を強制しない。'],
-  '021':['語り','机の上に標本。顔を上げると、吹き抜けのずっと上まで灯が続いています。','観察を先に。標本だけで生花の条件を断定しない。'],
+  '021':['語り','机の上に標本。顔を上げると、吹き抜けのずっと上まで灯が続いています。','閲覧は1組5GPか報告の約束。標本と記録は見せるだけ。'],
   '027':['年末市場の客','「おい、チョーク白しかねえのか？　赤もくれよ」','気にしたら「白は前の連中の印と混ざってわけわかんなくなるんだ」。'],
   '028':['語り','床の真鍮の線が、祭壇の手前でふつりと途切れています。','足を止めた理由を聞く。祈りが始まるなら、灯を揃える。'],
   '004':['一行へ','「昇降機を降りると、道は二手です。どちらへ進みますか？」','携行図（改訂03）を卓へ。隊列・光源・暗視を確認し、「作中」に出発時刻を記録。'],

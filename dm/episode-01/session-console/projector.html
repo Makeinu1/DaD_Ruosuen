@@ -10,6 +10,13 @@
     background: #000; overflow: hidden; user-select: none;
     cursor: none;
   }
+  /* Keep intentional blackout dark even when the OS forces a light canvas. */
+  @media (forced-colors: active) {
+    body:has(> .stage[data-mode="blackout"])::before {
+      content: ""; position: fixed; inset: 0; background: #000;
+      pointer-events: none; forced-color-adjust: none;
+    }
+  }
   .stage {
     --ratio: 1.77777778;
     position: fixed; inset: 0; background: #000;
@@ -148,6 +155,7 @@
     </div>
   </div>
   <iframe class="webapp-layer" id="webappFrame" title="Web Stage" allow="autoplay" tabindex="-1"></iframe>
+  <iframe class="webapp-layer visible" id="towerStudyFrame" title="伽藍の塔　閲覧資料" sandbox tabindex="-1" hidden></iframe>
   <div class="portrait-layer" id="portraitLayer" aria-hidden="true"></div>
 </div>
 <div class="input-shield" id="inputShield" aria-hidden="true"></div>

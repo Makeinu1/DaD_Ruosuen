@@ -133,6 +133,9 @@ async function exercise(browser, storageOnly) {
     await dm.keyboard.press("b");
     await empty();
     await chapter("op");
+    assert.equal(await proj.locator("#stage").getAttribute("data-mode"), "blackout");
+    await dm.keyboard.press("b");
+    await chapter("op");
     assert.equal(await remote.count(), 0);
 
     // An existing v2.2 session has no portraits field at all.

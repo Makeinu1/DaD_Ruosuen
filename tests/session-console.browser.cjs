@@ -28,6 +28,11 @@ async function checkProjector(dm, projector) {
   assert.equal(await projector.locator('.img-layer.visible, .living-canvas:visible').count(), 0);
 
   await chapter('road');
+  assert.equal(await projector.locator('#stage').getAttribute('data-mode'), 'blackout');
+  assert.match(await dm.locator('#toast').textContent(), /投影復帰/);
+  await dm.keyboard.press('b');
+  await projector.locator('.img-layer.visible[src*="ST-003"]').waitFor();
+  await chapter('road');
   await dm.locator('.pin-drawer > summary').click();
   await dm.locator('[data-pin-media="E01-ST-023"]').click();
   const still = projector.locator('.img-layer.visible[src*="ST-023"]');
@@ -61,6 +66,83 @@ async function checkProjector(dm, projector) {
     assert.equal(await gpu.evaluate(canvas => canvas.getContext('webgl2').getError()), 0);
   }
   assert.equal(await still.isVisible(), true);
+}
+
+async function checkRecovery(browser, storageOnly) {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+  ctx.setDefaultTimeout(8000);
+  if (storageOnly) await ctx.addInitScript(() => { window.BroadcastChannel = undefined; });
+  const errors = [];
+  ctx.on('page', page => page.on('pageerror', e => errors.push(e.message)));
+  const dm = await ctx.newPage();
+  await dm.goto(base + '/dm.html');
+  const [view] = await Promise.all([dm.waitForEvent('popup'), dm.click('#btnLaunchProj')]);
+  const state = () => dm.evaluate(() => JSON.parse(localStorage.ruosuen_e01_dm_presenter_v32));
+  const still = id => view.locator(`.img-layer.visible[src*="ST-${id}"]`).waitFor();
+  const black = async () => {
+    await view.locator('#stage[data-mode="blackout"]').waitFor({state: 'attached'});
+    assert.equal(await view.locator('.img-layer.visible, .visible#webappFrame, #portraitLayer img').count(), 0);
+  };
+  await dm.waitForFunction(() => document.querySelector('#projConnBadge').textContent === '接続中');
+  await dm.click('#btnLaunchAudio');
+  await dm.waitForFunction(() => performance.now() > 350); // launch debounce
+  await dm.click('#btnLaunchStart');
+  await view.locator('#webappFrame.visible').waitFor();
+  await dm.keyboard.press('b');
+  await black();
+  await dm.waitForTimeout(400); // exercise the title guard, not the advance debounce
+  await dm.keyboard.press('Space');
+  assert.equal(await dm.locator('#btnNext').isDisabled(), true);
+  await black();
+  await dm.keyboard.press('b');
+  await dm.click('[data-jump-chap="lake"]');
+  await still('010');
+
+  // Only the PL window fails. The DM preview and connection are both healthy.
+  let attempts = 0;
+  await view.route('**/E01-ST-013-*.webp', route => ++attempts === 1 ? route.abort() : route.continue());
+  const shot = '[data-shot="013"]';
+  await dm.click(shot);
+  const warning = dm.locator('#projectionError');
+  await warning.waitFor();
+  assert.match(await warning.innerText(), /013.*読み込めません/);
+  assert.equal(await dm.locator('#projConnBadge').textContent(), '接続中');
+  assert.equal(await view.locator('.img-layer.visible, #portraitLayer img').count(), 0);
+  const requestId = () => dm.evaluate(() => JSON.parse(localStorage.ruosuen_e01_projector_state_v1).imageRequest);
+  const failed = await requestId();
+  const before = await state();
+  await dm.click(storageOnly ? '#btnRetryImage' : shot);
+  await still('013');
+  await warning.waitFor({state: 'hidden'});
+  assert.equal(attempts, 2);
+  assert.ok(await requestId() > failed);
+  assert.deepEqual(await state(), before);
+
+  await dm.selectOption('#bgmSelect', 'waltz');
+  await dm.waitForFunction(() => document.querySelector('#bgmStatusBadge').textContent === '再生');
+  await dm.click('#btnSetup');
+  await dm.focus('#bgmVolume');
+  await dm.keyboard.down('b');
+  await dm.keyboard.down('b'); // key repeat in a setup input must not release blackout
+  await dm.keyboard.up('b');
+  await black();
+  await dm.click('#btnSetup');
+  for (const chapter of ['town', 'whale']) {
+    await dm.click(`[data-jump-chap="${chapter}"]`);
+    assert.match(await dm.locator('#toast').innerText(), /投影復帰/);
+    assert.equal((await state()).cueIndex, before.cueIndex);
+    assert.equal(await dm.locator('#bgmStatusBadge').textContent(), '無音');
+    await black();
+  }
+  await view.reload();
+  await black();
+  await dm.click('#btnBlackout');
+  await still('013');
+  assert.equal(await dm.locator('#bgmSelect').inputValue(), 'silent');
+  assert.deepEqual(errors, []);
+  console.log('PASS: PL 013 failure + retry, title and chapter blackout, sound, reconnect / ' +
+    (storageOnly ? 'storage events' : 'BroadcastChannel'));
+  await ctx.close();
 }
 
 async function checkLake(dm) {
@@ -102,6 +184,8 @@ async function checkLake(dm) {
     await dm.waitForFunction(() => document.querySelector('#projConnBadge').textContent === '接続中');
     await checkProjector(dm, projector);
     await checkLake(dm);
+    await checkRecovery(browser, false);
+    await checkRecovery(browser, true);
     assert.deepEqual(errors, []);
     console.log('PASS: blackout during image load, pinned A2 and duplicate state, optional WebGL fallback, lake/whale and VLC');
   } finally {

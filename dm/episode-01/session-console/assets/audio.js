@@ -174,6 +174,19 @@ export class BgmEngine {
     };
   }
 
+  // VLC owns the sound now. Unmuting after a quick abort must not revive a fade.
+  stopAll() {
+    this.pending?.abort();
+    this.pending = null;
+    if (this._fadeRaf !== null) cancelAnimationFrame(this._fadeRaf);
+    this._fadeRaf = null;
+    this.activeSlot?.stop();
+    this.fadingSlot?.stop();
+    this.activeSlot = this.fadingSlot = null;
+    this.currentTrackId = null;
+    this._emit();
+  }
+
   async transitionTo(cue) {
     if (!cue || cue === "keep") return;
     this.pending?.abort();

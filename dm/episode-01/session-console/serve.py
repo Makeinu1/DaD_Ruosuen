@@ -302,6 +302,14 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_error(404, "Not Found")
             return
 
+        if req_path == "/media/tower-specimen/bloom.png":
+            specimen = EP01_DIR / "ending/production/flower/v09/FL01_v09_bloom.png"
+            if specimen.is_file():
+                self._serve_file(specimen)
+            else:
+                self.send_error(404, "Specimen not found")
+            return
+
         if req_path.startswith("/media/voice/"):
             fp = VOICES.get(req_path.removeprefix("/media/voice/"))
             if fp and fp.is_file():

@@ -36,7 +36,40 @@ test('lake old living stage is reset before drawing or loading old layers',()=>{
  assert.match(src,/adoptedLake\(id\)\|\|!images\[id\+'_M'\]\)\{resetStage\(\);return\}/);
  assert.doesNotMatch(src,/async function lakeshore/);
 });
-test('past-film routes do not offer the post-whale painting',()=>{
- const src=read('session-console/assets/session.js').toString();
- assert.match(src,/filter\(\(\[v\]\)=>v!=='015'\|\|\['A','B'\]\.includes\(s\.whaleLink\)\)/);
+test('shore offers manual petals only for A/B and keeps exit shortcuts off the free-action card',async()=>{
+ const {fresh,take}=await import('../dm/episode-01/session-console/assets/session.js');
+ for(const whaleLink of 'ABCD'){
+  for(const beatIndex of [0,1,2]){
+   const state={...fresh(),returnOrigin:'whale',picture:'E01-ST-010',whaleLink,beatIndex};
+   const html=take(state,{chapter:'return'},String);
+   assert.equal(html.includes('data-shot="015"'),'AB'.includes(whaleLink));
+   assert.ok(html.includes('data-shot="006"'));
+   assert.equal(html.includes('data-shot="016"'),beatIndex!==0);
+   assert.equal(html.includes('data-finish="skip"'),beatIndex!==0);
+  }
+ }
+});
+test('a return without the whale does not offer the petals plate or reveal an unvisited lake',async()=>{
+ const {fresh,take}=await import('../dm/episode-01/session-console/assets/session.js');
+ for (const returnOrigin of ['lake','away','']) {
+  const html=take({...fresh(),returnOrigin,whaleLink:'A',beatIndex:1},{chapter:'return'},String);
+  assert.equal(html.includes('data-shot="010"'),returnOrigin==='lake');
+  assert.ok(!html.includes('data-shot="015"'));
+  assert.ok(html.includes('data-shot="006"'));
+ }
+});
+test('gallery entries match all 24 projected stills, including the three cave aliases',()=>{
+ const catalog=JSON.parse(read('../art-gallery/catalog.json')).items;
+ const flow=JSON.parse(read('../art-gallery/dm-flow.json')).columns.flatMap(c=>c.nodes);
+ const images=media.filter(m=>m.type==='image');
+ assert.equal(images.length,24);
+ for(const {id,file,name} of images){
+  const scene=id.slice('E01-ST-'.length);
+  const entry=catalog.find(e=>e.id===flow.find(n=>n.mediaId===id)?.catalogId);
+  assert.equal(entry?.scene,scene,id);
+  if(scene.endsWith('v'))assert.equal(entry.scene_title,name,id);
+  const plate=scene==='012v'?'projection/'+file:'hd-pixel-a2/'+(scene==='007v'?'007':scene)+'.webp';
+  assert.equal(entry.path,'dm/episode-01/stills/'+plate,id);
+  assert.equal(crypto.createHash('sha256').update(read('stills/'+plate)).digest('hex'),manifest.stills[file],id);
+ }
 });
