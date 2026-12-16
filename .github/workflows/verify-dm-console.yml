@@ -63,6 +63,7 @@ jobs:
           node tests/duplicate-dm.browser.cjs
           node tests/dm-context.browser.cjs
           node tests/dm-reference-sections.browser.cjs
+          node tests/dm-question-coverage.browser.cjs
           node tests/session-input.browser.cjs
           node tests/dm-dialogue.browser.cjs
           node tests/dm-dialogue-late.browser.cjs
