@@ -89,6 +89,7 @@ const DEFAULT_STATE = () => ({
   beatIndex: 0,
   visitedCues: [],
   blackout: true,
+  manualBlackout: false,
   pinnedMediaId: null,
   portraits: [],
   qaTag: "scene",
@@ -160,6 +161,7 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       state = { ...DEFAULT_STATE(), ...parsed, plazaTimeline: !!parsed.plazaTimeline };
+      if (!state.gem || ![0, 40, session.wolfStonePrice].includes(state.settleGem)) state.settleGem = 0;
       if (!Array.isArray(state.wolfHistory)) state.wolfHistory = [];
       if (!Array.isArray(state.visitedCues)) state.visitedCues = [];
       if (!Array.isArray(state.party) || state.party.length !== 4) state.party = DEFAULT_PARTY();
@@ -340,7 +342,7 @@ function buildTimeline() {
           cast: { id: "tucker", position: "left", face: "tucker_normal", label: "タッカーを左に出す" },
           points: [
             "道の現況 10GP（迷わず行ける詳細なら 20GP）／ 群生地 20GP（採れる条件まで分かれば 40GP）。",
-            "道案内：HOME降下 → GATE → アルデン大街道 R3 → R65 → 標高-50の短い横道 S34。",
+            "道案内メモを手渡す。リフトは地図院会員なら無料。紹介先はミラ。",
             "珍しいものを見つけたらその話も買う。受ける仕事は選んで構わない。"
           ],
           scripts: scIntro.scripts.slice(3, 4)
@@ -376,9 +378,9 @@ function buildTimeline() {
           ]
         },
         {
-          title: "探索者登録の判断（任意・20GP）＆ 次の行き先",
+          title: "探索者登録の判断（任意）＆ 次の行き先",
           points: [
-            "登録20GPは任意。地図は1枚をパーティーで共同利用できる。"
+            "年末は今年分と来年分で20GP/人。PCが自らミラにタッカーの紹介を伝えたら来年分10GPのみ。今回から会員。代表携行図は共同利用可。"
           ],
           choices: [
             { targetCueId: "west_plaza_day", label: "▶ 地下へ出発（HOME降下）", primary: true },
@@ -387,7 +389,7 @@ function buildTimeline() {
           ]
         }
       ],
-      speeches: [{ speaker: "王立地図院", lines: ["流通地図（改訂03）の確認や探索者登録（任意20GP）。"] }]
+      speeches: [{ speaker: "王立地図院", lines: ["流通地図（改訂03）の確認や会員登録（任意）。"] }]
     },
     {
       cueId: "garland_tower", chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
@@ -400,15 +402,15 @@ function buildTimeline() {
           title: "空雪花の標本閲覧",
           cast: { id: "mob_scholar", position: "center", label: "学者を出す" },
           points: [
-            "空雪花の標本を見せ、花びらの特徴を共有する。",
+            "1組5GPか帰還後の観測報告の約束で、開花標本と採集記録3件を閲覧。配布しない。",
             "月光開花の答え自体は伏せ、現地での観察に委ねる。"
           ],
           scripts: scIntro.scripts.slice(4)
         },
         {
-          title: "後払い報告契約 ＆ 次の行き先",
+          title: "観測報告の約束 ＆ 次の行き先",
           points: [
-            "持ち帰り・観察記録に応じた帰還後の後払い報告契約を確認。"
+            "約束した場合は代表者の名前を記録。見つからなかったという報告でもよい。"
           ],
           choices: [
             { targetCueId: "west_plaza_day", label: "▶ 地下へ出発（HOME降下）", primary: true },
@@ -422,7 +424,7 @@ function buildTimeline() {
     {
       cueId: "west_plaza_day", chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "西の広場　大昇降機の前", kind: "image", mediaId: "E01-ST-029", bgm: "keep",
-      seNote: "", guide: "地図院と大昇降機を指し、乗る準備を確認。「次へ」で乗り込みます。",
+      seNote: "", guide: "リフト：会員無料。非会員は初回のみ5GP/人、復路の再徴収なし。地上への最終便は22時。「次へ」で乗り込みます。",
       speeches: [{ speaker: "語り", lines: ["広場の中央に、巨大な木鉄の巻上機がそびえています。"] }]
     },
     {
@@ -533,7 +535,11 @@ function buildTimeline() {
 // Never put transition progress in the saved table or its history.
 let descentTimer = null;
 let departureBus = null;
-let homeRequest = 0;
+// Projection feedback is transient. Never replay a saved error or a previous shot's reply.
+let imageRequest = Date.now();
+let sentMediaId = null;
+let failedRequest = null;
+const projectionError = document.getElementById("projectionError");
 function finishDescent() {
   clearTimeout(descentTimer);
   // This is the outgoing 003 scene only; don't mute the new ambience.
@@ -548,8 +554,10 @@ function broadcastProjector(payload) {
     payload.innClosed = state.innClosed;
     payload.motion = motionAllowed();
   }
-  homeRequest++;
-  if (payload.mediaId === "E01-ST-023") payload.homeRequest = homeRequest;
+  imageRequest++;
+  if (payload.mode === "image") payload.imageRequest = imageRequest;
+  if (payload.mediaId !== sentMediaId) projectionError.hidden = true;
+  sentMediaId = payload.mediaId;
   if (descentTimer !== null && !payload.descentAt) finishDescent();
   try { localStorage.setItem(PROJ_STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
   if (bc) bc.postMessage({ type: "set-state", payload });
@@ -682,8 +690,15 @@ function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true, de
 function stopCountdown(){
   clearInterval(timerHandle);timerRunning=false;
 }
+function navigationBlocked() {
+  if (state.projectionHold) return true;
+  if (!state.manualBlackout) return false;
+  showToast("暗転中。場面は変わっていません。「投影復帰」（B）で元の画面へ");
+  return true;
+}
+
 function goToCue(idx, { silent = false, descend = false } = {}) {
-  if(state.projectionHold)return;
+  if (navigationBlocked()) return;
   unlockAudio();
   const nextIndex = Math.max(0, Math.min(TIMELINE.length - 1, idx));
   const nextCue = TIMELINE[nextIndex];
@@ -747,7 +762,7 @@ function advanceNext() {
   if (now - lastAdvanceMs < ADVANCE_DEBOUNCE_MS) return;
   lastAdvanceMs = now;
 
-  if (state.blackout && state.cueIndex === 0) {
+  if (isStandby()) {
     state.blackout = false;
     unlockAudio();
     sendCurrentCueToProjector({ silent: false, checkBgmProposal: true });
@@ -824,6 +839,7 @@ function openDestinations(cur){
 }
 
 function finishWithoutVisit(){
+  if (navigationBlocked()) return;
   stopCountdown();
   rememberView();
   state.cueIndex=TIMELINE.findIndex(c=>c.cueId==='workshop');
@@ -835,12 +851,18 @@ function finishWithoutVisit(){
   sendCurrentCueToProjector({silent:true,checkBgmProposal:false});
 }
 
+// The initial black screen allows a direct chapter start; an emergency stop does not.
+function isStandby() {
+  return state.blackout && !state.manualBlackout && state.cueIndex === 0;
+}
+
 function toggleBlackout() {
   document.querySelector('#destination[open]')?.close();
   if(state.skippedVisit){showToast("面会なしで精算中。工房を映すには「終幕」を選択");return}
   if(state.projectionHold)return;
   stopCountdown();
   state.blackout = !state.blackout;
+  state.manualBlackout = state.blackout;
   if (!state.blackout) unlockAudio();
   sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
   showToast(state.blackout ? "黒画面 [B]" : "投影を再開しました");
@@ -892,15 +914,25 @@ function setConnBadge(connected) {
   }
   const dot = document.getElementById("connDot");
   if (dot) dot.classList.toggle("ok", connected);
-  if (TIMELINE.length && state.blackout && state.cueIndex === 0) renderWorkspace();
+  if (TIMELINE.length && isStandby()) renderWorkspace();
 }
 
-function handleHomeReport(report) {
-  if (report?.request !== homeRequest) return; // Ignore feedback on a replaced shot.
-  if (descentTimer !== null) finishDescent();
-  if (report.type === "home-vista-error") {
-    showToast("大空洞を読み込めません。昇降機を表示中。「大空洞」で再送");
+function handleImageReport(report) {
+  if (report?.request !== imageRequest || !sentMediaId) return;
+  if (report.type === "image-ready") {
+    // A second display succeeding cannot clear this attempt's failure on the first.
+    if (failedRequest !== imageRequest) projectionError.hidden = true;
+    return;
   }
+  if (descentTimer !== null) finishDescent();
+  if (report.type === "home-motion-stop") return;
+  failedRequest = imageRequest;
+  const message = report.type === "home-vista-error"
+    ? "大空洞を読み込めません。昇降機を表示中。"
+    : `投影窓で画像 ${sentMediaId.replace("E01-ST-", "")} を読み込めません。`;
+  projectionError.querySelector("span").textContent = message;
+  projectionError.hidden = false;
+  if (report.type === "home-vista-error") showToast(message + "「大空洞」で再送");
 }
 
 function liftSound(name){
@@ -912,7 +944,7 @@ if (bc) {
   bc.onmessage = (ev) => {
     const d = ev.data;
     if (!d) return;
-    if (d.type === "home-vista-error" || d.type === "home-motion-stop") return handleHomeReport(d);
+    if (["home-vista-error", "home-motion-stop", "image-error", "image-ready"].includes(d.type)) return handleImageReport(d);
     if(d.type==="lift-sound"){liftSound(d.name);return}
     if(d.type==="pong"){setConnBadge(true);return}
     if(d.type==="projector-closed"){stopLine();setConnBadge(false);return}
@@ -925,8 +957,8 @@ if (bc) {
 }
 
 window.addEventListener('storage',ev=>{
-  if (!bc && ev.key === "e01_home_report" && ev.newValue) {
-    try { handleHomeReport(JSON.parse(ev.newValue)); } catch {}
+  if (!bc && ev.key === "e01_image_report" && ev.newValue) {
+    try { handleImageReport(JSON.parse(ev.newValue)); } catch {}
   }
   if(!bc&&ev.key==='e01_lift_sound'&&ev.newValue){
     try{liftSound(JSON.parse(ev.newValue).name)}catch{}
@@ -955,8 +987,9 @@ function renderTopBar() {
 
   const curtain=document.getElementById("btnBlackout");
   curtain.classList.toggle("active",state.blackout);
-  curtain.textContent=state.projectionHold?"上映中":state.skippedVisit?"暗転中":state.blackout?(state.cueIndex===0?"待機中":"投影復帰"):"黒画面";
+  curtain.textContent=state.projectionHold?"上映中":state.skippedVisit?"暗転中":state.blackout?(isStandby()?"待機中":"投影復帰"):"黒画面";
   curtain.disabled=state.projectionHold||state.skippedVisit;
+  document.getElementById("bgmSelect").disabled = state.manualBlackout || !!state.projectionHold;
 
   const curChapIdx = CHAPTERS.findIndex(c => c.id === cur.chapter);
   const track = document.getElementById("chapterTrack");
@@ -1328,7 +1361,7 @@ function buildCaveStageHtml(cur) {
           <div class="avoid-chip"><strong>隠密 DC12</strong>覆いランタン最小5ft／無灯火暗視は不発覚（南壁沿い風下）</div>
           <div class="avoid-chip"><strong>餌で釣る DC10</strong>干し肉などで注意を逸らし、脇を抜ける</div>
           <div class="avoid-chip"><strong>威嚇 DC14 / 動物使い DC13</strong>工夫でDC12 or 有利。追い払い可</div>
-          <div class="avoid-chip"><strong>特殊解（魔石40GP）</strong>対話＋動物使い13＋医術13で異物除去</div>
+          <div class="avoid-chip"><strong>特殊解（戦わず治療）</strong>対話＋動物使い13＋医術13で異物除去</div>
         </div>
         <div style="margin-top:12px;display:flex;justify-content:flex-end;">
           <button class="primary" data-cave-tab="combat" type="button">戦闘に入る（HP管理へ）→</button>
@@ -1347,7 +1380,7 @@ function buildCaveStageHtml(cur) {
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <span class="pill pill-muted">AC ${state.wolfAc}${fleeing ? "（逃走↑16）" : ""}</span>
           <span class="pill pill-muted">移動 60ft</span>
-          <span class="pill ${fleeing ? "pill-safe" : "pill-muted"}">魔石(40GP)：${fleeing ? "ドロップ済" : "胃の中"}</span>
+          <span class="pill ${fleeing ? "pill-safe" : "pill-muted"}">魔石（買付${session.wolfStonePrice}GP）：${state.gem ? "取得済" : fleeing ? "吐き出し済" : "未取得"}</span>
         </div>
 
         <div class="hp-bar">
@@ -1474,7 +1507,7 @@ function buildSettlementHtml() {
     ${row("タッカー：経路現況", "settleRoute", [0, 10, 20])}
     ${row("タッカー：群生地・条件", "settleColony", [0, 20, 40])}
     ${row("タッカー：年渡の鯨（直接目撃のみ）", "settleWhale", state.witness?[0,50,100]:[0])}
-    ${row("洞窟の巨狼：小粒魔石（売却目安）", "settleGem", state.gem?[0,40]:[0])}
+    ${row("洞窟の巨狼：魔石（取得後に売却）", "settleGem", state.gem?[0,session.wolfStonePrice]:[0])}
     ${session.account(state)}
     <div class="settle-total">
       <span>精算額 ${Number(total.toFixed(2))} GP</span>
@@ -1563,14 +1596,18 @@ function renderWorkspace() {
       <button id="stopFilm">上映を中断・元の操作へ</button></div>`;
     const back=(end)=>{
       state.projectionHold=false;bgm.setMute(!!state.wasMuted);
-      if(end&&cur.chapter==="whale"){jumpToChapter("return");return}
+      if (end && cur.chapter === "whale") {
+        state.manualBlackout = false; // Explicit "上映終了　帰還へ".
+        jumpToChapter("return");
+        return;
+      }
       state.blackout=!!state.wasBlackout;sendCurrentCueToProjector({silent:true});
     };
     ws.querySelector("#afterFilm").onclick=()=>back(true);
     ws.querySelector("#stopFilm").onclick=()=>back(false);
     return;
   }
-  if (state.blackout && state.cueIndex === 0) {
+  if (isStandby()) {
     ws.className = "workspace mode-sequence";
     ws.innerHTML = `
       <div class="launch-card overture">
@@ -1990,7 +2027,7 @@ function bindWorkspaceEvents(ws) {
 }
 
 function isNextSceneReady(cur) {
-  if (state.blackout && state.cueIndex === 0) return true;
+  if (isStandby()) return true;
   if (cur.beats && cur.beats.length) {
     const activeBeat = cur.beats[state.beatIndex || 0];
     if (activeBeat?.choices?.length) return false;
@@ -2021,9 +2058,9 @@ function renderMicroDock() {
   const thumbImg = document.getElementById("nextBtnThumbImg");
 
   const ready = isNextSceneReady(cur);
-  btnNext.classList.toggle("ready", ready && Boolean(nxt || (state.blackout && state.cueIndex === 0)));
+  btnNext.classList.toggle("ready", ready && Boolean(nxt || isStandby()));
 
-  if (state.blackout && state.cueIndex === 0 && !state.projectionHold) {
+  if (isStandby() && !state.projectionHold) {
     btnNext.disabled = false;
     kicker.textContent = "開演スタート";
     badgesEl.innerHTML = "";
@@ -2371,6 +2408,9 @@ async function init() {
   document.getElementById("btnNext").addEventListener("click", advanceNext);
   document.getElementById("btnPrev").addEventListener("click", rewindPrev);
   document.getElementById("btnBlackout").addEventListener("click", toggleBlackout);
+  document.getElementById("btnRetryImage").addEventListener("click", () => {
+    if (!projectionError.hidden) broadcastProjector(projectionFor(TIMELINE[state.cueIndex]));
+  });
   document.getElementById("btnOverview").addEventListener("click", openOverview);
   document.getElementById("btnParty").addEventListener("click", openPartyModal);
   document.getElementById("btnPending").addEventListener("click", () => {
@@ -2419,7 +2459,7 @@ async function init() {
       return;
     }
     const setupAudioKey = e.target.closest?.("#setupPopover") && /^[bdm]$/i.test(e.key);
-    if (isInput && !setupAudioKey) return;
+    if ((isInput && !setupAudioKey) || (setupAudioKey && e.repeat)) return;
     if (e.key === " " && e.target.closest?.("button, summary") && !e.target.closest?.("#btnNext")) return;
 
     const overviewOpen = !document.getElementById("overviewModal").hidden;
@@ -2508,6 +2548,10 @@ function bindSession(ws,cur){
   ws.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>{
     if(state.blackout)return;
     if(b.dataset.shot==='015' && (cur.chapter!=='return'||!['A','B'].includes(state.whaleLink)))return;
+    if (!projectionError.hidden && sentMediaId === "E01-ST-" + b.dataset.shot) {
+      broadcastProjector(projectionFor(cur));
+      return;
+    }
     if(!state.pinnedMediaId && (state.picture||cur.mediaId)==="E01-ST-"+b.dataset.shot && state.art.cue!=="moon"){
       if (b.dataset.shot === "023") publishCue(cur, true);
       return;

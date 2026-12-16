@@ -42,11 +42,11 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
     window.addEventListener(type, swallow, { capture: true, passive: false });
   }
 
-  function reportHome(type, payload) {
-    if (!payload?.homeRequest) return;
-    const message = { type, request: payload.homeRequest };
+  function reportImage(type, payload) {
+    if (!payload?.imageRequest) return;
+    const message = { type, request: payload.imageRequest };
     if (bc) bc.postMessage(message);
-    else localStorage.setItem("e01_home_report", JSON.stringify(message));
+    else localStorage.setItem("e01_image_report", JSON.stringify(message));
   }
 
   function clearPortraits() {
@@ -173,7 +173,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   reducedMotion.addEventListener("change", () => {
     if (!requestedImage) return;
     // A preference change is not an entrance: do not replay the lift or its audio.
-    if (reducedMotion.matches && requestedImage.descentAt) reportHome("home-motion-stop", requestedImage);
+    if (reducedMotion.matches && requestedImage.descentAt) reportImage("home-motion-stop", requestedImage);
     applyState({ ...requestedImage, descentAt: undefined });
   });
 
@@ -181,7 +181,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
     if (!payload || !payload.mode) return;
     requestedImage = payload.mode === "image" ? payload : null;
     if (requestedImage && reducedMotion.matches) {
-      if (payload.descentAt) reportHome("home-motion-stop", payload);
+      if (payload.descentAt) reportImage("home-motion-stop", payload);
       payload = { ...payload, motion: false, descentAt: undefined };
       // The old painting can remain visible while the next plate decodes.
       showMotion(null, false);
@@ -226,6 +226,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
         setCameraTransform(payload.cameraTransform);
         if (!loopVideo.classList.contains("visible")) showMotion(hdPixelActive ? null : payload.mediaId, !hdPixelActive && payload.motion, activeImage);
         tryAttachLoopVideo(payload.mediaId, payload.motion && payload.video);
+        reportImage("image-ready", payload);
         return;
       }
       const nextEl = activeImage === imgA ? imgB : imgA;
@@ -245,6 +246,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
         const hdOn = HD_PIXEL_MEDIA_IDS.has(request.payload.mediaId) && Boolean(request.payload.motion);
         showMotion(hdOn ? null : request.payload.mediaId, !hdOn && request.payload.motion, nextEl, !request.payload.homeFrame);
         tryAttachLoopVideo(request.payload.mediaId, request.payload.motion && request.payload.video);
+        reportImage("image-ready", request.payload);
       };
       nextEl.onload = reveal;
       nextEl.onerror = () => {
@@ -253,10 +255,12 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
           // The shaft is still safe to narrate over if the vista could not load.
           cancelPendingImage();
           descent.stop();
-          reportHome("home-vista-error", request.payload);
+          reportImage("home-vista-error", request.payload);
           return;
         }
-        hideImages();
+        // Clear secondary layers as well: no stranded portraits or motion over black.
+        applyState({ mode: "blackout" });
+        reportImage("image-error", request.payload);
       };
       nextEl.src = payload.src;
       reveal();
@@ -308,7 +312,8 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
 
   window.addEventListener("storage", (ev) => {
     if(ev.key==='e01_ping'&&!bc)localStorage.setItem('e01_pong',String(Date.now()));
-    if (ev.key === STORAGE_KEY && ev.newValue) {
+    // Don't apply a late storage copy after the channel has already delivered this shot.
+    if (!bc && ev.key === STORAGE_KEY && ev.newValue) {
       try { applyState(JSON.parse(ev.newValue)); } catch (_) {}
     }
   });

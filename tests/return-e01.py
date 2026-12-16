@@ -25,7 +25,9 @@ with sync_playwright() as pw:
         screen.wait_for_selector('#stage[data-mode=image]', state='attached')
         screen.wait_for_selector(f'#hdPixelStage[data-scene="E01-ST-{k}"]:visible, .img-layer.visible[src*="ST-{k}"]')
     def still():
-        return screen.evaluate('JSON.parse(localStorage.ruosuen_e01_projector_state_v1)')
+        projection = screen.evaluate('JSON.parse(localStorage.ruosuen_e01_projector_state_v1)')
+        projection.pop('imageRequest', None)  # Transport id only; compare the entire visible cue.
+        return projection
     def wait_cue(cue):
         screen.wait_for_function('k=>JSON.parse(localStorage.ruosuen_e01_projector_state_v1).art?.cue===k',arg=cue)
     def blank():
@@ -99,6 +101,13 @@ with sync_playwright() as pw:
         shot('016')
         assert still()['mediaId']=='E01-ST-016'
         assert 'HOME地上出口' in dm.inner_text('#workspace')
+        dm.keyboard.press('b')
+        blank()
+        hit('[data-finish]')
+        assert not state()['skippedVisit'] and state()['blackout']
+        assert '投影復帰' in dm.inner_text('#toast')
+        dm.keyboard.press('b')
+        visible('016')
         assert not dm.is_visible('[data-living-moment=epi_return_party]')
         choose('beat-cast','2')
         assert still()['portraits'][0]['id']=='bell'
@@ -123,6 +132,13 @@ with sync_playwright() as pw:
         wait_cue('give')
         assert 'モグラの寝床' in dm.inner_text('.reading')
         assert 'スープ' not in str(still())
+        scene('return')
+        shot('016')
+        hit('[data-finish]')
+        blank()
+        assert state()['skippedVisit']
+        scene('epilogue')
+        visible('017')
         screen.close()
         dm.wait_for_function("()=>!document.body.classList.contains('linked')")
         assert not errors,errors

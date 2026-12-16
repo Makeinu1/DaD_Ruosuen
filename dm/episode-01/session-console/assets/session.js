@@ -22,7 +22,7 @@ export function arrange(op,main,state){
  });
  main.splice(3,0,town('market','027','年末市場','mob_innkeeper',[
   '「今年のうちに地下へ？　なら、灯と縄は足りてるかい？」',
-  '干物、携行灯、縄。何を探すか聞く。月視薬の完成品は品切れ。買うかどうかは一行に任せる。']),
+  '何を探すか聞く。魔法の品はポーション類のみ。夜目薬（100GP、暗視60ft・3時間）は完成品の在庫なし。']),
   town('church','028','星路教会','mob_citizen',[
   '目で線を追い、奥も調べたときに、後陣の星図の漆喰が剥がれていると伝える。',
   '足を止めた理由を尋ねる。由来や失われた星路の行き先は断定しない。']));
@@ -56,11 +56,14 @@ export function arrange(op,main,state){
   ]});
  return [...op,...main];
 }
+export const wolfStonePrice=200;
 export function totals(s){
  const bell=s.flower==='none'?0:s.settleBell;
  const buy=s.settleRoute+s.settleColony+(s.witness?s.settleWhale:0);
  const goods=Math.min(buy,s.goods),paid=Math.min(bell+buy-goods,s.paid);
- return {gross:bell+buy+(s.gem?s.settleGem:0),sum:bell+buy+(s.gem?s.settleGem:0)-goods-paid,goods,paid};
+ // Preserve a previously agreed sale until the DM explicitly changes it.
+ const gross=bell+buy+(s.gem?s.settleGem:0);
+ return {gross,sum:gross-goods-paid,goods,paid};
 }
 const cues={
  '012':[['moon','岩の影の変化を説明']],
@@ -109,7 +112,7 @@ export function take(s,c,esc){
  <div class="log-body"><div>時刻はDMが指定。並行行動は最長の時間だけ加算。</div>
  <label>現在 <input type="time" id="fiction" value="${w}"></label>
  ${[-5,1,5,10,15].map(v=>button('mins',v,(v>0?'+':'')+v+'分')).join('')}
- <label><input type="checkbox" data-flag="signed" ${s.signed?'checked':''}> 塔と後払い契約</label>
+ <label><input type="checkbox" data-flag="signed" ${s.signed?'checked':''}> 塔と観測報告の約束</label>
  <textarea id="lognote" rows="3" placeholder="出発時刻・契約・光源・目撃者・生花と蕾・残った危険">${esc(s.notes)}</textarea>
  </div></details>`;
  const film=c.chapter==='return'?`<span>${({A:'直接目撃した範囲だけ描写',B:'退避した位置から再開',C:'回想は工房で',D:'過去の映像は卓外で'})[s.whaleLink]}</span>${button('finish','skip','面会なし・精算へ')}`:'';
@@ -117,12 +120,13 @@ export function take(s,c,esc){
 }
 export function outcomes(s){
  return `<div class="take"><b>結果を記録</b>${['回避','撤退','異物除去','吐き出し','討伐','即死'].map(v=>button('result',v,v,s.wolfResult===v)).join('')}
- <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 魔石を取得</label></div>`;
+ <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 巨狼の魔石を取得</label></div>`;
 }
 export function evidence(s){
  return `<div class="take"><label><input type="checkbox" data-flag="witness" ${s.witness?'checked':''}> PCが実際に鯨を目撃</label>
- <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 魔石を取得</label>
- ${s.signed?'塔の報告契約を確認。':''} 売却に同意した分だけ。上映のみの知識は除外。</div>`;
+ <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 巨狼の魔石を取得</label>
+ ${s.signed?'塔の報告契約を確認。':''} 売却に同意した分だけ。上映のみの知識は除外。
+ ${s.gem&&s.settleGem===40?'旧セーブの魔石売却額40GPを合計に含めています。変更する場合のみ、下で0GPか新価格200GPを選択。':''}</div>`;
 }
 export function gifts(s){
  const help={unknown:'依頼に使える花と譲ってよい余剰を確認。',none:'「わざわざ行ってくれたんだな。ありがとう」紙カードは任意。',paper:'依頼分は確保。余りなし、または譲渡なし。紙カードを渡す。',few:'余剰の数だけ花付きにし、残りは紙カード。',all:'各自に一輪を添えたカード。読む間を置く。'};
@@ -153,7 +157,7 @@ export function voice(s,c){
  ][s.beatIndex];
  const lines={
   '019':['地図院','「この先を、地図の上でたどってみましょうか」','地図の所持と利用権を分ける。登録を強制しない。'],
-  '021':['語り','机の上に標本。顔を上げると、吹き抜けのずっと上まで灯が続いています。','観察を先に。標本だけで生花の条件を断定しない。'],
+  '021':['語り','机の上に標本。顔を上げると、吹き抜けのずっと上まで灯が続いています。','閲覧は1組5GPか報告の約束。標本と記録は見せるだけ。'],
   '027':['年末市場の客','「おい、チョーク白しかねえのか？　赤もくれよ」','気にしたら「白は前の連中の印と混ざってわけわかんなくなるんだ」。'],
   '028':['語り','床の真鍮の線が、祭壇の手前でふつりと途切れています。','足を止めた理由を聞く。祈りが始まるなら、灯を揃える。'],
   '004':['一行へ','「昇降機を降りると、道は二手です。どちらへ進みますか？」','携行図（改訂03）を卓へ。隊列・光源・暗視を確認し、「作中」に出発時刻を記録。'],
