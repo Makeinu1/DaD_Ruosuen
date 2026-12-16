@@ -61,6 +61,31 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       await click("#btnPrev"); await visible("002");
       await text("liveProjection","モグラの寝床");
 
+      // A question while choosing the route must not dismiss or execute it.
+      await click("#btnNext");
+      const route = dm.locator("#destination");
+      await route.waitFor();
+      const townState = await state(), townOutput = await output();
+      await click("#destination [data-route-reference]");
+      await dm.locator("#referenceDesk").waitFor();
+      assert.equal(await dm.locator("#btnReturnToStage").innerText(), "選択に戻る");
+      await dm.fill("#referenceQuery","地図を買わないと地下へ行けない？");
+      await dm.locator("#referenceResults .qa-item").first().waitFor();
+      await dm.keyboard.press("Enter"); // Search cannot take the selected route.
+      assert.ok(await route.isVisible());
+      assert.deepEqual(await state(),townState);
+      assert.deepEqual(await output(),townOutput);
+      await dm.keyboard.press("Escape");
+      assert.equal(await dm.evaluate(() => document.activeElement.hasAttribute("data-route-reference")),true);
+      const towerChoice = route.locator('[data-route="garland_tower"]');
+      await towerChoice.focus();
+      await dm.keyboard.press("r");
+      await dm.locator("#referenceDesk").waitFor();
+      await click("#btnReturnToStage");
+      assert.equal(await dm.evaluate(() => document.activeElement.dataset.route),"garland_tower");
+      await click('[data-route="garland_tower"]');
+      await visible("021");
+
       await jump("lake"); await visible("010");
       await pl.route("**/E01-ST-013-*.webp", route => route.abort());
       await click('[data-shot="013"]');
@@ -89,6 +114,23 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       assert.match(await dm.locator("#referenceResults").innerText(),/ラウル/);
       await click("#btnReturnToStage");
       await visible("017");
+
+      // The same pause is available before committing a return from the lake.
+      await jump("lake"); await visible("010");
+      await click('[data-shot="013"]'); await visible("013");
+      await jump("return"); await visible("013");
+      await click('[data-beat-select="1"]');
+      await click("#btnNext");
+      const lakeState = await state(), lakeOutput = await output();
+      await click("#destination [data-route-reference]");
+      await dm.locator("#referenceDesk").waitFor();
+      await dm.selectOption("#referenceScene","intro");
+      await dm.keyboard.press("Escape");
+      assert.ok(await route.isVisible());
+      assert.deepEqual(await state(),lakeState);
+      assert.deepEqual(await output(),lakeOutput);
+      await dm.locator("#confirmReturn").click();
+      await visible("006");
 
       // No-visit D has a saved blackout while its explicit one-shot Fin image is visible.
       await jump("whale");

@@ -644,27 +644,31 @@ function closeReferenceDesk() {
   (returnFocus?.isConnected ? returnFocus : deskButton).focus({ preventScroll: true });
 }
 
+function openReferenceDesk(routeFocus = null) {
+  const ws = document.getElementById("workspace");
+  if (desk.open) return;
+  // Pause only through this explicitly named control; closing never resumes it.
+  const previousFocus = stageFocus;
+  if (timerRunning) {
+    stopCountdown();
+    saveAndKeepPosition(ws);
+  }
+  returnFocus = routeFocus || (previousFocus?.isConnected ? previousFocus
+    : (previousFocus?.id && ws.querySelector("#" + CSS.escape(previousFocus.id))) || deskButton);
+  document.getElementById("btnReturnToStage").textContent = routeFocus ? "選択に戻る" : "進行に戻る";
+  deskScene.innerHTML = `<option value="*">今の場面（検索は全場面）</option>` +
+    DATA.scenes.map(s => `<option value="${esc(s.id)}">${esc(s.short)}</option>`).join("");
+  deskScene.value = "*";
+  deskQuery.value = "";
+  desk.showModal();
+  showReferenceResults();
+  deskQuery.focus();
+}
+
 function bindReferenceDesk() {
   const ws = document.getElementById("workspace");
   ws.addEventListener("focusin", e => { stageFocus = e.target; });
-  deskButton.addEventListener("click", e => {
-    if (desk.open) return;
-    // Pause only through this explicitly named control; closing never resumes it.
-    const previousFocus = stageFocus;
-    if (timerRunning) {
-      stopCountdown();
-      saveAndKeepPosition(ws);
-    }
-    returnFocus = previousFocus?.isConnected ? previousFocus
-      : (previousFocus?.id && ws.querySelector("#" + CSS.escape(previousFocus.id))) || e.currentTarget;
-    deskScene.innerHTML = `<option value="*">今の場面（検索は全場面）</option>` +
-      DATA.scenes.map(s => `<option value="${esc(s.id)}">${esc(s.short)}</option>`).join("");
-    deskScene.value = "*";
-    deskQuery.value = "";
-    desk.showModal();
-    showReferenceResults();
-    deskQuery.focus();
-  });
+  deskButton.addEventListener("click", () => openReferenceDesk());
   deskScene.addEventListener("change", showReferenceResults);
   deskQuery.addEventListener("input", e => { if (!e.isComposing) showReferenceResults(); });
   deskQuery.addEventListener("compositionend", showReferenceResults);
@@ -1007,8 +1011,13 @@ function rewindPrev(){
 
 function openDestinations(cur){
   const dialog=document.getElementById('destination');
+  const referenceLink = '<button type="button" data-route-reference>資料を開く <small>R</small></button>';
+  const show = () => {
+    dialog.querySelector("[data-route-reference]").onclick = e => openReferenceDesk(e.currentTarget);
+    dialog.showModal();
+  };
   if (session.atReturnLake(state,cur)) {
-    dialog.innerHTML = `<div class="way-head"><h2>帰還の宣言がありましたか？</h2></div>
+    dialog.innerHTML = `<div class="way-head"><h2>帰還の宣言がありましたか？</h2>${referenceLink}</div>
       <div class="way-choices">
         <button id="cancelRoute" autofocus>${state.returnOrigin === "away" ? "今いる場所に留まる" : "湖畔に残る"}<small>Esc</small></button>
         <button id="confirmReturn" class="primary">帰還する　→ 街道</button>
@@ -1018,7 +1027,7 @@ function openDestinations(cur){
       dialog.close();
       document.querySelector('[data-shot="006"]').click();
     };
-    dialog.showModal();
+    show();
     return;
   }
   const town=cur.chapter==='town';
@@ -1028,7 +1037,7 @@ function openDestinations(cur){
   ];
   dialog.innerHTML=`<div class="way-head"><div><small>${cur.cueId==='inn'?'西広場の街地図を卓へ。宿と「→ 地下へ」を指す。':'場面を選ぶまで投影はそのまま'}</small>
     <h2>${town?'次はどこへ向かいますか？':'ラウルに会いに行きますか？'}</h2></div>
-    <button id="cancelRoute">閉じる　Esc</button></div><div class="way-choices">`+
+    <div>${referenceLink} <button id="cancelRoute" autofocus>閉じる　Esc</button></div></div><div class="way-choices">`+
     choices.map(({targetCueId:key,label})=>{
       const dest=TIMELINE.find(c=>c.cueId===key);
       const src=dest?.mediaId&&getStillUrl(dest.mediaId);
@@ -1041,7 +1050,7 @@ function openDestinations(cur){
     if(b.dataset.route==='skip')finishWithoutVisit();
     else goToCueById(b.dataset.route);
   });
-  dialog.showModal();
+  show();
 }
 
 function finishWithoutVisit(){
@@ -1607,7 +1616,7 @@ function buildCaveStageHtml(cur) {
       <div class="box">
         <div class="box-title"><span>戦わずに抜ける 3ルート ＋ 特殊解</span></div>
         <div class="avoid-grid">
-          <div class="avoid-chip"><strong>隠密 DC12</strong>覆いランタン最小5ft／無灯火暗視は不発覚（南壁沿い風下）</div>
+          <div class="avoid-chip"><strong>隠密 DC12（必要時）</strong>覆いランタン・暗視・遮蔽は実際の位置で扱う。視線・光・音で発見が明白なら振らない。不確かな接近だけ原則1回。</div>
           <div class="avoid-chip"><strong>餌で釣る DC10</strong>干し肉などで注意を逸らし、脇を抜ける</div>
           <div class="avoid-chip"><strong>威嚇 DC14 / 動物使い DC13</strong>工夫でDC12 or 有利。追い払い可</div>
           <div class="avoid-chip"><strong>特殊解（戦わず治療）</strong>対話＋動物使い13＋医術13で異物除去</div>
@@ -2822,8 +2831,15 @@ async function init() {
       }
       return; // Native Tab, Escape and text editing; never advance backstage.
     }
-    if(document.getElementById("destination").open){
-      if(e.key.toLowerCase()==='b')toggleBlackout();
+    const destination = document.getElementById("destination");
+    if (destination.open) {
+      if (e.key.toLowerCase() === "b") toggleBlackout();
+      if (e.key.toLowerCase() === "r" && !e.repeat) {
+        e.preventDefault();
+        const focus = destination.contains(e.target) && e.target !== destination
+          ? e.target : destination.querySelector("[data-route-reference]");
+        openReferenceDesk(focus);
+      }
       return;
     }
     const isInput = e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT");

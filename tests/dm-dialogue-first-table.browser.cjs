@@ -33,7 +33,9 @@ const url = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
       ['花は今日中に持ち帰るの？', /今年中.*22時/],
       ['地下まで往復いくら？', /一人金貨五枚.*帰りも金はかからない/],
       ['どうして空雪花を届けたいの？', /年始のお便り/],
-      ['会員じゃなくて、リフト代が足りないんだけど？', /分担.*前渡し.*自動適用しない/]
+      ['会員じゃなくて、リフト代が足りないんだけど？', /分担.*前渡し.*自動適用しない/],
+      ['塔 観測の約束', /一組5GP.*帰還後.*代表者.*原本や複製は渡さない/, /翌朝|罰金/],
+      ['塔の閲覧料を払わずに報告で見たい', /一組5GP.*約束/]
     ]) {
       await input.fill(ask);
       assert.equal(await dm.locator('.qa-count').innerText(), '1件', ask);
@@ -43,13 +45,13 @@ const url = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
       assert.deepEqual(await dmLedger(), ledger);
       assert.deepEqual(await plView(), view);
     }
-    for (const ask of ['花は22時を過ぎたら自動失敗？', '帰りもさらに一人5GPかかる？', '空雪花で病気は治る？']) {
+    for (const ask of ['花は22時を過ぎたら自動失敗？', '帰りもさらに一人5GPかかる？', '空雪花で病気は治る？', '報告せずに資料の複製を持ち帰れる？']) {
       await input.fill(ask);
       assert.equal(await dm.locator('.qa-count').innerText(), '0件', ask);
     }
     assert.doesNotMatch(await pl.locator('body').innerText(), /最終便は22時|お花があったら|リフト代|DM：/);
     assert.deepEqual(errors, []);
-    console.log('PASS all three actual A trial questions, four variants, three unsupported inferences and unchanged DM/PL ledgers');
+    console.log('PASS actual trial questions, tower contract variants, unsupported inferences and unchanged DM/PL ledgers');
   } finally {
     await browser.close();
   }
