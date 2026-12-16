@@ -135,9 +135,9 @@ with sync_playwright() as pw:
                 hit('[data-finish]')
                 blank()
                 assert state()['whaleLink']=='D'
-                hit('[data-movie]')
-                assert not dm.locator('#afterFilmPetals').count()
-                hit('#afterFilm')
+                assert 'Fin. 後、希望者のみ' in dm.inner_text('#workspace')
+                assert not dm.locator('[data-movie], #btnVlcBlack').count()
+                assert not state()['projectionHold']
                 blank()
             assert state()['elapsed']==0 and not state()['witness'] and state()['settleWhale']==0
 
