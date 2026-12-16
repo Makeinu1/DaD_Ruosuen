@@ -1,5 +1,6 @@
 {
   "schema_version": "1.0",
+  "projection_note": "原画の制作・採否の記録。各行の projection と sha256 は登録時点のもので、差し替え・廃止を含む。現在の投影先は ../session-console/E01_ASSET_MAP.md、実動SHA-256は ../session-console/data/source-manifest.json の stills を参照。",
   "base_commit": "434b17847b78c953703fcd175d9d853f5efa307a",
   "style_version": "0.5",
   "entries": [
