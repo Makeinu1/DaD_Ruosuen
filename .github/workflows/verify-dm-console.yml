@@ -17,6 +17,7 @@ on:
       - 'tests/opening-ver4.browser.cjs'
       - 'tests/opening-ver4.test.mjs'
       - 'tests/road-encounters.test.cjs'
+      - 'tests/raul-workshop.browser.cjs'
 permissions:
   contents: read
 jobs:
@@ -62,3 +63,4 @@ jobs:
           node tests/dm-dialogue-first-table.browser.cjs
           node tests/finale-projection.browser.cjs
           node tests/opening-ver4.browser.cjs
+          node tests/raul-workshop.browser.cjs

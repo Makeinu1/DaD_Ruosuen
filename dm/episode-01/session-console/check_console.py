@@ -27,6 +27,11 @@ MANIFEST_JSON = CONSOLE_DIR / "data" / "source-manifest.json"
 STILLS_DIR = EP01_DIR / "stills" / "projection"
 OP_SPRITES_DIR = CONSOLE_DIR / "assets" / "op-sprites"
 PORTRAITS_DIR = CONSOLE_DIR / "assets" / "portraits"
+WORKSHOP_ASSETS = (
+    "assets/workshop/E01-ST-017-C.webp",
+    "assets/workshop/raul-ensemble-normal.webp",
+    "assets/workshop/raul-ensemble-smile.webp",
+)
 
 TRACKED_SOURCES = [
     "dm/episode-01/stills/SCENE_SPECS_PRUNED.md",
@@ -102,6 +107,7 @@ ALLOWED_CONSOLE_FILES = {
     "assets/fonts/kaisei-decol-title.woff2",
     "assets/fonts/OFL-KaiseiDecol.txt",
     "assets/regional-meadow.webp",
+    *WORKSHOP_ASSETS,
     "assets/title-living/plate.webp",
     "assets/title-living/mana_glow.webp",
     "assets/title-living/dragon_Body.webp",
@@ -199,6 +205,7 @@ def collect_current_manifest() -> dict:
         "stills": stills,
         "opSprites": sprites,
         "portraits": portraits,
+        "workshop": {rel: sha256_file(CONSOLE_DIR / rel) for rel in WORKSHOP_ASSETS if (CONSOLE_DIR / rel).is_file()},
         "k2dStills": {p.name: sha256_file(p) for p in sorted((CONSOLE_DIR / "assets/k2d-stills").glob("*.webp"))},
     }
 
@@ -290,6 +297,8 @@ def cmd_check(strict: bool = False) -> int:
     frames.update({"tucker_surprise.webp", "tucker_smile.webp"})
     if frames != set(current["k2dStills"]):
         errors.append("Keshin2D 静止フレームの不足または未登録ファイル")
+    if set(current["workshop"]) != set(WORKSHOP_ASSETS):
+        errors.append("作者採用の工房C素材が不足しています")
     actual_portraits = set(current["portraits"])
     for name in sorted(expected_portraits - actual_portraits):
         errors.append(f"立ち絵が見つかりません: {name}")
@@ -303,6 +312,8 @@ def cmd_check(strict: bool = False) -> int:
             saved = json.loads(MANIFEST_JSON.read_text(encoding="utf-8"))
             if saved.get("portraits") != current["portraits"]:
                 errors.append("立ち絵が source-manifest.json と一致しません（--build で同期してください）")
+            if saved.get("workshop") != current["workshop"]:
+                errors.append("工房C素材が source-manifest.json と一致しません（--build で同期してください）")
             for section in ("stills", "opSprites", "k2dStills"):
                 if saved.get(section) != current[section]:
                     warnings.append(f"{section} のファイル一覧またはハッシュが source-manifest.json と異なります")
