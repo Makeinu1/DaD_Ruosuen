@@ -45,7 +45,9 @@ const PIN_STILLS_BY_CHAPTER = {
   town: [
     { id: "E01-ST-001", label: "街の俯瞰" },
     { id: "E01-ST-019", label: "王立地図院" },
-    { id: "E01-ST-021", label: "伽藍の塔" }
+    { id: "E01-ST-021", label: "伽藍の塔" },
+    { id: "E01-ST-027", label: "市場" },
+    { id: "E01-ST-028", label: "星路教会" }
   ],
   home: [
     { id: "E01-ST-029", label: "西の広場（昼）" },
@@ -118,6 +120,7 @@ const DEFAULT_STATE = () => ({
   usedFlavors: [],
   ambientFirst: false,
   activeCamId: "wide",
+  pinnedCamId: "wide",
 });
 
 let state = DEFAULT_STATE();
@@ -162,6 +165,11 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw);
       state = { ...DEFAULT_STATE(), ...parsed, plazaTimeline: !!parsed.plazaTimeline };
+      // Older saves only recorded the insert's framing while it was on screen.
+      if (state.pinnedMediaId && !parsed.pinnedCamId) {
+        state.pinnedCamId = state.activeCamId;
+        state.activeCamId = "wide";
+      }
       if (!state.gem || ![0, 40, session.wolfStonePrice].includes(state.settleGem)) state.settleGem = 0;
       if (!Array.isArray(state.wolfHistory)) state.wolfHistory = [];
       if (!Array.isArray(state.visitedCues)) state.visitedCues = [];
@@ -572,6 +580,11 @@ function beforeReturnExit(cue) {
   return cue.chapter === "return" && (state.picture !== "E01-ST-016" || !!state.pinnedMediaId);
 }
 
+// A temporary painting may have its own zoom. Leave the adventure camera untouched.
+function cameraKey() {
+  return state.pinnedMediaId ? "pinnedCamId" : "activeCamId";
+}
+
 function projectionFor(cue) {
   if (state.blackout) return { mode: "blackout" };
   if (cue.kind === "op" && !state.pinnedMediaId) {
@@ -582,7 +595,7 @@ function projectionFor(cue) {
   if(mediaId==='E01-ST-015' && (cue.chapter!=='return'||!['A','B'].includes(state.whaleLink))) mediaId=cue.chapter==='return'?'E01-ST-010':cue.mediaId;
   if (mediaId) {
     const src = getStillUrl(mediaId);
-    const cam = DATA.livingWorld?.cameras?.[mediaId]?.find(c => c.id === state.activeCamId);
+    const cam = DATA.livingWorld?.cameras?.[mediaId]?.find(c => c.id === state[cameraKey()]);
     // Discovery notes and the pre-cover lamp state are for the DM only.
     const { clues, beforeCover, ...visual } = state.art;
     const homeFrame = cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId
@@ -919,15 +932,14 @@ function getPinListForChapter(chapterId) {
 function togglePinMedia(mediaId) {
   if(state.projectionHold||state.blackout)return;
   unlockAudio();
+  state.pinnedCamId = "wide";
   if (state.pinnedMediaId === mediaId) {
     state.pinnedMediaId = null;
-    state.activeCamId = "wide";
     sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
     showToast("元のシーンに戻しました");
   } else {
     state.blackout = false;
     state.pinnedMediaId = mediaId;
-    state.activeCamId = "wide";
     sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
     const allPins = Object.values(PIN_STILLS_BY_CHAPTER).flat();
     const cand = allPins.find(c => c.id === mediaId);
@@ -1162,7 +1174,7 @@ function normalizeQaItem(item) {
 function buildCameraStripHtml(cur) {
   const cams = DATA.livingWorld?.cameras?.[state.pinnedMediaId || state.picture || cur.mediaId];
   if (!cams || !cams.length || state.blackout) return "";
-  return `<span class="cam-strip">${cams.map(c => `<button class="cam-chip ${(state.activeCamId || "wide") === c.id ? "active" : ""}" data-cam-id="${esc(c.id)}" type="button">${esc(c.label)}</button>`).join("")}</span>`;
+  return `<span class="cam-strip">${cams.map(c => `<button class="cam-chip ${(state[cameraKey()] || "wide") === c.id ? "active" : ""}" data-cam-id="${esc(c.id)}" type="button">${esc(c.label)}</button>`).join("")}</span>`;
 }
 
 function momentsFor(cur) {
@@ -1871,7 +1883,7 @@ function bindWorkspaceEvents(ws, sc) {
 
   ws.querySelectorAll("[data-cam-id]").forEach(b => {
     b.addEventListener("click", () => {
-      state.activeCamId = b.dataset.camId;
+      state[cameraKey()] = b.dataset.camId;
       broadcastProjector(projectionFor(cur));
       saveState();
       ws.querySelectorAll("[data-cam-id]").forEach(x => x.classList.toggle("active", x === b));
