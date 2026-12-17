@@ -9,6 +9,7 @@
 | 空雪花の標本 | [A4 PDF](flower-specimen-a4.pdf)／[HTML生成元](../e01-04-flower-specimen-print.html) | 伽藍の塔で標本を閲覧したとき。外枠で切るとA5。50 mm確認線で実寸を確認。開花条件・採集地点・鯨は掲載しない。 |
 | 洞窟の探索 | [案Cの既存A2 PDF](https://github.com/Makeinu1/DaD_Ruosuen/blob/13b369963e415d6a6b5465ab2ec345e424c7514b/dm/episode-01/maps/cave-plan-c-a2-print.pdf) | 既存の試作を変更せず参照。印刷時の明暗差を最初に確認。未探索部分は不透明な紙で覆い、見えた分だけ開ける。全面を最初に見せない。 |
 | 狼の広間の戦闘 | [A2 PDF](cave-hall-a2.pdf)／[HTML生成元](../e01-01-cave-hall-a2-print.html) | 戦闘を選んだときだけ。視認後に狼の駒を置く。１マス＝5 ft／25.4 mm、2マス目安線＝50.8 mm。縮小・拡大なし。 |
+| 洞窟案C＋巨狼広間（A2横 1枚統合・絵地図 r01） | [PL用A2 PDF](cave-plan-c-a2-pl-clean-r01.pdf)／[DM用A2 PDF](cave-plan-c-a2-dm-guide-r01.pdf)／[水彩ベースWebP](../maps/cave-plan-c-watercolor-base-r01.webp) | 1枚統合版（`23×16` マス、`1マス＝5 ft＝25.4 mm`、DM用に `50.8 mm` 校正バー）。PL用は下部注記・ネタバレなし。Z1左上スタート（クランクあり）→Z2伏線窪み→Z3/Z4小ループ＋北西岩棚(`+2.5m`)→Z5広間(`13×11`)→Z6湖へ。 |
 | 終幕 | [既存A4原稿](../e01-07-card-print.html) | 1ページ目は実物の花を添える台紙、2ページ目は花の絵入り。実際の採集・譲渡に合わせて使い分ける。 |
 
 ## 卓上チェック（[採用稿 §4・4.2](../session-console/FULL_SESSION_DIRECTION_BLUEPRINT.md)）
