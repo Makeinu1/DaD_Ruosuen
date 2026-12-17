@@ -2,6 +2,7 @@ import { windDrum } from "./home-gear.js";
 // HOME retains its original A2 cage over 023. Only the rock face is temporary.
 // No scene changes or sounds are scheduled on the projector.
 export const DESCENT_MS = 4400;
+export const REVEAL_MS = 2800;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const W = 540, H = 304;
 export const onLift = image => image.classList.contains('visible') && image.naturalWidth > 0 &&
@@ -184,12 +185,14 @@ function layer(id, width, height) {
 }
 
 export function homeDescent(frame) {
-  let raf, wall, cage, plate, lastStart = 0;
+  let raf, wall, cage, plate, lastStart = 0, revealStart = 0, looping = false;
   function settle() {
     cancelAnimationFrame(raf);
+    looping = false;
+    revealStart = 0;
     if (wall) {
       wall.remove();
-      ropes(cage.getContext("2d"),plate,1);
+      if (cage && plate) ropes(cage.getContext("2d"), plate, 1);
       wall = null;
     }
   }
@@ -201,7 +204,13 @@ export function homeDescent(frame) {
   function update(payload, source) {
     if (!payload.homeFrame || payload.mediaId !== "E01-ST-023") return stop();
     const start = payload.motion && !reducedMotion.matches && payload.descentAt;
-    if (start && start === lastStart) return;
+    const wantsLoop = Boolean(payload.descending && start && !reducedMotion.matches);
+    // If currently looping and DM clicked "視界が開ける" (descending turned false), begin smooth reveal.
+    if (looping && !wantsLoop && wall && !revealStart) {
+      revealStart = performance.now();
+      return;
+    }
+    if (start && start === lastStart && (looping || revealStart)) return;
     settle();
     if (cage) return;
     cage = layer("homeAperture", 1672, 941);
@@ -209,58 +218,86 @@ export function homeDescent(frame) {
     if (!rim) return stop();
     frame.append(cage);
     if (!onLift(source)) {
-      // Reconnect / undo / return from the plaza: reconstruct the settled view.
-      // Don't show a bare panorama while the foreground is still decoding.
-      rim.fillRect(0,0,cage.width,cage.height);
+      rim.fillRect(0, 0, cage.width, cage.height);
       const image = plate = new Image();
-      image.onload = () => { if (plate === image) cutCage(rim,image); };
+      image.onload = () => { if (plate === image) cutCage(rim, image); };
       image.onerror = () => { if (plate === image) stop(); };
       image.src = payload.homeFrame;
       return;
     }
     plate = source;
-    cutCage(rim,plate);
+    cutCage(rim, plate);
     if (!start || document.hidden || Date.now() - start > 500) return;
     lastStart = start;
     const rock = rockFace(plate);
     if (!rock) return;
-    wall = layer("homeDescent", W*2, H*2);
+    wall = layer("homeDescent", W * 2, H * 2);
     const ctx = wall.getContext("2d");
     if (!ctx) return settle();
     frame.insertBefore(wall, cage);
-    ctx.scale(2,2);
+    ctx.scale(2, 2);
+    looping = wantsLoop;
+    // Build a full-height stone tile without the bottom lip for seamless shaft looping.
+    const shaftTile = layer("shaftTile", W * 2, H * 2);
+    const tileCtx = shaftTile.getContext("2d");
+    if (tileCtx) {
+      tileCtx.scale(2, 2);
+      tileCtx.drawImage(rock, 0, 0, W * 2, H * 2, 0, 0, W, H);
+    }
     const entered = performance.now();
+    const period = 3.2;
+    let lastNow = entered;
+    let scrollY = 0;
     function draw() {
-      const ms = Date.now() - start;
-      if (reducedMotion.matches || ms < 0 || ms >= 3500) return settle();
-      ropes(rim, plate, ms / 3500);
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+      const elapsed = Math.max(0, (now - entered) / 1000);
+      if (reducedMotion.matches) return settle();
+      let revealK = 0;
+      if (revealStart) {
+        revealK = Math.min(1, (now - revealStart) / REVEAL_MS);
+        if (revealK >= 1) return settle();
+      }
+      const speed = revealStart ? Math.max(0.2, 1 - revealK * 0.8) : 1;
+      scrollY += dt * 135 * speed;
+      ropes(rim, plate, (elapsed % period) / period);
       ctx.clearRect(0, 0, W, H);
       ctx.save();
-      const t = ms / 1000;
-      const lift = Math.round(584 * (ms / 3500) ** 2.6 * 2) / 2;
-      ctx.drawImage(rock, 0, -lift, W, 584);
-      // Start on 003. The original and the extended rock still align while
-      // the lift gathers speed (less than one pixel halfway through).
-      const u = Math.min(1, (performance.now() - entered) / 460);
-      if (u < 1) {
-        ctx.globalAlpha = 1 - u*u*(3-2*u);
-        ctx.drawImage(plate,0,0,W,H);
-        ctx.globalAlpha = 1;
+      if (!revealStart) {
+        // Continuous shaft descent: seamless rock tile scrolling upward
+        const tileOff = Math.round((scrollY % H) * 2) / 2;
+        if (tileCtx) {
+          ctx.drawImage(shaftTile, 0, -tileOff, W, H);
+          ctx.drawImage(shaftTile, 0, H - tileOff, W, H);
+        } else {
+          ctx.drawImage(rock, 0, 0, W, 584);
+        }
+        const u = Math.min(1, elapsed / 0.46);
+        if (u < 1) {
+          ctx.globalAlpha = 1 - u * u * (3 - 2 * u);
+          ctx.drawImage(plate, 0, 0, W, H);
+          ctx.globalAlpha = 1;
+        }
+      } else {
+        // Physical cavern reveal: the jagged rock lip rises upward out of frame,
+        // opening the cavern vista from the bottom up over REVEAL_MS.
+        const ease = revealK * revealK * (3 - 2 * revealK);
+        const lift = Math.round(584 * ease * 2) / 2;
+        ctx.drawImage(rock, 0, -lift, W, 584);
       }
       ctx.globalCompositeOperation = "source-atop";
-      ctx.fillStyle = `rgba(7,18,33,${Math.min(.42,t*.14)})`;
+      ctx.fillStyle = `rgba(7,18,33,${Math.min(.42, elapsed * .14)})`;
       ctx.fillRect(0, 0, W, H);
-      const travel = 82*t + 86*t*t;
-      // Bring the first lamp in under the floor; join the original path
-      // with matching speed before the next beam arrives.
-      const lead = Math.min(1,t / .9);
-      beam(ctx,264-travel + 64*(1-lead*lead*(3-2*lead)));
+      const travel = scrollY * 1.45;
+      const b1 = ((264 - travel) % 420 + 420) % 420 - 60;
+      const b2 = ((474 - travel) % 420 + 420) % 420 - 60;
+      beam(ctx, b1);
       ctx.save();
       ctx.globalAlpha = .58;
-      ctx.transform(1,-.035,0,.68,0,10);
-      beam(ctx,(612-travel)/.68);
+      ctx.transform(1, -.035, 0, .68, 0, 10);
+      beam(ctx, b2 / .68);
       ctx.restore();
-      beam(ctx,828-travel);
       ctx.restore();
       raf = requestAnimationFrame(draw);
     }

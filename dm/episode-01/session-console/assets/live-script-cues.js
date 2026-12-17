@@ -30,8 +30,8 @@ export function getLiveScriptCue(state, cur) {
       pause: "一行が話し始めたら聞き役に。買う品も在庫も決めない。"
     };
   }
-  if (cur.chapter === "home" && cur.mediaId === "E01-ST-023") {
-    if (state.picture === "E01-ST-024") return {
+  if (cur.chapter === "home" && (cur.mediaId === "E01-ST-023" || cur.mediaId === "E01-ST-024")) {
+    if (shot === "E01-ST-024") return {
       id: "home-024", label: "降車後の係員", title: "扉の向こうは中央広場",
       note: "かごを降りてから。広場を描写済みなら係員の声だけ。",
       paragraphs: [

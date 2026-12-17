@@ -40,7 +40,7 @@
   .loop-video.visible { opacity: 1; }
   .still-plane[data-camera] { will-change: transform; }
   .still-plane[data-camera="lift"] { animation: lift-travel 1.9s linear infinite; }
-  .still-plane[data-camera="release"] { animation: cavern-release 2s ease-out; }
+  .still-plane[data-camera="release"] { animation: cavern-release 3.6s ease-out; }
   @keyframes lift-travel {
     0%, 100% { transform: scale(1.002) translateY(-0.25px); }
     36% { transform: scale(1.002) translateY(0.31px); }
@@ -137,6 +137,32 @@
   }
 
   .stage[data-mode="blackout"] { visibility: hidden; }
+  #projCaption {
+    position: fixed; left: 50%; bottom: 4.5vh; transform: translateX(-50%) translateY(8px);
+    width: min(76vw, 980px); z-index: 10; pointer-events: none;
+    padding: 1.6vh 2.2vw; border-radius: 8px;
+    background: rgba(14, 10, 8, 0.82);
+    border: 1px solid rgba(230, 191, 115, 0.44);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(5px);
+    color: #fff8eb; text-align: center;
+    font: 500 clamp(1rem, 2.2vmin, 1.55rem)/1.6 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+    letter-spacing: 0.06em;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+    opacity: 0; transition: opacity 0.32s ease, transform 0.32s ease;
+  }
+  #projCaption.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #projTitleCard {
+    position: fixed; inset: 0; z-index: 12; pointer-events: none;
+    display: grid; place-items: center;
+    background: transparent;
+    color: #f5ebd4;
+    font: 600 clamp(1.8rem, 5.2vmin, 3.6rem)/1.3 "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+    letter-spacing: 0.28em;
+    text-shadow: 0 0 24px rgba(255, 224, 160, 0.28), 0 2px 12px rgba(0, 0, 0, 0.9);
+    opacity: 0; transition: opacity 0.65s ease;
+  }
+  #projTitleCard.on { opacity: 1; }
   .stage[data-mode="portraits"] :is(.still-frame, .webapp-layer) { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) {
     .portrait-layer img { transition: none; }
@@ -204,5 +230,7 @@
 </div>
 <div class="input-shield" id="inputShield" aria-hidden="true"></div>
 <script type="module" src="/assets/projector.js"></script>
+<div id="projCaption" aria-hidden="true"></div>
+<div id="projTitleCard" aria-hidden="true"></div>
 </body>
 </html>

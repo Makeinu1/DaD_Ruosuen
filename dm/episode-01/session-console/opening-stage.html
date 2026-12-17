@@ -91,7 +91,16 @@
     0%   { transform: translateY(6%); }
     100% { transform: translateY(0); }
   }
+  /* ベルのスライドイン登場：右端（扉方向）から勢いよく駆け込んで急ブレーキ */
+  @keyframes advSlideIn {
+    0%   { transform: translateX(46%) translateY(4%) scale(0.98, 1.02); opacity: 0; }
+    22%  { opacity: 1; }
+    68%  { transform: translateX(-3%) translateY(-1.2%) scale(1.01, 0.99); opacity: 1; }
+    86%  { transform: translateX(0.8%) translateY(0.3%) scale(0.998, 1.002); opacity: 1; }
+    100% { transform: translateX(0) translateY(0) scale(1, 1); opacity: 1; }
+  }
   .adv.hop .adv-body { animation: advHop 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+  .adv.slide .adv-body { animation: advSlideIn 0.56s cubic-bezier(0.18, 0.88, 0.24, 1) both; }
   .adv.rise .adv-body { animation: advRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
   /* キュー10：2人が卓の向こうへ寄り、こちらを向く */
   #advTucker.near { transform: translateX(13%) scale(1.06); }
@@ -822,17 +831,22 @@ import { setPortrait } from "./assets/portraits.js";
     // 寄りはキュー10だけ（キュー6・7で動かすと、絵の中の動きと重なる）
     cameraEl.style.transform = currentCue === 10 ? "scale(1.05) translate(0%, -1.2%)" : "scale(1.0) translate(0%, 0%)";
 
-    if (currentCue <= 6) showAdv(null);
+    if (currentCue < 6) showAdv(null);
     if (frame?.id || frame?.cut === 6) {
       setPartyFocus(-1);
       if (frame.door) {
-        showAdv(null);
+        showAdv("tucker-only");
         if (!instant && inn && prevCue === 6) inn.doorBurst(() => {});
+      } else if (frame.id && ["OP-T1", "OP-T2"].includes(frame.id)) {
+        showAdv("tucker-only");
       } else if (currentCue >= 7) {
-        showAdv(frame.actor || "both", {hop: frame.id === "OP-B1" && !instant});
+        showAdv(frame.actor || "both", { slide: frame.id === "OP-B1" && !instant });
+      } else {
+        showAdv(null);
       }
       mouth("", 0);
-      setCaption(frame.speaker, frame.text);
+      if (frame.id) setCaption(frame.speaker, frame.text);
+      else setCaption("", "");
     } else if (currentCue === 0) {
       setCaption("", "");
       setPartyFocus(-1);
@@ -988,41 +1002,73 @@ import { setPortrait } from "./assets/portraits.js";
   function k2dExpr(who, name) {
     try { K2D[who]?.contentWindow.__cue(`expr:${name}`); } catch (_) {}
   }
-  // キューごとの表情と視線。7〜9は相手を見る。10はこちら（プレイヤー）を見る。
+  // キューごとの表情と視線（フォールバック用）。
   const K2D_CUE = {
+    6:  { tucker: ["通常", 0.2],     bell: ["困り", -0.55] },
     7:  { tucker: ["びっくり", 0.6], bell: ["困り", -0.55] },
     8:  { tucker: ["にこ", 0.6],     bell: ["困り", -0.5] },
     9:  { tucker: ["にこ", 0.55],    bell: ["困り", -0.55] },
     10: { tucker: ["笑顔", 0.05],    bell: ["笑顔", -0.05] }
   };
+  // Ver.4 台詞ID単位の表情・視線テーブル（y方向は省略時 0）。
+  const K2D_LINE = {
+    "OP-T1": { tucker: ["通常", 0.2],     bell: ["困り", -0.55] },
+    "OP-T2": { tucker: ["にこ", 0.15],    bell: ["困り", -0.55] },
+    "OP-B1": { tucker: ["びっくり", 0.6], bell: ["困り", -0.55] },
+    "OP-T3": { tucker: ["通常", 0.6],     bell: ["困り", -0.55] },
+    "OP-B2": { tucker: ["通常", 0.6],     bell: ["困り", -0.55] },
+    "OP-T4": { tucker: ["にこ", 0.6],     bell: ["困り", -0.5] },
+    "OP-B3": { tucker: ["にこ", 0.6],     bell: ["困り", -0.55] },
+    "OP-T5": { tucker: ["通常", 0.55],    bell: ["困り", -0.55] },
+    "OP-B4": { tucker: ["通常", 0.55],    bell: ["困り", -0.55] },
+    "OP-T6": { tucker: ["通常", 0.25],    bell: ["困り", -0.55] },
+    "OP-T7": { tucker: ["笑顔", 0.05],    bell: ["困り", -0.55] },
+    "OP-B5": { tucker: ["笑顔", 0.05],    bell: ["びっくり", -0.1] },
+    "OP-T8": { tucker: ["笑顔", 0.05],    bell: ["笑顔", -0.05] }
+  };
   function applyK2D() {
-    const m = K2D_CUE[currentCue];
+    const id = currentFrame()?.id;
+    const m = (id && K2D_LINE[id]) || K2D_CUE[currentCue];
     if (!m) return;
-    for (const who of ["tucker", "bell"]) { k2dExpr(who, m[who][0]); k2dLook(who, m[who][1], currentCue === 10 ? 0.05 : 0); }
+    const lookY = id === "OP-T8" || (!id && currentCue === 10) ? 0.05 : 0;
+    for (const who of ["tucker", "bell"]) { k2dExpr(who, m[who][0]); k2dLook(who, m[who][1], lookY); }
   }
-  // 立ち絵を出す：who＝話す方（"both"は2人とも話す、nullは隠す）。聞く方は少し暗く。
-  function showAdv(who, { hop = false } = {}) {
+  // 立ち絵を出す：who＝話す方（"both"は2人とも話す、"tucker-only"はタッカー単独、nullは隠す）。聞く方は少し暗く。
+  function showAdv(who, { hop = false, slide = false } = {}) {
     const on = who !== null;
+    const tuckerOnly = who === "tucker-only";
+    const id = currentFrame()?.id;
     for (const [el, name] of [[advTucker, "tucker"], [advBell, "bell"]]) {
-      const fallback=el.querySelector('.adv-body img');
-      if (fallback && on) {
-        const face = name === "bell" ? (currentCue === 10 ? "smile" : "rush")
-          : (currentCue === 7 ? "surprise" : currentCue === 10 ? "smile" : "talk");
+      const visible = on && !(tuckerOnly && name === "bell");
+      const fallback = el.querySelector('.adv-body img');
+      if (fallback && visible) {
+        let face;
+        if (name === "bell") {
+          face = id === "OP-T8" ? "smile" : id === "OP-B5" ? "rush" : currentCue === 10 && !id ? "smile" : "rush";
+        } else {
+          face = id === "OP-B1" ? "surprise" : (id === "OP-T7" || id === "OP-T8") ? "smile"
+            : (id === "OP-T1" || id === "OP-T2") ? "normal"
+            : (currentCue === 7 && !id ? "surprise" : currentCue === 10 && !id ? "smile" : "talk");
+        }
         setPortrait(fallback, name, name + "_" + face);
-        fallback.style.filter=(who===name||who==='both')?'none':'brightness(.72)';
+        fallback.style.filter = (tuckerOnly || who === name || who === 'both') ? 'none' : 'brightness(.72)';
       }
       const was = el.classList.contains("on");
-      el.classList.toggle("on", on);
-      el.classList.toggle("listen", on && who !== "both" && who !== name);
-      el.classList.toggle("near", currentCue === 10);
-      if (on && !was) {
-        el.classList.remove("hop", "rise"); void el.offsetWidth;
-        el.classList.add(hop && name === "bell" ? "hop" : "rise");
+      el.classList.toggle("on", visible);
+      el.classList.toggle("listen", visible && !tuckerOnly && who !== "both" && who !== name);
+      el.classList.toggle("near", id === "OP-T8" || (!id && currentCue === 10));
+      if (visible && !was) {
+        el.classList.remove("hop", "slide", "rise"); void el.offsetWidth;
+        el.classList.add(name === "bell" && slide ? "slide" : name === "bell" && hop ? "hop" : "rise");
       }
     }
     if (!on) return;
     applyK2D();
-    if (hop) {
+    if (slide) {
+      // 右から駆け込んで急ブレーキしつつタッカーへ視線を合わせる
+      k2dLook("bell", -0.75, -0.15);
+      cueTimers.push(setTimeout(() => k2dLook("bell", -0.55, 0.02), 340));
+    } else if (hop) {
       // 跳ねて入る間は上を見ていて、着地でタッカーへ首を振る（耳が遅れてしなる）
       k2dLook("bell", -0.2, -0.7);
       cueTimers.push(setTimeout(() => k2dLook("bell", -0.55, 0.05), 330));
