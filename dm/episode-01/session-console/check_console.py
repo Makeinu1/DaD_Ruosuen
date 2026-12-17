@@ -85,6 +85,7 @@ ALLOWED_CONSOLE_FILES = {
     ".gitignore",
     "AGENTS.md",
     "DM_CONSOLE_SPEC.md",
+    "DM_UX_PRINCIPLES.md",
     "FULL_SESSION_DIRECTION_BLUEPRINT.md",
     "E01_ASSET_MAP.md",
     "V3_HD2D_PRODUCTION_PLAN.md",
