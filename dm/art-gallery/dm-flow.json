@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-17 08:31 UTC",
+  "generated_at": "2026-12-17 14:07 UTC",
   "title": "第1話 DM進行フロー",
   "source": "dm/episode-01/session-console/data/episode01-data.json",
   "acts": [
@@ -102,6 +102,28 @@
           "routeTag": "演出",
           "bgm": "waltz",
           "note": "揺れるタイトル→地上の遠景→相席4人→ベル乱入（DMリモコン対応）",
+          "isCustom": false
+        }
+      ]
+    },
+    {
+      "id": "col-01-030",
+      "act": "intro",
+      "kind": "linear",
+      "branchLabel": "",
+      "nodes": [
+        {
+          "id": "n-030",
+          "mediaId": "E01-ST-030",
+          "scene": "030",
+          "catalogId": "main:dm/episode-01/stills/hd-pixel-a2/030.webp",
+          "title": "魔石と冒険",
+          "nodeType": "still",
+          "status": "hd_pixel",
+          "statusLabel": "HDピクセル A2 採用",
+          "routeTag": "OP-02",
+          "bgm": "theme",
+          "note": "Ver.4 OP-02。差し出した魔石を仲間が広げた布で受け取る。奥へ続く群晶。",
           "isCustom": false
         }
       ]

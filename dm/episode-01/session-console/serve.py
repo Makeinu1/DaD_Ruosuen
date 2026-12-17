@@ -29,6 +29,7 @@ STILLS_DIR = EP01_DIR / "stills" / "projection"
 HD_PIXEL_DIR = EP01_DIR / "stills" / "hd-pixel-b"
 HD_PIXEL_A2_DIR = EP01_DIR / "stills" / "hd-pixel-a2"
 HD_PIXEL_STILLS = {
+    "E01-ST-030-r01.webp": HD_PIXEL_A2_DIR / "030.webp",
     "E01-ST-029-r01.webp": HD_PIXEL_A2_DIR / "029.webp",
     "E01-ST-016-r01.webp": HD_PIXEL_A2_DIR / "016.webp",
     "E01-ST-001-r01.webp": HD_PIXEL_A2_DIR / "001.webp",

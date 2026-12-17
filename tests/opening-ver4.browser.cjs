@@ -136,7 +136,12 @@ const short = process.env.INTERRUPTS === "1";
       assert(await dm.evaluate(() => speech.paused));
       await click("#v4Play"); await at("01","playing");
       await at("01","ended"); await next(); await at("02","failed"); await click("#v4Live");
-      await at("02","live"); await next(); await at("03","live");
+      await at("02","live");
+      await p.locator('.img-layer.visible[src*="ST-030-"]').waitFor();
+      assert.match(await dm.locator("#v4Speaker").innerText(), /魔石と冒険/);
+      assert.match(await dm.locator("#v4Script").innerText(), /地下へ向かう冒険者たち/);
+      await next(); await at("03","live");
+      await p.locator('.img-layer.visible[src*="ST-027-"]').waitFor();
       await dm.reload();
       await dm.locator("#workspace .scene-head.blackout").waitFor();
       await click("#btnBlackout");
@@ -159,7 +164,7 @@ const short = process.env.INTERRUPTS === "1";
         if (n > 1) await next();
         await at("0" + n,"playing");
         if (n >= 2 && n <= 4) {
-          await p.locator('.img-layer.visible[src*="ST-'+ ["001","027","029"][n-2] +'-"]').waitFor();
+          await p.locator('.img-layer.visible[src*="ST-'+ ["030","027","029"][n-2] +'-"]').waitFor();
         }
         if (n === 5) await p.locator('#stage[data-mode="blackout"]').waitFor({state:"attached"});
         if (n === 6) {

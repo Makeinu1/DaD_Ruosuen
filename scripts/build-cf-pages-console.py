@@ -2,7 +2,7 @@
 """Build a static Cloudflare Pages bundle for the Episode 1 DM console (ruosuen-opening).
 
 Reuses dm/episode-01/session-console/serve.py directly so the bundled routes,
-verified BGM/Ver.4 audio, 30 projection stills, living paintings, and keshin2d
+verified BGM/Ver.4 audio, 31 projection stills, living paintings, and keshin2d
 models match the local console server 1-to-1. Only git-tracked files are copied.
 """
 
@@ -63,8 +63,8 @@ def build(dist: Path) -> None:
     serve.load_music()
     assets = serve.scan_assets()
 
-    if len(assets["stills"]) != 30:
-        raise RuntimeError(f"Expected 30 projection stills, got {len(assets['stills'])}")
+    if len(assets["stills"]) != 31:
+        raise RuntimeError(f"Expected 31 projection stills, got {len(assets['stills'])}")
     if len(assets["bgm"]) != 6 or len(serve.VER4_FILES) != 18:
         raise RuntimeError(f"Expected 6 verified BGM tracks and 18 Ver.4 voices, got {len(assets['bgm'])} / {len(serve.VER4_FILES)}")
     if len(assets["ver4"]) != 19 or any(not c["src"] for c in assets["ver4"] if c["id"] != "OP-T3"):
@@ -170,7 +170,7 @@ def build(dist: Path) -> None:
         if dist.exists():
             shutil.rmtree(dist)
         out.rename(dist)
-        print(f"[BUILD OK] {dist} ({len(files)} files, 30 stills, 6 BGM, 18 Ver.4 voices, commit {commit[:7]})")
+        print(f"[BUILD OK] {dist} ({len(files)} files, 31 stills, 6 BGM, 18 Ver.4 voices, commit {commit[:7]})")
 
 
 def main() -> None:

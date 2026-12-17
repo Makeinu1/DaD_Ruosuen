@@ -58,11 +58,11 @@ test('a return without the whale does not offer the petals plate or reveal an un
   assert.ok(html.includes('data-shot="006"'));
  }
 });
-test('gallery entries match all 30 projected stills, including cave aliases, lake diffs, and tower sketch',()=>{
+test('gallery entries match all 31 projected stills, including cave aliases, lake diffs, and tower sketch',()=>{
  const catalog=JSON.parse(read('../art-gallery/catalog.json')).items;
  const flow=JSON.parse(read('../art-gallery/dm-flow.json')).columns.flatMap(c=>c.nodes);
  const images=media.filter(m=>m.type==='image');
- assert.equal(images.length,30);
+ assert.equal(images.length,31);
  const projectionOnly=new Set(['012v','010b','011a','011b','011c','012b','tower-flower-sketch']);
  for(const {id,file,name} of images){
   const scene=id.slice('E01-ST-'.length);

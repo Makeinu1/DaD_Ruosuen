@@ -35,9 +35,9 @@ D&D 2024年版、PC4人、Lv2。主題は「自由に生き、自由に冒険す
 
 - 紙の探索携行図と簡素な卓上戦闘マップ、プロジェクターの情景画・映像を分ける。動くNPCは補助制作であり第一話の必須条件にしない。
 - 初DM用に場面別の入口・出口、情景、NPCの目的・知識、想定問答、判定と成功失敗・例外対応を整える。必須情報を単独の判定に依存させず、想定外の選択を無効化しない。
-- [制作タスク一覧](production-tasks-v01.md) が進捗・依存の入口。映像A10・投影30枠・AREA 1 改訂04・洞窟案C A2 r01・DMコンソール v3.4 RC1 は `main` 統合済み。残作業は [残作業一覧 #126](https://github.com/Makeinu1/DaD_Ruosuen/issues/126)（未決裁定 `#159`、物理印刷・カード `#154`、開幕音声・立ち絵確認 `#185`/`#226`、機材リハーサル `#117`、4PC確定後調整 `#119`）で追跡する。
+- [制作タスク一覧](production-tasks-v01.md) が進捗・依存の入口。映像A10・投影31枠・AREA 1 改訂04・洞窟案C A2 r01・DMコンソール v3.4 RC1 は `main` 統合済み。残作業は [残作業一覧 #126](https://github.com/Makeinu1/DaD_Ruosuen/issues/126)（未決裁定 `#159`、物理印刷・カード `#154`、開幕音声・立ち絵確認 `#185`/`#226`、機材リハーサル `#117`、4PC確定後調整 `#119`）で追跡する。
 - [印刷・配布物セット](print/README.md)／[原画カタログ（art-gallery）](../art-gallery/README.md)／[静止画制作ハブ](stills/README.md)／[世界の奥行き・D&Dフレーバー台詞集](world-flavor-snippets-v01.md)／[卓用BGMの更新手引き](../music/table-mix/README.md)／[音楽制作台帳](../music/README.md)／[ベル・タッカーの演技ガイド](../npcs/bell-tucker-roleplay.md)／[声優設計資料（Irodori-TTS v5）](../npcs/voice-casting-v01.md)／[開幕 Ver.4 正式音声](opening-voice/ver4/README.md)（旧試作 v9：[opening-voice](opening-voice/README.md)）／[ラウルの立ち絵の参考画](../npcs/raul/README.md)／[モグラの寝床Lookdev](opening-mole-inn/README.md)／[動く立ち絵（Keshin2D）](../../tools/portrait-motion-lab/README.md)。
-- 卓上で使う道具：[DMコンソール](session-console/README.md)（`main` は **v3.4 RC1**：投影30枠・Ver.4音声・109 Q&A・実戦UX保護・Cloudflare Pages `ruosuen-opening` 配信対応済み。旧 PR #110 は統合済み）／[全編演出設計図](session-console/FULL_SESSION_DIRECTION_BLUEPRINT.md)／[投影素材マップ](session-console/E01_ASSET_MAP.md)／[NPC情報開示・トリガー早見表](npc-information-matrix-v01.md)。
+- 卓上で使う道具：[DMコンソール](session-console/README.md)（`main` は **v3.4 RC1**：投影31枠・Ver.4音声・109 Q&A・実戦UX保護・Cloudflare Pages `ruosuen-opening` 配信対応済み。旧 PR #110 は統合済み）／[全編演出設計図](session-console/FULL_SESSION_DIRECTION_BLUEPRINT.md)／[投影素材マップ](session-console/E01_ASSET_MAP.md)／[NPC情報開示・トリガー早見表](npc-information-matrix-v01.md)。
 - [2026-11-26全体レビュー](full-session-review-v01.md) は当時の課題発見記録であり、現行の攻略手順ではない。[2026-12-07 プレイテスト所感](playtest-notes-20261207.md) と [未承認の仮案](proposals/README.md) は採用前の検討材料で、担当正本を上書きしない。
 
 ## 履歴

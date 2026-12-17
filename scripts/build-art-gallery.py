@@ -623,6 +623,13 @@ def build_dm_flow(catalog_items: list[dict]) -> dict:
             "nodes": [media_node("n-op-stage", "E01-OP-STAGE", "演出")],
         },
         {
+            "id": "col-01-030",
+            "act": "intro",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-030", "E01-ST-030", "OP-02")],
+        },
+        {
             "id": "col-01-inn",
             "act": "intro",
             "kind": "branch",

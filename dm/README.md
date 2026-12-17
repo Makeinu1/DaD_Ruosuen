@@ -9,7 +9,7 @@
 
 ## 現在の資料
 
-- **[第一話の現行DM設計](episode-01/README.md)**／[制作タスク](episode-01/production-tasks-v01.md)／[DMコンソール v3.4 RC1](episode-01/session-console/README.md)／[印刷・配布物セット](episode-01/print/README.md)／[原画カタログ（art-gallery）](art-gallery/README.md)：場面ごとの担当正本・投影30枠・印刷原稿・制作依存。
+- **[第一話の現行DM設計](episode-01/README.md)**／[制作タスク](episode-01/production-tasks-v01.md)／[DMコンソール v3.4 RC1](episode-01/session-console/README.md)／[印刷・配布物セット](episode-01/print/README.md)／[原画カタログ（art-gallery）](art-gallery/README.md)：場面ごとの担当正本・投影31枠・印刷原稿・制作依存。
 - [現行記載の整合性整理（2026-11-29）](canon-consistency-20261129.md)：改訂の根拠・旧稿固定コミット・未決境界。
 
 - [画像軽量化・原本保全記録（2026-11-29）](media-lightweight-20261129.md)：521点の容量、旧比較PNGの原本履歴、動画完成後の原画整理方針。
