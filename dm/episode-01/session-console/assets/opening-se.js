@@ -1,19 +1,39 @@
 // Same opening effects for the standalone stage and the single DM voice bus.
+// 「はじめから」押下時の手応え：木・革の低い単発クリック（約0.12秒、即時アタック・残響なし）
 export function playStartSE(ctx, output = ctx?.destination) {
   if (!ctx) return;
   const now = ctx.currentTime;
-  [523.25, 783.99, 1046.5].forEach((f, i) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = i === 2 ? "triangle" : "sine";
-    osc.frequency.setValueAtTime(f, now + i * 0.045);
-    gain.gain.setValueAtTime(0.0001, now + i * 0.045);
-    gain.gain.linearRampToValueAtTime(0.18 / (i + 1), now + i * 0.045 + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.045 + 0.72);
-    osc.connect(gain).connect(output);
-    osc.start(now + i * 0.045);
-    osc.stop(now + i * 0.045 + 0.75);
-  });
+
+  // 低域の胴鳴り（木・革の落ち着いた手応え）
+  const body = ctx.createOscillator();
+  const bodyGain = ctx.createGain();
+  body.type = "triangle";
+  body.frequency.setValueAtTime(165, now);
+  body.frequency.exponentialRampToValueAtTime(72, now + 0.075);
+  bodyGain.gain.setValueAtTime(0.0001, now);
+  bodyGain.gain.linearRampToValueAtTime(0.22, now + 0.003);
+  bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+  body.connect(bodyGain).connect(output);
+  body.start(now);
+  body.stop(now + 0.12);
+
+  // 極短のクリック成分（高域を抑えた自然なアタック）
+  const len = Math.floor(ctx.sampleRate * 0.035);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.16));
+  }
+  const click = ctx.createBufferSource();
+  click.buffer = buf;
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.setValueAtTime(1100, now);
+  filter.Q.setValueAtTime(1.4, now);
+  const clickGain = ctx.createGain();
+  clickGain.gain.setValueAtTime(0.14, now);
+  click.connect(filter).connect(clickGain).connect(output);
+  click.start(now);
 }
 
 // キュー7 の予兆：外の石畳を駆けてくる軽い足音（4歩、だんだん近く）

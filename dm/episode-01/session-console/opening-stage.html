@@ -126,7 +126,7 @@
       linear-gradient(180deg, rgba(8, 12, 22, 0.30) 0%, rgba(8, 12, 22, 0.0) 26%, rgba(10, 8, 6, 0.0) 72%, rgba(10, 8, 6, 0.38) 100%);
   }
   #titleOverlay.on { opacity: 1; pointer-events: auto; }
-  #titleOverlay.on.dousing { opacity: 0; transition: opacity 1.4s ease 0.5s; pointer-events: none; }
+  #titleOverlay.on.dousing { opacity: 0; transition: opacity 0.35s ease 0.12s; pointer-events: none; }
 
   .title-block {
     align-self: center;
@@ -186,14 +186,21 @@
     cursor: pointer;
     text-shadow: 0 0 12px rgba(255, 214, 150, 0.35), 0 2px 6px rgba(0, 0, 0, 0.95);
     animation: startBreath 2.6s ease-in-out infinite;
-    transition: color 0.2s ease, text-shadow 0.2s ease;
+    transition: color 0.15s ease, text-shadow 0.15s ease, transform 0.12s ease;
   }
   @keyframes startBreath { 0%, 100% { opacity: 1; } 50% { opacity: 0.62; } }
-  .start-btn:hover, .start-btn:focus-visible, .start-btn.pressed {
+  .start-btn:hover, .start-btn:focus-visible {
     outline: none;
     color: #fff6de;
     animation: none;
     text-shadow: 0 0 18px rgba(255, 226, 168, 0.8), 0 2px 6px rgba(0, 0, 0, 0.95);
+  }
+  .start-btn.pressed {
+    outline: none;
+    color: #fffaf0;
+    animation: none;
+    transform: scale(1.04);
+    text-shadow: 0 0 24px rgba(255, 234, 184, 0.95), 0 2px 6px rgba(0, 0, 0, 0.95);
   }
   .start-cursor {
     display: inline-block;
@@ -773,7 +780,7 @@ import { setPortrait } from "./assets/portraits.js";
       }, 220);
       return;
     }
-    // 洞窟の奥から強い風が吹き、焚き火が消えて暗転してから地上の遠景へ（約2秒）。
+    // ボタン点灯の即時手応えのあと、焚き火の温もりを保ったままクリーンに暗転して地上の遠景へ（約0.85秒）。
     titleOverlay.classList.add("dousing");
     let moved = false;
     const go = () => {
@@ -784,7 +791,7 @@ import { setPortrait } from "./assets/portraits.js";
       goToCue(1, { alreadyPlayedStart: true });
     };
     living.extinguish().then(go);
-    startAnimTimer = setTimeout(go, 2600);   // 画面が隠れていて描画が止まっても進む
+    startAnimTimer = setTimeout(go, 1150);   // 画面が隠れていて描画が止まっても進む
   }
 
   // This frame has no voice player. It receives only the visible line and,

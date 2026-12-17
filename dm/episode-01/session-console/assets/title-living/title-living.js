@@ -80,10 +80,8 @@ export async function mountTitleLiving(host, base = "/assets/title-living") {
   stage.appendChild(canvas);
   const ctx = canvas.getContext("2d");
 
-  // 「はじめから」で焚き火が消えるときの層：火元を暗く、野営を冷たく、最後に暗転。
+  // 「はじめから」押下後の暗転層（焚き火の温もりを保ったままクリーンに暗転する）。
   const shade = (css) => { const d = document.createElement("div"); d.style.cssText = `position:absolute;pointer-events:none;opacity:0;${css}`; stage.appendChild(d); return d; };
-  const emberShade = shade(`left:${FIRE.x - 90}px;top:${FIRE.y - 110}px;width:180px;height:180px;mix-blend-mode:multiply;background:radial-gradient(circle at 50% 61%, #1c2236 0%, #2a3350 38%, rgba(60,72,110,0) 70%);`);
-  const coolShade = shade(`left:${FIRE.x - 380}px;top:${FIRE.y - 330}px;width:760px;height:620px;mix-blend-mode:multiply;background:radial-gradient(circle at 50% 55%, #46587e 0%, #6a7ca3 45%, rgba(255,255,255,0) 72%);`);
   const blackout = shade(`left:0;top:0;width:${W}px;height:${H}px;background:#000;`);
   let douseAt = null, douseDone = null;
 
@@ -145,19 +143,15 @@ export async function mountTitleLiving(host, base = "/assets/title-living") {
     schedule("gust", t, GUST.min, GUST.max, 81);
     const gu = (t - plan.gust.start) / GUST.len;
     let wind = gu > 0 && gu < 1 ? Math.sin(Math.PI * gu) ** 1.5 * (0.75 + 0.25 * noise(83, t * 2.3)) : 0;
-    // 消火：0〜0.5秒で強い風が来て、0.4〜1.3秒で火が消え、1.3〜2.1秒で暗転する。
+    // 幕開け遷移：0〜0.25秒でボタン反応とタイトル引きを受け、0.25〜0.85秒でクリーンに黒暗転する。
     const du = douseAt === null ? -1 : t - douseAt;
-    const out = du < 0 ? 0 : ease(clamp01((du - 0.4) / 0.9));
     if (du >= 0) {
-      wind = Math.max(wind, ease(clamp01(du / 0.5)) * (1 - 0.4 * out) * (0.85 + 0.15 * noise(85, t * 4)));
-      emberShade.style.opacity = (0.92 * out).toFixed(3);
-      coolShade.style.opacity = (0.75 * out).toFixed(3);
-      blackout.style.opacity = ease(clamp01((du - 1.3) / 0.8)).toFixed(3);
-      if (du > 2.15 && douseDone) { const done = douseDone; douseDone = null; done(); }
+      blackout.style.opacity = ease(clamp01((du - 0.25) / 0.60)).toFixed(3);
+      if (du > 0.88 && douseDone) { const done = douseDone; douseDone = null; done(); }
     }
 
     // ── 焚き火：揺らぎは2つの周波数の連続ノイズ。照り返しも同じ値で動かす。
-    const flick = (0.5 + 0.32 * noise(11, t * 3.1) + 0.18 * noise(29, t * 7.3)) * (1 - out);
+    const flick = 0.5 + 0.32 * noise(11, t * 3.1) + 0.18 * noise(29, t * 7.3);
     ctx.globalCompositeOperation = "lighter";
     const fx = FIRE.x - 14 * wind;                // 風で炎が左へなびく（風は右の大空洞から吹く）
     let g = ctx.createRadialGradient(fx, FIRE.y, 4, fx, FIRE.y, 260 + 20 * wind);
@@ -167,7 +161,7 @@ export async function mountTitleLiving(host, base = "/assets/title-living") {
     ctx.fillStyle = g;
     ctx.fillRect(FIRE.x - 270, FIRE.y - 270, 540, 540);
     g = ctx.createRadialGradient(fx, FIRE.y + 4, 2, fx, FIRE.y, 46);
-    g.addColorStop(0, `rgba(255,220,140,${(0.25 + 0.3 * flick + 0.12 * wind) * (1 - out)})`);
+    g.addColorStop(0, `rgba(255,220,140,${0.25 + 0.3 * flick + 0.12 * wind})`);
     g.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = g;
     ctx.fillRect(FIRE.x - 50, FIRE.y - 50, 100, 100);
@@ -199,22 +193,6 @@ export async function mountTitleLiving(host, base = "/assets/title-living") {
       g.addColorStop(1, "rgba(225,228,235,0)");
       ctx.fillStyle = g;
       ctx.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-
-    // ── 消えた焚き火から細い煙が立ち、風に流される。
-    if (out > 0) {
-      for (let i = 0; i < 7; i++) {
-        const ph = clamp01((du - 0.5 - i * 0.12) / 1.6);
-        if (ph <= 0 || ph >= 1) continue;
-        const x = FIRE.x - ph * 120 * Math.max(wind, 0.4) + 8 * noise(120 + i, t);
-        const y = FIRE.y - 10 - ph * 110;
-        const r = 8 + ph * 30;
-        g = ctx.createRadialGradient(x, y, 0, x, y, r);
-        g.addColorStop(0, `rgba(150,156,172,${0.32 * Math.sin(Math.PI * ph)})`);
-        g.addColorStop(1, "rgba(150,156,172,0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(x - r, y - r, r * 2, r * 2);
-      }
     }
 
     // ── 魔石：約5秒周期でゆっくり脈打つ。
@@ -311,16 +289,16 @@ export async function mountTitleLiving(host, base = "/assets/title-living") {
     // 試写用：竜をすぐ飛ばす
     flyNow() { forceDragonAt = (performance.now() - t0) / 1000; },
     gustNow() { plan.gust.start = (performance.now() - t0) / 1000; },
-    // 「はじめから」：風で焚き火が消えて暗転する。暗転しきったら解決する。
+    // 「はじめから」：焚き火の温もりを保ったまま約0.85秒でクリーンに暗転する。
     extinguish() {
       if (douseAt !== null) return Promise.resolve();
       douseAt = (performance.now() - t0) / 1000;
       return new Promise(res => { douseDone = res; });
     },
-    // タイトルへ戻ったとき：火を戻す
+    // タイトルへ戻ったとき：暗転を解除する
     relight() {
       douseAt = null; douseDone = null;
-      for (const d of [emberShade, coolShade, blackout]) d.style.opacity = "0";
+      blackout.style.opacity = "0";
     },
     destroy() {
       alive = false; cancelAnimationFrame(raf); ro.disconnect();
