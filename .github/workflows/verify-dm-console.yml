@@ -7,7 +7,17 @@ on:
       - 'dm/npcs/**'
       - '.github/workflows/verify-dm-console.yml'
       - 'tests/lake-projection.test.cjs'
+      - 'tests/road-encounters.test.cjs'
+      - 'tests/dm-question-coverage.test.cjs'
+      - 'tests/dm-local-startup.test.py'
       - 'tests/early-return.browser.cjs'
+      - 'tests/cave-rulings.browser.cjs'
+      - 'tests/cave-exit-confirm.browser.cjs'
+      - 'tests/session-input.browser.cjs'
+      - 'tests/setup-assets.browser.cjs'
+      - 'tests/field-guide.browser.cjs'
+      - 'tests/whale-seat-notes.browser.cjs'
+      - 'tests/whale-qa-pause.browser.cjs'
       - 'tests/duplicate-dm.browser.cjs'
       - 'tests/raul-workshop.browser.cjs'
       - 'tests/opening-ver4.browser.cjs'
@@ -27,15 +37,17 @@ jobs:
           python3 dm/episode-01/session-console/check_console.py --build
           git diff --exit-code -- dm/episode-01/session-console/data/source-manifest.json
           python3 dm/episode-01/session-console/check_console.py --check --strict
-      - name: Verify lake plates and overlay exclusion
-        run: node --test tests/lake-projection.test.cjs
+      - name: Verify lake plates, encounters, and Q&A coverage
+        run: node --test tests/lake-projection.test.cjs tests/road-encounters.test.cjs tests/dm-question-coverage.test.cjs
+      - name: Verify local startup and port collisions
+        run: python3 tests/dm-local-startup.test.py
       - name: Install pinned Chromium test runner
         run: |
           test_deps="$RUNNER_TEMP/ruosuen-console-tests"
           npm install --prefix "$test_deps" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
           "$test_deps/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Verify early retreat and a single live DM writer in Chromium
-        timeout-minutes: 3
+      - name: Verify DM console UX, safety guards, and single live writer in Chromium
+        timeout-minutes: 7
         env:
           RUOSUEN_CONSOLE_URL: http://127.0.0.1:8765
         run: |
@@ -48,6 +60,13 @@ jobs:
             exit 1
           fi
           node tests/early-return.browser.cjs
+          node tests/cave-rulings.browser.cjs
+          node tests/cave-exit-confirm.browser.cjs
+          node tests/session-input.browser.cjs
+          node tests/setup-assets.browser.cjs
+          node tests/field-guide.browser.cjs
+          node tests/whale-seat-notes.browser.cjs
+          node tests/whale-qa-pause.browser.cjs
           node tests/duplicate-dm.browser.cjs
           node tests/raul-workshop.browser.cjs
 

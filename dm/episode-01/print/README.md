@@ -13,6 +13,14 @@
 | 洞窟案C＋巨狼広間（A2横 1枚統合・絵地図 r01） | [PL用A2 PDF](cave-plan-c-a2-pl-clean-r01.pdf)／[DM用A2 PDF](cave-plan-c-a2-dm-guide-r01.pdf)／[水彩ベースWebP](../maps/cave-plan-c-watercolor-base-r01.webp) | 1枚統合版（`23×16` マス、`1マス＝5 ft＝25.4 mm`、DM用に `50.8 mm` 校正バー）。PL用は下部注記・ネタバレなし。Z1左上スタート（クランクあり）→Z2伏線窪み→Z3/Z4小ループ＋北西岩棚(`+2.5m`)→Z5広間(`13×11`)→Z6湖へ。 |
 | 終幕 | [既存A4原稿](../e01-07-card-print.html) | 1ページ目は実物の花を添える台紙、2ページ目は花の絵入り。実際の採集・譲渡に合わせて使い分ける。 |
 
+## 当日の紙を分ける（DM専用）
+
+まず [試し刷りと手渡し](first-table-check.html) をA4縦1枚に出し、手元で記入。各用紙とも**片面・実際のサイズ（100%）**、フチなし拡大・用紙に合わせる・ヘッダーとフッターはオフ。確認線は**各原稿で**測る。外枠の寸法や花の収まり、暗部と覆い紙の透け、実際の駒と最遠席での読みやすさは現地で確認する。
+
+- [進行表](../session-console/field-guide.html#dm) と [リハーサル票](../session-console/field-guide.html#rehearsal) は各A4縦1枚。依頼メモ（`field-guide.html#player`）と混ぜない。URL・HTML・記入票はDM保管。印刷プレビューの先頭・ページ数・表裏を確認してから配布する。
+- 宿の [西広場の地図](../../../notes/maps/ruosuen-episode01-player-town-map.webp) はA4横。地下の [携行図改訂04（GATE 1）](../../../world/underground/maps/area-1/area-1-institute-ja-r04-a3.pdf) はA3横、卓用1枚＋予備1枚。希望があればGATE 1前に照合可。作中の所持・会員資格・卓上の参照は別。図を持たない一行も道案内メモと口頭で進める。
+- [花便りとカード](../epilogue-v01.md) は別勘定。三通は採集ノルマではない。台紙も絵入りも4人分を片面で準備し、予備は追加印刷。訪問・贈呈・上映を必須にしない。
+
 ## 卓上チェック（[採用稿 §4・4.2](../session-console/FULL_SESSION_DIRECTION_BLUEPRINT.md)）
 
 - [ ] 宿：タッカーが次の4行の道案内を手渡す。[依頼メモだけ印刷](../session-console/field-guide.html#player)するか、別紙に書く。地下の携行図とはGATEで照合する。地理台帳との最終照合は別途。

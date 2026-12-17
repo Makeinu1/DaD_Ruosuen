@@ -15,6 +15,7 @@ import json
 import mimetypes
 import os
 import re
+import socket
 import socketserver
 import sys
 from pathlib import Path
@@ -421,8 +422,15 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
 
 
 class ReusableTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
-    allow_reuse_address = True
+    allow_reuse_address = sys.platform != "win32"
     daemon_threads = True
+
+    def server_bind(self) -> None:
+        # Prevent two listeners on the same port under Winsock semantics.
+        exclusive = getattr(socket, "SO_EXCLUSIVEADDRUSE", None)
+        if sys.platform == "win32" and exclusive is not None:
+            self.socket.setsockopt(socket.SOL_SOCKET, exclusive, 1)
+        super().server_bind()
 
 
 def main() -> None:
@@ -431,19 +439,31 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8765, help="ポート番号 (既定: 8765)")
     args = parser.parse_args()
 
-    load_music()
-    assets = scan_assets()
-    print("=" * 60)
-    print(f" ルオスエン第一話 DMコンソール 起動完了")
-    print(f" DM画面        : http://{args.host}:{args.port}/dm.html")
-    print(f" プロジェクター: http://{args.host}:{args.port}/projector.html")
-    print(f" 静止画検出    : {len(assets['stills'])} 枚")
-    print(f" BGM検出       : {', '.join(assets['bgm'].keys()) or 'なし'}")
-    print(f" 追加OP (任意)   : {'ローカル本番' if assets['op3dLocalAvailable'] else '同梱テスト演出'}")
-    print(" 終了するには Ctrl+C を押してください")
-    print("=" * 60)
+    if not 0 <= args.port <= 65535:
+        parser.error("--port は 0〜65535 を指定してください。")
+    try:
+        server = ReusableTCPServer((args.host, args.port), ConsoleHandler)
+    except OSError as error:
+        parser.exit(
+            1,
+            f"DMコンソールを起動できません（{args.host}:{args.port}）。\n"
+            "以前の起動が残っている場合はその端末で停止してから再試行してください。\n"
+            f" OS: {error}\n",
+        )
 
-    with ReusableTCPServer((args.host, args.port), ConsoleHandler) as httpd:
+    with server as httpd:
+        load_music()
+        assets = scan_assets()
+        _, port = httpd.server_address
+        print("=" * 60)
+        print(" ルオスエン第一話 DMコンソール 起動完了")
+        print(f" DM画面        : http://{args.host}:{port}/dm.html")
+        print(f" プロジェクター: http://{args.host}:{port}/projector.html")
+        print(f" 静止画検出    : {len(assets['stills'])} 枚")
+        print(f" BGM検出       : {', '.join(assets['bgm'].keys()) or 'なし'}")
+        print(f" 追加OP (任意)   : {'ローカル本番' if assets['op3dLocalAvailable'] else '同梱テスト演出'}")
+        print(" 終了するには Ctrl+C を押してください")
+        print("=" * 60, flush=True)
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:

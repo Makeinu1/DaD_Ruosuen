@@ -90,6 +90,11 @@
 - 旧版を明示選択した場合の声と広場：`node tests/voice-plaza.browser.cjs`。DM端末の手動再生のみ。個別7本は `../opening-voice/` から `serve.py` が許可したファイルだけ配信。Cue 1の録音は世界説明そのものではなく別台本の宿への導入。Cue 7は扉の演出後、10→10bは先の声が終わってから。再生中の状態は記録しない。
 - A2の回帰試験：静止30枚は `node tests/projection-stills.browser.cjs`、洞窟の照明は `python3 tests/cave-light-e01.py`、市場・工房は `python3 tests/a2-accents.py`。いずれもサーバー起動後に実行。Pythonの画面比較にはPlaywrightとPillowを使用する。
 - 街道D100：A/B/Cで一度ずつ。1〜100の出目を記録した区間では「予備抽選」を無効にし、誤入力は直接訂正できる。`--check` で [正本](../road-encounters.md) とDMデータを比較する（`node --test tests/road-encounters.test.cjs`）。A19・B19・C17の55枠、全300出目の一意性・分類・本文・裁定を照合する。実画面ではサーバー起動後に `node tests/road-encounters.browser.cjs` で300出目、`node tests/session-flow.browser.cjs` で往路3回の出目保持と帰路の再抽選なしを検証する。
+- 実戦UX保護・誤操作防止（#195）：
+  - **単票印刷保護**：[field-guide.html](field-guide.html) の `@media print` で `#dm`／`#player`／`#rehearsal` を厳密分離し、`#player` 印刷時のDM本文混載を禁止。試し刷り手順は [print/first-table-check.html](../print/first-table-check.html) と [print/README.md](../print/README.md) に集約（`tests/field-guide.browser.cjs`）。
+  - **洞窟・巨狼戦の安全化**：巨狼戦の Undo で HP だけでなくラウンド・リアクション・結果（`異物除去（非戦闘）` / `吐き出し（戦闘・HP1）`）も1手で巻き戻し、`Enter` 長押し連打を遮断。洞窟で `012v` を明示投影する前の「次へ」は確認モーダルを挟み湖 `010` の早押し誤投影を防止（`tests/cave-rulings.browser.cjs`、`tests/cave-exit-confirm.browser.cjs`）。
+  - **自然質問Q&A（109回答・484別表記）と鯨20秒支援**：[episode01-data.json](data/episode01-data.json) に109回答・484別表記（鯨の自然質問含む）を収録（`node --test tests/dm-question-coverage.test.cjs`、`tests/session-input.browser.cjs`）。鯨20秒カウント中は DM 専用の4席メモ欄（投影へ非送信・0秒到達時に強制遷移せずフォーカス維持）と、常設 `#qaSearch` 入力開始時（IME変換中含む）の自動一時停止・手動再開を備える（`tests/whale-seat-notes.browser.cjs`、`tests/whale-qa-pause.browser.cjs`）。
+  - **ローカル起動保護**：[serve.py](serve.py) はポート競合時に誤ったURLを表示せず終了コード1で停止（`python3 tests/dm-local-startup.test.py`）。
 - 検査項目：①正本ファイルとの同期ハッシュ検証、②全メディア・BGM・シーン参照の実在確認、③`session-console/` 配下の孤立ファイル（ゴミ）検知、④JSON/Python/JS の構文検証、⑤配役台帳と立ち絵の過不足・SHA-256照合。
 
 ## 5. 背景モーションと環境SE（v3.4・A2統合）
