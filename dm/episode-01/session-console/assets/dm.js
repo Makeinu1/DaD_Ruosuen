@@ -426,10 +426,10 @@ function buildTimeline() {
       guide: "任意訪問。用が済んだら次の行き先を選びます。",
       beats: [
         {
-          title: "流通地図（改訂03）の確認",
+          title: "流通地図（改訂04）の確認",
           cast: { id: "mob_scholar", position: "center", label: "学者を出す" },
           points: [
-            "一般流通図（改訂03）で R3・R65 周辺の記録を確認できる。",
+            "一般流通図（AREA 1 改訂04・GATE 1 手描き淡彩）で R3・R65 周辺の記録を確認できる。",
             "S34 の先（湖）は地図に未記載のため現地確認が必要。"
           ]
         },
@@ -445,7 +445,7 @@ function buildTimeline() {
           ]
         }
       ],
-      speeches: [{ speaker: "王立地図院", lines: ["流通地図（改訂03）の確認や会員登録（任意）。"] }]
+      speeches: [{ speaker: "王立地図院", lines: ["流通地図（改訂04・GATE 1）の確認や会員登録（任意）。"] }]
     },
     {
       cueId: "garland_tower", chapter: "town", group: "01. 導入・街準備", mode: "roleplay", sceneId: "intro",
@@ -458,8 +458,8 @@ function buildTimeline() {
           title: "空雪花の標本閲覧",
           cast: { id: "mob_scholar", position: "center", label: "学者を出す" },
           points: [
-            "1組5GPか帰還後の観測報告の約束で、開花標本と採集記録3件を閲覧。配布しない。",
-            "月光開花の答え自体は伏せ、現地での観察に委ねる。"
+            "1組5GPか帰還後の観測報告の約束で、開花標本と採集記録3件を閲覧（投影用「空雪花スケッチ」も任意で切替可）。配布しない。",
+            "閉じた蕾や月光開花の答え自体は伏せ、現地での観察に委ねる。"
           ],
           scripts: scIntro.scripts.slice(4)
         },
@@ -508,8 +508,8 @@ function buildTimeline() {
           title: "携行図を開く → 隊列と灯りを決める",
           cast: { id: "mob_lamplighter", position: "center", label: "灯守を出す" },
           points: [
-            "紙の街地図を改訂03に替え、GATEに指を置く。道を聞いていれば一行にたどってもらう。",
-            "道案内の控え：R3 → R65 → 標高−50付近でGATE側に折り返す短い横道。別の道なら目的を聞く。",
+            "紙の街地図を AREA 1 携行図（改訂04・GATE 1）に替え、GATE 1 に指を置く。道を聞いていれば一行にたどってもらう。",
+            "道案内の控え：GATE 1 → R3 → R65 → レムナ谷を過ぎて下った先、GATE 1 側へ折り返す短い踏み分け道（S34）。別の道なら目的を聞く。",
             "「先頭は誰ですか？　灯りは誰が、何番目で持ちますか？」暗視も確認し、R3なら「次へ」。"
           ]
         }
@@ -533,10 +533,10 @@ function buildTimeline() {
       portraitChoices: ["mob_explorer", "mob_lamplighter"],
       defaultSec: "B",
       seNote: "",
-      guide: "区間B・CでD100を各1回。標高-50付近の短い横道 S34 から洞窟へ。",
+      guide: "区間B・CでD100を各1回。レムナ谷を過ぎて下った先の短い踏み分け道 S34 から洞窟へ。",
       speeches: [{ speaker: "R65 外縁 → 横道 S34（情景）", lines: [
         "人の気配がまばらになり、整備された道の外側に手つかずの自然岩が広がる。",
-        "標高マイナス50の近く、GATE側へ折り返す短い横道 S34 が口を開けている。"
+        "レムナ谷を過ぎて下った先、GATE 1 側へ折り返す短い踏み分け道 S34 が口を開けている。"
       ]}]
     },
     {
@@ -712,7 +712,7 @@ function ambienceFor(cue) {
   if (output.mode === "tower-study") return cue.mediaId;
   if (output.mode === "image") {
     if(["007v","009v","012v"].includes(output.mediaId.slice(7)))return output.mediaId;
-    if(["027","028"].includes(output.mediaId.slice(7)))return output.mediaId.endsWith("027")?"E01-ST-001":"E01-ST-021";
+    if(["027","028","tower-flower-sketch"].includes(output.mediaId.slice(7)))return output.mediaId.endsWith("027")?"E01-ST-001":"E01-ST-021";
     if (getMedia(output.mediaId)?.tier === 3) return cue.chapter === "return" ? "ripples" : "lake";
     return output.mediaId;
   }
@@ -830,7 +830,7 @@ function goToCue(idx, { silent = false, descend = false, returnPicture } = {}) {
   const from = TIMELINE[state.cueIndex];
   if (from?.chapter === "cave" && nextCue.chapter !== "cave") wolfDamageDraft = "";
   const lakeView = state.picture || from?.mediaId;
-  const observedLake = ["lake", "whale"].includes(from?.chapter) && !state.pinnedMediaId && !state.blackout && /^E01-ST-01[0-3]$/.test(lakeView);
+  const observedLake = ["lake", "whale"].includes(from?.chapter) && !state.pinnedMediaId && !state.blackout && /^E01-ST-01[0-3](?:[a-c])?$/.test(lakeView);
   const keepLake = observedLake && (
     (nextCue.chapter === "whale" && from?.chapter === "lake") ||
     (nextCue.chapter === "return" && returnPicture === undefined &&
@@ -2702,7 +2702,7 @@ async function init() {
     if (view.returnOrigin) continue;
     view.returnOrigin = ["lake", "whale"].includes(lastNonReturn) ? lastNonReturn
       : !lastNonReturn && view.picture === "E01-ST-015" ? "whale"
-      : !lastNonReturn && /^E01-ST-01[1-3]$/.test(view.picture) ? "lake" : "away";
+      : !lastNonReturn && /^E01-ST-01(?:0b|[1-3][a-c]?)$/.test(view.picture) ? "lake" : "away";
     if (view.returnOrigin === "away" && !["E01-ST-006", "E01-ST-016"].includes(view.picture)) {
       view.picture = "";
       view.art = {};
@@ -2972,13 +2972,14 @@ function bindSession(ws,cur){
       broadcastProjector(projectionFor(cur));
       return;
     }
-    if(!state.pinnedMediaId && (state.picture||cur.mediaId)==="E01-ST-"+b.dataset.shot && state.art.cue!=="moon"){
+    if(!state.pinnedMediaId && !towerStudy && (state.picture||cur.mediaId)==="E01-ST-"+b.dataset.shot && state.art.cue!=="moon"){
       if (b.dataset.shot === "023") publishCue(cur, true);
       return;
     }
     rememberView();
+    towerStudy = false;
     state.picture="E01-ST-"+b.dataset.shot;
-    const steps={lake:{'010':0,'011':1,'012':2,'013':2},return:{'015':0,'010':0,'006':1,'016':2}};
+    const steps={lake:{'010':0,'011a':1,'011b':1,'011':2,'010b':2,'011c':3,'012':3,'012b':3,'013':3},return:{'015':0,'010':0,'006':1,'016':2}};
     state.beatIndex=steps[cur.chapter]?.[b.dataset.shot]??state.beatIndex;
     state.activeCamId="wide";
     const previous=state.art;

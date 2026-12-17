@@ -18,10 +18,11 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     const response = await dm.request.get(base + '/api/assets');
     assert.equal(response.ok(), true);
     const { stills } = await response.json();
-    assert.equal(Object.keys(stills).length, 24);
-    assert.ok(stills['E01-ST-012v-r01.webp']); // The cave-transition exception to the 23 A2 stills.
+    assert.equal(Object.keys(stills).length, 30);
+    assert.ok(stills['E01-ST-012v-r01.webp']); // The cave-transition exception to the A2 stills.
+    assert.ok(stills['E01-ST-tower-flower-sketch-r01.webp']);
     for (const [name, src] of Object.entries(stills)) {
-      const mediaId = name.replace(/-r01\.webp$/, '');
+      const mediaId = name.replace(/(?:-(?:moon-right|buds|single|cluster|moon-edge))?-r01\.webp$/, '').replace(/-draft\.webp$/, '');
       await dm.evaluate(payload => {
         const channel = new BroadcastChannel('ruosuen-e01-projector');
         channel.postMessage({ type: 'set-state', payload });
@@ -35,7 +36,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
       }, src, { timeout: 7000 });
     }
     assert.deepEqual(errors, []);
-    console.log('PASS: all 24 approved projector stills load and reveal at 480×270 without movement');
+    console.log('PASS: all 30 approved projector stills load and reveal at 480×270 without movement');
   } finally {
     await browser.close();
   }

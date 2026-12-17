@@ -26,12 +26,12 @@
       "size": 39857
     },
     "dm/episode-01/cave-dungeon-v01.md": {
-      "sha256": "11838717aa0762ef51ce6a39d6492932a151b798076b61ee03a46c50514bd782",
-      "size": 13170
+      "sha256": "6213dfbf5dc376f3edb7cc46380c375ec45da4fb18a5f225a1f5ebf65faba4f3",
+      "size": 16798
     },
     "dm/episode-01/lake-exploration-v01.md": {
-      "sha256": "462f906dae673ee32bf46d5feb195eb8199943b8f60cd070d0f3950354f3400a",
-      "size": 19857
+      "sha256": "b2872654503a3994d3f0328ec7d9df1491f9307e98c5616b025245ee2f4663ab",
+      "size": 22524
     },
     "dm/episode-01/whale-encounter-v01.md": {
       "sha256": "b604f2dfe0daef6d658344c10cb9985a74123005fa2ada0b825b510a9db118f6",
@@ -69,8 +69,13 @@
     "E01-ST-008-r01.webp": "f36c8df6f3ad36634b6e9ec52592ac9793561c798640498492aeb9a856604bb2",
     "E01-ST-009v-r01.webp": "0233aef147869289b6e9acf531da0775614bb2347b4b44284fc0353996c5bbfa",
     "E01-ST-010-r01.webp": "feee88eb970ed688bcd96a2048e7121d2140d710ec653fde364075ae96a8932a",
+    "E01-ST-010b-moon-right-r01.webp": "d3493c2aa203963c2a15e6bfc2cb3ced15a13f64aebac60436e82f8be2140b9a",
     "E01-ST-011-r01.webp": "0fa5d86fe8f0bbb714ad6461587640be8a99cf0983d35486f1b57e29c42f895a",
+    "E01-ST-011a-buds-r01.webp": "95452d87c96b59fdad15c37cb04c8fe6445b0082447d53d7b1b2759789ab345f",
+    "E01-ST-011b-single-r01.webp": "3597705c9cace936f414a8c57e385f42e92810c1db76761415734c38b3257d34",
+    "E01-ST-011c-cluster-r01.webp": "1ad86bebfcf3e3681e279262d034de71471ed9223dcfa24b60376d2cd8668950",
     "E01-ST-012-r01.webp": "bc0c85462b315f59cb1d3594ba88ab188efb86a39b1e272ff12fa062c6f9d31a",
+    "E01-ST-012b-moon-edge-r01.webp": "7a46d5c74e9783f374cc3defdf1804f18bea19a41c4f648556034099b1316e3f",
     "E01-ST-012v-r01.webp": "5cd5f8f593ceb139eb3243303bac829f6cb5e2ae278fb8d5f7b9f950863f59fa",
     "E01-ST-013-r01.webp": "e14f14af975b6e575b48b5a241add76ebbea215ae01857d33c3190cc0ea6b407",
     "E01-ST-015-r01.webp": "23253476247d4b00ca69724d64c880c44375dcd6d11710f3cc2e9a0806577056",
@@ -82,7 +87,8 @@
     "E01-ST-024-draft.webp": "5ecd5c1a2bfc5aff001bc9020e81557fc19ade7f1965a33132829239197a0087",
     "E01-ST-027-r01.webp": "5df5caef603eb06a3863cc3ddbb992ffbf0b36f53ab1b07a754f3ef02884cbea",
     "E01-ST-028-r01.webp": "b4219ac1dbd7b10aede7fc935abbaee2ec999b1108eded90287a70231c3dece0",
-    "E01-ST-029-r01.webp": "667e0c422044be2a1368d5ea675e6a6bbcd2b1a323959766fff69ab82b604c2f"
+    "E01-ST-029-r01.webp": "667e0c422044be2a1368d5ea675e6a6bbcd2b1a323959766fff69ab82b604c2f",
+    "E01-ST-tower-flower-sketch-r01.webp": "89e8af31d9099ff719d9e1a8c241615686462a57c6e535a8eedc5a7c3cbac4eb"
   },
   "opSprites": {
     "bell_rush.webp": "7a66586a23c8aa539b4b2aef6edb46a50779d6be29b4edb8d230bc201f2ac282",

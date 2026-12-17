@@ -66,7 +66,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
 
     await dm.goto(base + '/field-guide.html');
     const memo = await dm.locator('#player').innerText();
-    assert.match(memo, /GATEから3番街道へ。\s*途中で65番街道に入る。\s*標高−50付近、GATE側へ折り返す短い横道。\s*その先に洞窟。湖は地図にない。/);
+    assert.match(memo, /GATE 1から3番街道へ。\s*途中で65番街道に入る。\s*レムナ谷を過ぎて下った先、GATE 1側へ折り返す短い踏み分け道。\s*その先に洞窟。湖は地図にない。/);
     assert.doesNotMatch(memo, /魔石|夜目薬|鯨|月光|カード|S34/);
     console.log('PASS: market, tower, lift, wolf sale and old saves, player route memo');
   } finally {

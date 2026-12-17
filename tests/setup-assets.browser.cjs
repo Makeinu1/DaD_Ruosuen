@@ -31,13 +31,13 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       await dm.locator("#btnSetup").click();
       await dm.locator("#btnPending").click();
       const status = dm.locator("#pendingBody .pend-item").first();
-      assert.equal(await status.locator(".pend-title").innerText(), `投影 ${file ? 23 : 24} / 24　音楽 6 / 6`, file || "complete");
+      assert.equal(await status.locator(".pend-title").innerText(), `投影 ${file ? 29 : 30} / 30　音楽 6 / 6`, file || "complete");
       assert.equal(await status.locator(".pill").innerText(), file ? "要確認" : "読込可");
       if (file) assert.match(await status.locator(".pend-desc").innerText(), name, file);
       await dm.unrouteAll({ behavior: "wait" });
     }
     assert.deepEqual(errors, []);
-    console.log("PASS: setup counts all 24 stills and names missing 029, 016 or 012v individually");
+    console.log("PASS: setup counts all 30 stills and names missing 029, 016 or 012v individually");
   } finally {
     await browser.close();
   }
