@@ -112,8 +112,8 @@ export function take(s,c,esc){
  if(['007v','008','009v','012v'].includes(id))options.push(['cover',s.art.cover?'灯を戻す':'灯を覆う'],['torch','松明']);
  if(['007v','008','009v','012v'].includes(id))options.push(['mossOff',s.mossOff?'光苔を戻す':'追加の光苔を消す']);
  const art=s.art;
- const active=k=>k==='mossOff'?s.mossOff:k==='none'?!art.clues:k==='bone'?art.clues===1:k==='trace'?art.clues===2:!!art[k]||art.cue===k;
- const home=c.mediaId==='E01-ST-023'&&!s.pinnedMediaId?[['023','大空洞'],['024','中央広場']]:[];
+ const active=k=>k==='mossOff'?s.mossOff:k==='none'?!art.clues:k==='bone'?art.clues===1:k==='trace'?art.clues===2:k==='alcove'?art.clues===3:!!art[k]||art.cue===k;
+ const home=[];
  const tower=c.cueId==='garland_tower'&&!s.pinnedMediaId?[['021','伽藍の塔'],['tower-flower-sketch','空雪花スケッチ']]:[];
  const atShore=atReturnLake(s,c);
  const shoreCard=atShore&&!s.beatIndex;

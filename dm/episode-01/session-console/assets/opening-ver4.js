@@ -231,7 +231,7 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
     if (!active()) return null;
     if (!dialogue()) {
       const isBlack = index === 4 && (black || mode === "live");
-      const showCaption = mode === "playing" || mode === "live";
+      const showCaption = mode === "playing" || mode === "ended" || mode === "live";
       return {
         cut: index + 1,
         still: art[index],

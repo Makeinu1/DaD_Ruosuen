@@ -28,6 +28,10 @@ async function exercise(browser, storageOnly) {
   try {
     assert.equal(await remote.count(), 0);
     await chapter("town");
+    await actor("tucker", "left").waitFor();
+    await actor("bell", "right").waitFor();
+    await action("clear");
+    await empty();
     await proj.locator("#portraitLayer").evaluate(layer => {
       window.maxPortraitCount = layer.childElementCount;
       new MutationObserver(() => {
@@ -146,6 +150,9 @@ async function exercise(browser, storageOnly) {
     }, dmKey);
     await dm.reload();
     await chapter("town");
+    await actor("tucker", "left").waitFor();
+    await actor("bell", "right").waitFor();
+    await action("clear");
     await empty();
     await action("place", "right");
     await actor("bell", "right").waitFor();
