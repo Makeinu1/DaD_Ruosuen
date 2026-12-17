@@ -488,15 +488,22 @@ function buildTimeline() {
       cueId: "home_descent", chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "HOME　地下への降下", kind: "image", mediaId: "E01-ST-003", bgm: "keep",
       seNote: "",
-      guide: "「次へ」で降下。動きONなら約4秒、もう一度で大空洞の全景へ短縮。",
+      guide: "「次へ」で降下ループ開始。頃合いを見て「視界が開ける」で開放。",
       speeches:[{speaker:"語り",lines:["足の裏に、短い震えが伝わります。","地上の明かりが、ゆっくり頭の上に遠ざかっていきます。"]}]
     },
     {
       chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
       title: "ファーストライト大空洞", kind: "image", mediaId: "E01-ST-023", bgm: "quiet_road",
       seNote: "",
-      guide: "視界が開いたらひと呼吸待つ。遠くを見る人がいたら「汽笛で通過を描写」。降りて足を止めたら「中央広場」。",
+      guide: "降下中は岩壁がループします。「視界が開ける」で開放。遠くを見る人がいたら「汽笛で通過を描写」。",
       speeches:[{speaker:"語り",lines:["そのとき、岩壁が、足元でふっと途切れます。","向こうの桟橋に、人がいます。……その足の下にも、まだ空間が続いています。"]}]
+    },
+    {
+      cueId: "route_zero_plaza", chapter: "home", group: "02. 地下へ降下", mode: "sequence", sceneId: "home",
+      title: "ROUTE ZERO 中央広場", kind: "image", mediaId: "E01-ST-024", bgm: "underfield",
+      seNote: "",
+      guide: "誰に声をかけるか、どこへ向かうかを待つ。先を急ぐなら GATE へ。",
+      speeches:[{speaker:"語り",lines:["扉が開くと、すぐそこに食堂の灯り。","荷車が行き交う広場の真ん中に、大きな石がひとつ。","近づくと、刻まれた文字が読めます。『ROUTE ZERO』。"]}]
     },
     {
       chapter: "home", group: "02. 地下へ降下", mode: "roleplay", sceneId: "home",
@@ -618,7 +625,7 @@ function broadcastProjector(payload) {
   }
   if (payload.mediaId !== sentMediaId) projectionError.hidden = true;
   sentMediaId = payload.mediaId;
-  if (descentTimer !== null && !payload.descentAt) finishDescent();
+  if (descentTimer !== null && !payload.descentAt && !payload.descending) finishDescent();
   try { localStorage.setItem(PROJ_STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
   if (bc) bc.postMessage({ type: "set-state", payload });
 }
@@ -669,14 +676,18 @@ function projectionFor(cue) {
   if (towerStudy && cue.cueId === "garland_tower") return { mode: "tower-study" };
   if (cue.kind === "op" && !state.pinnedMediaId) {
     const frame = ver4.snapshot();
-    if (frame?.black) return {mode:"blackout"};
+    const overlay = {
+      ...(frame?.caption ? { caption: frame.caption } : {}),
+      ...(frame?.titleCard ? { titleCard: frame.titleCard } : {})
+    };
+    if (frame?.black) return { mode: "blackout", ...overlay };
     if (frame?.still) {
       const mediaId = "E01-ST-" + frame.still;
       const src = getStillUrl(mediaId);
-      if (src) return {mode:"image", mediaId, src, motion: motionAllowed()};
-      return {mode:"blackout"};
+      if (src) return { mode: "image", mediaId, src, motion: motionAllowed(), ...overlay };
+      return { mode: "blackout", ...overlay };
     }
-    return { mode: "webapp", motion: motionAllowed(), opCue:cue.opCue, ver4:frame, party:state.party.map(({name,role,intro})=>({name,role,intro:intro||""})), url: ASSETS.openingStageUrl || "/opening-stage.html" };
+    return { mode: "webapp", motion: motionAllowed(), opCue: cue.opCue, ver4: frame, ...overlay, party: state.party.map(({name,role,intro})=>({name,role,intro:intro||""})), url: ASSETS.openingStageUrl || "/opening-stage.html" };
   }
   const portraits = supportsPortraits(cue) && !beforeReturnExit(cue) ? state.portraits : [];
   let mediaId = state.pinnedMediaId || state.picture || cue.mediaId;
@@ -707,8 +718,9 @@ function publishCue(cue, silent, descend = false) {
   const projection = projectionFor(cue);
   if (descend && projection.motion && projection.mediaId === "E01-ST-023") {
     projection.descentAt = Date.now();
-    // Close the skip affordance only; no timer can advance the party.
-    descentTimer = setTimeout(finishDescent, DESCENT_MS);
+    projection.descending = true;
+    // Loop continuously until the DM presses "視界が開ける" (no auto timeout).
+    descentTimer = projection.descentAt;
     // Use the outgoing machinery bus before it fades. Never queue a late resume.
     if (ambience.ctx?.state === "running" && ambience.scene?.id === "E01-ST-003") {
       departureBus = ambience.scene.bus;
@@ -967,7 +979,12 @@ function advanceNext() {
     return;
   }
   if (descentTimer !== null) {
-    publishCue(cur, true);
+    const startAt = descentTimer;
+    finishDescent();
+    const revealPayload = projectionFor(cur);
+    revealPayload.descentAt = startAt;
+    revealPayload.descending = false;
+    broadcastProjector(revealPayload);
     return;
   }
   if (state.cueIndex < TIMELINE.length - 1) {
@@ -2625,8 +2642,8 @@ function renderMicroDock() {
     btnNext.disabled = false;
     thumbWrap.hidden = true;
     badgesEl.innerHTML = "";
-    kicker.textContent = "降下中";
-    label.textContent = "短縮して大空洞を映す";
+    kicker.textContent = "降下中（ループ）";
+    label.textContent = "視界が開ける";
     return;
   }
   if(cur.chapter==='epilogue'&&!state.beatIndex){

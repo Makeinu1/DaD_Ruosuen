@@ -28,6 +28,8 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   const finMark = document.getElementById("finMark");
   const portraitLayer = document.getElementById("portraitLayer");
   const frame = document.getElementById("stillFrame");
+  const projCaption = document.getElementById("projCaption");
+  const projTitleCard = document.getElementById("projTitleCard");
 
   const descent = homeDescent(frame);
   const ships = portTraffic(document.getElementById("stillPlane"));
@@ -205,6 +207,16 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
 
   function applyState(payload) {
     if (!payload || !payload.mode) return;
+    if (projCaption) {
+      const text = typeof payload.caption === "string" ? payload.caption.trim() : "";
+      projCaption.textContent = text;
+      projCaption.classList.toggle("on", Boolean(text) && payload.mode !== "blackout");
+    }
+    if (projTitleCard) {
+      const card = typeof payload.titleCard === "string" ? payload.titleCard.trim() : "";
+      projTitleCard.textContent = card;
+      projTitleCard.classList.toggle("on", Boolean(card));
+    }
     studyFrame.hidden = payload.mode !== "tower-study";
     if (!studyFrame.hidden && !studyFrame.hasAttribute("src")) studyFrame.src = "/tower-study.html";
     requestedImage = payload.mode === "image" ? payload : null;

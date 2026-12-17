@@ -230,7 +230,15 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
   function snapshot() {
     if (!active()) return null;
     if (!dialogue()) {
-      return { cut: index + 1, still: art[index], black: index === 4 && (black || mode === "live") };
+      const isBlack = index === 4 && (black || mode === "live");
+      const showCaption = mode === "playing" || mode === "live";
+      return {
+        cut: index + 1,
+        still: art[index],
+        black: isBlack,
+        caption: showCaption && !isBlack ? (row()?.text || "") : "",
+        titleCard: isBlack ? "モグラの寝床" : ""
+      };
     }
     const { id, actor, text, speaker } = row();
     if (id === "OP-B1" && remaining && mode !== "gap") return {id:"OP-T2"};
