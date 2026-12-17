@@ -69,7 +69,7 @@ const cues={
  '012':[['moon','岩の影の変化を説明']],
  '003':[['weight','釣合錘（描写のみ）'],['fuel','炉にくべる（描写のみ）']], '023':[['ship','汽笛で通過を描写']],
  '004':[['lift','昇降床を戻す（音と描写のみ）']], '027':[['cloth','棚に布を掛ける（音と描写のみ）']],
- '008':[['none','発見前'],['bone','骨と抜け毛'],['trace','壁の痕跡・革紐'],['night','暗視']],
+ '008':[['none','発見前'],['bone','骨と抜け毛'],['trace','壁の痕跡・革紐'],['alcove','Z2 伏線窪み'],['night','暗視']],
  '009v':[['night','暗視'],['floor','灯を足元に置く']]
 };
 const shots={cave:[['007v','入口'],['008','接近通路'],['009v','広間'],['012v','湖への道']],
@@ -86,7 +86,7 @@ export function action(s,k){
   else if(restore==='floor'||restore==='torch')art[restore]=true;
  }
  else if(k==='mossOff')s.mossOff=!s.mossOff;
- else if(['bone','trace','none'].includes(k))art.clues={bone:1,trace:2,none:0}[k];
+ else if(['bone','trace','alcove','none'].includes(k))art.clues={bone:1,trace:2,alcove:3,none:0}[k];
  else {art.cue=k;art.repeat=(art.repeat||0)+1}
 }
 export function clock(s){

@@ -703,9 +703,16 @@ function projectionFor(cue) {
     const { clues, beforeCover, ...visual } = state.art;
     const homeFrame = cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId
       ? getStillUrl("E01-ST-003") : undefined;
+    const clueCaptions = {
+      1: "濃い獣の臭い。噛み砕かれた骨に、太い灰色の毛が絡んでいる。",
+      2: "湿った岩壁に残る深い擦れ痕のそばに、千切れた革紐が引っかかっている。",
+      3: "南の窪みに、引き裂かれた革袋と干し肉の破片、そして深い爪痕が残されている。"
+    };
+    const clueCaption = (!state.pinnedMediaId && mediaId === "E01-ST-008" && clueCaptions[clues]) ? clueCaptions[clues] : "";
     const keepLoop = descentTimer !== null && cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId;
     if (src) return { mode: "image", src, mediaId, homeFrame,
       ...(keepLoop ? { descentAt: descentTimer, descending: true } : {}),
+      ...(clueCaption ? { caption: clueCaption } : {}),
       ...(inWorkshopC ? { workshopVariant: "ensemble" } : {}), art:state.pinnedMediaId?{}:{...visual,mossOff:!!state.mossOff}, motion: motionAllowed(), portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
   }
   return supportsPortraits(cue) ? { mode: "portraits", portraits } : { mode: "blackout" };
@@ -1607,6 +1614,14 @@ function buildRoadStageHtml(cur) {
         <div class="d100-result">
           <div class="d100-result-title">${state.roadSec} ${esc(encHit.range)}：${esc(encHit.title)}</div>
           <div class="d100-result-read">${esc(encHit.read)}</div>
+          ${Array.isArray(encHit.readExtra) && encHit.readExtra.length ? `
+            <details class="d100-extra">
+              <summary>＋ 追加描写・読み上げ文（${encHit.readExtra.length}段落）</summary>
+              <div class="d100-extra-body">
+                ${encHit.readExtra.map(line => `<p class="d100-extra-line">${esc(line)}</p>`).join("")}
+              </div>
+            </details>
+          ` : ""}
           <div class="d100-result-rule">裁定：${esc(encHit.ruling)}</div>
         </div>
         ${rareEnemyCard}
@@ -1629,7 +1644,11 @@ function buildCaveStageHtml(cur) {
 
   return `
     ${state.picture==="E01-ST-008"&&state.art.clues?
-       `<div class="sense">受動〈知覚〉12以上　${state.party.filter(pc=>Number(pc.pp)>=12).map(pc=>esc(pc.name)).join('、')||'該当者なし・未入力'}<br>苦しそうに咽せる。〈自然〉か〈生存〉DC12 なら、体長3m級の巨狼が一頭。</div>`:''}
+       `<div class="sense">${state.art.clues===3
+         ? `<strong>Z2 伏線窪み（罠なし）</strong>：引き裂かれた革袋・干し肉・古い骨・爪痕。奥に何かがいる予感を作る（C15–26被害者の落とし物の痕跡）。`
+         : state.art.clues===2
+           ? `<strong>壁の痕跡・革紐</strong>：肩の高さほどの擦れ痕と千切れた革紐。奥の巨狼の気配を匂わせる。`
+           : `受動〈知覚〉12以上　${state.party.filter(pc=>Number(pc.pp)>=12).map(pc=>esc(pc.name)).join('、')||'該当者なし・未入力'}<br>苦しそうに咽せる。〈自然〉か〈生存〉DC12 なら、体長3m級の巨狼が一頭。`}</div>`:''}
     ${session.outcomes(state)}
     <div class="mode-tabs" role="tablist">
       <button class="mode-tab ${isAvoid ? "active" : ""}" data-cave-tab="avoid" type="button">1. 非戦闘・回避ルート</button>

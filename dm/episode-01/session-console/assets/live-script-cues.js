@@ -72,17 +72,43 @@ export function getLiveScriptCue(state, cur) {
   };
   if (cur.chapter === "cave" && state.caveTab === "avoid" && state.picture === "E01-ST-008") {
     const clue = state.art?.clues;
-    if (clue !== 1 && clue !== 2) return null;
-    return {
-      id: clue === 1 ? "cave-008-bone" : "cave-008-trace",
-      label: clue === 1 ? "骨と抜け毛" : "壁の痕跡", title: "接近通路で足を止めたら",
-      note: "今、見つけたものだけ。先に行動が出たら問いは省く。",
-      paragraphs: [
-        scene(clue === 1 ? "濃い獣の臭い。噛み砕かれた骨に、太い灰色の毛が絡んでいます。" : "壁に残る痕のそばに、革紐が引っかかっています。"),
-        say("一行へ", "「そのまま進みますか、それとも何か確かめますか？」")
-      ],
-      pause: "何を確かめたいかを聞く。"
+    if (![1, 2, 3].includes(clue)) return null;
+    const map = {
+      1: {
+        id: "cave-008-bone",
+        label: "骨と抜け毛",
+        title: "接近通路で足を止めたら",
+        note: "今、見つけたものだけ。先に行動が出たら問いは省く。",
+        paragraphs: [
+          scene("濃い獣の臭い。噛み砕かれた骨に、太い灰色の毛が絡んでいます。"),
+          scene("奥の闇から、ときどき苦しそうに咽せるような低い音が聞こえてきます。", "耳を澄ますなら（受動知覚12以上）"),
+          say("一行へ", "「そのまま進みますか、それとも何か確かめますか？」")
+        ]
+      },
+      2: {
+        id: "cave-008-trace",
+        label: "壁の痕跡",
+        title: "壁と床に残る擦過痕",
+        note: "革紐は街道 C15–26 の探索者の腰袋のものと繋がる伏線。",
+        paragraphs: [
+          scene("湿った岩壁に、肩の高さほどもある深い擦れ痕が長く続いています。"),
+          scene("そのすぐ脇に、力任せに引き千切られた太い革紐が一本引っかかっています。"),
+          say("一行へ", "「足跡を追って奥を覗きますか、それとも慎重に身構えますか？」")
+        ]
+      },
+      3: {
+        id: "cave-008-alcove",
+        label: "Z2 伏線窪み",
+        title: "南の窪みに残されたもの",
+        note: "罠なしの安全な余白。探索のご褒美として「奥に何かがいる」予感を作る。",
+        paragraphs: [
+          scene("通路の南側、小さな窪みに引き裂かれた革袋が転がっています。"),
+          scene("周りには乾いた干し肉の破片と、噛み砕かれた古い骨。岩床には太く深い爪痕が何本も刻まれています。"),
+          scene("袋の中身は空っぽですが、脂と獣の強い匂いがまだわずかに残っています。", "よく調べれば")
+        ]
+      }
     };
+    return { ...map[clue], pause: "何を確かめたいかを聞く。" };
   }
   if (cur.chapter === "return" && cur.cueId === "return" && beat === 2 && state.picture === "E01-ST-016") return {
     id: "return-016", label: "ベルの出迎え", title: "夜の西広場",
