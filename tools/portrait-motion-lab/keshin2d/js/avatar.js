@@ -1797,6 +1797,7 @@ function eyeFollowPart(sel) {
   } };
 }
 function classify(L) {
+  if(L.rigDeform) return L.rigDeform;
   const n = L.name, path = L.path;
   if (PHYS_BY_LAYER[n]) return physPart(L, PHYS_BY_LAYER[n]);
   // model.json の eyeAttach（レイヤーの名前の一覧。書かなければ、無し = 前と同じ）: 肌の絵から分けた、目のすぐ下の印（ほほの斜線・点）。
@@ -2395,6 +2396,10 @@ function handFollowAt(x, y, fp, out) {
   if (p.length > 3) { rotMap(p[0], p[1], p[3] * tune.depth, hfC); headPose(hfC); hfB[1] += hfC[1] - hfA[1]; hfA[1] = hfC[1]; }   // 上下だけ 別の奥行き
   out.fx = hfA[0] - p[0]; out.fy = hfA[1] - p[1] - HEAD_DROP; out.fa = Math.atan2(hfB[0] - hfA[0], hfA[1] - hfB[1]);
 }
+const BODY_RIG = q.get('rig')==='knee' && q.get('hands')!=='0' && ['ruosuen_bell','ruosuen_tucker'].includes(MODEL_NAME) ?
+  await import('./hands.js?v='+JS_V).then(m=>m.setupBodyRig({model,name:MODEL_NAME,base:byName['シャツ'],bodyT,body}))
+    .catch(e=>{console.warn('腕の素材なし。元の立ち絵で続行',e);return null}) : null;
+if(BODY_RIG){ BODY_RIG.pose(q.get('handPose')||'idle',true); window.__bodyRig=BODY_RIG.state; }
 const HANDS = q.get('hands') === '0' || !(model.hands || q.has('handset')) ? null : await import('./hands.js?v=' + JS_V).then((m) => m.setupHands({ dir: 'hands/' + MODEL_NAME + (q.get('handset') ? '_' + q.get('handset').replace(/[^A-Za-z0-9_\-]/g, '') : ''), q,
   shadow: (on, color) => { setBlend(!!on); setMask(NONE, NONE); gl.uniform3fv(U.uTint, on ? color : [1, 1, 1]); }, makeTexture,   // 確認用: URL の handset=b で、hands/<名前>_b の絵を使う（手の絵の 見比べ）
    makeMesh, uploadPos, drawRaw: (m, t, a) => drawRaw(m, t, a), follow: handFollowAt, followK: () => tune.handFollow, blocked: () => actBusy(),
@@ -2442,6 +2447,7 @@ function handExprStep() {
   if (h.on && t >= h.until) { if (exprName === h.name && h.prev) setExpr(h.prev); handExpr = null; }
 }
 function handPlay(spec) {
+  if (BODY_RIG && BODY_RIG.valid(spec)) return BODY_RIG.pose(spec);
   if (TWIN && TWIN.locked()) return false;   // 実験 51・52: チビの間と 変身の途中は、手を 出さない（チビの 手は 試して 外した。作者「手の位置など変」）
   if (!HANDS || !HANDS.play(spec)) return false;
   const name = String(spec).split(':')[0];   // 'janken:choki' のように、出す物を 選べる ギミック（実験 41）
@@ -2481,7 +2487,7 @@ function handPlay(spec) {
   return true;
 }
 window.__hand = handPlay;
-window.__handCan = (n) => (HANDS ? (n === 'mic' ? HANDS.canHold('mic') : HANDS.canPlay(n)) : false);   // 実験 47: 今 出せるか（試験用）
+window.__handCan = (n) => BODY_RIG?.valid(n) || (HANDS ? (n === 'mic' ? HANDS.canHold('mic') : HANDS.canPlay(n)) : false);   // 実験 47: 今 出せるか（試験用）
 window.__modelFaceExprs = model.faceExprs || null;   // 検査用（uicheck.mjs が、演技のボタンの そろい方を 見る）
 // ---- 実験 43: マイクを持って歌う（歌モード）。キーの S・パネルの「マイクで歌う」・URL の sing=1・window.__sing('on' | 'off' | 'toggle') ----
 // マイクを あごの前に 構えて（js/hands.js の mic。顔に ついていく）、体を 曲の拍に 合わせて ゆっくり 左右に 揺らす（4 拍で 1 往復。sway = 体の かしげの ラジアン）。
@@ -2972,6 +2978,7 @@ function setView() {
     cx = GK_N[0] + gkAdd.dx - (GK_N[0] + gkAdd.dx - cx) / sqx; cy = GK_N[1] + gkAdd.dy - (GK_N[1] + gkAdd.dy - cy) / sqy;
   }
   if (viewK) { cx = (cx - viewK.tx) / viewK.s; cy = (cy - viewK.ty) / viewK.s; half /= viewK.s; }
+  if(BODY_RIG){ const framed=BODY_RIG.frame(cy,half); cy=framed.cy; half=framed.half; }
   const zx = sqx / (half * (view.width / view.height)), zy = sqy / half;
   gl.uniform4f(U.uView, cx, cy, zx, zy);
 }
@@ -3012,6 +3019,7 @@ function addPart(L) {
   const browParts = [];
   const keyDone = {};
   for (const L of LAYERS) {
+    if (BODY_RIG && L === byName['シャツ']) {for (const rigLayer of BODY_RIG.layers) draws.push({p:addPart(rigLayer)}); continue;}
     if (L.path.startsWith('表情差分')) continue;
     if (L.name.startsWith('目キー_')) {   // キーの形の目の絵。左右それぞれ、最初の 1 枚の位置で、まとめて描く
       const k = L.name.endsWith('R') ? 'R' : 'L';
@@ -3080,7 +3088,8 @@ const maskTex = gl.createTexture();
 const maskFbo = gl.createFramebuffer();
 const recvTex = SHADOWS.some((s) => s.recv) ? gl.createTexture() : null, recvFbo = recvTex ? gl.createFramebuffer() : null;   // 落ち影: 影が落ちる先の形
 function resize() {
-  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const demo = BODY_RIG && q.get('bodyTest')==='1';
+  const dpr = Math.min(devicePixelRatio || 1, demo ? Math.min(1.5, 880/innerWidth,800/innerHeight) : 2);
   const w = Math.max(2, Math.round(innerWidth * dpr)), h = Math.max(2, Math.round(innerHeight * dpr));
   if (view.width === w && view.height === h) return;
   view.width = w; view.height = h;
@@ -3179,6 +3188,10 @@ function setBlend(multiply) {
 // model.json の view（cx・cy・zoom）があれば、それを初期値にする（頭頂より上に帽子があるキャラなど）。URL の指定が優先
 const MV = model.view || {};
 const VIEW = { cx: +(q.get('cx') || MV.cx || 1500), cy: +(q.get('cy') || MV.cy || 1010), half: 1060 / +(q.get('zoom') || MV.zoom || 1) };
+if(BODY_RIG && q.get('bodyTest')==='1'){
+  window.__rigTest=(wide,step)=>{Object.assign(VIEW,BODY_RIG.camera(wide));BODY_RIG.probe(step);};
+  window.__rigTest(true,0);
+}
 const VIEW_BASE = { cx: VIEW.cx, cy: VIEW.cy, half: VIEW.half };   // モデルの 初期の 配置（実験 51 で、チビの 側が 親の 動かした ぶんを 写すのにも 使う）
 // ---- 配置（位置と大きさ）をマウスで変える ------------------------------------
 //   ドラッグ: 位置を動かす / ホイール: カーソルの場所を中心に大きさを変える / ダブルクリック: 初期の配置に戻す
@@ -3396,6 +3409,7 @@ function render(time, dt) {
   pose.oy = tmp[1] - PIV[1] + (idle ? body.hb * 1.5 : 0) + HEAD_DROP + shr * SHRUG.hd;   // やれやれ: 頭が 肩に 少し沈む
 
   stepSway(dt, time);
+  if (BODY_RIG) BODY_RIG.advance(time);
   if (skipDraw) return;
   // 下まぶたは、口角が上がる・口が大きく開くと、ほおに押されて少し上がる
   eyes.R.lift = eyes.L.lift = tune.link * (0.03 * clamp(F.mouthForm, 0, 1) + 0.022 * clamp(F.mouthOpen, 0, 1));
@@ -5119,7 +5133,7 @@ function runCue(c) {
 }
 window.__cue = runCue;
 // 実験 52: 親（変身の もとの ページ）が 聞く。今 出せるか・手や 演技の 最中か・歌っているか
-window.__can = (kind, name) => (kind === 'act' ? actPress(name) : kind === 'hand' ? (HANDS ? (name === 'mic' ? SING.on || HANDS.canHold('mic') : HANDS.canPlay(name)) : false) : false);
+window.__can = (kind, name) => (kind === 'act' ? actPress(name) : kind === 'hand' ? BODY_RIG?.valid(name) || (HANDS ? (name === 'mic' ? SING.on || HANDS.canHold('mic') : HANDS.canPlay(name)) : false) : false);
 window.__busy = () => gkRun.on || SING.on || !!(HANDS && HANDS.inUse());
 window.__singing = () => SING.on;
 if (q.get('cue') === '1' && typeof EventSource !== 'undefined') {
@@ -5267,6 +5281,7 @@ else if (model.twin && model.twin.model && q.get('twin') !== '0') {
 }
 let last = performance.now();
 function frame(time) {
+  if(BODY_RIG && q.get('bodyTest')==='1' && time-last < 1000/30-1) {requestAnimationFrame(frame);return;}
   if (TWP && !TWP.show) { last = time; requestAnimationFrame(frame); return; }   // 実験 51: チビの 側は、見えていない 間は 何もしない
   const dt = clamp((time - last) / 1000, 0.001, 0.1);
   last = time;
