@@ -260,8 +260,8 @@ def cmd_check(strict: bool = False) -> int:
         import serve
         registered = {m["file"] for m in data["mediaItems"] if m["type"] == "image"}
         stills_files = set(serve.stills_library())
-        if len(registered) != 30 or registered != stills_files:
-            errors.append(f"投影画{len(stills_files)}枚（想定30枚）と登録ファイル（{len(registered)}枚）の一致を確認")
+        if len(registered) != 31 or registered != stills_files:
+            errors.append(f"投影画{len(stills_files)}枚（想定31枚）と登録ファイル（{len(registered)}枚）の一致を確認")
         for rel in serve.HD_PIXEL_REQUIRED_ASSETS:
             if not (serve.HD_PIXEL_DIR / rel).is_file():
                 errors.append(f"HDピクセル生きた絵アセット欠落: {rel}")

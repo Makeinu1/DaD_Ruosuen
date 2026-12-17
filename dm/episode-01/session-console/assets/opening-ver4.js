@@ -2,8 +2,8 @@ import { playFootstepsSE, playDoorBellSE, playStartSE } from "./opening-se.js";
 
 // Live transport belongs to the DM. Only the visible frame crosses to the stage.
 // No media element, clock position or play intent is part of the saved session.
-const cuts = ["遠景", "街並み", "市場", "西広場", "暗転", "モグラの寝床"];
-const art = [null, "001", "027", "029", "029"];
+const cuts = ["遠景", "魔石と冒険", "市場", "西広場", "暗転", "モグラの寝床"];
+const art = [null, "030", "027", "029", "029"];
 const rests = { "OP-T2": 1420, "OP-B1": 900, "OP-T4": 90, "OP-B4": 490, "OP-T6": 850 };
 const breaks = ["OP-T2", "OP-B4", "OP-T6"];
 

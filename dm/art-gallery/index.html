@@ -1619,7 +1619,7 @@
       };
       const defs = [
         ['all', 'すべて'],
-        ['projection30', '投影30枠'],
+        ['projection30', '投影31枠'],
         ['a2', 'HDピクセル A2'],
         ['maps', '地図・マップ'],
         ['latest', '第1話・本番'],
@@ -1712,7 +1712,7 @@
       const withScene = currentFiltered.filter(it => it.scene);
       if (!withScene.length) {
         area.innerHTML = `<div class="empty">
-          <div style="margin-bottom:12px;">現在の絞り込みにはシーン番号（001〜029・差分・スケッチ）が付いた原画がありません。</div>
+          <div style="margin-bottom:12px;">現在の絞り込みにはシーン番号（001〜030・差分・スケッチ）が付いた原画がありません。</div>
           <button class="btn-primary" id="jumpAllScenes">すべてのシーン比較を表示</button>
         </div>`;
         document.getElementById('jumpAllScenes')?.addEventListener('click', () => {

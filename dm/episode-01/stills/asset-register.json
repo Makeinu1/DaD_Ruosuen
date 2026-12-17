@@ -1103,6 +1103,32 @@
         "PR-17"
       ],
       "retired_reason": "2026-12-01 剪定でカット（実物カード優先）。SCENE_SPECS_PRUNED.md 参照"
+    },
+    {
+      "id": "E01-ST-030",
+      "order": 300,
+      "title": "魔石と冒険",
+      "mode": "new",
+      "status": "approved",
+      "trigger": "Ver.4 OP-02（第2カット）",
+      "references": [
+        "dm/episode-01/stills/SCENE_SPECS_PRUNED.md"
+      ],
+      "brief": "ランタンを携えた冒険者が魔石を差し出し、仲間が包み布を広げる。青を主に紫・緑の群晶が奥まで続く。",
+      "approval": "approved",
+      "original": null,
+      "projection": "hd-pixel-a2/030.webp",
+      "sha256": "b47c3b835d03b459f09cd7506838200e05d97e41c9e315b0833d5fcc4ed51030",
+      "revision": 1,
+      "width": 1672,
+      "height": 941,
+      "git_blob_sha1": "8b30d20c47ff3cbbeeb89b8be57679d662659bf6",
+      "original_sha256": "c19b4ee8472498f079d0dbe9525b471cd000c97b5f41c15b2022e41e4efd26bf",
+      "original_bytes": 2262603,
+      "original_storage": "作者のChatGPT Library（原寸PNG、GitHubには投影用WebPのみ）",
+      "projection_bytes": 206836,
+      "projection_reduction_pct": 90.86,
+      "sha256_target": "projection WebP"
     }
   ],
   "terminal_canon_commit": "8899462088c7d6cd2b0924567c60ab98c1f30653",

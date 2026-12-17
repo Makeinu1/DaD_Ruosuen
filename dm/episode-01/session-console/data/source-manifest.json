@@ -2,8 +2,8 @@
   "schemaVersion": "1.0",
   "trackedSources": {
     "dm/episode-01/stills/SCENE_SPECS_PRUNED.md": {
-      "sha256": "acd7ae26e98e12f4e0786ed5681f14874d41ec47b0b14d9f36ac4187fbd0632f",
-      "size": 27045
+      "sha256": "3594e02426c88798f477e60ff011f86e12388312d9df723fc915732f9fe47bc8",
+      "size": 27544
     },
     "dm/episode-01/stills/VISUAL_BIBLE.md": {
       "sha256": "3b2a2d8ffb33d4edcc194ede0df41a2c2eb57f7009e87dc82302e5de2e2c85d9",
@@ -88,6 +88,7 @@
     "E01-ST-027-r01.webp": "7b1e93c90fbbead88f7af92a065f4fa35ea13fcf0d2870e2ad4e23666e936172",
     "E01-ST-028-r01.webp": "b4219ac1dbd7b10aede7fc935abbaee2ec999b1108eded90287a70231c3dece0",
     "E01-ST-029-r01.webp": "244dbc9ce4026a7f5c59f5c4aad646d01b306ec421ff03bdeba6bed6c3ff7b08",
+    "E01-ST-030-r01.webp": "b47c3b835d03b459f09cd7506838200e05d97e41c9e315b0833d5fcc4ed51030",
     "E01-ST-tower-flower-sketch-r01.webp": "89e8af31d9099ff719d9e1a8c241615686462a57c6e535a8eedc5a7c3cbac4eb"
   },
   "opSprites": {
