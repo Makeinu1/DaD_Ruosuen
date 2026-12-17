@@ -10,6 +10,7 @@
 | AREA 1 携行図（GATE 1・絵地図 改訂04） | [A3横 PDF](../../../world/underground/maps/area-1/area-1-institute-ja-r04-a3.pdf)／[WebP](../../../world/underground/maps/area-1/area-1-institute-ja-r04.webp) | 地下携行図（手描き淡彩・`0 — 0.5 mile`・踏み分け道7本）。方位N・`-50m`なし。湖・洞窟内部は載せない。 |
 | 洞窟の探索 | [案Cの既存A2 PDF](https://github.com/Makeinu1/DaD_Ruosuen/blob/13b369963e415d6a6b5465ab2ec345e424c7514b/dm/episode-01/maps/cave-plan-c-a2-print.pdf) | 既存の試作を変更せず参照。印刷時の明暗差を最初に確認。未探索部分は不透明な紙で覆い、見えた分だけ開ける。全面を最初に見せない。 |
 | 狼の広間の戦闘 | [A2 PDF](cave-hall-a2.pdf)／[HTML生成元](../e01-01-cave-hall-a2-print.html) | 戦闘を選んだときだけ。視認後に狼の駒を置く。１マス＝5 ft／25.4 mm、2マス目安線＝50.8 mm。縮小・拡大なし。 |
+| 洞窟案C＋巨狼広間（A2横 1枚統合・絵地図 r01） | [PL用A2 PDF](cave-plan-c-a2-pl-clean-r01.pdf)／[DM用A2 PDF](cave-plan-c-a2-dm-guide-r01.pdf)／[水彩ベースWebP](../maps/cave-plan-c-watercolor-base-r01.webp) | 1枚統合版（`23×16` マス、`1マス＝5 ft＝25.4 mm`、DM用に `50.8 mm` 校正バー）。PL用は下部注記・ネタバレなし。Z1左上スタート（クランクあり）→Z2伏線窪み→Z3/Z4小ループ＋北西岩棚(`+2.5m`)→Z5広間(`13×11`)→Z6湖へ。 |
 | 終幕 | [既存A4原稿](../e01-07-card-print.html) | 1ページ目は実物の花を添える台紙、2ページ目は花の絵入り。実際の採集・譲渡に合わせて使い分ける。 |
 
 ## 卓上チェック（[採用稿 §4・4.2](../session-console/FULL_SESSION_DIRECTION_BLUEPRINT.md)）
@@ -33,4 +34,5 @@
 
 - 標本は既存の設定画 [FL-01 v0.9](../ending/production/flower/v09/FL01_v09_bloom.png) を、HTMLの窓で表示。原画を置換しない。ChromiumでA4・背景あり・ヘッダーフッターなしで出力。予備PDFは240dpiのRGB画像へ再圧縮（3,274,704バイト→214,723バイト）。
 - 戦闘図は [#152の固定コミット](https://github.com/Makeinu1/DaD_Ruosuen/blob/13b369963e415d6a6b5465ab2ec345e424c7514b/dm/episode-01/cave-battle-player-v03.svg) のv0.3グリッドをそのまま使い、上・下の作業用表記だけを印刷範囲から外した。ChromiumでCSSページ寸法（A2横）を優先、背景あり・ヘッダーフッターなしで出力。224マスのPDF寸法を25.4 mmで照合済み。地形・段差・配置を変更しない。
-- 湖の図、DM用全体図、実寸試し刷り・駒の確認はこの先行セットの完了扱いにしない。
+- **地底湖の紙面A2マップは制作しない（2026-12-17 決定）**：必須戦闘・グリッド計測がなく、ネタバレ制約により描ける範囲が狭いため、投影原画（L0〜L4の同一構図前後差分）に注力し、観察記録は自由メモで代用する。
+- DM用全体図、実寸試し刷り・駒の確認はこの先行セットの完了扱いにしない。
