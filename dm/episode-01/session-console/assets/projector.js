@@ -167,6 +167,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
 
   function unloadWebapp() {
     webappFrame.classList.remove("visible");
+    webappFrame.onload = null;
     if (!currentWebappUrl) return;
     // Invalidate immediately, including a quick return from blackout.
     currentWebappUrl = "";
@@ -317,11 +318,18 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       }
       if (currentWebappUrl !== payload.url) {
         currentWebappUrl = payload.url;
+        const targetUrl = payload.url;
+        webappFrame.classList.remove("visible");
+        webappFrame.onload = () => {
+          if (currentWebappUrl !== targetUrl) return;
+          webappFrame.classList.add("visible");
+        };
         webappFrame.src = payload.url+"?cue="+(payload.opCue||0)+(payload.motion === false ? "&motion=0" : "");
+      } else {
+        if (payload.ver4) forwardOpCommand({command:"frame", cue:payload.opCue});
+        else if(!bc)forwardOpCommand({command:"cue",cue:payload.opCue,silent:true});
+        webappFrame.classList.add("visible");
       }
-      else if (payload.ver4) forwardOpCommand({command:"frame", cue:payload.opCue});
-      else if(!bc)forwardOpCommand({command:"cue",cue:payload.opCue,silent:true});
-      webappFrame.classList.add("visible");
     }
   }
 

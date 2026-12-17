@@ -2610,7 +2610,7 @@ function keyMouthStep(dt) {
       const tr = clamp(ex.talkRound, 0, 1);
       for (const [from, to] of [['a', 'o'], ['e', 'o'], ['i', 'u']]) if (km.has(from) && km.has(to)) { const w = v * kmVow[from] / vs * tr; kmT[from] -= w; kmT[to] = (kmT[to] || 0) + w; }
     }
-  } else if (cur.mouthOpen * (1 - (gkAdd.mute || 0)) > 0.01 && !Object.keys(em).some((n) => n !== 'closed' && km.K[n] && km.K[n].open)) {
+  } else if (cur.mouthOpen * (1 - (gkAdd.mute || 0)) > 0.01) {
     // 閉じた口（closed）は、歯が見える絵柄（ギザ歯など）でも、口の開きで開ける（中が見えるキーとして数えると、開きが効かなかった）
     const O = clamp(cur.mouthOpen * (1 - (gkAdd.mute || 0)), 0, 1), a = km.has('small') ? 'small' : 'a', hl = km.has('laugh');
     const wS = O < 0.4 ? O / 0.4 : O < 0.75 ? 1 - (O - 0.4) / 0.35 : 0;

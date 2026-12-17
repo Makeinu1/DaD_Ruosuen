@@ -9,22 +9,22 @@
   "bgmTracks": {
     "waltz": {
       "id": "waltz",
-      "name": "年の瀬（The Cobblestone Waltz）",
+      "name": "メイン（The Cobblestone Waltz）",
       "url": "/media/bgm/waltz"
     },
     "theme": {
       "id": "theme",
-      "name": "主題（Ruosuen Main Theme）",
+      "name": "OP（Ruosuen Main Theme）",
       "url": "/media/bgm/theme"
     },
     "plaza": {
       "id": "plaza",
-      "name": "街の灯（Lanterns at the Plaza）",
+      "name": "街（Lanterns at the Plaza）",
       "url": "/media/bgm/plaza"
     },
     "underfield": {
       "id": "underfield",
-      "name": "地下（Ruosen UnderField）",
+      "name": "地下外（Ruosen UnderField）",
       "url": "/media/bgm/underfield"
     },
     "dungeon": {
@@ -377,7 +377,7 @@
       "name": "西の広場・夜（地上への帰還）",
       "file": "E01-ST-016-r01.webp",
       "tier": 1,
-      "bgm": "silent",
+      "bgm": "theme",
       "note": "帰還時の20時頃。右手前の街灯のみ点灯。ベルは別レイヤー。"
     },
     {

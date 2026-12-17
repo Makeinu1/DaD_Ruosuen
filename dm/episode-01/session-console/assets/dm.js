@@ -542,7 +542,7 @@ function buildTimeline() {
     },
     {
       chapter: "cave", group: "04. 洞窟の巨狼", mode: "combat", sceneId: "cave",
-      title: "洞窟の接近通路（巨狼）", kind: "image", mediaId: "E01-ST-008", bgm: "quiet_road",
+      title: "洞窟の接近通路（巨狼）", kind: "image", mediaId: "E01-ST-008", bgm: "dungeon",
       seNote: "",
       guide: "まず回避か戦闘かを判定。戦闘時は数値入力＋Enterで減算。",
       speeches: scCave.scripts
@@ -627,6 +627,25 @@ function supportsPortraits(cue) {
   return cue.mode === "roleplay" || cue.chapter === "epilogue";
 }
 
+function defaultPortraitsFor(cue, picture = state.picture) {
+  if (!cue || state.skippedVisit || !DATA?.portraits) return [];
+  const make = (id, position, face) => {
+    const faces = DATA.portraits[id]?.faces;
+    if (!faces) return null;
+    return { id, position, face: Object.hasOwn(faces, face) ? face : Object.keys(faces)[0], flip: false };
+  };
+  if (cue.cueId === "inn") {
+    return [make("tucker", "left", "tucker_normal"), make("bell", "right", "bell_normal")].filter(Boolean);
+  }
+  if (cue.chapter === "return" && picture === "E01-ST-016") {
+    return [make("bell", "right", "bell_normal")].filter(Boolean);
+  }
+  if (cue.chapter === "epilogue") {
+    return [make("raul", "center", "raul_normal"), make("bell", "right", "bell_normal")].filter(Boolean);
+  }
+  return [];
+}
+
 function beforeReturnExit(cue) {
   return cue.chapter === "return" && (state.picture !== "E01-ST-016" || !!state.pinnedMediaId);
 }
@@ -708,6 +727,7 @@ function publishCue(cue, silent, descend = false) {
 
 function ambienceFor(cue) {
   if (!cue || state.blackout) return null;
+  if (cue.kind === "op" && cue.opCue === 0) return null;
   const output = projectionFor(cue);
   if (cue.opCue === 1 && ver4.snapshot()?.cut >= 5) return "E01-ST-002";
   if (output.mode === "tower-study") return cue.mediaId;
@@ -790,7 +810,16 @@ function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true, de
   } else if (!state.pinnedMediaId && checkBgmProposal) {
     const track = sceneBgm(cue);
     if (track === "silent") fadeMusic();
-    else evaluateBgmProposal({ bgm: track });
+    else if (
+      (cue.chapter === "cave" && track === "dungeon") ||
+      (cue.chapter === "return" && state.picture === "E01-ST-016" && track === "theme") ||
+      (bgm.currentTrackId === "duel" && track && track !== "keep" && track !== "duel")
+    ) {
+      pendingBgmCue = null;
+      renderBgmPromptBar();
+      if (bgm.currentTrackId !== track && ASSETS.bgm[track]) bgm.transitionTo(track);
+      else if (!ASSETS.bgm[track]) evaluateBgmProposal({ bgm: track });
+    } else evaluateBgmProposal({ bgm: track });
   }
 
   saveState();
@@ -840,7 +869,7 @@ function goToCue(idx, { silent = false, descend = false, returnPicture } = {}) {
   if (state.cueIndex !== nextIndex || state.skippedVisit) {
     rememberView();
     state.skippedVisit=false;state.workshopStep='door';
-    state.portraits = [];
+    state.portraits = defaultPortraitsFor(nextCue, returnPicture ?? (keepLake ? lakeView : ""));
     state.beatIndex = 0;
     stopCountdown();
     if(!keepLake){state.picture="";state.art={};}
@@ -1801,6 +1830,11 @@ function setFinale(show) {
   if (show === finale || (show && !canShowFinale(cue)) ||
       (show === "workshop" && !canShowWorkshopFinale(cue))) return;
   finale = show;
+  if (show && bgm.currentTrackId !== "waltz" && ASSETS.bgm.waltz) {
+    pendingBgmCue = null;
+    renderBgmPromptBar();
+    bgm.transitionTo("waltz");
+  }
   const output = projectionFor(cue);
   broadcastProjector(output);
   const preview = document.querySelector(".head-landscape");
@@ -2282,7 +2316,13 @@ function bindWorkspaceEvents(ws, sc) {
   ws.querySelectorAll("[data-cave-tab]").forEach(b => {
     b.addEventListener("click", () => {
       state.caveTab = b.dataset.caveTab;
-      evaluateBgmProposal({bgm:state.caveTab==="combat"?"duel":"dungeon"});
+      if (state.caveTab !== "combat" && bgm.currentTrackId === "duel" && ASSETS.bgm.dungeon) {
+        pendingBgmCue = null;
+        renderBgmPromptBar();
+        bgm.transitionTo("dungeon");
+      } else {
+        evaluateBgmProposal({bgm:state.caveTab==="combat"?"duel":"dungeon"});
+      }
       saveState();
       renderAll();
     });
@@ -3102,7 +3142,7 @@ function bindSession(ws,cur){
     state.beatIndex=steps[cur.chapter]?.[b.dataset.shot]??state.beatIndex;
     state.activeCamId="wide";
     const previous=state.art;
-    state.art={};state.portraits=[];
+    state.art={};state.portraits=defaultPortraitsFor(cur, state.picture);
     if(cur.chapter==="cave"){
       state.art={torch:!!previous.torch,cover:previous.cover||0,
         night:!!previous.night&&['008','009v'].includes(b.dataset.shot),
