@@ -6,7 +6,7 @@
 
 ## この絵の扱い
 
-- **用途**：ラウルの見た目の参考画。DMコンソールの今の立ち絵（[#110](https://github.com/Makeinu1/DaD_Ruosuen/pull/110) の `raul_normal.webp`・`raul_smile.webp`）は、後でこの絵をもとに入れ替える（作者指定 2026-12-10）。入れ替えの時期と方法は未定。
+- **用途**：ラウルの見た目の参考画。DMコンソールの今の立ち絵（`main` 統合済みの `dm/episode-01/session-console/assets/portraits/raul_normal.webp`・`raul_smile.webp`、旧 [#110](https://github.com/Makeinu1/DaD_Ruosuen/pull/110)）は、後でこの絵をもとに入れ替える（作者指定 2026-12-10）。入れ替えの時期と方法は未定。
 - **投影用の 017 ではない**：[VISUAL_BIBLE v1.2](../../episode-01/stills/VISUAL_BIBLE.md) では、017（ラウルの製本工房）にラウル本人を固定せず、渡す前の花を机に描かない。投影用の 017 は [静止画制作ハブ](../../episode-01/stills/README.md) の版を使う。
 - **机の上の花**：作者が絵として了承した飾りの花。空雪花や、PC が持ち帰った花とは解釈しない。
 - **人物設定**：正本は [終幕 E01-07](../../episode-01/epilogue-v01.md)（58歳の人間男性、製本職人、白髪交じり、革の前掛け）。髭・眼鏡・赤褐色の首巻きはこの絵の意匠で、世界設定の新規採用ではない。

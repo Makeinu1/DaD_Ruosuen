@@ -161,11 +161,11 @@ v0.4は17枠の情景・会話・裁定のみ改訂、出目範囲・分類・�
 - 13/15/11=全平穏。47/44/56=大遠征隊・名前の残る道・旧王国の痕跡、世界の広がり。85/92/72=石の散歩・石の魚・谷底の灯り、真相を強制しない。70/80/100=ガランの魔法使い・ドルイド・スタージ、D&Dの生活と危険。100/100/100=帰還者の忠告・ラストモンスター・スタージ、どれも通過できる。全失敗も既知街道通過可（斜面で急ぐ選択の失敗による戦闘外ダメージは持ち越す）。
 - 贈答は最大3遭遇（各1単位）、ゴブリンの物々交換は別に保存食1日分と松明1本＋チョーク1本。記念品・観測記録の自動売価0。魔石・特殊薬・高価な装備を追加しない。任意情報はE01-03の暫定枠を超えず重複評価なし。奇妙な目撃は自動売価なし。
 - 桜井式 #006 駆け引き、#026 ゲーム性以外の面白さ、#048 工夫を許す、#075 ご褒美、#105 緩急、#217 強制感、#248 時間を重視。余白や怪談は景観・想像・会話自体が報酬であり、全遭遇に解決や判定を課さない。非公式SkillsのTRPGへの応用。
-- 残課題：種族・職能の追加設定を世界正本にするかは別途判断、E01-01/03成果のmain統合と時計・報酬照合、実PC/実卓検証。地図はatlasと改訂03採用記事で照合したがSVG実物未取得。E01-08/10/11へ：遭遇ごとの専用原画は不要、3区間共通景観、遭遇時間・資源を記録。世界正本、公開地図、Pagesは変更なし。
+- 残課題：種族・職能の追加設定を世界正本にするかは別途判断、実PC/実卓検証（E01-01/03はmain統合済み、AREA 1携行図は改訂04［GATE 1］へ更新済み）。E01-08/10/11へ：遭遇ごとの専用原画は不要、3区間共通景観、遭遇時間・資源を記録。世界正本、公開地図、Pagesは変更なし。
 
 参照：
-- [制作タスク E01-05](https://github.com/Makeinu1/DaD_Ruosuen/blob/plan/episode-01-production-tasks/dm/episode-01/production-tasks-v01.md)、[第一話](README.md)、[全体レビュー](full-session-review-v01.md)、[地下地理台帳](../../world/underground/atlas.json)、[改訂03携行図採用記事](../../world/underground/area-design-guide.md)
-- [E01-01 作業ブランチ](https://github.com/Makeinu1/DaD_Ruosuen/blob/design/e01-01-lone-wolf/dm/episode-01/cave-dungeon-v01.md)、[E01-03 PR #59](https://github.com/Makeinu1/DaD_Ruosuen/pull/59)
+- [制作タスク E01-05](production-tasks-v01.md)、[第一話](README.md)、[全体レビュー](full-session-review-v01.md)、[地下地理台帳](../../world/underground/atlas.json)、[AREA 1 携行図採用記事（改訂03・04）](../../world/underground/area-design-guide.md)
+- [E01-01 洞窟攻略](cave-dungeon-v01.md)、[E01-03 報酬・費用](e01-03-rewards-economy-v01.md)
 - [Notion 桜井式Skills](https://app.notion.com/p/4230691fc97a81bcb907d5ea44f7056a)、[gameplay](https://github.com/kociden/sakurai-skill/blob/main/skills/sakurai/references/gameplay.md)、[planning](https://github.com/kociden/sakurai-skill/blob/main/skills/sakurai/references/planning.md)
 - [D&D 2024 creature stat blocks](https://www.dndbeyond.com/sources/dnd/br-2024/creature-stat-blocks)、[DM's Toolbox](https://www.dndbeyond.com/sources/dnd/br-2024/dms-toolbox)、[Equipment](https://www.dndbeyond.com/sources/dnd/br-2024/equipment)
 - [2024 Rust Monster](https://www.dndbeyond.com/monsters/5195186-rust-monster)、[2024 Stirge](https://www.dndbeyond.com/monsters/5195219-stirge)、[呪文](https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions)、[主要組織](../../world/05_ルオスエンの主要組織.md)

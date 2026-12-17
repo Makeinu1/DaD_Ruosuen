@@ -1,7 +1,7 @@
 # 追加の2場面「生きた絵」動きの設計 v0.1（草案）
 
 > DM専用・ネタバレ注意。2026-12-12 草案。監督・作者の承認前。
-> [MOTION_DESIGN.md](../../ruosuen/dm/episode-01/stills/living/MOTION_DESIGN.md) §0 の決まり（動きの3段階・素材の記号 M/S/K/B/T/L/F/X・描き方）にそのまま従う。この文書は世界設定を新しく決めない。
+> [MOTION_DESIGN.md](../MOTION_DESIGN.md) §0 の決まり（動きの3段階・素材の記号 M/S/K/B/T/L/F/X・描き方）にそのまま従う。この文書は世界設定を新しく決めない。
 > 構図案：`market-thumb.png`、`church-thumb-A.png`（意匠を描く案）、`church-thumb-B.png`（描かない案）。注記なしは `*-plain.png`、480×270 は `gray480_*.png`。描き直しは `draw_thumbs.py`。
 
 ---

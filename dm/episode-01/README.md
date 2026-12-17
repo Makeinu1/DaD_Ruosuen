@@ -1,6 +1,6 @@
 # 第一話「ある年の瀬、ルオスエンにて」｜DM現行設計
 
-> DM専用・プレイヤー閲覧禁止。2026-11-29、採用済み個別成果を統合。詳細の正本は各担当稿とし、未決・暫定値は確定しない。
+> DM専用・プレイヤー閲覧禁止。2026-11-29 初期統合、2026-12-17 現在値同期（AREA 1 改訂04・洞窟案C・地底湖投影差分・DMコンソール v3.4 RC1 反映）。詳細の正本は各担当稿とし、未決・暫定値は確定しない。
 
 ## セッションの目的
 
@@ -14,8 +14,8 @@ D&D 2024年版、PC4人、Lv2。主題は「自由に生き、自由に冒険す
 | 2 | 携行図を読み、必要に応じ地図院・伽藍の塔・装備などを調査。登録や訪問は必須でない。 | [E01-04](e01-04-town-preparation-v01.md)／[E01-03 報酬・費用](e01-03-rewards-economy-v01.md) |
 | 3 | HOME→広場→GATE層→下行昇降機→街道入口。PORT立寄り不要。R3・R65をたどる。 | [ターミナル地理 v0.5](../../world/underground/terminal-geography.md)／[美術引継ぎ](terminal-art-handoff.md) |
 | 4 | 街道はD100遭遇表3区間、往路各1回。 | [E01-05](road-encounters.md) |
-| 5 | S34奥棚口候補から固定洞窟。単一路、はぐれ狼1頭、巨狼の魔石1個は実際に取得・売却したときのみ200GP。戦闘回避・撤退も可能。 | [E01-01](cave-dungeon-v01.md) |
-| 6 | 地底湖：最初の一輪→群生の伝聞との違和感→蕾→二輪目→観察・知識→自然月光による開花→採集。必須判定なし、普通の採集は自動成功。具体地形・時刻は02待ち。 | [湖探索 v1.0](lake-exploration-v01.md)／[FL-01 v0.9](ending/flower.md) |
+| 5 | S34奥棚口候補から固定洞窟（案C：南の伏線窪みZ2＋北の浸食脇道Z4→北西岩棚`+2.5m`の小ループ、A2横1枚統合絵地図 r01）。はぐれ狼1頭、巨狼の魔石1個は実際に取得・売却したときのみ200GP。戦闘回避・撤退も可能。 | [E01-01](cave-dungeon-v01.md) |
+| 6 | 地底湖：最初の一輪→群生の伝聞との違和感→蕾→二輪目→観察・知識→自然月光による開花→採集。必須判定なし、普通の採集は自動成功。2026-12-17決定で紙の湖A2マップは制作せず、投影差分（010〜013）と自由メモで進行（詳細座標・時刻は未確定）。 | [湖探索 v1.0](lake-exploration-v01.md)／[FL-01 v0.9](ending/flower.md) |
 | 7 | 採集終了間際の異変。20秒の一斉意思決定から通常のD&D裁定。鯨はPCのために現れず、基本的に構わず泳ぎ続ける。 | [遭遇の骨格](whale-encounter-v01.md)／[E01-06 特殊裁定](e01-06-whale-rulings-v01.md)（後者優先） |
 | 8 | 単一映像『空に降る雪』全編（A10・81.25秒）。A今日直接/B今日俯瞰/C過去の体験/D卓外の過去の光景。上映は実際の行動・目撃・時計を上書きしない。 | [映像制作入口](ending/README.md)／[E01-06](e01-06-whale-rulings-v01.md) |
 | 9 | 余韻、最後の自由行動、成果確認、安全な既知経路を短縮。未解決危険・寄り道は処理し、D100再抽選なし。 | [帰還編①](return-journey-v01.md) |
@@ -35,9 +35,9 @@ D&D 2024年版、PC4人、Lv2。主題は「自由に生き、自由に冒険す
 
 - 紙の探索携行図と簡素な卓上戦闘マップ、プロジェクターの情景画・映像を分ける。動くNPCは補助制作であり第一話の必須条件にしない。
 - 初DM用に場面別の入口・出口、情景、NPCの目的・知識、想定問答、判定と成功失敗・例外対応を整える。必須情報を単独の判定に依存させず、想定外の選択を無効化しない。
-- [制作タスク一覧](production-tasks-v01.md) が進捗・依存の入口。映像E01-09→地底湖詳細E01-02→湖投影素材→統合マニュアルE01-10→完成監査E01-11。PC確定後の戦闘調整・準備・実卓、非依存の美術・音楽・カードは並行可能。
-- [静止画制作ハブ](stills/README.md)／[世界の奥行き・D&Dフレーバー台詞集](world-flavor-snippets-v01.md)／[卓用BGMの更新手引き](../music/table-mix/README.md)／[音楽制作台帳](../music/README.md)／[ベル・タッカーの演技ガイド](../npcs/bell-tucker-roleplay.md)／[声優設計資料（Irodori-TTS v5）](../npcs/voice-casting-v01.md)／[オープニング試作音声（v9）](opening-voice/README.md)／[ラウルの立ち絵の参考画](../npcs/raul/README.md)／[モグラの寝床Lookdev](opening-mole-inn/README.md)／[動く立ち絵（Keshin2D）](../../tools/portrait-motion-lab/README.md)。
-- 卓上で使う道具：[DMコンソール](session-console/README.md)（mainは v2.3。v3.1 は未マージの [PR #110](https://github.com/Makeinu1/DaD_Ruosuen/pull/110)）／[NPC情報開示・トリガー早見表](npc-information-matrix-v01.md)。
+- [制作タスク一覧](production-tasks-v01.md) が進捗・依存の入口。映像A10・投影30枠・AREA 1 改訂04・洞窟案C A2 r01・DMコンソール v3.4 RC1 は `main` 統合済み。残作業は [残作業一覧 #126](https://github.com/Makeinu1/DaD_Ruosuen/issues/126)（未決裁定 `#159`、物理印刷・カード `#154`、開幕音声・立ち絵確認 `#185`/`#226`、機材リハーサル `#117`、4PC確定後調整 `#119`）で追跡する。
+- [印刷・配布物セット](print/README.md)／[原画カタログ（art-gallery）](../art-gallery/README.md)／[静止画制作ハブ](stills/README.md)／[世界の奥行き・D&Dフレーバー台詞集](world-flavor-snippets-v01.md)／[卓用BGMの更新手引き](../music/table-mix/README.md)／[音楽制作台帳](../music/README.md)／[ベル・タッカーの演技ガイド](../npcs/bell-tucker-roleplay.md)／[声優設計資料（Irodori-TTS v5）](../npcs/voice-casting-v01.md)／[開幕 Ver.4 正式音声](opening-voice/ver4/README.md)（旧試作 v9：[opening-voice](opening-voice/README.md)）／[ラウルの立ち絵の参考画](../npcs/raul/README.md)／[モグラの寝床Lookdev](opening-mole-inn/README.md)／[動く立ち絵（Keshin2D）](../../tools/portrait-motion-lab/README.md)。
+- 卓上で使う道具：[DMコンソール](session-console/README.md)（`main` は **v3.4 RC1**：投影30枠・Ver.4音声・109 Q&A・実戦UX保護・Cloudflare Pages `ruosuen-opening` 配信対応済み。旧 PR #110 は統合済み）／[全編演出設計図](session-console/FULL_SESSION_DIRECTION_BLUEPRINT.md)／[投影素材マップ](session-console/E01_ASSET_MAP.md)／[NPC情報開示・トリガー早見表](npc-information-matrix-v01.md)。
 - [2026-11-26全体レビュー](full-session-review-v01.md) は当時の課題発見記録であり、現行の攻略手順ではない。[2026-12-07 プレイテスト所感](playtest-notes-20261207.md) と [未承認の仮案](proposals/README.md) は採用前の検討材料で、担当正本を上書きしない。
 
 ## 履歴
