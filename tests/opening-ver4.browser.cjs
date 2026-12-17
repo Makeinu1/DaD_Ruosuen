@@ -121,10 +121,11 @@ const short = process.env.INTERRUPTS === "1";
       assert.deepEqual(actual,{origin, paper:1, door:motion ? 1 : 0, sounds:0});
       console.log("PASS: one inn frame, one notice removed, door poses:",actual.door,"projector oscillators:",actual.sounds);
     };
-    await click("#btnLaunchAudio"); await click("#btnLaunchStart");
+    const guided = process.env.GUIDED_PLAYBACK === "1";
+    await click("#btnLaunchAudio"); await click(guided ? "#btnGuidedStart" : "#btnLaunchStart");
     await op.locator("#titleOverlay.on .title-common").filter({hasText:/^Ruosuen$/}).waitFor();
     if (!short) {
-      await click("#btnApplySuggestedBgm");
+      if (!guided) await click("#btnApplySuggestedBgm");
       await dm.waitForFunction(() => document.querySelector("#bgmSelect").value === "waltz");
     }
     await next();
@@ -246,6 +247,12 @@ const short = process.env.INTERRUPTS === "1";
       assert.deepEqual(await lines(),order.filter(x => x !== "OP-T3"));
       assert((await dm.locator("#v4State").innerText()).includes("返答"));
       await next(); await p.locator('.img-layer.visible[src*="ST-002-"]').waitFor();
+      if (guided) {
+        assert.match(await dm.locator(".playback-script").innerText(), /花便りの依頼/);
+        assert.equal(await dm.locator("#bgmSelect").inputValue(), "plaza");
+        await next();
+        assert.match(await dm.locator(".playback-script").innerText(), /花とは別の仕事/);
+      }
       console.log("PASS: 6 independent cuts, 4 PC turns, 1 continuous 12-line exchange + T3, stop at T8");
     }
     assert(requests.length && requests.every(url => url.endsWith("/dm.html")));

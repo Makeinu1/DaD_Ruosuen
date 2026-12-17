@@ -56,9 +56,10 @@ export function arrange(op,main,state){
   ]});
  return [...op,...main];
 }
+export const noDelivery = s => ["none","kept"].includes(s.flower);
 export const wolfStonePrice=200;
 export function totals(s){
- const bell=s.flower==='none'?0:s.settleBell;
+ const bell=noDelivery(s)?0:s.settleBell;
  const buy=s.settleRoute+s.settleColony+(s.witness?s.settleWhale:0);
  const goods=Math.min(buy,s.goods),paid=Math.min(bell+buy-goods,s.paid);
  // Preserve a previously agreed sale until the DM explicitly changes it.
@@ -150,8 +151,8 @@ export function evidence(s){
  ${s.gem&&s.settleGem===40?'旧セーブの魔石売却額40GPを合計に含めています。変更する場合のみ、下で0GPか新価格200GPを選択。':''}</div>`;
 }
 export function gifts(s){
- const help={unknown:'依頼に使える花と譲ってよい余剰を確認。',none:'「わざわざ行ってくれたんだな。ありがとう」紙カードは任意。',paper:'依頼分は確保。余りなし、または譲渡なし。紙カードを渡す。',few:'余剰の数だけ花付きにし、残りは紙カード。',all:'各自に一輪を添えたカード。読む間を置く。'};
- return `<div class="gift"><div class="take"><b>花の受け渡し</b>${[['none','採集なし'],['paper','余剰なし'],['few','1〜3輪'],['all','4輪以上']].map(([k,v])=>button('flower',k,v,s.flower===k)).join('')}</div>${help[s.flower]}</div>`;
+ const help={unknown:'依頼に使える花と譲ってよい余剰を確認。',none:'花なし。紙カードは任意。',kept:'一行が手元に残す。花の受け取りや支払いを描写しない。',paper:'依頼分は確保。余りなし、または譲渡なし。紙カードを渡す。',few:'余剰の数だけ花付きにし、残りは紙カード。',all:'各自に一輪を添えたカード。読む間を置く。'};
+ return `<div class="gift" role="group" aria-label="花の受け渡し" tabindex="-1"><div class="take"><b>花の受け渡し</b>${[['none','採集なし'],['kept','渡さない'],['paper','渡す・余剰なし'],['few','余剰1〜3輪'],['all','余剰4輪以上']].map(([k,v])=>button('flower',k,v,s.flower===k)).join('')}</div>${help[s.flower]}</div>`;
 }
 export function account(s){
  const t=totals(s);
@@ -194,7 +195,7 @@ export function voice(s,c){
   '010':['語り','水面に、細い光の道が一本、伸びています。','紙地図なし。どこへ向かうか聞いてから、調べた場所だけを投影差分で映す。'],
   '011a':['語り','平たい岩の向こう側にも草がまとまって生えています。まだ薄暗く、白い花は見当たりません。','「枯れ草？」の違和感を先に作る。近くで見れば同じ葉と閉じた蕾。'],
   '011b':['語り','水際の岩のそばに、淡く照らされた小さな白い花が一輪あります。','「たくさん咲いている」という話との違和感を待つ。判定不要、摘んでもよい。'],
-  '011':['語り','先ほど調べた平たい岩のそばに、白い花が一輪見えます。','011aと同一構図。「さっきは確かになかった」という反応を待ち、原因は先出ししない。'],
+  '011':['語り','平たい岩のそばに、白い花が一輪見えます。','011aと同一構図。「さっきは確かになかった」という反応を待ち、原因は先出ししない。'],
   '010b':['比較','天井の裂け目から差す月光と水面の反射が、少しずつ右の岸辺側へ移っています。','違いを考える任意判定（自然/捜査/知覚 DC10案）や比較のヒントに。'],
   '011c':['語り','さらに光が届いた岸の一角に、いくつもの白い花が開いています。','手の届く控えめな若齢5輪。普通の採集は自動成功。生花と蕾・余剰を分けて記録。'],
   '012':s.art.cue==='moon'?['比較','「さっきと、何か違うところはありますか？」','待機や調査で時間が経った分だけ。開く時機はDMが決める。']:['語り','平たい岩のそばにも、同じ形の葉と閉じた蕾があります。','比較に時間をかけたら影の変化を返す。まだ開花は映さない。'],
@@ -205,19 +206,30 @@ export function voice(s,c){
 }
 
 function workshopSteps(s){
- return [['door','扉','look'],...(s.flower==='none'?[]:[['receive','花を渡す','thank']]),['story','昔の話','listen'],['write','製本の手元','fold'],['gift','手渡し','give']];
+ const steps=[['door','扉','look']];
+ if(noDelivery(s)){
+  if(s.guided || s.workshopStep==='empty')steps.push(['empty','話を聞く','listen']);
+ }else if(!s.guided || s.flower!=='unknown')steps.push(['receive','花を渡す','thank']);
+ return [...steps,['story','昔の話','listen'],['write','製本の手元','fold'],['gift','手渡し','give']];
+}
+export function validateWorkshopStep(s){
+ if(!workshopSteps(s).some(([key])=>key===s.workshopStep)){
+  s.workshopStep='door';
+  s.art={};
+ }
 }
 export function nextWork(s){
  const steps=workshopSteps(s);
  return steps[steps.findIndex(([key])=>key===s.workshopStep)+1];
 }
 export function workshop(s){
- const empty=s.flower==='none',page=s.workshopStep;
+ const empty=noDelivery(s),page=s.workshopStep;
  const steps=workshopSteps(s);
  const i=Math.max(0,steps.findIndex(([id])=>id===page));
  const move=([key,label,gesture])=>`<button type="button" data-work="${key}" data-gesture="${gesture}" aria-pressed="${key===page}" ${s.blackout?'disabled':''}>${label}</button>`;
  const words={
   door:['工房の扉','「おや、ベル。今日は何か届く予定だったかな？」',empty?'花を受け取ったことにしない。ベルから事情を伝える。':'ベル「今日は、お手紙じゃないんです！」　ここで待つ。誰が何を渡すかは一行が決める。'],
+  empty:['ラウル','「そうか。……話を聞かせてくれて、ありがとう」','渡さなかった花は使わない。'],
   receive:['ラウル','「……空雪花？」','花をしばらく眺めて、顔を上げる。「今年は花なしで送るつもりだったんだが……参ったな。ありがとう」'],
   story:['ラウル','「昔、あの湖でね。仲間と一緒に、白い花びらが空に舞い上がるのを見たんだ」','「まるで、空に向かって雪が降っているみたいだったよ」　ここで黙って反応を待つ。'],
   write:['ラウル','「……そうだ。ちょっと待っていてくれるかい？」','厚紙を切る様子を語り、作中の約15分を短く描写。依頼分と手元に残す花は使わない。'],
@@ -230,4 +242,39 @@ export function workshop(s){
  page==='receive'?'宛名入りの封筒を見せる。「昔、一緒に潜っていた連中にね。毎年、この花を添えて手紙を送っているんだ」':'';
  return `<div class="work-nav">${steps.map(a=>move(a)).join('')}</div>
  <div class="reading"><b>${who}</b><p>${line}</p>${note}</div>${detail}`;
+}
+
+// A cue describes the *next deliberate press*, never an inferred PC decision.
+// Both the dock and the keyboard use this plan. Branches stay on the existing
+// controls so their confirmation, projection, clock and undo rules still apply.
+export function playbackStep(s, c, study = false) {
+ if (!s.guided || s.blackout || s.manualBlackout || s.projectionHold || s.skippedVisit) return null;
+ const step = (action, label, hint, value) => ({action, label, hint, value});
+ if (s.pinnedMediaId) return step('unpin','元の場面に戻る','差し込み中・進行はそのまま');
+ const image = (s.picture || c.mediaId || '').replace(/^E01-ST-/,'');
+ if (c.chapter === 'town') {
+  if (c.cueId === 'garland_tower') {
+   if (image === 'tower-flower-sketch') return step('shot','塔の絵に戻す','スケッチをしまう','021');
+   if (!s.beatIndex && !study) return step('study','合意したので標本を映す','閲覧料または報告に合意した時だけ');
+   if (study && !s.signed) return step('route','行き先を選ぶ','報告の約束は台本の上で記録');
+  }
+  const next = c.beats[s.beatIndex + 1];
+  if (next) return step('beat', next.title.split('（')[0], '返事を待って次の台本へ', s.beatIndex + 1);
+ }
+ if (c.chapter === 'cave' && s.caveTab !== 'combat') {
+  if (image === '007v') return step('shot','接近通路へ','灯りと隊列を確認したら','008');
+  if (image === '008') return step('shot','角を回って広間へ','調査は上の「調査・照明」から','009v');
+  if (image === '009v' && !s.art.wolf && !s.wolfResult)
+   return step('wolf','発見した巨狼を映す','一行が姿を捉えた時だけ');
+  if (image === '009v') return step('shot','通れることを確認 → 湖への道','戦闘や交渉が続く間は進めない','012v');
+ }
+ if (c.chapter === 'lake') {
+  if (s.beatIndex === 4) return step('whale','低空接近へ','位置と退路を伝えたら・時計はまだ開始しない');
+  if (image === '011c') return step('beat','水面の異変を語る','採集が済み、異変が起きたら',4);
+ }
+ if (c.chapter === 'return' && image === '006')
+  return step('shot','夜の西広場でベルと合流','夜に地上に戻り、再会したら','016');
+ if (c.chapter === 'epilogue' && !s.beatIndex && s.workshopStep === 'door' && s.flower === 'unknown')
+  return step('flowers','花の受け渡しを選ぶ','実際に渡す分だけ確認');
+ return null;
 }

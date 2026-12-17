@@ -25,9 +25,13 @@ const { chromium } = require("playwright");
     await click("#btnNext");
     await view.waitForSelector("#homeDescent");
     assert.equal(await view.locator("#portTraffic:visible").count(),0);
-    await view.waitForSelector("#homeDescent",{state:"detached"});
-    await visible();
-    await view.waitForSelector("#homeAperture");
+    await dm.waitForTimeout(500);
+    await click("#btnNext");
+    // Sample relative to the first displayed traffic frame, not the time the
+    // driver finishes several waits on a busy machine.
+    await view.waitForFunction(()=>document.querySelector("#portTraffic")?.hidden===false);
+    assert.equal(await view.locator("#homeDescent").count(),0);
+    assert.equal(await view.locator("#homeAperture").count(),1);
     const sample = async name => {
       if (process.env.AUDIT_DIR) await view.screenshot({path:process.env.AUDIT_DIR+"/ships-"+name+".png"});
       return view.locator("#portTraffic").evaluate(c => {
@@ -46,7 +50,7 @@ const { chromium } = require("playwright");
         return ships.map(s=>({...s,x:s.x/s.n}));
       });
     };
-    await view.waitForTimeout(1250);
+    await view.waitForTimeout(800);
     const [far,near,empty] = await sample("first");
     await view.waitForTimeout(2500);
     const [far2,near2,ferry] = await sample("second");
@@ -75,8 +79,8 @@ const { chromium } = require("playwright");
     await click("#btnSetup");
     await click("#btnBlackout"); await absent();
     await click("#btnBlackout"); await visible();
-    await click('[data-shot="024"]'); await absent();
-    await click('[data-shot="023"]'); await visible();
+    await click("#btnNext"); await view.waitForSelector('img.visible[src*="ST-024"]'); await absent();
+    await click("#btnPrev"); await visible();
     await chapter("home");
     await view.waitForSelector('img.visible[src*="ST-003"]');
     await dm.waitForTimeout(410);
@@ -84,7 +88,7 @@ const { chromium } = require("playwright");
     await view.waitForSelector("#homeDescent");
     await dm.waitForTimeout(410);
     await click("#btnNext");
-    await view.waitForSelector("#portTraffic:visible",{timeout:2900});
+    await view.waitForSelector("#portTraffic:visible",{timeout:5500});
     await view.waitForTimeout(3400);
     assert.ok((await sample("shortened"))[2].n>150);
     await chapter("cave"); await absent();

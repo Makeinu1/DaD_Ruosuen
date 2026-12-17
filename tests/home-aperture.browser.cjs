@@ -44,7 +44,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
     const entry = await view.evaluate(()=>window.entry);
     assert.ok(entry.every(delta=>delta<5),"003 rock and under-rail view must not jump: "+entry);
     console.log("entry rock and rail MAE", entry);
-    const result = await view.evaluate(async () => {
+    const frames = view.evaluate(async () => {
       const cage = document.querySelector("#homeAperture");
       const rim = cage.getContext("2d");
       const wall = document.querySelector("#homeDescent");
@@ -61,7 +61,8 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       const rise = tracks.map(()=>0);
       let anchor, travel;
       let fixedPlate = true, bottomFirst = false;
-      while (wall.isConnected) {
+      const start = performance.now();
+      while (wall.isConnected && performance.now() - start < 15000) {
         await new Promise(requestAnimationFrame);
         const curr = tracks.map(sample);
         for (const [n,line] of curr.entries()) {
@@ -96,6 +97,11 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       }
       return {travel,fixedPlate,bottomFirst,rise,before,gaps:pixels(gaps)};
     });
+    // Sample the steady loop as well as the actual reveal on the DM's signal.
+    await view.waitForTimeout(3200);
+    assert.equal(await view.locator("#homeDescent").count(),1);
+    await dm.click("#btnNext");
+    const result = await frames;
     console.log("rock edge and texture", result.travel);
     assert.ok(result.travel?.error < 1, "rock texture travels with the edge");
     assert.ok(result.fixedPlate && result.before.every(p=>p[3]===255),"cage and riders stay opaque and fixed");

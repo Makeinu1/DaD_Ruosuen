@@ -1,9 +1,8 @@
-import { DESCENT_MS } from "./home-descent.js";
 import { changeLine, stopLine, voiceButton } from "./opening-voice.js";
 import { openingVer4 } from "./opening-ver4.js";
 import * as session from "./session.js";
-import { createScriptReader } from "./live-script-reader.js";
-import { getLiveScriptCue } from "./live-script-cues.js";
+import { createScriptReader, playbackScript } from "./live-script-reader.js";
+import { getLiveScriptCue, encounterOutcome, encounterReply } from "./live-script-cues.js";
 import { BgmEngine } from "/assets/audio.js";
 import { AmbienceEngine, manualSoundLabel } from "/assets/ambience.js";
 import { mountPortraitRemote, restorePortraits } from "/assets/portraits.js";
@@ -92,6 +91,8 @@ const DEFAULT_PARTY = () => ([
 const DEFAULT_STATE = () => ({
   cueIndex: 0,
   plazaTimeline: true,
+  guided: false,
+  autoScore: false,
   beatIndex: 0,
   visitedCues: [],
   blackout: true,
@@ -162,7 +163,7 @@ const ver4 = openingVer4({
   speaking: active => bgm.setSpeaking(active),
   entrance: () => {
     // Follow the standard score, but do not undo an intentional silence or manual selection.
-    if (bgm.currentTrackId === "theme" && !bgm.pending && ASSETS.bgm.plaza) {
+    if ((state.autoScore || (bgm.currentTrackId === "theme" && !bgm.pending)) && ASSETS.bgm.plaza) {
       evaluateBgmProposal(null);
       bgm.transitionTo("plaza");
     } else evaluateBgmProposal({bgm:"plaza"});
@@ -599,7 +600,7 @@ function buildTimeline() {
 }
 
 // Never put transition progress in the saved table or its history.
-let descentTimer = null;
+let descentStartedAt = null;
 let departureBus = null;
 // Projection feedback is transient. Never replay a saved error or a previous shot's reply.
 let imageRequest = Date.now();
@@ -607,11 +608,11 @@ let sentMediaId = null;
 let failedRequest = null;
 const projectionError = document.getElementById("projectionError");
 function finishDescent() {
-  clearTimeout(descentTimer);
+  // Release the continuous lift only on the DM’s cue.
   // This is the outgoing 003 scene only; don't mute the new ambience.
   departureBus?.disconnect();
   departureBus = null;
-  descentTimer = null;
+  descentStartedAt = null;
   renderMicroDock();
 }
 function broadcastProjector(payload) {
@@ -627,7 +628,7 @@ function broadcastProjector(payload) {
   }
   if (payload.mediaId !== sentMediaId) projectionError.hidden = true;
   sentMediaId = payload.mediaId;
-  if (descentTimer !== null && !payload.descentAt && !payload.descending) finishDescent();
+  if (descentStartedAt !== null && !payload.descentAt && !payload.descending) finishDescent();
   try { localStorage.setItem(PROJ_STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
   if (bc) bc.postMessage({ type: "set-state", payload });
 }
@@ -748,9 +749,9 @@ function projectionFor(cue) {
       3: "南の窪みに、引き裂かれた革袋と干し肉の破片、そして深い爪痕が残されている。"
     };
     const clueCaption = (!state.pinnedMediaId && mediaId === "E01-ST-008" && clueCaptions[clues]) ? clueCaptions[clues] : "";
-    const keepLoop = descentTimer !== null && cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId;
+    const keepLoop = descentStartedAt !== null && motionAllowed() && cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId;
     if (src) return { mode: "image", src, mediaId, homeFrame,
-      ...(keepLoop ? { descentAt: descentTimer, descending: true } : {}),
+      ...(keepLoop ? { descentAt: descentStartedAt, descending: true } : {}),
       // The bone-and-fur cut-in fills the lower centre. Keep its descriptive text above it.
       ...(clueCaption ? { caption: clueCaption, captionAtTop: portraits.some(p => p.id === "cave_traces") } : {}),
       ...(inWorkshopC ? { workshopVariant: "ensemble" } : {}), art:state.pinnedMediaId?{}:{...visual,mossOff:!!state.mossOff}, motion: motionAllowed(), portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
@@ -770,7 +771,7 @@ function publishCue(cue, silent, descend = false) {
     projection.descentAt = Date.now();
     projection.descending = true;
     // Loop continuously until the DM presses "視界が開ける" (no auto timeout).
-    descentTimer = projection.descentAt;
+    descentStartedAt = projection.descentAt;
     // Use the outgoing machinery bus before it fades. Never queue a late resume.
     if (ambience.ctx?.state === "running" && ambience.scene?.id === "E01-ST-003") {
       departureBus = ambience.scene.bus;
@@ -815,6 +816,8 @@ function syncAmbience() {
 }
 
 function sceneBgm(cue) {
+  if (state.autoScore && cue.chapter === "cave" && state.caveTab === "combat") return "duel";
+  if (state.guided && cue.chapter === "lake" && state.beatIndex === 4) return "silent";
   if (cue.chapter === "return") {
     if (state.picture === "E01-ST-006") return "underfield";
     if (state.picture === "E01-ST-016") return "theme";
@@ -874,13 +877,14 @@ function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true, de
     const track = sceneBgm(cue);
     if (track === "silent") fadeMusic();
     else if (
+      (state.autoScore && track && track !== "keep" && (cue.chapter !== "op" || cue.opCue <= 1)) ||
       (cue.chapter === "cave" && track === "dungeon") ||
       (cue.chapter === "return" && state.picture === "E01-ST-016" && track === "theme") ||
       (bgm.currentTrackId === "duel" && track && track !== "keep" && track !== "duel")
     ) {
       pendingBgmCue = null;
       renderBgmPromptBar();
-      if (bgm.currentTrackId !== track && ASSETS.bgm[track]) bgm.transitionTo(track);
+      if ((bgm.pending || bgm.currentTrackId !== track) && ASSETS.bgm[track]) bgm.transitionTo(track);
       else if (!ASSETS.bgm[track]) evaluateBgmProposal({ bgm: track });
     } else evaluateBgmProposal({ bgm: track });
   }
@@ -911,7 +915,7 @@ function navigationBlocked() {
   return true;
 }
 
-function goToCue(idx, { silent = false, descend = false, returnPicture } = {}) {
+function goToCue(idx, { silent = false, descend = false, returnPicture, section } = {}) {
   if (navigationBlocked()) return;
   reader.close({ restore: false });
   towerStudy = false;
@@ -945,7 +949,7 @@ function goToCue(idx, { silent = false, descend = false, returnPicture } = {}) {
     if(nextCue.chapter==="cave")state.caveTab="avoid";
     state.qaQuery="";state.qaTag="scene";
     if (nextCue?.defaultSec) {
-      state.roadSec = nextCue.defaultSec;
+      state.roadSec = section || nextCue.defaultSec;
       state.roadRoll = state.rolls[state.roadSec]||"";
     }
     state.portraits = defaultPortraitsFor(nextCue, state.picture);
@@ -978,19 +982,52 @@ function nextR65Section(cur) {
 }
 function selectRoadSection(section) {
   if (state.roadSec === section) return;
+  if (state.guided) {
+    if (state.blackout || state.pinnedMediaId || state.projectionHold) return;
+    const index = TIMELINE.findIndex(c => c.defaultSec === (section === "A" ? "A" : "B"));
+    if (index !== state.cueIndex) return goToCue(index, {section});
+  }
   rememberView();
   state.roadSec = section;
   state.roadRoll = state.rolls[section] || "";
   commitRoadCast(TIMELINE[state.cueIndex]);
   saveState();
   renderAll();
+  revealScriptGuide();
 }
 
 function needsCaveExitConfirm(cur) {
   return cur.chapter === "cave" && state.picture !== "E01-ST-012v";
 }
 
-function advanceNext() {
+function setPlayback(guided) {
+  state.guided = guided;
+  state.autoScore = guided;
+  if (TIMELINE[state.cueIndex].chapter === "epilogue") session.validateWorkshopStep(state);
+  saveState();
+}
+
+function playStep(step, cur) {
+  const press = selector => document.querySelector(selector)?.click();
+  switch (step.action) {
+    case "beat": return selectBeat(cur, step.value);
+    case "route": return openDestinations(cur);
+    case "shot": return press('[data-shot="' + step.value + '"]');
+    case "study": return setTowerStudy(true);
+    case "wolf": return press('[data-art="wolf"]');
+    case "whale": return jumpToChapter("whale");
+    case "unpin": return togglePinMedia(state.pinnedMediaId);
+    case "flowers": {
+      // Repeated Space on the main action must not choose a player's answer.
+      const group = document.querySelector(".gift");
+      group?.focus({preventScroll:true});
+      group?.scrollIntoView({block:"center"});
+      return;
+    }
+  }
+}
+
+function advanceNext(guidedStart = true, skipRoll = false) {
   if(state.projectionHold||document.getElementById("destination").open)return;
   const cur = TIMELINE[state.cueIndex];
   if (awaitingDeclarations(cur)) return;
@@ -999,6 +1036,7 @@ function advanceNext() {
   lastAdvanceMs = now;
 
   if (isStandby()) {
+    setPlayback(guidedStart !== false);
     state.blackout = false;
     unlockAudio();
     sendCurrentCueToProjector({ silent: false, checkBgmProposal: true });
@@ -1021,6 +1059,12 @@ function advanceNext() {
     goToCue(6);
     return ver4.next();
   }
+  if (!skipRoll && (needsRoadRoll(cur) || hasRoadDraft())) {
+    document.getElementById("roadRollInp")?.focus();
+    return;
+  }
+  const step = session.playbackStep(state, cur, towerStudy);
+  if (step) return playStep(step, cur);
   if(["town","return"].includes(cur.chapter) || needsCaveExitConfirm(cur)){openDestinations(cur);return}
   const lakeNext = cur.chapter === "lake" && !state.pinnedMediaId && session.nextLakeShot(state.picture || cur.mediaId);
   if (lakeNext) {
@@ -1034,13 +1078,14 @@ function advanceNext() {
     document.querySelector(next?'[data-work="'+next[0]+'"]':'[data-beat-next="1"]')?.click();
     return;
   }
-  if (descentTimer !== null) {
-    const startAt = descentTimer;
+  if (descentStartedAt !== null) {
+    const startAt = descentStartedAt;
     finishDescent();
     const revealPayload = projectionFor(cur);
     revealPayload.descentAt = startAt;
     revealPayload.descending = false;
     broadcastProjector(revealPayload);
+    renderWorkspace();
     return;
   }
   if (state.cueIndex < TIMELINE.length - 1) {
@@ -1071,8 +1116,8 @@ function rewindPrev(){
   if (changed && TIMELINE[state.cueIndex].chapter === "cave") wolfDamageDraft = "";
   Object.assign(state,previous);
   state.roadRoll=state.rolls[state.roadSec]||'';
-  if(state.flower==='none'&&state.workshopStep==='receive'){state.workshopStep='door';state.art={}}
-  sendCurrentCueToProjector({silent:true,checkBgmProposal:changed || TIMELINE[state.cueIndex].chapter === "return"});
+  if(TIMELINE[state.cueIndex].chapter==='epilogue')session.validateWorkshopStep(state);
+  sendCurrentCueToProjector({silent:true,checkBgmProposal:changed || state.autoScore || TIMELINE[state.cueIndex].chapter === "return"});
 }
 
 function openDestinations(cur){
@@ -1178,17 +1223,19 @@ function getPinListForChapter(chapterId) {
   return list.filter(c => getStillUrl(c.id));
 }
 
-function setTowerStudy(show) {
+function setTowerStudy(show, {render = true} = {}) {
   const cue = TIMELINE[state.cueIndex];
   if (state.blackout || state.projectionHold || state.pinnedMediaId ||
       cue?.cueId !== "garland_tower" || show === towerStudy) return;
   towerStudy = show;
   broadcastProjector(projectionFor(cue));
+  if (!render) return;
   const button = document.getElementById("btnTowerStudy");
   if (button) {
     button.textContent = show ? "塔の絵に戻す" : "標本・採集記録を映す";
     button.setAttribute("aria-pressed", String(show));
   }
+  if (state.guided) renderWorkspace();
   renderMicroDock();
 }
 
@@ -1259,7 +1306,10 @@ function handleImageReport(report) {
     if (failedRequest !== imageRequest) projectionError.hidden = true;
     return;
   }
-  if (descentTimer !== null) finishDescent();
+  if (descentStartedAt !== null) {
+    finishDescent();
+    renderWorkspace();
+  }
   if (report.type === "home-motion-stop") return;
   failedRequest = imageRequest;
   const message = report.type === "home-vista-error"
@@ -1267,7 +1317,7 @@ function handleImageReport(report) {
     : `投影窓で画像 ${sentMediaId.replace("E01-ST-", "")} を読み込めません。`;
   projectionError.querySelector("span").textContent = message;
   projectionError.hidden = false;
-  if (report.type === "home-vista-error") showToast(message + "「大空洞」で再送");
+  if (report.type === "home-vista-error") showToast(message + "「同じ絵を再送」で再試行");
 }
 
 function liftSound(name){
@@ -1314,6 +1364,8 @@ function populateBgmSelect() {
 }
 
 function renderTopBar() {
+  document.getElementById("guided").checked = state.guided;
+  document.getElementById("autoScore").checked = state.autoScore;
   const cur = TIMELINE[state.cueIndex];
   const shell = document.getElementById("cockpitShell");
   shell.dataset.mode = cur.mode;
@@ -1340,7 +1392,7 @@ function renderTopBar() {
 }
 
 function buildSceneHeadHtml(cur, sc) {
-  const manualSe = manualSoundLabel(ambienceFor(cur));
+  const manualSe = descentStartedAt === null && manualSoundLabel(ambienceFor(cur));
   const seDisabled = !state.ambienceEnabled || bgm.muted || state.ambienceVolume === 0;
   const activeThumbId = state.pinnedMediaId || state.picture || (cur.kind === "image" ? cur.mediaId : cur.thumb);
   const src = cur.chapter === "epilogue" ? projectionFor(cur).src : state.blackout ? null : activeThumbId ? getStillUrl(activeThumbId)
@@ -1349,7 +1401,8 @@ function buildSceneHeadHtml(cur, sc) {
   const pinMeta = state.pinnedMediaId ? allPins.find(c => c.id === state.pinnedMediaId) : null;
 
   const voice=session.voice(state,cur);
-  const title=state.skippedVisit?"精算":(state.picture?getMedia(state.picture)?.name:cur.title)||cur.title;
+  const title=descentStartedAt !== null ? "HOME　降下中" :
+    state.skippedVisit?"精算":(state.picture?getMedia(state.picture)?.name:cur.title)||cur.title;
   const badgeHtml = state.blackout
     ? `<span class="pill pill-live">黒画面中</span>`
     : (state.pinnedMediaId
@@ -1373,7 +1426,8 @@ function buildSceneHeadHtml(cur, sc) {
           ${state.pinnedMediaId ? `<button id="btnClearPin" type="button" style="margin-left:auto;padding:3px 9px;font-size:11.5px;">元の絵に戻す</button>` : ""}
         </div>
         <div class="scene-meta">
-          <span>選曲　${esc(trackShortName(sceneBgm(cur)))}</span>
+          ${cur.chapter !== "op" ? `<button type="button" class="playback-switch" aria-pressed="${state.guided}" title="台本進行と自動選曲をまとめて切り替え。選曲だけの変更は設定から">${state.guided ? "台本進行 ✓" : "台本進行に切替"}</button>` : ""}
+          <span>${state.autoScore ? "自動選曲" : "選曲"}　${esc(trackShortName(sceneBgm(cur)))}</span>
           ${manualSe ? `<button class="manual-se" id="btnManualSe" type="button" ${seDisabled ? "disabled" : ""}>${esc(manualSe)}</button>` : ""}
           ${buildCameraStripHtml(cur)}
         </div>
@@ -1505,6 +1559,17 @@ function buildQaResults(sc) {
     pool = DATA.scenes.flatMap(s => s.qa.map(item => ({ ...normalizeQaItem(item), sceneShort: s.short })));
   } else if (state.qaTag === "scene") {
     pool = sc.qa.map(item => ({ ...normalizeQaItem(item), sceneShort: sc.short }));
+    if (state.guided) {
+      // Surface the current exchange first, keeping all other scene questions accessible.
+      const cur = TIMELINE[state.cueIndex];
+      const topic = {
+        inn: [/ベル|花|依頼/, /タッカー|情報|報告|買付/, /地図|出発|寄り道/][state.beatIndex],
+        map_hall: /地図|登録|紹介|会員/, garland_tower: /塔|標本|報告|光で/,
+        market: /市場|品|薬|装備/, church: /教会/, west_plaza_day: /便|リフト/,
+        route_zero_plaza: /港|ゲート/
+      }[cur.cueId];
+      if (topic) pool.sort((a,b) => Number(topic.test(b.q)) - Number(topic.test(a.q)));
+    }
   } else if (state.qaTag === "all") {
     pool = DATA.scenes.flatMap(s => s.qa.map(item => ({ ...normalizeQaItem(item), sceneShort: s.short })));
   } else {
@@ -1516,10 +1581,12 @@ function buildQaResults(sc) {
   // Keep literal search. Match alternate phrasings only in full, so negation is not lost.
   const phrase = text => text.toLowerCase().replace(/\s+/g, "").replace(/[?？]+$/, "");
   const key = phrase(q);
+  const exact = i => phrase(i.q) === key || i.aliases?.includes(key);
   const hits = q
     ? pool.filter(i => i.q.toLowerCase().includes(q) || i.a.toLowerCase().includes(q)
-      || (key && (phrase(i.q) === key || i.aliases?.includes(key))))
+      || (key && exact(i)))
     : pool;
+  if (q && key) hits.sort((a,b) => Number(!!exact(b)) - Number(!!exact(a)));
   const showSceneTag = Boolean(q || state.qaTag !== "scene");
   const single = q && hits.length === 1;
   const results = hits.length ? hits.map(h => {
@@ -1568,7 +1635,7 @@ function buildReferenceRailHtml(cur, sc) {
         <span class="qa-count">${count}件</span>
       </div>
       <div class="search-wrap">
-        <input class="search-input" id="qaSearch" type="search" placeholder="質問を検索…" value="${esc(state.qaQuery)}">
+        <input class="search-input" id="qaSearch" type="search" aria-label="全場面の質問を検索" aria-keyshortcuts="/" placeholder="質問を検索…　/" value="${esc(state.qaQuery)}">
         <button id="btnClearSearch" type="button" style="padding:5px 9px;font-size:11.5px;" ${q ? "" : "hidden"}>消去</button>
       </div>
       <div class="tag-bar">
@@ -1580,6 +1647,58 @@ function buildReferenceRailHtml(cur, sc) {
       ${pinHtml}
     </aside>
   `;
+}
+
+function needsRoadRoll(cur) {
+  return state.guided && cur.chapter === "road" && !state.pinnedMediaId &&
+    !state.blackout && !state.projectionHold && !roadEncounter();
+}
+
+function hasRoadDraft() {
+  const input = document.getElementById("roadRollInp");
+  return state.guided && input && !input.disabled && input.value.normalize("NFKC").trim() !== String(state.roadRoll);
+}
+
+function revealEncounter() {
+  const card = document.querySelector(".d100-result");
+  if (!state.guided || !card) return;
+  const bottom = document.getElementById("workspace").getBoundingClientRect().bottom;
+  if (card.getBoundingClientRect().bottom > bottom) card.scrollIntoView({block:"start"});
+}
+
+function roadDecisions(encounter) {
+  const lines = encounterOutcome(state.roadSec, encounter);
+  const reply = encounterReply(state.roadSec, encounter);
+  const labels = {ask:"PCに聞く",check:"判定",success:"成功",failure:"失敗",reward:"報酬",next:"次へ"};
+  if (!lines && state.guided) {
+    labels.success = "反応";
+    if (encounter.resolution.failure === "判定不要のため失敗処理なし。") delete labels.failure;
+    else labels.failure = "補足";
+  }
+  const recovery = state.roadSec === "B" && encounter.lo === 98;
+  if (recovery) {
+    labels.success = "回収";
+    labels.failure = "見送り";
+  }
+  function response(tag, summary, script = lines) {
+    const paragraphs = script?.paragraphs.filter(p => p.tag === tag);
+    return paragraphs?.length ? `<details class="road-response" name="road-response">
+      <summary>${summary}</summary>
+      ${paragraphs.map(line=>`<p><b>${esc(line.speaker)}</b>　${esc(line.text)}</p>`).join("")}
+    </details>` : summary;
+  }
+  return Object.entries(labels).map(([key,label]) => {
+    let detail = response(label, esc(encounter.resolution[key]));
+    if (key === "success" && reply) {
+      for (const tag of new Set(reply.paragraphs.map(p => p.tag))) {
+        detail += response(tag, esc(tag || reply.title), reply);
+      }
+    }
+    if (recovery && key === "check") {
+      detail += response("成功", "〈自然〉成功") + response("失敗", "〈自然〉失敗・錆は見える");
+    }
+    return `<div><dt>${label}</dt><dd>${detail}</dd></div>`;
+  }).join("");
 }
 
 function buildRoadStageHtml(cur) {
@@ -1596,12 +1715,15 @@ function buildRoadStageHtml(cur) {
 
   return `
     <div class="box">
-      <div class="box-title"><span>1. D100を入力 → Enterで投影</span></div>
+      <div class="box-title"><span>${state.guided ? "D100　各区間で一度だけ。00＋0 は 100" : "1. D100を入力 → Enterで投影"}</span></div>
       <div class="d100-controls">
         ${["A", "B", "C"].map(s => `<button data-rsec="${s}" class="${state.roadSec === s ? "on" : ""}" type="button">区間 ${s}${state.rolls[s]?"　"+esc(state.rolls[s]):""}</button>`).join("")}
-        <input id="roadRollInp" type="text" inputmode="numeric" maxlength="3" aria-label="D100の出目" title="入力後、Enterまたは欄を離れると登場者を投影します" placeholder="1-100" value="${esc(state.roadRoll)}" class="d100-input">
+        <input id="roadRollInp" type="text" inputmode="numeric" aria-label="D100の出目" title="${state.guided ? "Enterか確定で配役と台本を更新します" : "入力後、Enterまたは欄を離れると登場者を投影します"}" placeholder="1-100" value="${esc(state.roadRoll)}" class="d100-input">
+        ${state.guided ? `<button type="button" id="confirmRoll" class="primary" disabled>確定</button>
+          ${!encHit ? '<button type="button" id="skipRoll">振らずに進む</button>' : ""}` : ""}
         <button id="btnRollRand" ${encHit ? 'disabled title="出目の訂正は手入力"' : 'class="primary"'} type="button">🎲 予備抽選</button>
       </div>
+      ${state.guided ? '<div id="rollStatus" role="status"></div>' : ""}
       ${state.roadRoll&&!encHit?'<div role="alert">出目は 1 から 100 までの整数です。</div>':''}
       ${encHit ? `
         <article class="d100-result" aria-label="選んだ遭遇の台本と裁定">
@@ -1616,7 +1738,7 @@ function buildRoadStageHtml(cur) {
               </div>
             </details>
           ` : ""}
-          ${encHit.resolution ? `<dl class="d100-decisions">${Object.entries({ask:"PCに聞く",check:"判定",success:"成功",failure:"失敗",reward:"報酬",next:"次へ"}).map(([key,label]) => `<div><dt>${label}</dt><dd>${esc(encHit.resolution[key])}</dd></div>`).join("")}</dl>
+          ${encHit.resolution ? `<dl class="d100-decisions">${roadDecisions(encHit)}</dl>
             <details class="ref-conditions"><summary>裁定の全文</summary><div class="d100-result-rule">裁定：${esc(encHit.ruling)}</div></details>`
             : `<div class="d100-result-rule">裁定：${esc(encHit.ruling)}</div>`}
           ${encHit.combat?.length ? `<details class="ref-conditions"><summary>戦闘に進んだら</summary><ul>${encHit.combat.map(text => `<li>${esc(text)}</li>`).join("")}</ul></details>` : rareEnemyCard}
@@ -1761,6 +1883,9 @@ function buildWhaleStageHtml() {
   const activeIdx = Math.max(0, Math.min(2, state.beatIndex || 0));
   const picked = WHALE_ABCD_LINKS.find(x => x.id === state.whaleLink) || WHALE_ABCD_LINKS[0];
   const deferred = ["C", "D"].includes(picked.id);
+  const expired = state.guided && state.timerSec <= 0;
+  const timerLabel = expired ? "宣言を確認" : timerRunning ? "⏸ 一時停止" :
+    state.timerSec > 0 && state.timerSec < 20 ? "▶ 再開" : "▶ 20秒カウント開始";
 
   return `
     <div class="beat-rail">
@@ -1772,9 +1897,9 @@ function buildWhaleStageHtml() {
         ${activeIdx === 0 ? `
           <div class="beat-body">
             <p class="beat-points" id="whaleCueBeforeTimer">カウント前に、巨体の位置と進む向き、今いる場所から分かる距離を伝える。水面の動きや飛沫は別に、実際に見聞きできることだけ。退路と遮蔽物も、ここから分かるものだけを伝える。</p>
-            <div class="whale-timer-big" id="whaleTimerReadout">${state.timerSec}s</div>
+            <div class="whale-timer-big" id="whaleTimerReadout" role="timer" aria-label="宣言の残り時間">${state.timerSec}s</div>
             <div class="beat-actions">
-              <button class="primary" id="btnTimerGo" type="button">${timerRunning ? "⏸ 一時停止" : state.timerSec > 0 && state.timerSec < 20 ? "▶ 再開" : "▶ 20秒カウント開始"}</button>
+              <button class="primary" id="btnTimerGo" type="button" ${expired || state.blackout ? "disabled" : ""}>${timerLabel}</button>
               <button class="btn-sub" id="btnTimerRst" type="button">20秒に戻す</button>
               <button class="btn-sub" type="button" data-beat-next="1">宣言を解決して上映方法を選ぶ →</button>
             </div>
@@ -1837,7 +1962,7 @@ function buildSettlementHtml() {
   `;
   return `
     ${session.evidence(state)}
-    ${row("ベル：空雪花", "settleBell", state.flower==="none"?[0]:[0,5,10])}
+    ${row("ベル：空雪花", "settleBell", session.noDelivery(state)?[0]:[0,5,10])}
     ${row("タッカー：経路現況", "settleRoute", [0, 10, 20])}
     ${row("タッカー：群生地・条件", "settleColony", [0, 20, 40])}
     ${row("タッカー：年渡の鯨（直接目撃のみ）", "settleWhale", state.witness?[0,50,100]:[0])}
@@ -2002,6 +2127,24 @@ function applyWolfDamage(ws, dmg) {
 }
 
 function movie(line){return `<div class="take">${line}<button data-movie>暗転・消音して上映</button></div>`}
+// Changing the reference tab should not cost the DM their place in the script.
+function refreshReference(ws) {
+  const pane = ws.querySelector(".stage-primary > .scroll-pane");
+  const scroll = pane?.scrollTop;
+  const options = [...ws.querySelectorAll(".playback-option")].map(d => d.open);
+  const draft = ws.querySelector("#roadRollInp")?.value;
+  renderWorkspace();
+  if (!state.guided) return;
+  ws.querySelectorAll(".playback-option").forEach((d,i) => { d.open = !!options[i]; });
+  const input = ws.querySelector("#roadRollInp");
+  if (input && draft !== undefined) {
+    input.value = draft;
+    input.dispatchEvent(new Event("input"));
+  }
+  const restored = ws.querySelector(".stage-primary > .scroll-pane");
+  if (restored) restored.scrollTop = scroll || 0;
+}
+
 function renderWorkspace() {
   const ws = document.getElementById("workspace");
   const cur = TIMELINE[state.cueIndex];
@@ -2058,8 +2201,9 @@ function renderWorkspace() {
           </div>
           <div class="launch-step">
             <span class="launch-step-num">STEP 3</span>
-            <span class="launch-step-name">タイトル画面を投影</span>
-            <button class="${projectorConnected && bgm.unlocked ? "primary" : ""}" id="btnLaunchStart" type="button">▶ 開演スタート</button>
+            <span class="launch-step-name">台本・配役・選曲を連動</span>
+            <button class="primary" id="btnGuidedStart" type="button">▶ 台本で開演</button>
+            <button id="btnLaunchStart" type="button">自由進行で開演</button>
           </div>
         </div>
       </div>
@@ -2070,7 +2214,8 @@ function renderWorkspace() {
       renderWorkspace();
       showToast("音声再生を解禁しました");
     });
-    ws.querySelector("#btnLaunchStart")?.addEventListener("click", advanceNext);
+    ws.querySelector("#btnGuidedStart").onclick = () => advanceNext();
+    ws.querySelector("#btnLaunchStart").onclick = () => advanceNext(false);
     return;
   }
 
@@ -2089,11 +2234,13 @@ function renderWorkspace() {
   // 2) SEQUENCE (OP & HOME descent — centered read-aloud hero, zero clutter)
   } else if (cur.mode === "sequence") {
     const passing=!state.pinnedMediaId && cur.mediaId==="E01-ST-023" && state.art.cue==="ship";
-    const terminal=cur.mediaId==="E01-ST-023"&&!state.pinnedMediaId
+    const terminal=descentStartedAt===null&&cur.mediaId==="E01-ST-023"&&!state.pinnedMediaId
       ? "GATEへ向かう前に一度だけ：「ここが地下のターミナルです。中央広場の下に、魔導船が泊まる港、PORTがあります。街道へ向かう人たちは、もう一段下のGATEから、別の昇降機に乗ります」" : "";
     const liftLine=cur.mediaId==="E01-ST-003"&&!state.pinnedMediaId
       ? {weight:"重い釣合錘が、すぐ脇を上へ抜けていきます。",fuel:"機関士が、ひとすくいの魔石屑を炉にくべます。"}[state.art.cue] : "";
-    const guide=passing?"船の行方を追う間は待つ。着いたら「次へ」で中央広場へ。":cur.guide;
+    const guide=descentStartedAt!==null ? "合図するまで降下を続けます。景色を見せるときに「視界が開ける」。" :
+      passing ? "船の行方を追う間は待つ。着いたら「次へ」で中央広場へ。" :
+      terminal ? "景色を眺める間を取る。船を追う人がいたら汽笛を鳴らす。" : cur.guide;
     const speeches=liftLine?[{speaker:"描写のみ",lines:[liftLine]}]:passing?[{speaker:"語り",lines:["右手から、船が一隻。","遠い汽笛が、岩壁に長く響きます。"]}]:cur.speeches;
     ws.className = "workspace mode-sequence";
     ws.innerHTML = `
@@ -2190,6 +2337,7 @@ function renderWorkspace() {
   const rail=document.createElement("div");
   rail.className="session-tools";
   rail.innerHTML=session.take(state,cur,esc);
+  if (descentStartedAt !== null) rail.querySelector('[data-art="ship"]')?.remove();
   const pane=ws.querySelector(".scroll-pane")||ws.querySelector(".seq-script-stage");
   if(pane){
     pane.prepend(rail);
@@ -2197,13 +2345,91 @@ function renderWorkspace() {
     const ref=ws.querySelector('.stage-reference');
     if(caution&&ref)ref.prepend(caution);
   }
+  ws.querySelector(".playback-switch")?.addEventListener("click", () => {
+    setPlayback(!state.guided);
+    renderAll();
+    ws.querySelector(".playback-switch")?.focus({preventScroll:true});
+  });
   bindWorkspaceEvents(ws, sc);
   bindSession(ws,cur);
   // Append to the current DM note only. A pin, a later beat or a history entry
   // must not preload text for a different shot or reopen the panel by itself.
-  const cue = getLiveScriptCue(state, cur);
-  const host = cue && (ws.querySelector(".line-guide .aside-line, .seq-cue-note, .reading") || ws.querySelector(".scene-head-info"));
+  mountReading(ws, cur);
+}
+
+function mountReading(ws, cur) {
+  const encounter = cur.chapter === "road" ? roadEncounter() : null;
+  const cue = getLiveScriptCue(state, cur, {encounter, study:towerStudy, descending:descentStartedAt !== null});
+  let host = cue && (ws.querySelector(".line-guide .aside-line, .seq-cue-note, .reading") || ws.querySelector(".scene-head-info"));
+  const inline = state.guided && cue && cur.chapter !== "op" && !encounter &&
+    !(cur.chapter === "cave" && state.caveTab === "combat") &&
+    !(cur.chapter === "epilogue" && state.beatIndex);
+  if (inline) {
+    const pane = ws.querySelector(".scroll-pane, .seq-script-stage");
+    const script = playbackScript(cue);
+    host = script.querySelector(".playback-head");
+    if (cur.chapter === "town" && cur.beats[state.beatIndex + 1] && !towerStudy) {
+      const route = document.createElement("button");
+      route.type = "button";
+      route.id = "chooseRoute";
+      route.textContent = "行き先を選ぶ";
+      route.onclick = () => openDestinations(cur);
+      host.append(route);
+    }
+    if (towerStudy && !state.signed) {
+      const report = document.createElement("button");
+      report.type = "button";
+      report.id = "agreeReport";
+      report.textContent = "報告を約束して記録";
+      report.onclick = () => { state.signed = true; selectBeat(cur, 1); };
+      host.append(report);
+    }
+    if ((cur.chapter === "town" || cur.chapter === "lake" || cur.chapter === "return") && pane.querySelector(".beat-rail")) {
+      const rail = pane.querySelector(".beat-rail");
+      const details = document.createElement("details");
+      details.className = "playback-outline";
+      const summary = document.createElement("summary");
+      summary.textContent = "進行メモ・別の段階を選ぶ";
+      rail.replaceWith(details);
+      details.append(summary, rail);
+    }
+    if (cur.chapter === "epilogue") ws.querySelector(".reading").replaceWith(script);
+    else if (cur.chapter === "whale" && !state.beatIndex) {
+      // Keep the same live controls in view, even on a 768px projector laptop.
+      const timer = document.createElement("div");
+      timer.className = "playback-timer";
+      timer.append(ws.querySelector("#whaleTimerReadout"), ws.querySelector("#btnTimerGo"), ws.querySelector("#btnTimerRst"));
+      pane.prepend(timer, script);
+      ws.querySelector('[data-beat-select="0"] .beat-title').textContent = "宣言を聞く・解決する";
+    }
+    else if (cur.chapter === "whale" || cur.chapter === "cave") ws.querySelector(".session-tools").after(script);
+    else pane.prepend(script);
+    ws.querySelector(".line-guide")?.remove();
+    if (cur.mode === "sequence" && cur.chapter === "home" && !["weight","fuel"].includes(state.art.cue))
+      pane.querySelectorAll(":scope > div:not(.session-tools)").forEach(node => node.remove());
+  } else if (encounter && cue && state.guided) {
+    ws.querySelector(".line-guide")?.remove();
+    host = ws.querySelector(".d100-result-title");
+  }
   reader.mount(host, host ? cue : null);
+}
+
+function selectBeat(cur, index, cast = true) {
+  if (!cur.beats?.[index] || state.beatIndex === index) return;
+  if (state.guided) rememberView();
+  setTowerStudy(false, {render:false});
+  if (finale) setFinale(false);
+  stopCountdown();
+  state.beatIndex = index;
+  if (state.guided && cur.chapter === "lake" && !state.blackout && !state.pinnedMediaId) {
+    if (index === 4) fadeMusic();
+    else if (state.autoScore) bgm.transitionTo(sceneBgm(cur));
+  }
+  const actor = cur.beats[index].cast;
+  if (cast && actor && !state.blackout && cur.chapter !== "return") placePortraitOnStage(actor);
+  saveState();
+  renderAll();
+  revealScriptGuide();
 }
 
 function bindWorkspaceEvents(ws, sc) {
@@ -2221,7 +2447,7 @@ function bindWorkspaceEvents(ws, sc) {
       const focused = b === document.activeElement;
       state.rightTab = b.dataset.rightTab;
       saveState();
-      renderWorkspace();
+      refreshReference(ws);
       if (focused) ws.querySelector(`[data-right-tab="${state.rightTab}"]`)?.focus({ preventScroll: true });
     });
   });
@@ -2261,28 +2487,10 @@ function bindWorkspaceEvents(ws, sc) {
 
   // Beat Rail events
   ws.querySelectorAll("[data-beat-select]").forEach(b => {
-    b.addEventListener("click", () => {
-      if (state.beatIndex !== parseInt(b.dataset.beatSelect, 10)) {
-        setTowerStudy(false);
-        if (finale) setFinale(false);
-      }
-      stopCountdown();state.beatIndex = parseInt(b.dataset.beatSelect, 10);
-      saveState();
-      renderAll();
-    });
+    b.onclick = () => selectBeat(cur, Number(b.dataset.beatSelect), false);
   });
   ws.querySelectorAll("[data-beat-next]").forEach(b => {
-    b.addEventListener("click", () => {
-      const nextIdx = parseInt(b.dataset.beatNext, 10);
-      setTowerStudy(false);
-      stopCountdown();state.beatIndex = nextIdx;
-      const nextBeat = cur?.beats?.[nextIdx];
-      if (nextBeat?.cast && !state.blackout && cur.chapter!=="return") {
-        placePortraitOnStage(nextBeat.cast);
-      }
-      saveState();
-      renderAll();
-    });
+    b.onclick = () => selectBeat(cur, Number(b.dataset.beatNext));
   });
   ws.querySelectorAll("[data-beat-cast]").forEach(b => {
     b.addEventListener("click", () => {
@@ -2329,7 +2537,11 @@ function bindWorkspaceEvents(ws, sc) {
   ws.querySelectorAll("[data-cave-tab]").forEach(b => {
     b.addEventListener("click", () => {
       state.caveTab = b.dataset.caveTab;
-      if (state.caveTab !== "combat" && bgm.currentTrackId === "duel" && ASSETS.bgm.dungeon) {
+      const score = sceneBgm(cur);
+      if (state.autoScore && ASSETS.bgm[score]) {
+        evaluateBgmProposal(null);
+        bgm.transitionTo(score);
+      } else if (state.caveTab !== "combat" && bgm.currentTrackId === "duel" && ASSETS.bgm.dungeon) {
         pendingBgmCue = null;
         renderBgmPromptBar();
         bgm.transitionTo("dungeon");
@@ -2432,31 +2644,75 @@ function bindWorkspaceEvents(ws, sc) {
   });
   const rInp = ws.querySelector("#roadRollInp");
   // Do not project intermediate digits of a physical D100 roll (e.g. 1 before 100).
-  let replacingRollInput = false;
-  rInp?.addEventListener("keydown", e => {
-    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
-      e.preventDefault(); e.stopPropagation(); commitRoadCast(cur);
-    }
-  });
-  rInp?.addEventListener("blur", e => {
-    if (!replacingRollInput && !e.relatedTarget?.closest("[data-encounter-cast]")) commitRoadCast(cur);
-  });
-  ws.querySelector("[data-encounter-cast]")?.addEventListener("click", () => commitRoadCast(cur, true));
-  rInp?.addEventListener("input", () => {
-    state.roadRoll = rInp.value.normalize("NFKC").replace(/[^0-9]/g,'').slice(0,3);
-    state.rolls[state.roadSec]=state.roadRoll;
-    saveState();
-    replacingRollInput = true;
-    renderAll();
-    const el = document.getElementById("roadRollInp");
-    if (el) { el.focus(); el.selectionStart = el.selectionEnd = el.value.length; }
-  });
+  if (rInp && state.guided) {
+    // Only a complete, explicit commit may change the saved roll, cast or detached reader.
+    const confirm = ws.querySelector("#confirmRoll");
+    const status = ws.querySelector("#rollStatus");
+    const random = ws.querySelector("#btnRollRand");
+    const skip = ws.querySelector("#skipRoll");
+    const blocked = state.blackout || state.pinnedMediaId || state.projectionHold;
+    rInp.disabled = random.disabled = !!blocked;
+    if (skip) skip.onclick = () => advanceNext(true, true);
+    const preview = () => {
+      const value = rInp.value.normalize("NFKC").trim();
+      const valid = /^[0-9]{1,3}$/.test(value) && Number(value) >= 1 && Number(value) <= 100;
+      const dirty = hasRoadDraft();
+      confirm.disabled = !!blocked || !dirty || !valid;
+      random.disabled = !!blocked || dirty || !!roadEncounter();
+      if (skip) skip.disabled = !!blocked || dirty;
+      status.textContent = !dirty ? "" : valid ? "未確定　Enterで台本と立ち絵を更新・Escで取消" : "1〜100 の整数を入力してください。Escで取消";
+      rInp.setAttribute("aria-invalid", String(dirty && !valid));
+      return value;
+    };
+    const commit = () => {
+      const value = preview();
+      if (confirm.disabled) return;
+      state.roadRoll = state.rolls[state.roadSec] = String(Number(value));
+      commitRoadCast(cur);
+      renderAll();
+      revealEncounter();
+    };
+    preview();
+    rInp.oninput = () => { preview(); renderMicroDock(); };
+    rInp.onkeydown = e => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter" || e.key === "Escape") {
+        e.preventDefault(); e.stopPropagation();
+        if (e.key === "Enter") commit();
+        else { rInp.value = state.roadRoll; preview(); renderMicroDock(); }
+      }
+    };
+    confirm.onclick = commit;
+    ws.querySelector("[data-encounter-cast]")?.addEventListener("click", () => commitRoadCast(cur, true));
+  } else {
+    let replacingRollInput = false;
+    rInp?.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+        e.preventDefault(); e.stopPropagation(); commitRoadCast(cur);
+      }
+    });
+    rInp?.addEventListener("blur", e => {
+      if (!replacingRollInput && !e.relatedTarget?.closest("[data-encounter-cast]")) commitRoadCast(cur);
+    });
+    ws.querySelector("[data-encounter-cast]")?.addEventListener("click", () => commitRoadCast(cur, true));
+    rInp?.addEventListener("input", () => {
+      state.roadRoll = rInp.value.normalize("NFKC").replace(/[^0-9]/g,'').slice(0,3);
+      state.rolls[state.roadSec]=state.roadRoll;
+      saveState();
+      replacingRollInput = true;
+      renderAll();
+      const el = document.getElementById("roadRollInp");
+      if (el) { el.focus(); el.selectionStart = el.selectionEnd = el.value.length; }
+    });
+  }
   ws.querySelector("#btnRollRand")?.addEventListener("click", () => {
+    if (state.guided && (state.blackout || state.pinnedMediaId || roadEncounter())) return;
     state.roadRoll = String(Math.floor(Math.random() * 100) + 1);
     state.rolls[state.roadSec]=state.roadRoll;
     commitRoadCast(cur);
     saveState();
     renderAll();
+    revealEncounter();
   });
 
   // Wolf combat
@@ -2550,7 +2806,10 @@ function bindWorkspaceEvents(ws, sc) {
         if (state.timerSec === 0) {
           stopCountdown();
           const timerButton = document.getElementById("btnTimerGo");
-          if (timerButton) timerButton.textContent = "20秒カウント開始";
+          if (timerButton) {
+            timerButton.textContent = state.guided ? "宣言を確認" : "20秒カウント開始";
+            timerButton.disabled = state.guided;
+          }
           showToast("20秒経過。各自の意図を確認し、準備ができたら上映方法へ");
           // Keep the DM in the same beat and leave any in-progress note focused.
         }
@@ -2590,7 +2849,7 @@ function renderMicroDock() {
   const btnPrev = document.getElementById("btnPrev");
   btnPrev.disabled = state.blackout || state.projectionHold || (!prev&&!state.pinnedMediaId&&!towerStudy);
   document.getElementById("prevBtnLabel").textContent = towerStudy ? "塔の絵に戻す" : state.pinnedMediaId?"差し込みを終了":
-    prev ? (prev.chapter==="epilogue" ? "工房　"+({door:"扉",receive:"花を渡す",story:"昔の話",write:"製本の手元",gift:"手渡し"}[past.workshopStep]||"会話") : getMedia(past.picture)?.name||prev.title) : "履歴なし";
+    prev ? (prev.chapter==="epilogue" ? "工房　"+({door:"扉",receive:"花を渡す",empty:"話を聞く",story:"昔の話",write:"製本の手元",gift:"手渡し"}[past.workshopStep]||"会話") : getMedia(past.picture)?.name||prev.title) : "履歴なし";
 
   const btnNext = document.getElementById("btnNext");
   const kicker = document.getElementById("nextBtnKicker");
@@ -2604,7 +2863,7 @@ function renderMicroDock() {
 
   if (isStandby() && !state.projectionHold) {
     btnNext.disabled = false;
-    kicker.textContent = "開演スタート";
+    kicker.textContent = "台本で開演・自動選曲";
     badgesEl.innerHTML = "";
     label.textContent = `▶ ${cur.title} を投影`;
     const startSrc = getStillUrl(cur.thumb);
@@ -2613,6 +2872,24 @@ function renderMicroDock() {
     return;
   }
 
+  if (needsRoadRoll(cur) || hasRoadDraft()) {
+    btnNext.disabled = false;
+    badgesEl.innerHTML = "";
+    thumbWrap.hidden = true;
+    kicker.textContent = hasRoadDraft() ? "入力中・投影はそのまま" : "一行の出目を待つ";
+    label.textContent = "区間 " + state.roadSec + (hasRoadDraft() ? " の出目を確認" : " の D100 を入力");
+    return;
+  }
+  const step = session.playbackStep(state, cur, towerStudy);
+  if (step) {
+    btnNext.disabled = false;
+    btnNext.classList.add("ready");
+    badgesEl.innerHTML = "";
+    thumbWrap.hidden = true;
+    kicker.textContent = step.hint;
+    label.textContent = step.label + "　→";
+    return;
+  }
   if(state.blackout||state.projectionHold||["town","return"].includes(cur.chapter)){
     btnNext.disabled=state.blackout||state.projectionHold;
     btnNext.classList.toggle('ready',!btnNext.disabled);
@@ -2654,7 +2931,15 @@ function renderMicroDock() {
     label.textContent = "各自の宣言を解決してから上映へ";
     return;
   }
-  if (descentTimer !== null) {
+  if (state.guided && cur.cueId === "home_descent" && motionAllowed() && projectorConnected) {
+    btnNext.disabled = false;
+    thumbWrap.hidden = true;
+    badgesEl.innerHTML = "";
+    kicker.textContent = "次の合図まで岩壁を映す";
+    label.textContent = "降下を始める　→";
+    return;
+  }
+  if (descentStartedAt !== null) {
     btnNext.disabled = false;
     thumbWrap.hidden = true;
     badgesEl.innerHTML = "";
@@ -2907,6 +3192,15 @@ async function init() {
   applyBgmVolume();
   document.getElementById("bgmVolume").value = String(state.bgmVolume ?? 0.65);
 
+  document.getElementById("guided").onchange = e => {
+    setPlayback(e.target.checked);
+    renderAll();
+  };
+  document.getElementById("autoScore").onchange = e => {
+    state.autoScore = e.target.checked;
+    saveState();
+    renderAll();
+  };
   const ambientFirstSwitch = document.getElementById("ambientFirst");
   ambientFirstSwitch.checked = state.ambientFirst;
   ambientFirstSwitch.addEventListener("change", () => {
@@ -2922,6 +3216,10 @@ async function init() {
     motion.checked = motionAllowed();
     motion.disabled = reducedMotion.matches;
     motion.parentElement.title = reducedMotion.matches ? "端末の視差効果を減らす設定を優先中" : "";
+    if (!motionAllowed() && descentStartedAt !== null) {
+      finishDescent();
+      renderWorkspace();
+    }
     const output = projectionFor(TIMELINE[state.cueIndex]);
     if (output.mode === "image" || output.mode === "webapp") broadcastProjector(output);
   }
@@ -2979,6 +3277,11 @@ async function init() {
   document.getElementById("bgmSelect").addEventListener("change", (e) => {
     if(state.projectionHold)return;
     const val = e.target.value;
+    if (state.autoScore) {
+      state.autoScore = false;
+      saveState();
+      renderAll();
+    }
     unlockAudio();
     bgm.transitionTo(val);
     pendingBgmCue = null;
@@ -3039,7 +3342,7 @@ async function init() {
 
   document.addEventListener("keydown", (e) => {
     if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;
-    if (e.repeat && e.key === "Enter" && e.target.closest?.('[id^="btnWolf"],[data-dmg],[data-result]')) {
+    if (e.repeat && e.key === "Enter" && e.target.closest?.('#btnNext,#btnPrev,[id^="btnWolf"],[data-dmg],[data-result]')) {
       e.preventDefault();
       return;
     }
@@ -3075,7 +3378,7 @@ async function init() {
     const helpOpen = !document.getElementById("helpModal").hidden;
 
     // Inside a reference card, Tab must reach its nested details and controls.
-    if (e.key === "Tab" && e.target.closest?.(".stage-reference, .d100-result")) return;
+    if (e.key === "Tab" && (state.guided || e.target.closest?.(".stage-reference, .d100-result, .playback-switch, .setup-popover"))) return;
     if (e.key === "Tab") {
       e.preventDefault();
       if (overviewOpen) closeAllModals();
@@ -3093,7 +3396,13 @@ async function init() {
       return;
     }
 
-    if (e.key === " " || e.key === "ArrowRight") {
+    if (e.key === "/" && document.querySelector(".stage-reference")) {
+      e.preventDefault();
+      if (!document.getElementById("qaSearch")) document.querySelector('[data-right-tab="qa"]')?.click();
+      const search = document.getElementById("qaSearch");
+      search?.focus();
+      search?.select();
+    } else if (e.key === " " || e.key === "ArrowRight") {
       e.preventDefault();
       advanceNext();
     } else if (e.key === "ArrowLeft") {
@@ -3147,7 +3456,7 @@ function bindSession(ws,cur){
   const refresh=()=>saveAndKeepPosition(ws);
   const changePicture=()=>{
     state.pinnedMediaId=null;
-    sendCurrentCueToProjector({silent:true,checkBgmProposal:cur.chapter === "return"});
+    sendCurrentCueToProjector({silent:true,checkBgmProposal:cur.chapter === "return" || (state.autoScore && cur.chapter === "lake")});
   };
   ws.querySelectorAll('[data-work]').forEach(el=>el.onclick=()=>{
     if(state.blackout)return;
@@ -3188,6 +3497,7 @@ function bindSession(ws,cur){
   ws.querySelectorAll('[data-art]').forEach(b=>b.onclick=()=>{
     if(state.blackout)return;
     if(cur.chapter==="epilogue")state.portraits=[];
+    if (state.guided && ["bone","trace","alcove","none","wolf"].includes(b.dataset.art)) rememberView();
     session.action(state,b.dataset.art);
     if (cur.chapter === "cave" && ["bone","none","trace","alcove","wolf"].includes(b.dataset.art))
       state.portraits = defaultPortraitsFor(cur);
@@ -3205,10 +3515,8 @@ function bindSession(ws,cur){
   });
   ws.querySelectorAll('[data-flower]').forEach(el=>el.onclick=()=>{
     state.flower=el.dataset.flower;
-    if(state.flower==='none'){
-      state.settleBell=0;
-      if(state.workshopStep==='receive')state.workshopStep='door';
-    }
+    if (session.noDelivery(state)) state.settleBell=0;
+    session.validateWorkshopStep(state);
     refresh();
   });
   ws.querySelectorAll('[data-result]').forEach(el=>el.onclick=()=>{

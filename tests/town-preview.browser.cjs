@@ -31,7 +31,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     await dm.selectOption('#bgmSelect', 'plaza');
     await dm.waitForFunction(() => document.querySelector('#bgmStatusBadge').textContent === '再生');
     const before = await state();
-    assert.equal(before.portraits[0].id, 'bell');
+    assert.deepEqual(Object.fromEntries(before.portraits.map(p => [p.id, p.position])), {bell:'right', tucker:'left'});
     await click('.pin-drawer > summary');
     await pin('019');
     await pin('021');

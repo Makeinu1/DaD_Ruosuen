@@ -33,6 +33,7 @@ const key = 'ruosuen_e01_projector_state_v1';
   await waitScene('image','mediaId','E01-ST-002');
   await jump('home');await waitScene('image','mediaId','E01-ST-003');
   await next();await waitScene('image','mediaId','E01-ST-023');
+  await next();await waitScene('image','mediaId','E01-ST-024');
   await next();await waitScene('image','mediaId','E01-ST-004');
   assert.match(await d.locator('#workspace').innerText(),/携行図|改訂04/);
   const input = d.getByRole('textbox', {name:'D100の出目'});
