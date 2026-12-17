@@ -439,6 +439,18 @@ button.on { background: #334155; color: #fff; border-color: #94a3b8; }
 .d100-result-title { font-size: 15px; font-weight: 900; color: #fff; }
 .d100-result-read { font-size: 14.5px; line-height: 1.65; color: #f1f5f9; max-width: 62ch; }
 .d100-result-rule { font-size: 12.5px; color: var(--muted); }
+.d100-extra {
+  margin-top: 4px; border: 1px solid #33455f; border-radius: 7px;
+  background: rgba(15, 23, 38, 0.6); overflow: hidden;
+}
+.d100-extra summary {
+  cursor: pointer; padding: 6px 10px; font-size: 12.5px; font-weight: 700;
+  color: var(--gold); user-select: none; list-style: none;
+}
+.d100-extra summary::-webkit-details-marker { display: none; }
+.d100-extra[open] summary { border-bottom: 1px solid #2b3b52; }
+.d100-extra-body { padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+.d100-extra-line { margin: 0; font-size: 13.5px; line-height: 1.65; color: #e2e8f0; max-width: 62ch; }
 
 /* CAVE MODE TABS & COMBAT */
 .mode-tabs {
