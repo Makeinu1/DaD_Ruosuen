@@ -29,7 +29,8 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       await pick("beat-select","2");
       await pick("shot","016");
       await still("016");
-      assert.equal(await people.count(),0);
+      await bellNormal();
+      assert.equal(await people.count(),1);
       await pick("beat-cast","2");
       await bellNormal();
 
