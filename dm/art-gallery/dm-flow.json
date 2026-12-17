@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-17 04:31 UTC",
+  "generated_at": "2026-12-17 08:31 UTC",
   "title": "第1話 DM進行フロー",
   "source": "dm/episode-01/session-console/data/episode01-data.json",
   "acts": [
@@ -762,7 +762,7 @@
           "status": "hd_pixel",
           "statusLabel": "HDピクセル A2 採用",
           "routeTag": "本線",
-          "bgm": "silent",
+          "bgm": "theme",
           "note": "帰還：夜の西広場、右街灯の下でベルと再会 → ラウルの工房へ",
           "isCustom": false
         }
