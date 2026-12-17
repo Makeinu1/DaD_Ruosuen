@@ -968,13 +968,16 @@ import { setPortrait } from "./assets/portraits.js";
   // 親から iframe の中の関数を直接呼ぶ：__cue('expr:…') で表情、pointermove で視線（首の向き。耳の揺れ物がついてくる）。
   const K2D = { tucker: null, bell: null };
   const K2D_ZOOM = 0.7;   // 腰から上が入る寄り（Keshin2D の既定は顔が大きい）
+  const K2D_RIG_PARAM = new URLSearchParams(location.search).get("rig");
+  const K2D_RIG = K2D_RIG_PARAM !== "0" && K2D_RIG_PARAM !== "off";
   function mountK2D(who, model, mx) {
     const host = (who === "tucker" ? advTucker : advBell).querySelector(".adv-body");
     const f = document.createElement("iframe");
     f.style.visibility = "hidden";
     f.title = who === "tucker" ? "タッカー" : "ベル";
     f.setAttribute("allowtransparency", "true");
-    f.src = `/k2d/index.html?model=${model}&idleMouth=0&ui=0&bg=transparent&mx=${mx}&zoom=${K2D_ZOOM}`;
+    const rigQuery = K2D_RIG ? "&rig=knee" : "";
+    f.src = `/k2d/index.html?model=${model}${rigQuery}&idleMouth=0&ui=0&bg=transparent&mx=${mx}&zoom=${K2D_ZOOM}`;
     // 読み込みの途中で表情が「通常」へ戻されるので、部品がそろって __ready になってから操る
     f.addEventListener("load", () => {
       const t0 = performance.now();
@@ -1009,6 +1012,13 @@ import { setPortrait } from "./assets/portraits.js";
   function k2dExpr(who, name) {
     try { K2D[who]?.contentWindow.__cue(`expr:${name}`); } catch (_) {}
   }
+  function k2dHand(who, pose) {
+    if (!K2D_RIG || !pose) return;
+    try {
+      const w = K2D[who]?.contentWindow;
+      if (w?.__handCan?.(pose)) w.__cue(`hand:${pose}`);
+    } catch (_) {}
+  }
   // キューごとの表情と視線（フォールバック用）。
   const K2D_CUE = {
     6:  { tucker: ["通常", 0.2],     bell: ["困り", -0.55] },
@@ -1017,28 +1027,32 @@ import { setPortrait } from "./assets/portraits.js";
     9:  { tucker: ["にこ", 0.55],    bell: ["困り", -0.55] },
     10: { tucker: ["笑顔", 0.05],    bell: ["笑顔", -0.05] }
   };
-  // Ver.4 台詞ID単位の表情・視線テーブル（y方向は省略時 0）。
+  // Ver.4 台詞ID単位の表情・視線・腕の仕草テーブル（y方向は省略時 0）。
   const K2D_LINE = {
-    "OP-T1": { tucker: ["通常", 0.2],     bell: ["困り", -0.55] },
-    "OP-T2": { tucker: ["にこ", 0.15],    bell: ["困り", -0.55] },
-    "OP-B1": { tucker: ["びっくり", 0.6], bell: ["困り", -0.55] },
-    "OP-T3": { tucker: ["通常", 0.6],     bell: ["困り", -0.55] },
-    "OP-B2": { tucker: ["通常", 0.6],     bell: ["困り", -0.55] },
-    "OP-T4": { tucker: ["にこ", 0.6],     bell: ["困り", -0.5] },
-    "OP-B3": { tucker: ["にこ", 0.6],     bell: ["困り", -0.55] },
-    "OP-T5": { tucker: ["通常", 0.55],    bell: ["困り", -0.55] },
-    "OP-B4": { tucker: ["通常", 0.55],    bell: ["困り", -0.55] },
-    "OP-T6": { tucker: ["通常", 0.25],    bell: ["困り", -0.55] },
-    "OP-T7": { tucker: ["笑顔", 0.05],    bell: ["困り", -0.55] },
-    "OP-B5": { tucker: ["笑顔", 0.05],    bell: ["びっくり", -0.1] },
-    "OP-T8": { tucker: ["笑顔", 0.05],    bell: ["笑顔", -0.05] }
+    "OP-T1": { tucker: ["通常", 0.2, "idle"],        bell: ["困り", -0.55, "idle"] },
+    "OP-T2": { tucker: ["にこ", 0.15, "idle"],       bell: ["困り", -0.55, "idle"] },
+    "OP-B1": { tucker: ["びっくり", 0.6, "surprise"], bell: ["困り", -0.55, "wave"] },
+    "OP-T3": { tucker: ["通常", 0.6, "idle"],        bell: ["困り", -0.55, "idle"] },
+    "OP-B2": { tucker: ["通常", 0.6, "idle"],        bell: ["困り", -0.55, "explain"] },
+    "OP-T4": { tucker: ["にこ", 0.6, "explain"],     bell: ["困り", -0.5, "idle"] },
+    "OP-B3": { tucker: ["にこ", 0.6, "idle"],        bell: ["困り", -0.55, "hip"] },
+    "OP-T5": { tucker: ["通常", 0.55, "think"],      bell: ["困り", -0.55, "hip"] },
+    "OP-B4": { tucker: ["通常", 0.55, "idle"],       bell: ["困り", -0.55, "explain"] },
+    "OP-T6": { tucker: ["通常", 0.25, "think"],      bell: ["困り", -0.55, "idle"] },
+    "OP-T7": { tucker: ["笑顔", 0.05, "explain"],    bell: ["困り", -0.55, "idle"] },
+    "OP-B5": { tucker: ["笑顔", 0.05, "idle"],       bell: ["びっくり", -0.1, "surprise"] },
+    "OP-T8": { tucker: ["笑顔", 0.05, "explain"],    bell: ["笑顔", -0.05, "idle"] }
   };
   function applyK2D() {
     const id = currentFrame()?.id;
     const m = (id && K2D_LINE[id]) || K2D_CUE[currentCue];
     if (!m) return;
     const lookY = id === "OP-T8" || (!id && currentCue === 10) ? 0.05 : 0;
-    for (const who of ["tucker", "bell"]) { k2dExpr(who, m[who][0]); k2dLook(who, m[who][1], lookY); }
+    for (const who of ["tucker", "bell"]) {
+      k2dExpr(who, m[who][0]);
+      k2dLook(who, m[who][1], lookY);
+      k2dHand(who, m[who][2] || "idle");
+    }
   }
   // 立ち絵を出す：who＝話す方（"both"は2人とも話す、"tucker-only"はタッカー単独、nullは隠す）。聞く方は少し暗く。
   function showAdv(who, { hop = false, slide = false } = {}) {
