@@ -167,9 +167,14 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
     cameraRig.style.transform = transformCss || "scale(1) translate(0%, 0%)";
   }
 
+  let webappLoading = false;
+  let pendingOpPayload = null;
+
   function unloadWebapp() {
     webappFrame.classList.remove("visible");
     webappFrame.onload = null;
+    webappLoading = false;
+    pendingOpPayload = null;
     if (!currentWebappUrl) return;
     // Invalidate immediately, including a quick return from blackout.
     currentWebappUrl = "";
@@ -227,7 +232,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       showMotion(null, false);
       stopLoopVideo();
     }
-    if (payload.homeFrame) delete document.getElementById("stillPlane").dataset.camera;
+    if (payload.homeFrame && payload.descending) delete document.getElementById("stillPlane").dataset.camera;
     descent.update(payload, activeImage);
     ships.update(payload, activeImage);
     const inWorkshop = payload.mode === "image" && payload.workshopVariant === "ensemble";
@@ -331,12 +336,23 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       if (currentWebappUrl !== payload.url) {
         currentWebappUrl = payload.url;
         const targetUrl = payload.url;
+        webappLoading = true;
+        pendingOpPayload = payload;
         webappFrame.classList.remove("visible");
         webappFrame.onload = () => {
           if (currentWebappUrl !== targetUrl) return;
+          webappLoading = false;
+          const latest = pendingOpPayload;
+          pendingOpPayload = null;
           webappFrame.classList.add("visible");
+          if (latest) {
+            if (latest.ver4) forwardOpCommand({ command: "frame", cue: latest.opCue });
+            else if (!bc) forwardOpCommand({ command: "cue", cue: latest.opCue, silent: true });
+          }
         };
         webappFrame.src = payload.url+"?cue="+(payload.opCue||0)+(payload.motion === false ? "&motion=0" : "");
+      } else if (webappLoading) {
+        pendingOpPayload = payload;
       } else {
         if (payload.ver4) forwardOpCommand({command:"frame", cue:payload.opCue});
         else if(!bc)forwardOpCommand({command:"cue",cue:payload.opCue,silent:true});

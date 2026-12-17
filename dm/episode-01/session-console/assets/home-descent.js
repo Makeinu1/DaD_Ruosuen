@@ -162,8 +162,8 @@ function cutCage(ctx, plate) {
 
 // Scroll the painted fibres upwards by their measured local pitch. Crossfade
 // neighbouring turns instead of stretching a line, moving a post or moving a lamp.
-function ropes(ctx, plate, progress) {
-  const turns = 8 * progress ** 2 * (3 - 2 * progress);
+function ropes(ctx, plate, progress, linear = false) {
+  const turns = linear ? progress : 8 * progress ** 2 * (3 - 2 * progress);
   windDrum(ctx, turns);
   const phase = turns % 1;
   for (const [x,y,width,height,pitch] of [[94,138,21,259,23],[1644,56,23,476,25]]) {
@@ -196,8 +196,13 @@ export function homeDescent(frame) {
       wall = null;
     }
   }
+  function clearReleaseCamera() {
+    const plane = frame.closest("#stillPlane");
+    if (plane && plane.dataset.camera === "release") delete plane.dataset.camera;
+  }
   function stop() {
     settle();
+    clearReleaseCamera();
     cage?.remove();
     cage = plate = null;
   }
@@ -208,6 +213,12 @@ export function homeDescent(frame) {
     // If currently looping and DM clicked "視界が開ける" (descending turned false), begin smooth reveal.
     if (looping && !wantsLoop && wall && !revealStart) {
       revealStart = performance.now();
+      const plane = frame.closest("#stillPlane");
+      if (plane) {
+        delete plane.dataset.camera;
+        void plane.offsetWidth;
+        plane.dataset.camera = "release";
+      }
       return;
     }
     if (start && start === lastStart && (looping || revealStart)) return;
@@ -245,9 +256,9 @@ export function homeDescent(frame) {
       tileCtx.drawImage(rock, 0, 0, W * 2, H * 2, 0, 0, W, H);
     }
     const entered = performance.now();
-    const period = 3.2;
     let lastNow = entered;
     let scrollY = 0;
+    let ropeTurns = 0;
     function draw() {
       const now = performance.now();
       const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
@@ -261,12 +272,13 @@ export function homeDescent(frame) {
       }
       const speed = revealStart ? Math.max(0.2, 1 - revealK * 0.8) : 1;
       scrollY += dt * 135 * speed;
-      ropes(rim, plate, (elapsed % period) / period);
+      ropeTurns += dt * 2.4 * speed;
+      ropes(rim, plate, ropeTurns, true);
       ctx.clearRect(0, 0, W, H);
       ctx.save();
+      const tileOff = Math.round((scrollY % H) * 2) / 2;
       if (!revealStart) {
         // Continuous shaft descent: seamless rock tile scrolling upward
-        const tileOff = Math.round((scrollY % H) * 2) / 2;
         if (tileCtx) {
           ctx.drawImage(shaftTile, 0, -tileOff, W, H);
           ctx.drawImage(shaftTile, 0, H - tileOff, W, H);
@@ -280,11 +292,20 @@ export function homeDescent(frame) {
           ctx.globalAlpha = 1;
         }
       } else {
-        // Physical cavern reveal: the jagged rock lip rises upward out of frame,
-        // opening the cavern vista from the bottom up over REVEAL_MS.
+        // Physical cavern reveal: crossfade briefly from scrolling tile into the rock lip,
+        // then lift the jagged rock lip upward out of frame over REVEAL_MS.
         const ease = revealK * revealK * (3 - 2 * revealK);
         const lift = Math.round(584 * ease * 2) / 2;
-        ctx.drawImage(rock, 0, -lift, W, 584);
+        const blend = Math.min(1, (now - revealStart) / 280);
+        if (blend < 1 && tileCtx) {
+          ctx.drawImage(shaftTile, 0, -tileOff, W, H);
+          ctx.drawImage(shaftTile, 0, H - tileOff, W, H);
+          ctx.globalAlpha = blend;
+          ctx.drawImage(rock, 0, -lift, W, 584);
+          ctx.globalAlpha = 1;
+        } else {
+          ctx.drawImage(rock, 0, -lift, W, 584);
+        }
       }
       ctx.globalCompositeOperation = "source-atop";
       ctx.fillStyle = `rgba(7,18,33,${Math.min(.42, elapsed * .14)})`;

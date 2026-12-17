@@ -2093,14 +2093,13 @@ function renderWorkspace() {
     `;
   // 2) SEQUENCE (OP & HOME descent — centered read-aloud hero, zero clutter)
   } else if (cur.mode === "sequence") {
-    const square=!state.pinnedMediaId && cur.mediaId==="E01-ST-023" && state.picture==="E01-ST-024";
     const passing=!state.pinnedMediaId && cur.mediaId==="E01-ST-023" && state.art.cue==="ship";
     const terminal=cur.mediaId==="E01-ST-023"&&!state.pinnedMediaId
       ? "GATEへ向かう前に一度だけ：「ここが地下のターミナルです。中央広場の下に、魔導船が泊まる港、PORTがあります。街道へ向かう人たちは、もう一段下のGATEから、別の昇降機に乗ります」" : "";
     const liftLine=cur.mediaId==="E01-ST-003"&&!state.pinnedMediaId
       ? {weight:"重い釣合錘が、すぐ脇を上へ抜けていきます。",fuel:"機関士が、ひとすくいの魔石屑を炉にくべます。"}[state.art.cue] : "";
-    const guide=passing?"船の行方を追う間は待つ。着いたら中央広場へ。急ぐならそのままGATEへ。":square?"誰に声をかけるか、どこへ向かうかを待つ。先を急ぐなら次へ。":cur.guide;
-    const speeches=liftLine?[{speaker:"描写のみ",lines:[liftLine]}]:passing?[{speaker:"語り",lines:["右手から、船が一隻。","遠い汽笛が、岩壁に長く響きます。"]}]:square?[{speaker:"語り",lines:["扉が開くと、すぐそこに食堂の灯り。","荷車が行き交う広場の真ん中に、大きな石がひとつ。","近づくと、刻まれた文字が読めます。『ROUTE ZERO』。"]}]:cur.speeches;
+    const guide=passing?"船の行方を追う間は待つ。着いたら「次へ」で中央広場へ。":cur.guide;
+    const speeches=liftLine?[{speaker:"描写のみ",lines:[liftLine]}]:passing?[{speaker:"語り",lines:["右手から、船が一隻。","遠い汽笛が、岩壁に長く響きます。"]}]:cur.speeches;
     ws.className = "workspace mode-sequence";
     ws.innerHTML = `
       <div class="stage-single">
