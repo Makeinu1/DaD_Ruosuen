@@ -4,7 +4,7 @@ export function fresh(){
   paid:0,goods:0,notes:'',wolfResult:'',signed:false,projectionHold:false,displayBloom:false,
   settleBell:0,settleRoute:0,settleColony:0,settleWhale:0,settleGem:0};
 }
-const towns=[['inn','宿'],['map_hall','王立地図院'],['garland_tower','伽藍の塔'],['market','年末市場'],['church','星路教会']];
+const towns=[['inn','酒場（モグラの寝床）'],['map_hall','王立地図院'],['garland_tower','伽藍の塔'],['market','年末市場'],['church','星路教会']];
 export function arrange(op,main,state){
  op.forEach((c,i)=>{
   c.bgm=i===0?'waltz':i<7?'theme':'plaza';
@@ -30,17 +30,17 @@ export function arrange(op,main,state){
   if(c.chapter==='town'){
    c.bgm='plaza';
    c.beats.at(-1).choices=[{targetCueId:'west_plaza_day',label:'地下へ出発',primary:true},
-    ...towns.filter(([id])=>id!==c.cueId).map(([targetCueId,label])=>({targetCueId,label}))];
+    ...towns.filter(([id])=>id!==c.cueId||id==='inn').map(([targetCueId,label])=>({targetCueId,label}))];
   }
   if((c.chapter==='home'&&!['E01-ST-003','E01-ST-029'].includes(c.mediaId))||c.chapter==='road')c.bgm='underfield';
   if(c.chapter==='cave'){c.bgm='dungeon';c.mediaId='E01-ST-007v';c.title='洞窟　灯りと隊列';}
   if(c.chapter==='lake'){
-   Object.assign(c,{title:'地底湖　白い花を探す',kind:'image',mediaId:'E01-ST-010',bgm:'underfield',guide:'地底湖の紙地図は使わず、探索した場所だけを投影差分で手動切替する。'});
+   Object.assign(c,{title:'地底湖　白い花を探す',kind:'image',mediaId:'E01-ST-010',bgm:'underfield',guide:'紙地図は使わず「次へ」で湖の絵を送る。探索先が変わったら、該当する絵を直接選ぶ。'});
    c.beats=[
     ['岸に着く（L0）','「さて、どこから調べますか？」　見渡せる範囲にはまだ白い花はない（010）。'],
     ['A　最初の一輪・B初回','Bの閉蕾（011a「枯草？」）で違和感を作り、Aの単輪（011b）で小さな達成を渡す。判定不要。'],
-    ['B再訪・月光移動','再訪時に光が届いていれば011aと同構図の011（1輪開花）を映し、比較時には010b（右岸寄り月光）を見せる。'],
-    ['C　採集・L3→L4救済','採集は控えめな5輪（011c）。推理が止まっても012→012b（月光の縁）→013で自然開花を映せる。生花と蕾を区別して記録。'],
+    ['B再訪・月光移動','光が右岸寄りへずれたら010b。Bを再訪して光が届いていれば011aと同構図の011（1輪開花）を映す。'],
+    ['C　採集・L3→L4救済','推理が止まっても012→012b（月光の縁）→013で自然開花を映せる。Cへ進んだら採集できる5輪（011c）。生花と蕾を区別して記録。'],
     ['W　水面の異変','影の出現を描写。距離と退路を伝え、低空接近までの行動を解決してから一度だけ20秒を始める。']
    ].map(([title,line])=>({title,points:[line]}));
   }
@@ -70,11 +70,15 @@ const cues={
  '003':[['weight','釣合錘（描写のみ）'],['fuel','炉にくべる（描写のみ）']], '023':[['ship','汽笛で通過を描写']],
  '004':[['lift','昇降床を戻す（音と描写のみ）']], '027':[['cloth','棚に布を掛ける（音と描写のみ）']],
  '008':[['none','発見前'],['bone','骨と抜け毛'],['trace','壁の痕跡・革紐'],['alcove','Z2 伏線窪み'],['night','暗視']],
- '009v':[['night','暗視'],['floor','灯を足元に置く']]
+ '009v':[['wolf','巨狼を見せる／隠す'],['night','暗視'],['floor','灯を足元に置く']]
 };
-const shots={cave:[['007v','入口'],['008','接近通路'],['009v','広間'],['012v','湖への道']],
- lake:[['010','① 到着（L0）'],['011a','② 閉蕾（B初）'],['011b','③ 単輪（A）'],['011','④ 開花（B再訪）'],['010b','⑤ 月光移動'],['011c','⑥ 5輪群生（C）'],['012','⑦ 閉蕾（L3）'],['012b','⑧ 月光の縁'],['013','⑨ 開花後（L4）']],
+const shots={cave:[['007v','入口'],['008','接近通路'],['009v','広間（狼は発見後に表示）'],['012v','湖への道']],
+ lake:[['010','① 到着（L0）'],['011a','② 閉蕾（B初）'],['011b','③ 単輪（A）'],['010b','⑤ 月光移動'],['011','④ 開花（B再訪）'],['012','⑦ 閉蕾（L3）'],['012b','⑧ 月光の縁'],['013','⑨ 開花後（L4）'],['011c','⑥ 5輪群生（C）']],
  return:[['015','散布が見える → 花びら'],['010','湖面'],['006','帰還 → 街道'],['016','HOME地上出口（西の広場・夜）']]};
+export function nextLakeShot(picture){
+ const index=shots.lake.findIndex(([id])=>'E01-ST-'+id===picture);
+ return index<0?null:shots.lake[index+1]||null;
+}
 export function action(s,k){
  const art=s.art;
  if(['night','floor','torch','cover'].includes(k)){
@@ -85,6 +89,7 @@ export function action(s,k){
   if(on)art[k]=true;
   else if(restore==='floor'||restore==='torch')art[restore]=true;
  }
+ else if(k==='wolf')art.wolf=!art.wolf;
  else if(k==='mossOff')s.mossOff=!s.mossOff;
  else if(['bone','trace','alcove','none'].includes(k))art.clues={bone:1,trace:2,alcove:3,none:0}[k];
  else {art.cue=k;art.repeat=(art.repeat||0)+1}
@@ -132,7 +137,7 @@ export function take(s,c,esc){
  <textarea id="lognote" rows="3" placeholder="出発時刻・契約・光源・目撃者・生花と蕾・残った危険">${esc(s.notes)}</textarea>
  </div></details>`;
  const film=c.chapter==='return'?`${s.returnOrigin==='away'?'':`<span>${({A:'直接目撃した範囲だけ描写',B:'退避した位置から再開',C:'回想は工房で任意',D:'Fin.後に希望者だけ鑑賞'})[s.whaleLink]}</span>`}${shoreCard?'':button('finish','skip',atShore?'帰還 → 面会なし・精算':'面会なし・精算へ')}`:'';
- return `<div class="take">${tools}${film}${choices||acts?`<fieldset ${s.blackout?'disabled':''}>${choices?'<b>投影</b>'+choices:''}${acts?'<b>'+(id==='008'?'調査（手掛かりは口頭で）・照明':'演出')+'</b>'+acts:''}</fieldset>`:''}</div>`;
+ return `<div class="take">${tools}${film}${choices||acts?`<fieldset ${s.blackout?'disabled':''}>${choices?'<b>投影</b>'+choices:''}${acts?'<b>'+(id==='008'?'調査・照明':'演出')+'</b>'+acts:''}</fieldset>`:''}</div>`;
 }
 export function outcomes(s){
  return `<div class="take"><b>結果を記録</b>${['回避','撤退','異物除去','吐き出し','討伐','即死'].map(v=>button('result',v,({異物除去:'異物除去（非戦闘）',吐き出し:'吐き出し（戦闘・HP1）'})[v]||v,s.wolfResult===v)).join('')}

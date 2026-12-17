@@ -98,7 +98,7 @@ export async function mountInnLiving(host) {
     stage.append(c);
     return c;
   }
-  const motion = createLivingBackground(host, stage, layer(), layer());
+  const motion = createLivingBackground(host, stage, layer(), layer(), true);
   const canvas = layer();
   canvas.id = "innTucker";
   canvas.width = 1672;

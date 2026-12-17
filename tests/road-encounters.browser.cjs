@@ -23,16 +23,16 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
       assert.equal(await input.inputValue(), '');
       assert.equal(await result.count(), 0);
       for (let roll = 1; roll <= 100; roll++) {
-        const {range, title, read, ruling} = encounters[section].find(({lo, hi}) => lo <= roll && roll <= hi);
+        const {range, title, read, readExtra, resolution, ruling} = encounters[section].find(({lo, hi}) => lo <= roll && roll <= hi);
         await input.fill(String(roll));
         // Read the same render produced by the DM's input; don't feed the renderer or localStorage.
         assert.equal(await result.locator('.d100-result-title').textContent(), section + ' ' + range + '：' + title);
-        assert.equal(await result.locator('.d100-result-read').textContent(), read, section + roll);
+        assert.equal(await result.locator('.d100-result-read').textContent(), resolution ? readExtra[0] : read, section + roll);
         assert.equal(await result.locator('.d100-result-rule').textContent(), '裁定：' + ruling, section + roll);
       }
-      const rare = dm.locator('.alert-banner');
+      const rare = result.locator('details').filter({hasText:'戦闘に進んだら'}).or(result.locator('.alert-banner'));
       if (section === 'A') assert.equal(await rare.count(), 0);
-      else assert.match(await rare.textContent(), section === 'B' ? /Rust Monster/ : /Stirge/);
+      else assert.match(await rare.textContent(), section === 'B' ? /Rust Monster|ラスト・モンスター/ : /Stirge|スタージ/);
     }
     // Verify the one-roll guard separately from the exhaustive manual input cases.
     const choose = section => dm.locator('[data-rsec="' + section + '"]').click();

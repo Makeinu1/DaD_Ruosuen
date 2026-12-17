@@ -25,6 +25,14 @@
       "sha256": "56573efa3e8069cf46b5544b349b10ff171fe72595987474c02c0cb3d59e992f",
       "size": 39644
     },
+    "dm/episode-01/session-playback.md": {
+      "sha256": "cf434293495625c3865d7ceccaaf50bc6cd5224e126f65a5d43d7012444d9aae",
+      "size": 25362
+    },
+    "dm/episode-01/portrait-cast.md": {
+      "sha256": "50e0e460b4b82cb5ee123f0655ed208a6d77d6fe318cdf816c81bbeb5f199e24",
+      "size": 1995
+    },
     "dm/episode-01/cave-dungeon-v01.md": {
       "sha256": "6213dfbf5dc376f3edb7cc46380c375ec45da4fb18a5f225a1f5ebf65faba4f3",
       "size": 16798
@@ -100,6 +108,9 @@
     "bell_normal.webp": "52b681e37da2b83d492b40286b0448686a0d210b8d88082620f185691de30dc3",
     "bell_rush.webp": "b35cad29e5e648fd8ffb05b79ab14709e088a97c85753a21553b8c453ea1ea2f",
     "bell_smile.webp": "4c56fa1db4eea6665bc7fc26e209e1b0869cf557ac372e548ba123dfbd54f289",
+    "cave_traces.webp": "98a947aedf124f212f31321d021baa04fc1bad5c5ce42bbc9889189718a71eed",
+    "great_wolf.webp": "fb4c675722fdc1ac5c5a0fc3fba6ff1c8b4f5fd5c97130d57a95ae045b628304",
+    "map_scholar.webp": "ad09d25140865345c7a392955f2e1ce3283d40bf9734c3e3107579e5c2ac4018",
     "mob_citizen.webp": "241820b78a665b099bfe80646d6dff7aa96ca72f669bbe33eb3ed5c2ed480dee",
     "mob_explorer.webp": "9e84fdfa091a01e547a9b1d04d38a1efc25574a76ad15a7cf375eb41d7a6f680",
     "mob_innkeeper.webp": "b05c363e623f511ab049c4a954a886cd0f6c1b10523593dec4bc930db7d1f33b",
@@ -107,6 +118,33 @@
     "mob_scholar.webp": "a5f34002c77348be7a6978daf8f4206d2a4ed864c3a22bd1187dca1968e55c0b",
     "raul_normal.webp": "ef1abfbb31a7c7a9211ff1cfd54e95e20d0f1a8448b8d101864f0e8ebe6867cc",
     "raul_smile.webp": "8356cf1e486647ed162be5ac5189dce3d1d541e41a9fb871e1893ab412c0c06f",
+    "road_angler.webp": "32e01b6c25fa9a108055955d85ff51bb28392306f704be3d88143fa063b647e4",
+    "road_bard.webp": "ec9e253492543c284b522c90e708a93789bfea30801d59881af84eb87da55a71",
+    "road_captain.webp": "4e0e44331739f761da02daf34a52e585fe77f6317596fed292b4367b8b1769a2",
+    "road_cargo_owner.webp": "32ebaf0588402827d33b0bb3b31e66cca1c3ee1da01c5db5e3cb1726ad99ae68",
+    "road_druid.webp": "d8086ff08ff2b183b443629fc2f7a3d908b07d8514684bd331ff63deeb8a465e",
+    "road_elder.webp": "a3b79957b12a1c25ba7107a698e9d83d4787ce3e41da213ad4e09aa8137abad4",
+    "road_engineer.webp": "94a07e7efdaf0f8e077d3a8894ad40c91db7d7fb82e02ecd2d03134a756040ed",
+    "road_gatherer.webp": "34b3b17abc7e176d12b1b29713a9030cf4ae8a7a6040f05b6360f859ff15ba8e",
+    "road_giftbearer.webp": "67d5af4610c90cb7c10639e650e1888173faa50dbc2466bc9bc684e677e7a6ac",
+    "road_goblin.webp": "8143de521bd5a45637db48309946cdf100b448dbebb3f93da63415ffbc48ce97",
+    "road_hunter.webp": "2a3657bd55e46c0fd091dc03e28a00a146bd45aea09fafeaeb9cc7837149bacd",
+    "road_mage.webp": "1f4b20adc943302827acf1cde8c2e433f728c2577b32d8845b9e7d671aab89b8",
+    "road_mimic_carrier.webp": "96f5cabf636f12109ab4d8780d4f69cbf381cf94f888f65ca402d34f62742c15",
+    "road_pilgrim.webp": "c8e69bf24d3e5e564078802ffd7befa5eb6f4d13d85b2fa93d836e11cb00bd62",
+    "road_plant_keeper.webp": "c6f964b4fb8578c8ce86adb70f21474b0f3c1c105b1b7403f20dba492d43fee7",
+    "road_porter.webp": "94c86f914cc6f8c959a2d73fddc33b3c677223ec895feb78001cab24ebb36584",
+    "road_pouch_victim.webp": "d14e186b3d48ef8484ad83a02f5764acd5a63ed003c17beeccbe643fe1a33840",
+    "road_researcher.webp": "f59be13db0b83c53d7221d115d5a3aa88554f0b99e4e2a2216cb672062aaad90",
+    "road_returner.webp": "779fb3a66251401575ce80bf71d2c19c10d412f5210aa76a4074fdd21b28a76a",
+    "road_rookie.webp": "cda9282baa898a303a6a5f2f833d583b0bb4afb5f3d2f77bdeaf6bb520d97c5c",
+    "road_sailor.webp": "e2460af95858d3f9283461a1594f889a2eea2954bd2080bf5b30e6dbe3ca941b",
+    "road_shipwright.webp": "0831f9a9172d0ee6ebf0a4df20bd99fa9782f2a4798bd354cf3b922ca6962f10",
+    "road_surveyor.webp": "2ca64e9be38587654e1b4f820ea36d764f12c40e5df562660b296a31db5aee47",
+    "road_warn_returner.webp": "0e610db14f31c518b9a31acc8e9b2d3404ae3e25bce7d13f50f86ceac519ecca",
+    "road_worker.webp": "4526d1269654fb30c03fe5b19aaba6f0c767f241f3596f4461ea847ac90af245",
+    "route_guide.webp": "bd656448d6c9d70d3fb2ed055f79f50b0c0f336f2ee0ea6a288db6137ff623c2",
+    "station_guide.webp": "96263410a7112cae7ad344c4e1f620285119ab2e62024710705598225c4ea52e",
     "tucker_normal.webp": "ce6518144aaf60e93ea927e82a50c2f08ec76055af975ae008e9789af36880fd",
     "tucker_talk.webp": "deb4eecd54c1ae39b96caae30b60b7b55e3380b9d310530af5363fdcfd201273"
   },

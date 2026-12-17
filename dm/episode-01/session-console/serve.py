@@ -25,6 +25,7 @@ CONSOLE_DIR = Path(__file__).resolve().parent
 EP01_DIR = CONSOLE_DIR.parent
 DM_DIR = EP01_DIR.parent
 REGIONAL_VIEW = DM_DIR.parent / "notes" / "maps" / "ruosuen-regional-map-20261214-v2.webp"
+TOWN_MAP = DM_DIR.parent / "notes" / "maps" / "ruosuen-episode01-player-town-map.webp"
 STILLS_DIR = EP01_DIR / "stills" / "projection"
 HD_PIXEL_DIR = EP01_DIR / "stills" / "hd-pixel-b"
 HD_PIXEL_A2_DIR = EP01_DIR / "stills" / "hd-pixel-a2"
@@ -220,6 +221,7 @@ def scan_assets() -> dict:
     k2d_bell = "ruosuen_bell" if (k2d_models_dir / "ruosuen_bell" / "model.json").exists() else ""
     return {
         "stills": stills,
+        "townMapUrl": "/media/maps/west-plaza.webp" if TOWN_MAP.is_file() else None,
         "bgm": bgm,
         "bgmLoops": BGM_LOOPS,
         "op3dLocalAvailable": op3d_ready,
@@ -370,6 +372,10 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
                 self._serve_file(fp)
             else:
                 self.send_error(404, "BGM track not found")
+            return
+
+        if req_path == "/media/maps/west-plaza.webp":
+            self._serve_file(TOWN_MAP)
             return
 
         if req_path == "/media/opening/regional.webp":

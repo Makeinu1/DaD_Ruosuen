@@ -81,3 +81,43 @@
   #liveScriptMore summary { padding-block: 5px; }
   #liveScriptBody { padding-block: 8px; }
 }
+
+/* Operate vs Read: the rail is an index, never a wall of answers. */
+.ref-collection {display:flex; flex-direction:column; flex:1; min-height:0}
+.ref-hook, .ref-hook.flavor-item {display:block; padding:0; margin:0; border:0; border-radius:0; background:transparent; border-bottom:1px solid var(--border-subtle); flex:none}
+.ref-hook > summary, .qa-item.ref-hook > summary {font-size:16px; font-weight:700; line-height:1.4; display:flex; align-items:center; justify-content:space-between; gap:.4em; padding:8px 6px; min-height:38px; cursor:pointer; color:#eef4f2; list-style:none}
+.ref-hook > summary::-webkit-details-marker {display:none}
+.ref-hook > summary::after {content:"＋"; flex:none; color:#9dc7bd}
+.ref-hook[open] > summary::after {content:"−"}
+.ref-hook:not([open]) > summary > span {min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ref-hook > summary:hover,.ref-hook[open] > summary {background:#263c3c}
+.ref-hook:focus-within {outline-offset:-2px}
+.ref-hook.flavor-item.used:not([open]) {opacity:.8}
+.ref-hook.flavor-item.used > summary::before {content:"✓"; color:#a9dbbd}
+.ref-body,.qa-a.ref-body {padding:5px 10px 12px; font-size:15px; line-height:1.55}
+.ref-point {font-weight:700; margin:4px 0 7px; color:#f2d6a0}
+.ref-spoken {color:#faf5e8; border-inline-start:3px solid #77b9a4; margin:0 0 6px; padding:4px 9px; font-size:17px; line-height:1.6}
+.ref-conditions {color:#cedcde; font-size:14px; line-height:1.5; margin:6px 0 0}
+.ref-conditions summary,.ref-check {padding:6px 2px; cursor:pointer}
+.ref-conditions p {margin:4px 0 8px}
+.ref-withhold {color:#f2cdad}
+.ref-check {display:inline-flex; align-items:center; gap:6px}
+.ref-empty {padding:10px 4px; color:var(--muted)}
+.d100-result-read {font-size:18px}
+.d100-cast {align-self:start}
+.d100-decisions {margin:6px 0; display:grid; gap:5px; font-size:15px; line-height:1.5}
+.d100-decisions > div {display:grid; grid-template-columns:5.4em 1fr; gap:8px}
+.d100-decisions dt {color:#edd29c; font-weight:bold}
+.d100-decisions dd {margin:0; overflow-wrap:anywhere}
+.lsr-status:empty {display:none}
+.lsr-status {padding:.4em 1em; color:#ffe1ae}
+#liveScriptWindow {margin-left:auto; flex:none; font-size:14px; min-height:36px; padding:4px 9px}
+.lsr-detached {margin:0; height:100vh; display:flex; flex-direction:column; background:#15292d; color:#fff6e5; font:16px/1.6 system-ui,sans-serif}
+.lsr-detached header {display:flex; align-items:center; gap:.6em; padding:.5em 1em; border-bottom:1px solid #58716f}
+.lsr-detached h1 {flex:1; font-size:clamp(16px,2.4vw,24px); margin:0}
+.lsr-detached h1::before {content:"DM用台本"; display:block; font:600 12px/1.5 system-ui,sans-serif; color:#b0d6c9}
+.lsr-detached button {border:1px solid #72958e; background:#223c3c; color:#fff; font:inherit; cursor:pointer; padding:.35em .65em}
+.lsr-detached main {overflow:auto; padding:1em; flex:1; min-height:0}
+.lsr-detached .lsr-part p {font-size:var(--read-size,22px)}
+.lsr-detached .lsr-part {display:block; margin:0 0 1em}
+.lsr-detached summary {color:#b5e5d7; cursor:pointer}

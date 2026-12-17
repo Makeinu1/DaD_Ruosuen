@@ -54,20 +54,42 @@ export function mountPortraitRemote(host, catalog, preferred, initialCast, black
   const positions = panel.querySelector(".portrait-positions");
   const faces = panel.querySelector(".portrait-faces");
   const status = panel.querySelector(".portrait-status");
-  const ids = [...new Set([...preferred, ...Object.keys(catalog)])];
+  // Load the scene's palette immediately, not all interchangeable road extras.
+  // A restored actor always stays reachable even when the catalog is collapsed.
+  const pinned = new Set([...preferred, ...initialCast.map(person => person.id)]);
+  const ids = [...new Set([...preferred, ...Object.keys(catalog)])].filter(id => Object.hasOwn(catalog, id));
+  const primary = ids.filter(id => pinned.has(id) || !catalog[id].extended);
+  const extras = ids.filter(id => !primary.includes(id));
+  const castButtons = [];
   let cast = initialCast;
   let selected = cast.at(-1)?.id || ids[0];
   const defaultFace = id => Object.keys(catalog[id].faces)[0];
   let face = cast.at(-1)?.face || defaultFace(selected);
   let flip = Boolean(cast.at(-1)?.flip);
 
-  for (const id of ids) {
-    const el = button(castGroup, "select", id, catalog[id].name);
+  function addActor(group, id) {
+    const el = button(group, "select", id, catalog[id].name);
+    castButtons.push(el);
     const img = document.createElement("img");
     setPortrait(img, id, defaultFace(id));
     img.alt = "";
     el.prepend(img);
     el.append(document.createElement("small"));
+  }
+  for (const id of primary) addActor(castGroup, id);
+  if (extras.length) {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "ほかの人物・発見物（" + extras.length + "）";
+    const extraGroup = document.createElement("div");
+    extraGroup.className = "portrait-cast";
+    details.append(summary, extraGroup);
+    castGroup.after(details);
+    details.addEventListener("toggle", () => {
+      if (!details.open || extraGroup.childElementCount) return;
+      for (const id of extras) addActor(extraGroup, id);
+      render();
+    });
   }
   for (const [pos, label] of Object.entries(POSITIONS)) button(positions, "place", pos, label);
   const flipBtn = button(positions, "flip", "", "⇄ 反転");
@@ -77,7 +99,7 @@ export function mountPortraitRemote(host, catalog, preferred, initialCast, black
   function render() {
     const actor = cast.find(p => p.id === selected);
     const speaker = cast.at(-1);
-    for (const el of castGroup.children) {
+    for (const el of castButtons) {
       const id = el.dataset.value;
       const live = cast.find(p => p.id === id);
       el.setAttribute("aria-pressed", String(id === selected));

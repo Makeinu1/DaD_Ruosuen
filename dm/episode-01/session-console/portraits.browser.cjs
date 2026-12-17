@@ -118,11 +118,14 @@ async function exercise(browser, storageOnly) {
     await action("place", "left");
     await dm.locator("#btnNext").click();
     await dm.locator('[data-route="map_hall"]').click();
-    await empty();
-    assert.equal((await order())[0], "mob_scholar");
+    // Changing the location clears the previous manual cast; scene presets
+    // (tested separately) may immediately supply the map institute's speaker.
+    await proj.waitForFunction(() => !document.querySelector('#portraitLayer [data-id="bell"]'));
 
     await chapter("epilogue");
     assert.deepEqual((await order()).slice(0, 2), ["raul", "bell"]);
+    // Bell is the last auto-placed actor, so choose Raul before changing his face.
+    await action("select", "raul");
     await action("face", "raul_smile");
     await action("place", "center");
     assert.equal(await actor("raul", "center").getAttribute("data-face"), "raul_smile");

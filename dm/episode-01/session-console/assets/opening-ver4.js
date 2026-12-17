@@ -1,4 +1,4 @@
-import { playFootstepsSE, playDoorBellSE, playStartSE } from "./opening-se.js";
+import { playFootstepsSE, playDoorBellSE, playStartSE, playOpeningWindSE } from "./opening-se.js";
 
 // Live transport belongs to the DM. Only the visible frame crosses to the stage.
 // No media element, clock position or play intent is part of the saved session.
@@ -7,8 +7,35 @@ const art = [null, "030", "027", "029", "029"];
 const rests = { "OP-T2": 1420, "OP-B1": 900, "OP-T4": 90, "OP-B4": 490, "OP-T6": 850 };
 const breaks = ["OP-T2", "OP-B4", "OP-T6"];
 
-export function openingVer4({ files, muted, unlock, update, mouth, context, entrance, speaking, finish, legacy }) {
-  let cue, index, mode = "ready", reason = "", hold = false, black = false;
+// Cue starts checked against the quiet gaps of the current verified Ver.4 MP3s.
+// Anchor text comes from the canonical script; no second copy of the narration.
+const captionBeats = {
+  "OP-01": [[4.94,"その両岸"],[8.58,"自由迷宮都市"],[13.44,"この街の地下"],[16,"今もなお"]],
+  "OP-02": [[3.92,"彼らが"],[7.37,"街の人々"],[11.96,"ここでは"],[13.64,"冒険が日常"]],
+  "OP-03": [[5.82,"市場は"],[9.19,"街は新しい"]],
+  "OP-04": [[2.03,"ある昼下がり"]],
+  "OP-05": [[4.86,"その名は"]],
+  "OP-06": [[2.78,"今日、"],[7.04,"同じテーブル"]]
+};
+const innNameEnded = 1.30; // OP-06 only. OP-05 never speaks the name.
+const innRoomBegins = 2.78;
+const crystalBegins = 5.08;
+const crystalDuration = 2.22;
+
+function captionAt(row, time) {
+  const text = row?.text || "";
+  let offset = 0;
+  for (const [start, anchor] of captionBeats[row?.id] || []) {
+    const next = text.indexOf(anchor, offset + 1);
+    if (next < offset) return text;
+    if (start > time) return text.slice(offset, next);
+    offset = next;
+  }
+  return text.slice(offset);
+}
+
+export function openingVer4({ files, muted, unlock, update, mouth, context, entrance, speaking, finish, legacy, ambienceLevel = () => .35 }) {
+  let cue, index, mode = "ready", reason = "", hold = false, scoreTime = 0, lastFrame = "";
   let audio, prepared, timer, watchdog, due, remaining = 0, releaseMeter;
 
   // Warm just one approved line, never across a PC turn, never call play().
@@ -27,9 +54,10 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
     prepared.load();
     prepared = null;
   }
-  let bus, chime, awaitingDoor = false;
+  let bus, chime, effectVersion = 0, awaitingDoor = false;
 
   function cutEffects() {
+    effectVersion++;
     clearTimeout(chime);
     bus?.disconnect();
     bus = null;
@@ -37,13 +65,23 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
 
   function effect(door) {
     const ctx = context();
-    if (muted() || ctx?.state !== "running") return;
+    if (!ctx || muted()) return;
     cutEffects();
-    bus = ctx.createGain();
-    bus.connect(ctx.destination);
-    if (!door) return playStartSE(ctx, bus);
-    playFootstepsSE(ctx, bus);
-    chime = setTimeout(() => playDoorBellSE(ctx, bus), 700);
+    const version = effectVersion;
+    const playEffect = () => {
+      if (version !== effectVersion || muted() || ctx.state !== "running") return;
+      bus = ctx.createGain();
+      bus.connect(ctx.destination);
+      if (!door) {
+        playStartSE(ctx, bus);
+        playOpeningWindSE(ctx, bus, ambienceLevel());
+        return;
+      }
+      playFootstepsSE(ctx, bus);
+      chime = setTimeout(() => playDoorBellSE(ctx, bus), 700);
+    };
+    if (ctx.state === "running") playEffect();
+    else if (!door && ctx.state === "suspended") ctx.resume().then(playEffect, () => {});
   }
   const row = () => files()[index];
   const dialogue = () => cue === 6;
@@ -157,6 +195,7 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
     if (a === prepared) prepared = null;
     else if (!audio) forgetNext();
     const fresh = !audio;
+    if (fresh && !dialogue()) { scoreTime = 0; lastFrame = ""; }
     audio = a;
     const current = () => audio === a && running();
     const fail = () => {
@@ -192,9 +231,13 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
         if (!current() || a.paused) return;
         const progress = document.getElementById("v4Time");
         if (progress && a.duration) progress.value = a.currentTime / a.duration;
-        if (row().id === "OP-05" && !black && a.duration - a.currentTime < 1.55) {
-          black = true;
-          update();
+        if (!dialogue()) {
+          scoreTime = a.currentTime;
+          const signature = JSON.stringify(snapshot());
+          if (signature !== lastFrame) {
+            lastFrame = signature;
+            update();
+          }
         }
       };
       try { meter(a); } catch { /* Prefer unprocessed playback without mouth data. */ }
@@ -213,7 +256,8 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
     if (mode !== "live" && mode !== "ended") return play();
     if (last()) return finish(cue);
     index++;
-    black = false;
+    scoreTime = 0;
+    lastFrame = "";
     if (mode === "live") return set("live");
     play();
   }
@@ -230,14 +274,23 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
   function snapshot() {
     if (!active()) return null;
     if (!dialogue()) {
-      const isBlack = index === 4 && (black || mode === "live");
-      const showCaption = mode === "playing" || mode === "ended" || mode === "live";
+      const id = row()?.id;
+      const live = mode === "live", done = mode === "ended", advancing = mode === "playing";
+      const isBlack = id === "OP-05" && (done || live) ||
+        id === "OP-06" && !live && !done && scoreTime < innRoomBegins;
+      const nameSpoken = id === "OP-06" && isBlack && scoreTime >= innNameEnded;
+      const caption = !isBlack && (advancing || done || mode === "paused")
+        ? captionAt(row(), scoreTime) : "";
+      const beat = (scoreTime - crystalBegins) / crystalDuration;
+      const crystalGlow = advancing && id === "OP-02" && beat > 0 && beat < 1
+        ? Math.round(Math.sin(Math.PI * beat) ** 2 * 12) / 12 : 0;
       return {
         cut: index + 1,
         still: art[index],
         black: isBlack,
-        caption: showCaption && !isBlack ? (row()?.text || "") : "",
-        titleCard: isBlack ? "モグラの寝床" : ""
+        caption,
+        crystalGlow,
+        titleCard: nameSpoken ? "モグラの寝床" : ""
       };
     }
     const { id, actor, text, speaker } = row();
@@ -300,7 +353,9 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
     index = dialogue() ? cuts.length : 0;
     mode = "ready";
     reason = "";
-    black = hold = false;
+    hold = false;
+    scoreTime = 0;
+    lastFrame = "";
   }
 
   window.addEventListener("pagehide", () => { sync(undefined); });

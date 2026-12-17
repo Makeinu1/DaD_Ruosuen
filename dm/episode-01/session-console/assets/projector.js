@@ -30,6 +30,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   const frame = document.getElementById("stillFrame");
   const projCaption = document.getElementById("projCaption");
   const projTitleCard = document.getElementById("projTitleCard");
+  const opCrystal = document.getElementById("opCrystalGlow");
 
   const descent = homeDescent(frame);
   const ships = portTraffic(document.getElementById("stillPlane"));
@@ -210,11 +211,19 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
     applyState({ ...requestedImage, descentAt: undefined });
   });
 
+  function syncCrystal(payload, plate) {
+    if (!opCrystal) return;
+    const visible = payload.mode === "image" && payload.mediaId === "E01-ST-030" &&
+      payload.motion && plate.classList.contains("visible") && plate.getAttribute("src") === payload.src;
+    opCrystal.style.opacity = visible ? Math.min(1, Math.max(0, Number(payload.crystalGlow) || 0)) : 0;
+  }
+
   function applyState(payload) {
     if (!payload || !payload.mode) return;
     if (projCaption) {
       const text = typeof payload.caption === "string" ? payload.caption.trim() : "";
-      projCaption.textContent = text;
+      if (projCaption.textContent !== text) projCaption.textContent = text;
+      projCaption.classList.toggle("op-top", Boolean(payload.captionAtTop));
       projCaption.classList.toggle("on", Boolean(text) && payload.mode !== "blackout");
     }
     if (projTitleCard) {
@@ -243,12 +252,18 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       delete stage.dataset.workshop;
     }
 
+    syncCrystal(payload, activeImage);
     stage.dataset.mode = payload.mode;
     stageCue(payload,name=>{
       if(bc)bc.postMessage({type:"lift-sound",name});
       else localStorage.setItem("e01_lift_sound",JSON.stringify({name,at:Date.now()}));
     });
     const hdPixelActive = hdPixelStage.update(payload);
+    // Stage the new cast while the destination image decodes, never on the previous location.
+    const waitingForPlate = payload.mode === "image" && !!payload.src &&
+      !(activeImage.getAttribute("src") === payload.src && activeImage.classList.contains("visible"));
+    portraitLayer.style.visibility = waitingForPlate ? "hidden" : "";
+    if (waitingForPlate && pendingImage?.src !== payload.src) clearPortraits();
     if (payload.finale || payload.mode === "webapp" || payload.mode === "blackout" || payload.mode === "tower-study") clearPortraits();
     else {
       const portraits = Array.isArray(payload.portraits) ? payload.portraits : [];
@@ -294,6 +309,8 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
         activeImage.classList.remove("visible");
         nextEl.classList.add("visible");
         activeImage = nextEl;
+        portraitLayer.style.visibility = "";
+        syncCrystal(request.payload, nextEl);
         if (stage.dataset.workshop === "ensemble-pending") stage.dataset.workshop = "ensemble";
         setNotice(document.getElementById("stillPlane"), request.payload.innClosed ? nextEl : null);
         ships.update(request.payload, nextEl);
