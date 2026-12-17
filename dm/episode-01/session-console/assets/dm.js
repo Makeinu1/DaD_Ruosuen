@@ -709,7 +709,9 @@ function projectionFor(cue) {
       3: "南の窪みに、引き裂かれた革袋と干し肉の破片、そして深い爪痕が残されている。"
     };
     const clueCaption = (!state.pinnedMediaId && mediaId === "E01-ST-008" && clueCaptions[clues]) ? clueCaptions[clues] : "";
+    const keepLoop = descentTimer !== null && cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId;
     if (src) return { mode: "image", src, mediaId, homeFrame,
+      ...(keepLoop ? { descentAt: descentTimer, descending: true } : {}),
       ...(clueCaption ? { caption: clueCaption } : {}),
       ...(inWorkshopC ? { workshopVariant: "ensemble" } : {}), art:state.pinnedMediaId?{}:{...visual,mossOff:!!state.mossOff}, motion: motionAllowed(), portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
   }
