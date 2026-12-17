@@ -34,7 +34,7 @@ const key = 'ruosuen_e01_projector_state_v1';
   await jump('home');await waitScene('image','mediaId','E01-ST-003');
   await next();await waitScene('image','mediaId','E01-ST-023');
   await next();await waitScene('image','mediaId','E01-ST-004');
-  assert.match(await d.locator('#workspace').innerText(),/携行図|改訂03/);
+  assert.match(await d.locator('#workspace').innerText(),/携行図|改訂04/);
   const input = d.getByRole('textbox', {name:'D100の出目'});
   const physicalRoll = async (section, value, title) => {
     assert.match(await d.locator('[data-rsec="'+section+'"]').getAttribute('class'),/\bon\b/);
@@ -111,6 +111,6 @@ const key = 'ruosuen_e01_projector_state_v1';
   await v.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).portraits.some(p=>p.id==='bell'),key,{timeout:7000});
   await next();assert.match(await d.locator('#destination').innerText(),/工房/);
   assert.deepEqual(errors,[]);
-  console.log('PASS: 導入映像・依頼後西広場・GATE改訂03・街道A/B/C・鯨暗転中断と復帰・湖畔待機と帰還確認・復路選曲・HOME出迎え');
+  console.log('PASS: 導入映像・依頼後西広場・GATE改訂04・街道A/B/C・鯨暗転中断と復帰・湖畔待機と帰還確認・復路選曲・HOME出迎え');
  } finally {await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

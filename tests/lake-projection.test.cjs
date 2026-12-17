@@ -58,18 +58,33 @@ test('a return without the whale does not offer the petals plate or reveal an un
   assert.ok(html.includes('data-shot="006"'));
  }
 });
-test('gallery entries match all 24 projected stills, including the three cave aliases',()=>{
+test('gallery entries match all 30 projected stills, including cave aliases, lake diffs, and tower sketch',()=>{
  const catalog=JSON.parse(read('../art-gallery/catalog.json')).items;
  const flow=JSON.parse(read('../art-gallery/dm-flow.json')).columns.flatMap(c=>c.nodes);
  const images=media.filter(m=>m.type==='image');
- assert.equal(images.length,24);
+ assert.equal(images.length,30);
+ const projectionOnly=new Set(['012v','010b','011a','011b','011c','012b','tower-flower-sketch']);
  for(const {id,file,name} of images){
   const scene=id.slice('E01-ST-'.length);
   const entry=catalog.find(e=>e.id===flow.find(n=>n.mediaId===id)?.catalogId);
   assert.equal(entry?.scene,scene,id);
   if(scene.endsWith('v'))assert.equal(entry.scene_title,name,id);
-  const plate=scene==='012v'?'projection/'+file:'hd-pixel-a2/'+(scene==='007v'?'007':scene)+'.webp';
+  const plate=projectionOnly.has(scene)?'projection/'+file:'hd-pixel-a2/'+(scene==='007v'?'007':scene)+'.webp';
   assert.equal(entry.path,'dm/episode-01/stills/'+plate,id);
   assert.equal(crypto.createHash('sha256').update(read('stills/'+plate)).digest('hex'),manifest.stills[file],id);
+ }
+});
+test('lake chapter exposes the 9-step projection sequence and tower exposes optional flower sketch',async()=>{
+ const {fresh,take,voice}=await import('../dm/episode-01/session-console/assets/session.js');
+ const lakeHtml=take(fresh(),{chapter:'lake',mediaId:'E01-ST-010'},String);
+ const lakeShots=[...lakeHtml.matchAll(/data-shot="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(lakeShots,['010','011a','011b','011','010b','011c','012','012b','013']);
+ const towerHtml=take(fresh(),{chapter:'town',cueId:'garland_tower',mediaId:'E01-ST-021'},String);
+ const towerShots=[...towerHtml.matchAll(/data-shot="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(towerShots,['021','tower-flower-sketch']);
+ const pinnedTowerHtml=take({...fresh(),pinnedMediaId:'E01-ST-021'},{chapter:'town',cueId:'garland_tower',mediaId:'E01-ST-021'},String);
+ assert.ok(!pinnedTowerHtml.includes('data-shot="tower-flower-sketch"'));
+ for(const id of ['010','011a','011b','011','010b','011c','012','012b','013','tower-flower-sketch']){
+  assert.ok(Array.isArray(voice({...fresh(),picture:'E01-ST-'+id},{chapter:id==='tower-flower-sketch'?'town':'lake',mediaId:'E01-ST-'+id})),id);
  }
 });

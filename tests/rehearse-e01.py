@@ -29,7 +29,7 @@ with sync_playwright() as pw:
  def black():q.wait_for_selector('#stage[data-mode=blackout]',state='attached',timeout=4000)
  try:
   assets=p.request.get(base+'/api/assets').json()
-  assert len(assets['bgm'])==6 and len(assets['stills'])==24
+  assert len(assets['bgm'])==6 and len(assets['stills'])==30
   for url in assets['bgm'].values():
    assert p.request.get(base+url,headers={'Range':'bytes=0-123'}).status==206
    assert p.evaluate("""url=>new Promise(res=>{const a=new Audio();a.onloadedmetadata=()=>res(a.duration>100);a.onerror=()=>res(false);a.src=url})""",url)
