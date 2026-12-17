@@ -138,17 +138,20 @@
 
   .stage[data-mode="blackout"] { visibility: hidden; }
   #projCaption {
-    position: fixed; left: 50%; bottom: 6vh; transform: translateX(-50%);
-    max-width: min(82vw, 960px); z-index: 10; pointer-events: none;
-    padding: 0.55em 1.2em; border-radius: 6px;
-    background: rgba(8, 10, 14, 0.72);
-    color: #f6eedc; text-align: center;
-    font: 500 clamp(1rem, 2.2vmin, 1.45rem)/1.55 "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
-    letter-spacing: 0.04em;
+    position: fixed; left: 50%; bottom: 4.5vh; transform: translateX(-50%) translateY(8px);
+    width: min(76vw, 980px); z-index: 10; pointer-events: none;
+    padding: 1.6vh 2.2vw; border-radius: 8px;
+    background: rgba(14, 10, 8, 0.82);
+    border: 1px solid rgba(230, 191, 115, 0.44);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(5px);
+    color: #fff8eb; text-align: center;
+    font: 500 clamp(1rem, 2.2vmin, 1.55rem)/1.6 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+    letter-spacing: 0.06em;
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
-    opacity: 0; transition: opacity 0.35s ease;
+    opacity: 0; transition: opacity 0.32s ease, transform 0.32s ease;
   }
-  #projCaption.on { opacity: 1; }
+  #projCaption.on { opacity: 1; transform: translateX(-50%) translateY(0); }
   #projTitleCard {
     position: fixed; inset: 0; z-index: 12; pointer-events: none;
     display: grid; place-items: center;
