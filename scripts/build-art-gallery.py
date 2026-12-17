@@ -25,8 +25,16 @@ SCENE_TITLES_EXTRA = {
     "007v": "洞窟の入口",
     "009v": "岩柱の広間",
     "012v": "湖への通路",
+    "016": "西の広場・夜（地上への帰還）",
     "027": "年末市場",
     "028": "星路教会",
+    "029": "西の広場・昼（大昇降機の乗車前）",
+    "010b": "地底湖 全景（右岸寄りの月光）",
+    "011a": "岸辺の閉蕾（B初回・枯草？）",
+    "011b": "最初の一輪（A・自然光）",
+    "011c": "若齢5輪の群生（C・採集）",
+    "012b": "閉蕾に月光の縁が触れる（L3→L4）",
+    "tower-flower-sketch": "伽藍の塔 空雪花スケッチ（閲覧用）",
 }
 
 
@@ -63,10 +71,12 @@ def extract_scene_id(path: str) -> str | None:
         for scene, filename in A2_SCENE_FILE_MAP.items():
             if name == filename:
                 return scene
-    m = re.search(r"E01-ST-(\d{3}v?)", name, re.IGNORECASE)
+    if "E01-ST-tower-flower-sketch" in name:
+        return "tower-flower-sketch"
+    m = re.search(r"E01-ST-(\d{3}(?:v|[a-c])?)", name, re.IGNORECASE)
     if m:
         return m.group(1)
-    m = re.match(r"^(\d{3}v?)[_\-.]", name)
+    m = re.match(r"^(\d{3}(?:v|[a-c])?)[_\-.]", name)
     if m:
         return m.group(1)
     m = re.search(r"/(0\d{2}v?)/", path)
@@ -184,8 +194,8 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
         }
     a2_adopted_scenes = {
         "001", "002", "003", "004", "005", "006", "007", "007v", "008",
-        "009", "009v", "010", "011", "012", "013", "015", "017",
-        "019", "021", "023", "024", "027", "028",
+        "009", "009v", "010", "011", "012", "013", "015", "016", "017",
+        "019", "021", "023", "024", "027", "028", "029",
     }
     if rel.startswith("dm/episode-01/stills/projection/"):
         sid = extract_scene_id(rel)
@@ -196,12 +206,15 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
                 "role": "旧投影版 v3.4（HDピクセル A2 へ更新済）",
                 "is_part": False,
                 "has_newer": True,
-                "newer_note": "HDピクセル A2（21枚）へ一括更新済み",
+                "newer_note": "HDピクセル A2（23枚）へ一括更新済み",
             }
+        role = "任意投影・閲覧スケッチ" if sid == "tower-flower-sketch" else (
+            "投影差分（確定採用）" if sid in {"010b", "011a", "011b", "011c", "012b"} else "投影版 v3.4"
+        )
         return {
             "freshness": "latest",
             "category": "第1話・投影版 (v3.4最新)",
-            "role": "投影版 v3.4",
+            "role": role,
             "is_part": False,
         }
     if rel.startswith("dm/episode-01/session-console/assets/portraits/"):
@@ -209,6 +222,27 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
             "freshness": "latest",
             "category": "NPC・立ち絵 (v3.4最新)",
             "role": "ADV立ち絵",
+            "is_part": False,
+        }
+    if rel.startswith("dm/episode-01/session-console/assets/k2d-stills/"):
+        return {
+            "freshness": "latest",
+            "category": "NPC・立ち絵 (v3.4最新)",
+            "role": "OP Ver.4 立ち絵静止画",
+            "is_part": False,
+        }
+    if rel.startswith("dm/episode-01/session-console/assets/workshop/"):
+        return {
+            "freshness": "latest",
+            "category": "第1話・終幕工房（採用C案）",
+            "role": "工房C案背景" if "E01-ST-017" in name else "ラウル立ち絵（工房C案）",
+            "is_part": False,
+        }
+    if rel == "dm/episode-01/session-console/assets/regional-meadow.webp":
+        return {
+            "freshness": "latest",
+            "category": "第1話・開幕演出素材",
+            "role": "OP Ver.4 広域背景",
             "is_part": False,
         }
     if rel in (
@@ -387,11 +421,60 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
             "role": "旧OPスプライト（DMツール参照のため残置）",
             "is_part": False,
         }
+    if rel.startswith("dm/episode-01/maps/"):
+        return {
+            "freshness": "latest",
+            "category": "地図・マップ",
+            "role": "洞窟案C＋広間 A2統合絵地図ベース r01",
+            "is_part": False,
+        }
+    if rel == "world/underground/maps/area-1/area-1-institute-ja-r03.png":
+        return {
+            "freshness": "archive",
+            "category": "旧版・アーカイブ（旧地図）",
+            "role": "AREA 1 携行図 旧版 改訂03",
+            "is_part": False,
+            "has_newer": True,
+            "newer_note": "改訂04（GATE 1・手描き淡彩 r04）へ更新済み",
+        }
+    if rel == "world/underground/maps/area-1/area-1-institute-ja-r04.webp":
+        return {
+            "freshness": "latest",
+            "category": "地図・マップ",
+            "role": "AREA 1 携行図 改訂04（GATE 1）",
+            "is_part": False,
+        }
+    if rel == "notes/maps/ruosuen-regional-map-20261122-v1.webp":
+        return {
+            "freshness": "archive",
+            "category": "旧版・アーカイブ（旧地図）",
+            "role": "旧広域図 v1",
+            "is_part": False,
+            "has_newer": True,
+            "newer_note": "ruosuen-regional-map-20261214-v2.webp へ更新済み",
+        }
+    if rel in (
+        "notes/maps/ruosuen-episode01-player-town-map.webp",
+        "notes/maps/ruosuen-regional-map-20261214-v2.webp",
+    ):
+        return {
+            "freshness": "latest",
+            "category": "地図・マップ",
+            "role": "西広場プレイヤー地図" if "player-town-map" in rel else "広域図 v2（OP背景併用）",
+            "is_part": False,
+        }
     if rel.startswith("notes/maps/") or rel.startswith("world/underground/maps/"):
         return {
             "freshness": "current",
             "category": "地図・マップ",
             "role": "マップ原画",
+            "is_part": False,
+        }
+    if rel == "dm/episode-01/ending/production/flower/v09/FL01_v09_bloom_clean_r02.png":
+        return {
+            "freshness": "current",
+            "category": "エンディング制作",
+            "role": "空雪花クリーンシート r02（採用改訂版）",
             "is_part": False,
         }
     if rel.startswith("dm/episode-01/ending/production/"):
@@ -400,6 +483,13 @@ def classify_file(rel: str, ref_manifest: dict[str, dict], living_manifest: dict
             "category": "エンディング制作",
             "role": "エンディング現行素材",
             "is_part": False,
+        }
+    if rel.startswith("tools/portrait-motion-lab/"):
+        return {
+            "freshness": "wip",
+            "category": "試作・立ち絵モーション検証",
+            "role": "立ち絵モーション比較・サンプル",
+            "is_part": True,
         }
     return {
         "freshness": "wip",
@@ -450,6 +540,10 @@ def _media_status(media: dict, cat_item: dict | None) -> tuple[str, str]:
         return "hd_pixel", "HDピクセル A2 採用"
     if "/hd-pixel-b/" in path:
         return "hd_pixel", "HDピクセル採用"
+    if scene == "tower-flower-sketch":
+        return "approved_static", "任意投影・閲覧スケッチ"
+    if scene in {"010b", "011a", "011b", "011c", "012b"}:
+        return "approved_static", "確定採用・投影差分"
     if scene in {"010", "013"}:
         return "approved_static", "暫定採用・静止画"
     if scene in {"011", "012", "015"}:
@@ -547,6 +641,7 @@ def build_dm_flow(catalog_items: list[dict]) -> dict:
                 special_node("n-skip-home", "寄り道せず HOME へ直行", "skip", "skip", "スキップ可", "直行", "準備不要ならそのまま地下昇降路へ進む"),
                 media_node("n-019", "E01-ST-019", "任意寄り道"),
                 media_node("n-021", "E01-ST-021", "任意寄り道"),
+                media_node("n-tower-flower-sketch", "E01-ST-tower-flower-sketch", "任意投影（塔）"),
                 media_node("n-027", "E01-ST-027", "任意寄り道"),
                 media_node("n-028", "E01-ST-028", "任意寄り道"),
             ],
@@ -646,25 +741,60 @@ def build_dm_flow(catalog_items: list[dict]) -> dict:
             "nodes": [media_node("n-010", "E01-ST-010", "本線")],
         },
         {
+            "id": "col-05-011a",
+            "act": "lake",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-011a", "E01-ST-011a", "本線（L1・B初回）")],
+        },
+        {
+            "id": "col-05-011b",
+            "act": "lake",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-011b", "E01-ST-011b", "本線（L1・A単輪）")],
+        },
+        {
             "id": "col-05-011",
             "act": "lake",
             "kind": "linear",
             "branchLabel": "",
-            "nodes": [media_node("n-011", "E01-ST-011", "本線")],
+            "nodes": [media_node("n-011", "E01-ST-011", "本線（L2・B開花）")],
+        },
+        {
+            "id": "col-05-010b",
+            "act": "lake",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-010b", "E01-ST-010b", "本線（L0経過）")],
+        },
+        {
+            "id": "col-05-011c",
+            "act": "lake",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-011c", "E01-ST-011c", "本線（C群生）")],
         },
         {
             "id": "col-05-012",
             "act": "lake",
             "kind": "linear",
             "branchLabel": "",
-            "nodes": [media_node("n-012", "E01-ST-012", "本線")],
+            "nodes": [media_node("n-012", "E01-ST-012", "本線（L3）")],
+        },
+        {
+            "id": "col-05-012b",
+            "act": "lake",
+            "kind": "linear",
+            "branchLabel": "",
+            "nodes": [media_node("n-012b", "E01-ST-012b", "本線（L3→L4）")],
         },
         {
             "id": "col-05-013",
             "act": "lake",
             "kind": "linear",
             "branchLabel": "",
-            "nodes": [media_node("n-013", "E01-ST-013", "本線")],
+            "nodes": [media_node("n-013", "E01-ST-013", "本線（L4開花）")],
         },
         {
             "id": "col-06-vlc",
