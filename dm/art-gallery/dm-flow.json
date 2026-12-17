@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-13 14:31 UTC",
+  "generated_at": "2026-12-17 04:31 UTC",
   "title": "第1話 DM進行フロー",
   "source": "dm/episode-01/session-console/data/episode01-data.json",
   "acts": [
@@ -101,7 +101,7 @@
           "statusLabel": "OP演出 (WebApp)",
           "routeTag": "演出",
           "bgm": "waltz",
-          "note": "揺れるタイトル→モノローグ→相席4人→ベル乱入（DMリモコン対応）",
+          "note": "揺れるタイトル→地上の遠景→相席4人→ベル乱入（DMリモコン対応）",
           "isCustom": false
         }
       ]
@@ -123,7 +123,7 @@
           "statusLabel": "HDピクセル A2 採用",
           "routeTag": "本線",
           "bgm": "plaza",
-          "note": "導入・帰還（ベルが待つ拠点）",
+          "note": "依頼を受ける宿",
           "isCustom": false
         },
         {
@@ -173,7 +173,7 @@
           "statusLabel": "HDピクセル A2 採用",
           "routeTag": "任意寄り道",
           "bgm": "plaza",
-          "note": "任意訪問（登録20GP／携行図）",
+          "note": "任意訪問（年末登録20GP・紹介利用10GP／携行図）",
           "isCustom": false
         },
         {
@@ -197,11 +197,11 @@
           "catalogId": "main:dm/episode-01/stills/projection/E01-ST-tower-flower-sketch-r01.webp",
           "title": "伽藍の塔 空雪花スケッチ（閲覧用）",
           "nodeType": "still",
-          "status": "projection_adopted",
-          "statusLabel": "投影版 採用 (PR #229)",
-          "routeTag": "任意投影",
+          "status": "approved_static",
+          "statusLabel": "任意投影・閲覧スケッチ",
+          "routeTag": "任意投影（塔）",
           "bgm": "plaza",
-          "note": "伽藍の塔の任意投影用植物スケッチ（文字なし・閉蕾や月光ネタバレなし）",
+          "note": "伽藍の塔の任意投影用植物スケッチ（セピア淡彩・文字なし・閉蕾や月光ネタバレなし）。",
           "isCustom": false
         },
         {
@@ -525,11 +525,11 @@
           "catalogId": "main:dm/episode-01/stills/projection/E01-ST-011a-buds-r01.webp",
           "title": "岸辺の閉蕾（B初回・枯草？）",
           "nodeType": "still",
-          "status": "projection_adopted",
-          "statusLabel": "投影差分 採用 (PR #228)",
-          "routeTag": "本線",
+          "status": "approved_static",
+          "statusLabel": "確定採用・投影差分",
+          "routeTag": "本線（L1・B初回）",
           "bgm": "underfield",
-          "note": "B初回訪問。岸辺全体に灰褐色の閉蕾のみ。011と同構図の開花前。",
+          "note": "B初回訪問。岸辺全体に灰褐色の閉蕾のみ（「枯草？」の違和感）。011と同構図の開花前。",
           "isCustom": false
         }
       ]
@@ -547,11 +547,11 @@
           "catalogId": "main:dm/episode-01/stills/projection/E01-ST-011b-single-r01.webp",
           "title": "最初の一輪（A・自然光）",
           "nodeType": "still",
-          "status": "projection_adopted",
-          "statusLabel": "投影差分 採用 (PR #228)",
-          "routeTag": "本線",
+          "status": "approved_static",
+          "statusLabel": "確定採用・投影差分",
+          "routeTag": "本線（L1・A単輪）",
           "bgm": "underfield",
-          "note": "A発見。別アングル・蕾なし・一輪にだけ淡い銀光。",
+          "note": "A発見。別アングル・蕾なし・一輪にだけ淡い銀光。気づかせすぎない自然光。",
           "isCustom": false
         }
       ]
@@ -571,9 +571,9 @@
           "nodeType": "still",
           "status": "hd_pixel",
           "statusLabel": "HDピクセル A2 採用",
-          "routeTag": "本線",
+          "routeTag": "本線（L2・B開花）",
           "bgm": "underfield",
-          "note": "作者採用原画。011aと同構図で中央の1輪が開花。DMの操作時のみ表示（静止画）。",
+          "note": "作者採用原画。011aと同一構図で中央の1輪が開花。DMの操作時のみ表示（静止画）。",
           "isCustom": false
         }
       ]
@@ -591,11 +591,11 @@
           "catalogId": "main:dm/episode-01/stills/projection/E01-ST-010b-moon-right-r01.webp",
           "title": "地底湖 全景（右岸寄りの月光）",
           "nodeType": "still",
-          "status": "projection_adopted",
-          "statusLabel": "投影差分 採用 (PR #228)",
-          "routeTag": "本線",
+          "status": "approved_static",
+          "statusLabel": "確定採用・投影差分",
+          "routeTag": "本線（L0経過）",
           "bgm": "underfield",
-          "note": "L0経過。010と同構図で月光柱と水面反射が右岸側へ移動した差分。",
+          "note": "L0経過。010と同構図で、時間経過により月光柱と水面反射が右岸側へ移動した差分。",
           "isCustom": false
         }
       ]
@@ -613,9 +613,9 @@
           "catalogId": "main:dm/episode-01/stills/projection/E01-ST-011c-cluster-r01.webp",
           "title": "若齢5輪の群生（C・採集）",
           "nodeType": "still",
-          "status": "projection_adopted",
-          "statusLabel": "投影差分 採用 (PR #228)",
-          "routeTag": "本線",
+          "status": "approved_static",
+          "statusLabel": "確定採用・投影差分",
+          "routeTag": "本線（C群生）",
           "bgm": "underfield",
           "note": "C採集。S1成熟群落と区別した控えめな5輪の幼株群。",
           "isCustom": false
@@ -637,7 +637,7 @@
           "nodeType": "still",
           "status": "hd_pixel",
           "statusLabel": "HDピクセル A2 採用",
-          "routeTag": "本線",
+          "routeTag": "本線（L3）",
           "bgm": "underfield",
           "note": "作者採用原画。DMの操作時のみ表示（静止画）。",
           "isCustom": false
@@ -657,11 +657,11 @@
           "catalogId": "main:dm/episode-01/stills/projection/E01-ST-012b-moon-edge-r01.webp",
           "title": "閉蕾に月光の縁が触れる（L3→L4）",
           "nodeType": "still",
-          "status": "projection_adopted",
-          "statusLabel": "投影差分 採用 (PR #228)",
-          "routeTag": "本線",
+          "status": "approved_static",
+          "statusLabel": "確定採用・投影差分",
+          "routeTag": "本線（L3→L4）",
           "bgm": "underfield",
-          "note": "L3回収検証。012と同構図で月光の縁が蕾の左縁に到達する直前。",
+          "note": "L3回収検証。012と同構図で月光の斜めの縁が蕾の左縁に到達する直前。",
           "isCustom": false
         }
       ]
@@ -681,7 +681,7 @@
           "nodeType": "still",
           "status": "hd_pixel",
           "statusLabel": "HDピクセル A2 採用",
-          "routeTag": "本線",
+          "routeTag": "本線（L4開花）",
           "bgm": "underfield",
           "note": "作者採用原画。DMの操作時のみ表示（静止画）。",
           "isCustom": false

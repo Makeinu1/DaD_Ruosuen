@@ -1485,7 +1485,7 @@
     let triage = loadTriage();
     let state = {
       mode: location.hash === '#flow' ? 'flow' : 'grid',       // 'grid' | 'compare' | 'flow'
-      tab: location.hash === '#a2' ? 'a2' : 'all',         // 'all' | 'latest' | 'current' | 'wip' | 'archive' | 'has_newer' | 'marked'
+      tab: location.hash === '#a2' ? 'a2' : (location.hash === '#projection' ? 'projection30' : (location.hash === '#maps' ? 'maps' : 'all')),
       search: '',
       category: '',
       sort: 'recommended',
@@ -1543,11 +1543,17 @@
     }
 
     const isA2 = it => it.path.includes('/hd-pixel-a2/');
+    const isProjection30 = it => it.category === '第1話・投影版 (v3.4最新)';
+    const isMap = it => it.category === '地図・マップ';
 
     function getFilteredItems() {
       let list = getBaseItems();
-      if (state.tab === 'a2') {
+      if (state.tab === 'projection30') {
+        list = list.filter(isProjection30);
+      } else if (state.tab === 'a2') {
         list = list.filter(isA2);
+      } else if (state.tab === 'maps') {
+        list = list.filter(isMap);
       } else if (state.tab === 'has_newer') {
         list = list.filter(it => it.has_newer);
       } else if (state.tab === 'marked') {
@@ -1601,7 +1607,9 @@
       const base = getBaseItems();
       const counts = {
         all: base.length,
+        projection30: base.filter(isProjection30).length,
         a2: base.filter(isA2).length,
+        maps: base.filter(isMap).length,
         latest: base.filter(x => x.freshness === 'latest').length,
         current: base.filter(x => x.freshness === 'current').length,
         wip: base.filter(x => x.freshness === 'wip').length,
@@ -1611,7 +1619,9 @@
       };
       const defs = [
         ['all', 'すべて'],
+        ['projection30', '投影30枠'],
         ['a2', 'HDピクセル A2'],
+        ['maps', '地図・マップ'],
         ['latest', '第1話・本番'],
         ['current', '世界観・設定資料'],
         ['wip', '試作'],
@@ -1702,7 +1712,7 @@
       const withScene = currentFiltered.filter(it => it.scene);
       if (!withScene.length) {
         area.innerHTML = `<div class="empty">
-          <div style="margin-bottom:12px;">現在の絞り込みにはシーン番号（001〜028）が付いた原画がありません。</div>
+          <div style="margin-bottom:12px;">現在の絞り込みにはシーン番号（001〜029・差分・スケッチ）が付いた原画がありません。</div>
           <button class="btn-primary" id="jumpAllScenes">すべてのシーン比較を表示</button>
         </div>`;
         document.getElementById('jumpAllScenes')?.addEventListener('click', () => {
@@ -1730,6 +1740,8 @@
         if (it.path.includes('/living/screening/')) return 5;
         if (it.path.includes('/living/') && !it.path.includes('/composition/')) return 6;
         if (it.path.includes('/hd-pixel-b/') || it.path.includes('/composition/')) return 7;
+        if (it.path.includes('/hd-pixel-a2/')) return 8;
+        if (it.path.includes('/workshop/')) return 9;
         return 8;
       };
 
@@ -2462,7 +2474,7 @@
 
       const sliced = list.slice(0, 60);
       if (!sliced.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-dim);font-size:12px;padding:12px;text-align:center;">該当する画像がありません（チェックを外すと全487点から検索できます）</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-dim);font-size:12px;padding:12px;text-align:center;">該当する画像がありません（チェックを外すと全${catalog?.items?.length || 0}点から検索できます）</div>`;
         return;
       }
 
