@@ -703,7 +703,9 @@ function projectionFor(cue) {
     const { clues, beforeCover, ...visual } = state.art;
     const homeFrame = cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId
       ? getStillUrl("E01-ST-003") : undefined;
+    const keepLoop = descentTimer !== null && cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId;
     if (src) return { mode: "image", src, mediaId, homeFrame,
+      ...(keepLoop ? { descentAt: descentTimer, descending: true } : {}),
       ...(inWorkshopC ? { workshopVariant: "ensemble" } : {}), art:state.pinnedMediaId?{}:{...visual,mossOff:!!state.mossOff}, motion: motionAllowed(), portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
   }
   return supportsPortraits(cue) ? { mode: "portraits", portraits } : { mode: "blackout" };
