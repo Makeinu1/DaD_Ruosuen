@@ -82,7 +82,7 @@ python3 tools/portrait-motion-lab/capture_server.py --out /tmp/portrait-frames
 |---|---|
 | `living-portrait.js` | 本体（依存ゼロ、WebGL2） |
 | `rigs/bell_normal.json` | `bell_normal.webp`（800×1024）用のリグ。座標は原画の画素 |
-| `samples/bell_normal.webp` | 試作用の写し。正本は PR #110 の `dm/episode-01/session-console/assets/portraits/bell_normal.webp`。組み込むときはこの写しを消し、正本を参照する |
+| `samples/bell_normal.webp` | 試作用の写し。正本は `main`（旧 PR #110 統合済み）の `dm/episode-01/session-console/assets/portraits/bell_normal.webp`。組み込むときはこの写しを消し、正本を参照する |
 | `demo.html` | 比較の画面と撮影 |
 | `capture_server.py` | 表示と撮影用のサーバー（標準ライブラリだけ、127.0.0.1 のみ） |
 | `media/` | 比較の画像と動画 |

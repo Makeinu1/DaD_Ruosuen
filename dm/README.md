@@ -9,12 +9,12 @@
 
 ## 現在の資料
 
-- **[第一話の現行DM設計](episode-01/README.md)**／[制作タスク](episode-01/production-tasks-v01.md)：場面ごとの担当正本・制作依存。
+- **[第一話の現行DM設計](episode-01/README.md)**／[制作タスク](episode-01/production-tasks-v01.md)／[DMコンソール v3.4 RC1](episode-01/session-console/README.md)／[印刷・配布物セット](episode-01/print/README.md)／[原画カタログ（art-gallery）](art-gallery/README.md)：場面ごとの担当正本・投影30枠・印刷原稿・制作依存。
 - [現行記載の整合性整理（2026-11-29）](canon-consistency-20261129.md)：改訂の根拠・旧稿固定コミット・未決境界。
 
 - [画像軽量化・原本保全記録（2026-11-29）](media-lightweight-20261129.md)：521点の容量、旧比較PNGの原本履歴、動画完成後の原画整理方針。
 
-- [ルオスエン音楽制作台帳](music/README.md)：モグラの寝床S14、地下街道R17-A、街中探索R12（作者採用・完成）、制作エンジン計画。
+- [ルオスエン音楽制作台帳](music/README.md)：第一話の[卓用BGM（table-mix 6曲構成・うち4曲更新）](music/table-mix/README.md)および従来の制作記録（モグラの寝床S14、地下街道R17-A、街中探索R12、制作エンジン計画）。
 
 - [第一話エンディング『空に降る雪』入口](episode-01/ending/README.md)：現行制作ハブ・試聴記録・次工程。旧版（v3〜v16）は [アーカイブ](episode-01/ending/archive/README.md)。
 - [空雪花 FL-01](episode-01/ending/flower.md)／[年渡の鯨 WH-01](episode-01/ending/whale.md)：現行の造形・設定の正本。

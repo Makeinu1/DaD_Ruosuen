@@ -1,5 +1,8 @@
 # E01-08A 投影静止画制作ハブ
 > DM専用・SPOILER WARNING。Public GitHubでありアクセス制御ではない。Pages・プレイヤー向けAIの導線には追加しない。
+>
+> **2026-12-17 現在地（投影30枠）**：第一話DMコンソールで実際に使用する現行投影30枠（HDピクセルA2 22枚＋工房C 1枚＋`projection/` 直配信7枚［012v・地底湖差分5枚・伽藍の塔空雪花スケッチ］）の唯一の照合先は **[E01_ASSET_MAP.md](../session-console/E01_ASSET_MAP.md)**、一覧閲覧は **[原画カタログ（dm/art-gallery）](../../art-gallery/README.md)**。下部の「素材台帳（初期スナップショット）」表は 2026-11-29〜12-01 制作時点の履歴であり、現行の採用・投影状態の上書きに使わない。
+
 2026-11-29 v0.5／A00制作基盤・A11群衆美術の文章統合を作者了承。A11は18点の作業参照を暫定採用、軽量WebP23点はGitHub登録・再取得照合済み。投影原画の採用・A08の美術v1確定は別工程。
 
 ## 読む順番
@@ -63,7 +66,7 @@ A11の詳細な採用判断と差戻し箇所は [群衆美術バイブルの最
 
 ## 2026-11-29 地下交通美術開発
 
-[地下交通美術設定](underground-transport-bible.md)にA03の制作記録を集約。PORT単独全景と地下側GATEの青白いランタン版は作者採用。ターミナル全景 [UG-TERMINAL-01-r01](references/UG-TERMINAL-01-r01.webp) は空間設定の候補、[E01-ST-023-draft](references/E01-ST-023-draft.webp) と [E01-ST-024-draft](references/E01-ST-024-draft.webp) は投影候補。A08の画風確認・投影機での実機確認と、E01-ST-003／004の原画制作は後続。
+[地下交通美術設定](underground-transport-bible.md)にA03の制作記録を集約。PORT単独全景と地下側GATEの青白いランタン版は作者採用。ターミナル全景 [UG-TERMINAL-01-r01](../../art-archive/references-old-drafts/UG-TERMINAL-01-r01.webp) は空間設定の候補、[E01-ST-023-draft](../../art-archive/references-old-drafts/E01-ST-023-draft.webp) と [E01-ST-024-draft](../../art-archive/references-old-drafts/E01-ST-024-draft.webp) は投影候補（アーカイブ移管済み）。A08の画風確認・投影機での実機確認と、E01-ST-003／004の原画制作は後続。
 
 [参照画転送台帳](reference-manifest.json)に軽量WebP40点を収録。B-02・C-02・C-03の採用造形も原寸WebPに軽量化して登録済み。C-04白鳥型は不採用。
 
@@ -90,7 +93,7 @@ uv run --with pillow python run_stills.py --store /path/outside/repo/ruosuen-sti
 
 ### Tier 1・2の比較レビュー
 
-[全11枚の比較シート](reviews/contact-sheet-tier1-2.webp)をカラーとグレースケールで確認した。001のマットな筆触と淡い青灰色の影が後続にも残る。003から023への明度差は竪穴から大空洞へ視界が開く演出で、004から006では街道が段階的に暗くなる。008は携行灯の当たる岩だけを暖かくし、017で木と紙の暖色に戻る。019の水平の通路と021の下方へ続く吹抜けも縮小で区別できる。
+[全11枚の比較シート](../../art-archive/reviews-old/contact-sheet-tier1-2.webp)をカラーとグレースケールで確認した。001のマットな筆触と淡い青灰色の影が後続にも残る。003から023への明度差は竪穴から大空洞へ視界が開く演出で、004から006では街道が段階的に暗くなる。008は携行灯の当たる岩だけを暖かくし、017で木と紙の暖色に戻る。019の水平の通路と021の下方へ続く吹抜けも縮小で区別できる。
 
 11枚は制作QC合格、作者採用待ち。原本は1672×941のPNG、投影版は1920×1080のsRGB WebP（品質85）。原本29,961,952 bytesから投影版3,255,408 bytesへ縮小した（89.13%削減）。個別の判定、差戻し履歴、原本と投影版のSHA-256は[台帳](asset-register.json)と[レビュー票](reviews/)に記録。地底湖5枚分はプロンプトと実行手順を用意し、生成は行っていない。
 

@@ -1,6 +1,6 @@
 # 第一話 制作タスク一覧・スレッド起動プロンプト v0.3
 
-> 2026-11-26 初版提案（履歴）。2026-11-29 作者指示によるPR整理で現在値を追記。2026-12-13 に映像の現在値を更新。PR #56はmainに統合済み。全体レビューに基づく残作業の分割であり、優先度/順番は作者確認前。各IDは固定し、追加時は末尾番号を使用。当初は全タスクが未着手または既存の作業を継承（09）していた。現在値は下記2026-12-10節を優先。各タスク別のPRで承認を取り、タスク実装とマージ済みを区別する。個別PRは本書の作成だけでは開設しない。
+> 2026-11-26 初版提案（履歴）。2026-11-29 作者指示によるPR整理で現在値を追記。2026-12-13 に映像の現在値を更新、2026-12-17 に全工程の現在値を同期。PR #56はmainに統合済み。各IDは固定し、追加時は末尾番号を使用。現在値は下記2026-12-17節を優先。各タスク別のPRで承認を取り、タスク実装とマージ済みを区別する。個別PRは本書の作成だけでは開設しない。
 
 | ID | タスク | 優先 | 前提 | 成果物 |
 |---|---|---|---|---|
@@ -20,30 +20,30 @@
 
 **E01-09の上映版が完成。** E01-02では[完成映像の空間情報](ending/current/README.md)と採用済み探索七場面を照合し、地図・断面・時刻を確定する。矛盾は作者に確認し、02確定後に09/06の最終整合を確認する。
 
-## 2026-12-10 制作状況（現在値）
-やりかけの作業は GitHub Issue の[残作業一覧 #126](https://github.com/Makeinu1/DaD_Ruosuen/issues/126)（各作業の Issue #114〜#125 へのリンク付き）で追跡する。設計・原本のマージと、全完了条件／実卓合格を区別する。採用値は各担当の最新mainの成果物を優先する。2026-11-29時点の表はGit履歴に残す。空雪花はFL-01 v0.9（外萼5＋内花弁5）を使用し、旧五弁の外観を参照しない。
+## 2026-12-17 制作状況（現在値）
+やりかけの作業は GitHub Issue の[残作業一覧 #126](https://github.com/Makeinu1/DaD_Ruosuen/issues/126)（各作業の Issue へのリンク付き）で追跡する。設計・原本のマージと、全完了条件／実卓合格を区別する。採用値は各担当の最新mainの成果物を優先する。2026-11-29／2026-12-10時点の表はGit履歴に残す。空雪花はFL-01 v0.9（外萼5＋内花弁5）を使用し、旧五弁の外観を参照しない。
 
 | ID | 現在値 | 残作業・依存 |
 |---|---|---|
-| E01-01 | [#61](https://github.com/Makeinu1/DaD_Ruosuen/pull/61) 洞窟・はぐれ狼設計、[#93](https://github.com/Makeinu1/DaD_Ruosuen/pull/93) 巨狼 v0.2（逃走・相互発見・回避ルート）統合済 | PC確定後の戦闘バランス、S34・湖接続 |
-| E01-02 | [#60](https://github.com/Makeinu1/DaD_Ruosuen/pull/60) Draft・暫定空間設計（mainから大きく遅れている） | 09の完成映像、地図・断面・時計・照射と動線検証 |
-| E01-03 | [#59](https://github.com/Makeinu1/DaD_Ruosuen/pull/59) 報酬・費用設計統合済 | PC・01/02の最終値、精算照合 |
-| E01-04 | [#62](https://github.com/Makeinu1/DaD_Ruosuen/pull/62) 導入・自由準備設計統合済。[2026-12-07 プレイテスト所感](playtest-notes-20261207.md)に未承認の改善案あり | 改善案の採否、4人のPC、支給品、出発時計・実卓 |
-| E01-05 | [#63](https://github.com/Makeinu1/DaD_Ruosuen/pull/63) D100遭遇表、[#100](https://github.com/Makeinu1/DaD_Ruosuen/pull/100) 区間B「陽気な珍獣ハンター」統合済 | 地理・時計・報酬・実卓照合、DMコンソールへの反映 |
-| E01-06 | [#64](https://github.com/Makeinu1/DaD_Ruosuen/pull/64) 鯨裁定・早見表統合済 | 02地形、PC確定・実卓、09接続 |
-| E01-07 | [#65](https://github.com/Makeinu1/DaD_Ruosuen/pull/65) 終幕・カード設計統合済 | 実物カードの製作・印刷確認、実卓 |
-| E01-08 | 進行中：[静止画制作ハブ](stills/README.md)。[#88](https://github.com/Makeinu1/DaD_Ruosuen/pull/88) VISUAL_BIBLE v1.2・剪定16枚仕様、[#90](https://github.com/Makeinu1/DaD_Ruosuen/pull/90) Tier 1・2の11枚統合済。旧系列の #84/#85 は閉じ、ラウルの絵だけ[立ち絵の参考画](../npcs/raul/README.md)として保存 | 残りの投影原画、湖の枠は09→02待ち、投影リハーサル |
-| E01-09 | [A10 上映版](ending/current/README.md)完成。音声込み81.25秒、1080p、24 fps | E01-02との照合、実機投影・USB予備の確認はリハーサルで実施 |
-| E01-10 | 統合マニュアル未完成。部品として[DMコンソール](session-console/README.md) v2.3（[#94](https://github.com/Makeinu1/DaD_Ruosuen/pull/94)/[#97](https://github.com/Makeinu1/DaD_Ruosuen/pull/97)）と[NPC情報開示早見表](npc-information-matrix-v01.md)（[#102](https://github.com/Makeinu1/DaD_Ruosuen/pull/102)）が統合済。v3.1は[#110](https://github.com/Makeinu1/DaD_Ruosuen/pull/110) Draft | 01〜07と08/09仕様の最終照合、コンソールv3.1の採否 |
-| E01-11 | 全編完成監査未完了。[2026-12-07 シミュレーション卓](playtest-notes-20261207.md)の記録あり（実卓ではない） | 実PC・机上／実卓・機材リハーサル |
+| E01-01 | [#61](https://github.com/Makeinu1/DaD_Ruosuen/pull/61) 洞窟・はぐれ狼設計、[#93](https://github.com/Makeinu1/DaD_Ruosuen/pull/93) 巨狼 v0.2、[#190](https://github.com/Makeinu1/DaD_Ruosuen/issues/190)/[#208](https://github.com/Makeinu1/DaD_Ruosuen/pull/208) 魔石200GP改訂、[#228](https://github.com/Makeinu1/DaD_Ruosuen/pull/228) 案C＋A2横1枚統合絵地図 r01（PL/DM PDF・[cave-dungeon-v01.md](cave-dungeon-v01.md)）統合済 | 実寸試し刷り・駒確認（`#154`）、4PC確定後の戦闘バランス（`#119`）、S34・湖接続の最終照合 |
+| E01-02 | **2026-12-17 方針更新**：紙面の地底湖A2マップは制作せず（旧 Draft [#60](https://github.com/Makeinu1/DaD_Ruosuen/pull/60) は不採用・履歴扱い）、[#228](https://github.com/Makeinu1/DaD_Ruosuen/pull/228)/[#231](https://github.com/Makeinu1/DaD_Ruosuen/pull/231) で地底湖投影差分5枚（`010b`・`011a`・`011b`・`011c`・`012b`）を含む9段階投影進行へ統合済 | 詳細時刻・未確定の地理座標は自由メモ併用で実卓運用（未決裁定は `#159`） |
+| E01-03 | [#59](https://github.com/Makeinu1/DaD_Ruosuen/pull/59) 報酬・費用設計、[#190](https://github.com/Makeinu1/DaD_Ruosuen/issues/190)/[#208](https://github.com/Makeinu1/DaD_Ruosuen/pull/208) 巨狼の魔石200GP・地図院紹介割引10GP・夜目薬在庫なし反映済 | 未決裁定（`#159`：前渡し・救援等）と4PC確定後の実卓精算確認 |
+| E01-04 | [#62](https://github.com/Makeinu1/DaD_Ruosuen/pull/62) 導入・自由準備、[#227](https://github.com/Makeinu1/DaD_Ruosuen/pull/227) AREA 1 絵地図 改訂04（GATE 1・手描き淡彩）＋依頼メモ4行同期済 | 4PC確定後の導入・支給品調整（`#119`）、実卓確認 |
+| E01-05 | [#63](https://github.com/Makeinu1/DaD_Ruosuen/pull/63) D100遭遇表全55枠、[#100](https://github.com/Makeinu1/DaD_Ruosuen/pull/100) 珍獣ハンター、[#189](https://github.com/Makeinu1/DaD_Ruosuen/issues/189) 6枠調整、[#201](https://github.com/Makeinu1/DaD_Ruosuen/pull/201) DMコンソール全55枠同期済 | 実卓での時間・資源記録 |
+| E01-06 | [#64](https://github.com/Makeinu1/DaD_Ruosuen/pull/64) 鯨裁定・早見表統合済、DMコンソール20秒タイマー・A〜D上映導線実装済 | 4PC確定・機材リハーサル（`#117`）でのVLC切替確認 |
+| E01-07 | [#65](https://github.com/Makeinu1/DaD_Ruosuen/pull/65) 終幕・カード設計、[#215](https://github.com/Makeinu1/DaD_Ruosuen/pull/215)/[#217](https://github.com/Makeinu1/DaD_Ruosuen/pull/217) ラウル工房C採用統合済 | 実物カード・造花の製作・印刷確認（`#154`）、実卓 |
+| E01-08 | **投影30枠・印刷原稿一式をmain統合済**：[投影素材マップ](session-console/E01_ASSET_MAP.md)（HDピクセルA2 22枚＋工房C 1枚＋projection直配信7枚：012v・地底湖差分5枚［`#228`］・伽藍の塔空雪花スケッチ［`#229`］）、[印刷セット](print/README.md)（AREA 1 改訂04・洞窟案C A2 r01・標本A4・終幕カード・進行票）、[原画カタログ](../art-gallery/README.md)（`#233`） | 物理の試し刷り・駒サイズ確認（`#154`）、会場プロジェクターでの視認性リハーサル（`#117`） |
+| E01-09 | [A10 上映版](ending/current/README.md)完成（音声込み81.25秒、1080p、24 fps、main登録済） | 実機投影・外部VLC切替・USB予備再生の確認（`#117`） |
+| E01-10 | [DMコンソール v3.4 RC1](session-console/README.md)（[#110](https://github.com/Makeinu1/DaD_Ruosuen/pull/110)〜[#232](https://github.com/Makeinu1/DaD_Ruosuen/pull/232)）・[全編演出設計図 v1.1](session-console/FULL_SESSION_DIRECTION_BLUEPRINT.md)・[NPC情報開示早見表](npc-information-matrix-v01.md) 統合済。投影30枠・Ver.4音声・109 Q&A・実戦UX保護（`#195`/`#232`）・Cloudflare Pages（`ruosuen-opening`）配信対応済 | 実機リハーサル（`#117`）・4PCデータ投入（`#119`） |
+| E01-11 | 全編完成監査未完了。[2026-12-07 シミュレーション卓](playtest-notes-20261207.md)の記録あり（実卓ではない） | 未決裁定（`#159`）、実PC・机上／実卓・機材リハーサル（`#117`/`#119`） |
 
 補助制作（E01番号は増やさない）：
 - 地下交通美術：B-02/C-02/C-03は造形承認済み・参照画登録済み（`stills/references/UG-P04-*-r01.webp`、2026-11-29）、C-04不採用・B-03制作中止。PORT全景→GATE周辺（A03-GATE-01）。最新の[地下交通美術設定](stills/underground-transport-bible.md)を参照。
-- 動くNPC：[#111](https://github.com/Makeinu1/DaD_Ruosuen/pull/111) でベルとタッカーの動く立ち絵（[Keshin2D](../../tools/portrait-motion-lab/README.md)）を統合済み。旧試作 #66 は置き換え済み。#74の[モグラの寝床Lookdev](opening-mole-inn/README.md)は別成果として統合済み。実卓での投影確認は未実施。
-- 音楽：[音楽制作台帳](../music/README.md)。第一話は[卓用4曲](../music/table-mix/README.md)を更新。実機聴感・実卓は未確認。以下は過去の制作記録。#71はS14制作記録・共通エンジン計画（音声原本未転送、エンジン未実装）。#77は地下街道BGM R17-Aの作者採用・登録済み（MP3全体の独立再取得照合は未完）。街中探索BGMは[The City's Little Secrets R12](../music/the-citys-little-secrets/README.md)を作者採用・完成（軽量MP3・MIDI・ソース、圧縮版試聴・実卓未検証）。
+- 動くNPC・開幕音声：[#111](https://github.com/Makeinu1/DaD_Ruosuen/pull/111) でベルとタッカーの動く立ち絵（[Keshin2D](../../tools/portrait-motion-lab/README.md)）を統合済み（肩・体幹フェーズ1は Draft [#226](https://github.com/Makeinu1/DaD_Ruosuen/pull/226) で確認中）。開幕音声は [Ver.4 正式音声](opening-voice/ver4/README.md) をコンソール統合済み（試聴・最終確認は `#185`）。#74の[モグラの寝床Lookdev](opening-mole-inn/README.md)は別成果として統合済み。実卓での投影・再生確認は未実施。
+- 音楽：[音楽制作台帳](../music/README.md)。第一話は[卓用BGM 6曲構成](../music/table-mix/README.md)（うち街・地下街道・洞窟・戦闘の4曲を卓用Table版へ更新、WaltzとCoverは従来版継続）をコンソール統合済み。実機聴感・実卓は未確認。以下は過去の制作記録。#71はS14制作記録・共通エンジン計画（音声原本未転送、エンジン未実装）。#77は地下街道BGM R17-Aの作者採用・登録済み（MP3全体の独立再取得照合は未完）。街中探索BGMは[The City's Little Secrets R12](../music/the-citys-little-secrets/README.md)を作者採用・完成（軽量MP3・MIDI・ソース、圧縮版試聴・実卓未検証）。
 - 画像PRは2026-11-29作者指示により軽量化必須、MP3も可能な範囲で圧縮。[AGENTS.mdのメディア資産規則](../../AGENTS.md#media-assets-mandatory-author-dm-maintenance)を適用する。原本保全・転送と投影／聴感採用を区別する。
 
-残作業の主依存は 02→湖の08→10→11。非依存の美術・音楽・カード・PC後の調整は並行可。現在値は各成果の実物・mainを確認して更新し、旧記録はGit履歴で保持する。
+設計・素材・DMコンソールの主要PRは `main` へ統合済み。残作業は [残作業一覧 #126](https://github.com/Makeinu1/DaD_Ruosuen/issues/126) を起点に、未決裁定・物理印刷・実機リハーサル・4PC確定後調整を進める。現在値は各成果の実物・mainを確認して更新し、旧記録はGit履歴で保持する。
 
 ## 共通運用
 
@@ -52,12 +52,12 @@
 資料の相対パスは原則 dm/episode-01/ 配下、world/・dm/で始まるものはリポジトリルートから。前提が未完でも準備は可能だが、未確定の値を採用扱いしない。03は先に案を出し01/02の成果条件と最終照合する。09を02より先に進め、映像の空間情報を02に引き継ぐ。02確定後に09/06の最終整合を検証する。P1も最終完成時に必要な成果物。各PRで担当正本と上位README・参照の整合を確認し、並行作業で衝突する場合は統合時に解消する（AGENTS.md）。各PRタイトルにIDを付す。
 
 
-## 現行の再開指示（未完工程）
+## 現行の再開指示（未完工程・2026-12-17）
 
-- E01-09：[上映版](ending/current/README.md)をローカルに保存し、外部VLCで全編を再生する。
-- E01-02：09完成後、[Draft #60](https://github.com/Makeinu1/DaD_Ruosuen/pull/60)を採用済み七場面・E01-06と照合し、地形図・断面・時計・月光・鯨の動線を確定。座標や時刻は勝手に採用しない。
-- E01-08：[剪定16枚](stills/SCENE_SPECS_PRUNED.md)。Tier 1・2の11枚は採否待ち、湖の5枚は02待ち。他の美術、紙資料、機材は並行可能。
-- E01-10/11：担当最新版から一枚早見・統合マニュアル・実PCでの机上/実卓・機材確認。
-- E01-01/03/04/05/06/07：マージ済み採用稿を起点に残課題だけを調整。
+- **未決裁定の整理（[#159](https://github.com/Makeinu1/DaD_Ruosuen/issues/159)）**：救援・前渡し・塔の期限・夜目薬調合など作者判断待ち項目を確定し、必要分を正本・コンソールへ同期。
+- **物理印刷・実物配布物（[#154](https://github.com/Makeinu1/DaD_Ruosuen/issues/154)）**：[印刷セット](print/README.md)（AREA 1 改訂04 A3・洞窟案C 統合A2 r01・西広場地図A4・依頼メモ・標本予備・終幕花カード＋造花・進行票）の実寸試し刷りと駒・暗部確認。
+- **開幕音声・立ち絵の最終確認（[#185](https://github.com/Makeinu1/DaD_Ruosuen/issues/185)・[#226](https://github.com/Makeinu1/DaD_Ruosuen/pull/226)）**：Ver.4 音声の実機聴感確認、Keshin2D 肩フェーズ1（PR #226）の採否確認。
+- **機材・実機リハーサル（[#117](https://github.com/Makeinu1/DaD_Ruosuen/issues/117)）**：DMコンソール v3.4 RC1（ローカル / Cloudflare Pages `ruosuen-opening`）＋外部VLC（[A10 上映版](ending/current/README.md)・USB予備含む）の暗部・音量・黒画面切替・停止復帰を通し確認。
+- **4PC確定後の最終調整（[#119](https://github.com/Makeinu1/DaD_Ruosuen/issues/119)）**：4名のキャラシート確定後に巨狼戦バランス（HP45〜52目安・事前支給品）・導入のフック・コンソールPC欄を更新。
 
 [初版起動プロンプト・過去の計画](https://github.com/Makeinu1/DaD_Ruosuen/blob/424cb25ec820b346d2c1364f13c2f50aaadf7cd6/dm/episode-01/production-tasks-v01.md)。旧プロンプトをそのまま再実行しない。
