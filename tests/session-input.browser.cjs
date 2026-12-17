@@ -76,6 +76,9 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       assert.match(await hp(),/HP 47 \/ 52/);
 
       await dm.locator("#btnNext").press("Enter");
+      await dm.locator("#destination[open]").waitFor();
+      await safe();
+      await dm.locator("#confirmCaveExit").press("Enter");
       await projected("010");
       await dm.locator("#btnPrev").press("Enter");
       await projected("007v");
@@ -107,25 +110,32 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       for (const [text, answer] of [
         ["地図を買わないと地下へ行けない？", /道案内メモ.*加入は任意/],
         ["地図 なしで　行ける?", /口頭案内/],
-        ["鏡", /自然の月光.*十分.*未確定/],
         ["花を 鏡で照らしたい？", /自然の月光/],
         ["花が無い", /わざわざ行ってくれたんだな/],
         ["花　が ない?", /わざわざ行ってくれたんだな/],
         ["ラウルには会わない", /工房.*買付/],
-        ["面会なし？", /買付/]
+        ["面会なし？", /買付/],
+        ["タッカーって信用していいの？", /信頼できると断言せず.*買付に応じるかは自由/],
+        ["狼を治療したら？", /安全に近づく方法.*友情や成功を約束しない/],
+        ["鯨に魔法をかけたい", /呪文ごとに対象・射程・視界.*結果を戻さない/]
       ]) {
         await query.fill(text);
         assert.equal(await results.count(), 1, text);
         assert.match(await results.locator(".qa-a").innerText(), answer, text);
         assert.ok(await results.evaluate(el => el.open), text);
       }
-      for (const text of ["タッカーって信用していいの？","あいさつ","狼を治療したら？","鯨に魔法をかけたい","花が無いと契約違反？","ラウルに会わないわけではない"]) {
+      for (const text of ["あいさつ","狼は治療しません","印刷機に魔法をかけたい","花が無いと契約違反？","ラウルに会わないわけではない"]) {
         await query.fill(text);
         assert.equal(await results.count(), 0, text);
         assert.match(await dm.locator(".qa-list").innerText(), /該当なし/);
       }
-      await query.fill("薬");
+      await query.fill("鏡");
       assert.equal(await results.count(), 2);
+      assert.equal(await results.filter({hasText:/自然の月光.*十分.*未(?:決|確定)/}).count(), 1);
+      assert.equal(await results.filter({hasText:/鏡.*5GP/}).count(), 1);
+      await query.fill("薬");
+      assert.equal(await results.count(), 3);
+      for (const row of await results.all()) assert.ok(await row.locator(".qa-a").isVisible());
       await click('[data-qa-tag="scene"]');
       assert.equal(await query.inputValue(), "");
       assert.match(await results.first().innerText(), /狼に気づかれる/);

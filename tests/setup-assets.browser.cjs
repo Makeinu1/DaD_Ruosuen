@@ -28,6 +28,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
         await route.fulfill({ response, json: assets });
       });
       await dm.goto(base + "/dm.html");
+      await dm.locator("#chapterTrack .chap-pill.current").waitFor(); // Wait for async session initialization before using setup.
       await dm.locator("#btnSetup").click();
       await dm.locator("#btnPending").click();
       const status = dm.locator("#pendingBody .pend-item").first();
