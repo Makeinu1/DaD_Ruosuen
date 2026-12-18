@@ -12,11 +12,28 @@ export function encounterReply(section, encounter) {
   return encounter && editions["reply-" + section + encounter.lo];
 }
 
+// A was the legacy preset. In guided mode the DM first resolves the declaration.
+export function pendingWhaleChoice(state) {
+  return state.guided && !state.whaleSelected && !state.screened;
+}
+
 export function getLiveScriptCue(state, cur, {encounter, study, descending} = {}) {
   if (!cur || state.blackout || state.manualBlackout || state.pinnedMediaId ||
       state.projectionHold || state.skippedVisit) return null;
   const shot = state.picture || cur.mediaId;
   const beat = state.beatIndex || 0;
+  if (cur.chapter === "cave") {
+    if (state.rescue?.phase && state.rescue.phase !== "done")
+      return shot === "E01-ST-009v" ? editions["rescue-" + state.rescue.phase] : null;
+    if (state.wolfResult === "撤退" && shot !== "E01-ST-012v") return editions["wolf-withdraw"];
+    if (shot === "E01-ST-009v") {
+      if (state.rescue?.phase === "done") return null;
+      const result = {吐き出し:"spit", 異物除去:"treated", 回避:"passed", 討伐:"fallen", 即死:"fallen"}[state.wolfResult];
+      if (result && state.picture) return editions["wolf-" + result];
+      if (!state.wolfResult && state.caveTab === "combat" && state.wolfHp > 0 && state.wolfHp <= state.wolfMaxHp / 2)
+        return editions["wolf-wounded"];
+    }
+  }
   if (descending || (state.guided && cur.chapter === "home" && shot === "E01-ST-003")) {
     const source = editions["home-descent"];
     return {...source, id:descending ? "home-loop" : "home-boarding",
@@ -135,7 +152,7 @@ export function getLiveScriptCue(state, cur, {encounter, study, descending} = {}
     note: "昼に発ち、夜に戻った時。夜景とベルの姿が揃ってから声をかける。",
     paragraphs: [
       scene("リフトの扉が開きます。外は、すっかり暗くなっています。"),
-      scene("昼間に皆さんが出発した広場です。"),
+      scene("昼間に皆さんが出発した広場です。", "昼にここから出発したら"),
       {...say("ベル", "「あっ、皆さん！　お帰りなさい！」", "時計から顔を上げて"), direction:true},
       say("ベル", "「……空雪花！　採れたんですね！」", "生花を見せたら"),
       say("ベル", "「ラウルさんのところ、一緒に行きませんか？」", "返事を聞いてから・花がなくても誘える")
@@ -199,16 +216,26 @@ function resolveExpanded(state, cur, shot, beat) {
   if (cur.chapter === "lake") return editions[cur.beats?.[beat]?.title?.includes("水面の異変") ? "lake-shadow" : "lake-"+image];
   if (cur.chapter === "whale") {
     if (beat === 0) return editions["whale-approach"];
-    if (beat === 1) return editions["whale-"+state.whaleLink];
+    if (beat === 1) return editions[pendingWhaleChoice(state) ? "whale-resolve" : "whale-"+state.whaleLink];
   }
   if (cur.chapter === "return") {
+    if (image === "016" && beat === 2) {
+      const response = {none:"none", kept:"kept", partial:"partial", paper:"delivered",few:"delivered",all:"delivered"}[state.flower];
+      if (response) return editions["bell-" + response];
+      if (state.latePickup) return editions["return-late-exit"];
+    }
+    if (image === "004") return editions["return-gate"];
+    if (image === "024") return editions[state.latePickup ? "return-late" : "return-lift"];
+    if (image === "029") return editions["return-day"];
     if (image === "006") return editions["return-road"];
     if (["010","015"].includes(image)) return editions["return-still"];
     if (state.guided && image !== "016") return editions["return-away"];
   }
   if (cur.chapter === "epilogue" && cur.cueId === "workshop" && image === "017") {
     if (beat === 1) return editions["workshop-settle"];
-    if (state.workshopStep === "empty" && ["none","kept"].includes(state.flower)) return editions["workshop-empty"];
+    if (state.workshopStep === "empty" && state.flower === "none") return editions["workshop-none"];
+    if (state.workshopStep === "empty" && state.flower === "kept") return editions["workshop-empty"];
+    if (state.workshopStep === "receive" && state.flower === "partial") return editions["workshop-partial"];
     if (state.workshopStep === "receive" && (["none","kept"].includes(state.flower) ||
         (state.guided && state.flower === "unknown"))) return null;
     if (["door","receive","write","gift"].includes(state.workshopStep)) return editions["workshop-"+state.workshopStep];
@@ -238,6 +265,18 @@ const editions = {
   "wolf-hall": {"id":"wolf-hall","label":"広間を見渡す","title":"岩柱の陰","paragraphs":[{"speaker":"語り","text":"通路の先で、壁が両側に遠のきます。広間の床から何本も岩柱が立っていて、柱の向こうはここからでは見通せません。","tag":""},{"speaker":"一行へ","text":"どこから、どんなふうに様子をうかがいますか？","tag":""}],"pause":"位置と明かりを確認。実際に姿を捉えたら巨狼を映す。気づかず通り抜けたら「湖への道」へ。"},
   "wolf-seen": {"id":"wolf-seen","label":"巨狼の広間","title":"岩柱の向こう","paragraphs":[{"speaker":"語り","text":"通路の先に、岩柱が何本も立つ広間があります。その間に、大きな毛の背中。こちらの灯りが届く範囲を、ひとまわり重い影が占めています。","tag":""},{"speaker":"語り","text":"巨狼は腹を冷たい床につけています。まだこちらを見てはいません。","tag":"慎重に見つけ、まだ気づかれていない場合"},{"speaker":"語り","text":"既にこちらを向いています。肩の毛を立て、喉の奥でぐうっと唸りました。","tag":"隠れておらず、既に見つかった場合"},{"speaker":"一行へ","text":"今どこにいますか。誰が、何をしますか？","tag":""}],"pause":"二つの状態は択一。視線・光源・音・匂いを確かめ、戦闘を先に開始しない。"},
   "wolf-combat": {"id":"wolf-combat","label":"緊張が切れる","title":"手番の始まり","paragraphs":[{"speaker":"語り","text":"狼の足が岩床を掻きます。さっきまで間を隔てていた岩柱が、今度は距離と身を隠す場所の目印になります。","tag":""},{"speaker":"一行へ","text":"それぞれ今いる場所を確かめましょう。行動の順を決めます。","tag":""}],"pause":"実際に戦闘になった場合だけ。撤退・交渉・治療への転換も宣言に応じて扱う。"},
+  "wolf-wounded": {"id":"wolf-wounded","label":"巨狼の異変","title":"喉から響く音","paragraphs":[{"speaker":"語り","text":"巨狼は大きく咳き込み、苦しそうに喉を鳴らします。","tag":""},{"speaker":"一行へ","text":"その様子を見て、何か試しますか？","tag":""}],"pause":"HPが半分以下になった時の一言。魔石を先に明かさない。戦意も命中も変えない。"},
+  "wolf-spit": {"id":"wolf-spit","label":"不屈の吐き出し","title":"岩床に落ちたもの","paragraphs":[{"speaker":"語り","text":"巨狼がよろめき、激しく咳き込みます。ゴトン、と硬いものが岩床に落ちました。","tag":""},{"speaker":"語り","text":"そこには、鶏卵ほどの石が転がっています。","tag":"足元まで見えるなら"},{"speaker":"一行へ","text":"狼は北東の裂け目に顔を向けます。どうしますか？","tag":""}],"pause":"その場で逃げ切らせない。リアクションの残りと追撃を確認。拾った人がいれば取得を記録する。"},
+  "wolf-treated": {"id":"wolf-treated","label":"戦わず異物を取り出す","title":"大きな息","paragraphs":[{"speaker":"語り","text":"大きな体が一度、ぶるりと震えます。石が岩床に転がりました。喉を鳴らしていた狼が、今度は深く息を吸います。","tag":""},{"speaker":"語り","text":"身を起こした狼は岩の裂け目へと姿を消しました。","tag":"実際に立ち去ったら"}],"pause":"危険が去ったことと、誰が石を拾ったかは別々に確認する。懐いたことにしない。"},
+  "wolf-passed": {"id":"wolf-passed","label":"戦わず抜けたら","title":"奥へ続く道","paragraphs":[{"speaker":"語り","text":"岩柱の間を抜けると、さらに奥へと続く通路があります。","tag":""},{"speaker":"一行へ","text":"この先へ進みますか？","tag":""}],"pause":"帰りに危険が残りそうなら場所をメモする。倒したことにしない。"},
+  "wolf-fallen": {"id":"wolf-fallen","label":"巨狼を倒したら","title":"岩柱の間","paragraphs":[{"speaker":"語り","text":"巨狼の大きな体が、岩の上で動かなくなります。","tag":""},{"speaker":"一行へ","text":"まず何を確かめますか？","tag":""}],"pause":"攻撃をやめて安全を確認したら戦闘を終える。即死なら吐き出しを読まない。魔石の取得は別に記録する。"},
+  "wolf-withdraw": {"id":"wolf-withdraw","label":"接近通路に退いたら","title":"広間の外","paragraphs":[{"speaker":"語り","text":"狼は君たちを睨みつけていますが、広間の外へ積極的に追ってくる様子はありません。","tag":""},{"speaker":"一行へ","text":"ここで態勢を立て直しますか？　それとも、街に戻りますか？","tag":""}],"pause":"攻撃をやめて広間Cから通路Bへ離れた場合。救助、機会攻撃、死亡セーヴは広間内で処理。再挑戦でも残りHP・消耗・時計を引き継ぐ。"},
+  "rescue-entry": {"id":"rescue-entry","label":"救援・一撃離脱","title":"広間に響く声","paragraphs":[{"speaker":"リヴ","text":"「……下がって」","tag":""},{"speaker":"語り","text":"岩を踏む重い足音。黒鉄の鎧をまとった剣士が、巨狼との間に踏み込みます。大剣の一撃を受けた狼は身をひるがえし、北東の裂け目に逃げ込みました。","tag":""},{"speaker":"リヴ","text":"「もう戻らないわ」","tag":""}],"pause":"ロールなしで戦闘終了。吐き出しがなければ魔石なし。死亡からの時間と、HP0の生存者の手番を止めずに確認する。"},
+  "rescue-care": {"id":"rescue-care","label":"救援・救命","title":"誰に何を使う？","paragraphs":[{"speaker":"リヴ","text":"「立てる？　無理なら、そのままにしていて」","tag":""},{"speaker":"リヴ","text":"「気にしないで。いつか、君たちが誰かを助けてあげればいい」","tag":"費用を聞かれたら"}],"pause":"待てない人から手当てする。蘇生は一人だけ、死亡から1分以内に触れ、本人が望んだ時だけ。死亡が複数なら地上へ搬送し相談。"},
+  "rescue-choice": {"id":"rescue-choice","label":"救援・一行の返事","title":"ラウルの昔の仲間","paragraphs":[{"speaker":"リヴ","text":"「ラウルに頼まれて来たの」","tag":""},{"speaker":"リヴ","text":"「……無事でよかった」","tag":"全員の無事を確認できたら"},{"speaker":"リヴ","text":"「街に戻るなら、途中まで送る。どうする？」","tag":""}],"pause":"返事を待つ。搬送が必要なら手段を先に相談する。花の所在や開き方を教えない。湖へ同行させない。"},
+  "rescue-continue": {"id":"rescue-continue","label":"救援・探索を続ける","title":"剣士との別れ","paragraphs":[{"speaker":"リヴ","text":"「……まだ行くのね。分かった、止めないわ。同業者だもの」","tag":""},{"speaker":"リヴ","text":"「私は逃げた狼を追っておく。街道に降りてこないようにね。……よい冒険を」","tag":""}],"pause":"先に移動の可否と搬送の手配を確認。別れてから湖への通路を映す。"},
+  "rescue-return": {"id":"rescue-return","label":"救援・引き返す","title":"街道までの同行","paragraphs":[{"speaker":"語り","text":"剣士は大剣を納めると、来た方へ向き直りました。","tag":""},{"speaker":"一行へ","text":"誰が誰を支えますか？　ここで持って帰るものを確かめましょう。","tag":""}],"pause":"送るのは安全な街道の合流点まで。その後リヴは狼を追う。搬送が必要なら地上で蘇生手段を相談する。"},
+  "rescue-transport": {"id":"rescue-transport","label":"救援・行動できる人がいない","title":"地上での相談","paragraphs":[{"speaker":"語り","text":"剣士は大剣を納めると、一人ずつ、様子を確かめていきます。","tag":""},{"speaker":"卓外","text":"「ここでいったん区切って、街まで皆を運ぶ段取りと、地上で何ができるかを一緒に相談しましょう」","tag":""}],"pause":"全員搬送か安定化のみ。まだ回復できるなら処置に戻る。移動、目覚め、蘇生を勝手に成立させない。相談後は面会なしで区切れる。"},
   "cave-exit": {"id":"cave-exit","label":"湖への通路","title":"足音の先に","paragraphs":[{"speaker":"語り","text":"岩と岩の間の細い道を進むと、自分たちの足音に交じって、ずっと広い場所から返る響きが聞こえてきます。","tag":""},{"speaker":"一行へ","text":"通り抜けますか？　それとも、少し手前で待ちますか？","tag":""}],"pause":"実際に通れるようになってから読む。次の絵の花を先に見せない。"},
   "lake-010": {"id":"lake-010","label":"湖の全景","title":"水際で立ち止まる","paragraphs":[{"speaker":"語り","text":"狭い岩の間を抜けると、足音の響きが変わります。目の前には暗がりの奥まで続く湖。ずっと高い天井の裂け目から月の光が差し、水面を照らしています。","tag":""},{"speaker":"語り","text":"ここから見える岸には、白い花は見当たりません。","tag":""},{"speaker":"一行へ","text":"さて、どこから調べますか？","tag":""}],"pause":"十分に見回せる位置で。休む・引き返す選択を認め、紙地図や遠い岸の答えを出さない。"},
   "lake-011a": {"id":"lake-011a","label":"平たい岩","title":"暗い岸を調べる","paragraphs":[{"speaker":"語り","text":"平たい岩の向こうに、うつむいた草がまとまって生えています。薄暗いその場所に、白く開いたものはありません。","tag":""},{"speaker":"語り","text":"近くで見ると、茎は折れていません。ぎざぎざした葉の間に、大きな蕾と、もっと小さな粒の房があります。","tag":"手に取れるほど近くで調べたら"},{"speaker":"一行へ","text":"何を覚えておきますか？","tag":""}],"pause":"見た目の理由を答えない。暗視だけなら色は断定しない。"},
@@ -248,8 +287,9 @@ const editions = {
   "lake-012": {"id":"lake-012","label":"蕾を観察する","title":"平たい岩の陰","paragraphs":[{"speaker":"語り","text":"平たい岩の際に、閉じた蕾があります。葉の上を照らす光は、まだ蕾に届いていません。","tag":""},{"speaker":"一行へ","text":"ここで少し待ちますか？　何を見ていましょう？","tag":""}],"pause":"待てば必要な時間を短く進める。帰る人を引き留めない。"},
   "lake-012b": {"id":"lake-012b","label":"月光の縁","title":"光が触れる直前","paragraphs":[{"speaker":"語り","text":"岩から落ちる影が、少しずつ細ります。蕾のすぐ横まで、淡い月の光が届きます。","tag":""},{"speaker":"一行へ","text":"何かしますか、それともそのまま見ていますか？","tag":""}],"pause":"今の絵ではまだ開花を告げない。予想したことと実際に見たことを分ける。"},
   "lake-013": {"id":"lake-013","label":"開花の近景","title":"二重の星が開く","paragraphs":[{"speaker":"語り","text":"うつむいていた茎が、ゆっくり起き上がります。閉じていた外側が割れ、中から白い花びらが一枚ずつ開きます。","tag":"開くところを見ていたら"},{"speaker":"語り","text":"尖った白い花びらが、星を二つ重ねた形に広がっています。","tag":""},{"speaker":"一行へ","text":"ベルに伝えるとしたら、どんな場所で見た花だったと話しますか？","tag":""}],"pause":"自分で光っている花とは描かない。その瞬間を見ていないなら、開いた後の形だけ伝える。"},
-  "lake-shadow": {"id":"lake-shadow","label":"水面に変化","title":"影が横切る","paragraphs":[{"speaker":"語り","text":"岸が静まった、その時です。水面に輪が広がります。月の光の届く水の下を、大きな黒い影が横切りました。","tag":""},{"speaker":"一行へ","text":"今、どこから水面を見ていますか？","tag":""}],"pause":"まだ20秒を始めない。実際に見聞きできる方向と、岸から退ける場所を明示する。"},
-  "whale-approach": {"id":"whale-approach","label":"低空からの接近","title":"とっさの一手","paragraphs":[{"speaker":"語り","text":"水面が盛り上がり、大きな頭が浮かびます。鯨のような体を伝って湖へ水が流れ落ちるのに、体の方は沈みません。空を泳ぎながら、こちらの岸へ迫ってきます。","tag":""},{"speaker":"一行へ","text":"今から二十秒。とっさに何をするか、決めてください。ダイスは、まだ振りません。","tag":""}],"pause":"方向・距離と退路の質問に答えてから一度だけ開始。理解の質問なら止める。行動未宣言を罰しない。"},
+  "lake-shadow": {"id":"lake-shadow","label":"水面に変化","title":"影が横切る","paragraphs":[{"speaker":"語り","text":"岸が静まった、その時です。水面に輪が広がります。月の光の届く水の下を、大きな黒い影が横切りました。","tag":""},{"speaker":"一行へ","text":"今、どこから水面を見ていますか？","tag":""}],"pause":"台本進行では合図に合わせて遠鳴りを一度。まだ20秒を始めない。実際に見聞きできる方向と、岸から退ける場所を明示する。"},
+  "whale-approach": {"id":"whale-approach","label":"低空からの接近","title":"とっさの一手","paragraphs":[{"speaker":"語り","text":"水面が盛り上がり、大きな頭が浮かびます。鯨のような体を伝って湖へ水が流れ落ちるのに、体の方は沈みません。空を泳ぎながら、こちらの岸へ迫ってきます。","tag":""},{"speaker":"語り","text":"水際を越えたら、ちょうどあなたのいる方へ来そうです。","tag":"水際の観察地点Vで"},{"speaker":"語り","text":"そちらからは、岸の横手を通り過ぎるように見えます。","tag":"採集地点Cから見えるなら"},{"speaker":"一行へ","text":"今から二十秒。とっさに何をするか、決めてください。ダイスは、まだ振りません。","tag":""}],"pause":"接近時の仮目安はVで56ft、Cで198ft。実際の位置・高さ・視界・退路を確認後に一度だけ開始。質問で止め、無宣言を罰しない。"},
+  "whale-resolve": {"id":"whale-resolve","label":"宣言の解決","title":"とっさの一手を拾う","paragraphs":[{"speaker":"語り","text":"頭から背中へ、水が筋を引いて流れ落ちます。ひれがゆっくりと空をかきます。","tag":"見る・記録する"},{"speaker":"一行へ","text":"どこまで下がりますか？　そこからも見ていたいですか？","tag":"退く・岩陰に隠れる"},{"speaker":"語り","text":"大粒のしずくが、ぱたぱたと落ちてきます。それで傷を負うことはありません。","tag":"盾・花をかばう・飛沫が届いたら"},{"speaker":"一行へ","text":"届くかどうか、まず、あなたの立っているところと狙う位置を確かめましょう。","tag":"射撃・呪文・触れる"},{"speaker":"一行へ","text":"そこから手を離すと落ちるかもしれません。どこから、どうやって飛び移りますか？","tag":"しがみつく・飛び乗る"}],"note":"見る、盾を構える、花を守る、普通に退くなら判定不要。距離や順番が効くときは全員と鯨のイニシアチブ。宣言順で解決しない。","pause":"通過と散布が成立して見えるならA、視界外ならB。成立しなければCかD。効果・追跡・騎乗を先に解決。映像は任意。"},
   "whale-A": {"id":"whale-A","label":"直接目撃","title":"上映への一言","paragraphs":[{"speaker":"語り","text":"鯨は頭を持ち上げ、岸の上を通り過ぎます。水滴が落ち、その大きな体が、月の光の方へ向かっていきます。","tag":""}],"pause":"宣言結果を先に処理。実際に観察可能だった時だけAへつなぐ。"},
   "whale-B": {"id":"whale-B","label":"画面の視点を変える","title":"上映への一言","paragraphs":[{"speaker":"語り","text":"ここからは、皆さんのいる場所を少し離れます。あの湖では、こんな光景が広がっていました。","tag":""}],"pause":"場面は成立したがPCは視界外。映像を見たPLと目撃したPCを区別。"},
   "whale-C": {"id":"whale-C","label":"現在の湖で上映しない","title":"工房に話を預ける","paragraphs":[{"speaker":"一行へ","text":"ここで見聞きしたところまでを確かめましょう。このあと、どうしますか？","tag":""}],"pause":"現在の現象が不成立ならここで再現しない。面会できた工房で、ラウルの過去の記憶としてのみ接続。"},
@@ -257,9 +297,20 @@ const editions = {
   "return-still": {"id":"return-still","label":"静かな湖","title":"言葉を挟まない間","paragraphs":[{"speaker":"語り","text":"湖には、また静けさが戻ってきます。","tag":""},{"speaker":"一行へ","text":"ここでもう少し過ごしますか。それとも帰る支度をしますか？","tag":""}],"pause":"2〜5秒待つ。散布と視認のあった場合だけ岸の花びらを描写する。"},
   "return-away": {"id":"return-away","label":"帰還の相談","title":"今いる場所から","paragraphs":[{"speaker":"一行へ","text":"出発する前に、ここで確かめておきたいことはありますか？","tag":""},{"speaker":"一行へ","text":"戻るとしたら、どの道を通りますか？","tag":""}],"pause":"帰還を選ぶまでは待つ。湖に着いたこと、何かを目にしたこと、安全に戻れることを前提にしない。"},
   "return-road": {"id":"return-road","label":"行きと同じ道","title":"帰路を歩く","paragraphs":[{"speaker":"一行へ","text":"帰りは、ここまで通ってきた道を戻りますか？","tag":""},{"speaker":"語り","text":"行きに目印にした岩や分かれ道が、今度は道の反対側に見えます。やがて整備された街道に戻り、前方に人の行き交う灯りが見えてきます。","tag":"実際に安全が確認できた部分だけ"}],"pause":"往路の未解決の危険を先に確認。既知の安全な街道でD100を振り直さない。"},
+  "return-gate": {"id":"return-gate","label":"GATEに戻る","title":"見覚えのある分かれ道","paragraphs":[{"speaker":"語り","text":"しばらく歩くと、地下探索の出発点だったゲートに戻ってきました。行きに見た二本の道が、今度は後ろへ延びています。","tag":""},{"speaker":"一行へ","text":"ここから、そのまま地上へ戻りますか？","tag":""}],"pause":"寄り道や休憩の宣言を待つ。HOMEは復路無料。作中の時刻と最終便の状況を確かめる。"},
+  "return-lift": {"id":"return-lift","label":"地下の乗り場","title":"地上へ","paragraphs":[{"speaker":"語り","text":"広場の向こうに、見覚えのあるリフトの扉があります。","tag":""},{"speaker":"語り","text":"皆さんが乗り込むと、扉が閉まります。リフトはゆっくりと上昇し、やがて停止します。","tag":"乗り込むことを選んだら"}],"pause":"最終便は22時。逃していれば「二人の迎え」。日中なら昼の西広場を選ぶ。行き先を聞くまで移動を決めない。"},
+  "return-day": {"id":"return-day","label":"昼の帰着","title":"西の広場で","paragraphs":[{"speaker":"語り","text":"リフトの扉の向こうに、西の広場の明るさが戻ってきました。","tag":""},{"speaker":"一行へ","text":"地上で、まずどこへ向かいますか？","tag":""}],"pause":"夜の描写や待っていた人を決めつけない。ベルと合流できた時だけ手渡しを確認する。"},
+  "return-late": {"id":"return-late","label":"最終便のあと","title":"二人の迎え","paragraphs":[{"speaker":"語り","text":"最終便の時刻は過ぎています。けれど、向こうから近づいて来る灯りが二つ。見覚えのある二人が手を振っています。","tag":""},{"speaker":"ベル","text":"「あっ、皆さん！　よかった、会えました！」","tag":""},{"speaker":"タッカー","text":"「さあ、今夜のうちに上へ戻ろう。話はあとでも聞けるからね」","tag":""}],"pause":"22時の便を逃した時だけ。迎えはベルとタッカー。その夜に帰還。塔へは翌朝でも正直に報告すれば履行、買付も後日にできる。"},
+  "return-late-exit": {"id":"return-late-exit","label":"夜間便の到着","title":"西の広場へ","paragraphs":[{"speaker":"語り","text":"リフトが止まり、扉が開きます。夜の広場の灯りが見えてきました。","tag":""},{"speaker":"ベル","text":"「ここまで来たら、もう地上です。少し休んで行きませんか？」","tag":""}],"pause":"ベルとタッカーは一緒に戻ってきた。もう一度出迎えない。報告と精算は翌日に回せる。"},
+  "bell-none": {"id":"bell-none","label":"ベルへの返事","title":"花なしで帰還","paragraphs":[{"speaker":"ベル","text":"「皆さんが無事でよかったです」","tag":"無事を確かめてから"},{"speaker":"ベル","text":"「……その傷、どうしたんですか？」","tag":"実際に傷が見えたら"},{"speaker":"ベル","text":"「ラウルさんのところ、一緒に行きませんか？」","tag":""}],"pause":"責めない。無事を喜べる状況か先に確かめる。花の報酬は0GP。経路などの情報は別に扱う。"},
+  "bell-kept": {"id":"bell-kept","label":"ベルへの返事","title":"渡さないと伝えたら","paragraphs":[{"speaker":"ベル","text":"「……そうですか。分かりました。今回は仕方ないですね」","tag":""},{"speaker":"ベル","text":"「ラウルさんのところ、一緒に行きませんか？」","tag":"それでも面会を勧めるなら"}],"pause":"引き留めない。知らない事情を追及しない。報酬は0GP。前渡しがあれば精算方法を相談する。"},
+  "bell-partial": {"id":"bell-partial","label":"ベルへの返事","title":"使える花が少し","paragraphs":[{"speaker":"ベル","text":"「わっ、採ってきてくださったんですね！　ありがとうございます！」","tag":""},{"speaker":"ベル","text":"「ラウルさんのところ、一緒に行きませんか？」","tag":""},{"speaker":"ベル","text":"「分かりました！　お花は私からしっかりお届けしておきますね！」","tag":"面会せず、ベルに預けたら"}],"pause":"生花は便りに優先。一行に5GP。余剰を決めつけない。"},
+  "bell-delivered": {"id":"bell-delivered","label":"ベルへの返事","title":"花便りに十分","paragraphs":[{"speaker":"ベル","text":"「……空雪花！　採れたんですね！」","tag":""},{"speaker":"ベル","text":"「ラウルさんのところ、一緒に行きませんか？」","tag":""},{"speaker":"ベル","text":"「分かりました！　お花は私からしっかりお届けしておきますね！」","tag":"面会せず、ベルに預けたら"}],"pause":"十分な生花なら一行に10GP。余った花を譲るかは本人に聞く。"},
   "workshop-door": {"id":"workshop-door","label":"ラウルの工房","title":"三通の封筒","paragraphs":[{"speaker":"ラウル","text":"「おや、ベル。今日は何か届く予定だったかな？」","tag":""},{"speaker":"ベル","text":"「今日は、お手紙じゃないんです！」","tag":""},{"speaker":"ラウル","text":"「ラウルだ。どうぞ、入ってくれ」。革の前掛けの男が、扉から一歩退いて皆さんを招きます。","tag":""},{"speaker":"語り","text":"作業机に、宛名の違う三通の封筒が並んでいます。","tag":""}],"pause":"実際に会うことを選んだ場合だけ。贈る人、話す人をPCに任せ、ない花を見せない。"},
   "workshop-receive": {"id":"workshop-receive","label":"花を渡す","title":"作業の手が止まる","paragraphs":[{"speaker":"ラウル","text":"「……空雪花？」。花を見て、それから皆さんの顔を見ます。「今年は花なしで送るつもりだったんだが……参ったな。ありがとう」","tag":""},{"speaker":"ラウル","text":"「昔、一緒に潜っていた連中にね。毎年、この花を添えて便りを送っているんだ」","tag":""}],"pause":"生花を実際に渡した時のみ。花を持たない、または譲らないPCに言わせない。"},
-  "workshop-empty": {"id":"workshop-empty","label":"花を渡さない場合","title":"足を運んだこと","paragraphs":[{"speaker":"ラウル","text":"「そうか。……話を聞かせてくれて、ありがとう」","tag":""},{"speaker":"ラウル","text":"「わざわざ行ってくれたんだな。ありがとう」","tag":"花を探しに行ったと聞いたら、上の台詞に代えて"}],"pause":"採れなかったのか、手元に残すのかは本人に任せる。昔話も紙のカードも任意。ここで挨拶をして精算してよい。"},
+  "workshop-partial": {"id":"workshop-partial","label":"一輪でも","title":"届けた花を見て","paragraphs":[{"speaker":"ラウル","text":"「おっ、ちゃんと届けてくれたのか。ありがとうな」","tag":""},{"speaker":"ラウル","text":"「昔、一緒に潜っていた連中にね。毎年、この花を添えて便りを送っているんだ」","tag":""}],"pause":"花はまず手紙に。余剰のない人には紙のカードを使う。"},
+  "workshop-none": {"id":"workshop-none","label":"花なしで訪ねたら","title":"手紙は送れる","paragraphs":[{"speaker":"ラウル","text":"「わざわざ私のために行ってくれたんだな。ありがとう」","tag":"実際に花を探しに行ったと聞いたら"},{"speaker":"ラウル","text":"「今年は花なしだな。まあ、手紙は送れるさ」","tag":""}],"pause":"試みへの感謝。先に聞いた範囲で話し、紙のカードは任意。"},
+  "workshop-empty": {"id":"workshop-empty","label":"花を渡さない場合","title":"足を運んだこと","paragraphs":[{"speaker":"ラウル","text":"「そうか。……話を聞かせてくれて、ありがとう」","tag":""}],"pause":"ベルの意思を尊重し、花を渡さない理由を深追いしない。昔話も紙のカードも任意。ここで挨拶をして精算してよい。"},
   "workshop-write": {"id":"workshop-write","label":"紙と花","title":"手紙に添えるもの","paragraphs":[{"speaker":"ラウル","text":"「……そうだ。ちょっと待っていてくれるかい？」","tag":""},{"speaker":"語り","text":"ラウルは作業台から厚紙を取り出し、角を揃えて丁寧に切ります。手元の小さな音だけが、しばらく工房に響きます。","tag":""}],"pause":"あずかった余り花だけを紙帯で留める。余りがなければ紙だけ。押し花がその場ですぐできたとは言わない。"},
   "workshop-gift": {"id":"workshop-gift","label":"手渡す","title":"よいお年を","paragraphs":[{"speaker":"ラウル","text":"「いつもは、昔の仲間に送るんだがね。今年は君たちにも」","tag":""},{"speaker":"ラウル","text":"「よいお年を」","tag":""},{"speaker":"ベル","text":"「また、お会いしましょうね！」","tag":""}],"pause":"渡すカードの実物に合わせる。読む間を置く。花がなければ試みへの感謝だけでもよい。"},
   "workshop-settle": {"id":"workshop-settle","label":"卓の精算","title":"実際に届けたもの","paragraphs":[{"speaker":"卓外","text":"最後に、今回持ち帰ったものと、どんな情報を誰に渡すかを確かめましょう。買い取ってほしいものだけ、教えてください。","tag":""}],"pause":"卓外の事務。前払い・現物を二重計上しない。ベルの花、タッカーの情報、実際に拾い売却に合意した魔石を別々に扱う。はい／いいえをPCに任せる。"},

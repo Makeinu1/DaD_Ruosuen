@@ -1,3 +1,16 @@
+/* The seat ledger is only present in a fight, never on the projection. */
+.rescue-seats, .rescue-panel {
+  background: #12272c; color: #dbebdd; border: 1px solid #406263;
+  padding: 8px 12px; border-radius: 8px; margin-block: 6px;
+  font-size: 14px; line-height: 1.6; overflow-wrap: anywhere;
+}
+.rescue-seats summary, .rescue-panel summary { cursor: pointer; font-weight: 700; color: #c1eadf; }
+.rescue-grid, .care-seats { display:grid; gap: 6px; margin-block: 6px; grid-template-columns: repeat(auto-fit,minmax(min(100%,142px),1fr)); }
+.care-seats { grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr)); }
+.care-seat { display: grid; gap: 3px; }
+.rescue-grid select, .care-seat select { font-size: 14px; width: 100%; min-width: 0; min-height: 34px; padding: 4px; color: #effff7; background:#1b3539; border:1px solid #5e8585; border-radius:6px; }
+.care-warning, .care-log { color: #ffdc9b; margin: 4px 0; }
+.care-log { color: #b3d4ce; }
 /* Quiet inline cue; the script is never added to the height of a beat. */
 #liveScriptTrigger, #liveScriptClose {
   font-size: 14px; line-height: 1.45; font-weight: 700;

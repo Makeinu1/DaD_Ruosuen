@@ -75,7 +75,7 @@
   .portrait-layer {
     z-index: 2; pointer-events: none;
   }
-  .portrait-layer img {
+  .portrait-layer :is(img,.live-actor) {
     --scale: .96; --flip: 1; --light: .65; --color: 1;
     position: absolute; bottom: 0; left: 50%;
     width: auto; max-width: 46%; height: 70%;
@@ -87,9 +87,17 @@
   .portrait-layer [data-position="left"] { left: 24%; }
   .portrait-layer [data-position="right"] { left: 76%; }
   .portrait-layer [data-flip="true"] { --flip: -1; }
-  .portrait-layer [data-id="bell"] { height: 69%; }
-  .portrait-layer:has([data-id="raul"]) [data-id="bell"] { height: 52%; }
-  .portrait-layer [data-id="tucker"] { height: 79%; }
+  .portrait-layer .live-actor {
+    border: 0; background: transparent; pointer-events: none; color-scheme: dark;
+    /* The camera uses height. Give outstretched hands room beyond the still crop. */
+    aspect-ratio: 1.14;
+  }
+  .portrait-layer img.on-stage.rigged { opacity: 0; }
+  .portrait-layer :is([data-id="bell"],[data-actor="bell"]) { height: 69%; }
+  .portrait-layer:has([data-id="raul"]) :is([data-id="bell"],[data-actor="bell"]) { height: 52%; }
+  .portrait-layer :is([data-id="tucker"],[data-actor="tucker"]) { height: 79%; }
+  .portrait-layer img[data-id="tucker"] { aspect-ratio: 884 / 1080; }
+  .portrait-layer .live-actor[data-actor="tucker"] { aspect-ratio: 1.02; }
   .portrait-layer :is(.mob, [data-id^="road_"], [data-id="map_scholar"], [data-id="station_guide"], [data-id="route_guide"]) {
     height: 58%; --color: .86;
   }
@@ -117,7 +125,7 @@
     top: 29%; height: 54%; bottom: auto;
     clip-path: polygon(0 0, 100% 0, 100% 63%, 0 57%);
   }
-  .stage[data-workshop="ensemble"] .portrait-layer > [data-id="bell"][data-position="right"] {
+  .stage[data-workshop="ensemble"] .portrait-layer > :is([data-id="bell"],[data-actor="bell"])[data-position="right"] {
     --scale: 1;
     height: 50%; left: 82%; bottom: 0; z-index: 3;
     filter: brightness(.9) saturate(.92) sepia(.18);
@@ -187,7 +195,7 @@
   #projTitleCard.on { opacity: 1; }
   .stage[data-mode="portraits"] :is(.still-frame, .webapp-layer) { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) {
-    .portrait-layer img { transition: none; }
+    .portrait-layer :is(img,.live-actor) { transition: none; }
   }
   /* A2 (1672 × 941). One detail per plate, below the portrait plane.
      No new animation clock: blackout, switching plates or motion OFF removes the pseudo-element. */

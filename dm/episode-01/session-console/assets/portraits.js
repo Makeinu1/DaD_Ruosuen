@@ -57,7 +57,7 @@ export function mountPortraitRemote(host, catalog, preferred, initialCast, black
   // Load the scene's palette immediately, not all interchangeable road extras.
   // A restored actor always stays reachable even when the catalog is collapsed.
   const pinned = new Set([...preferred, ...initialCast.map(person => person.id)]);
-  const ids = [...new Set([...preferred, ...Object.keys(catalog)])].filter(id => Object.hasOwn(catalog, id));
+  const ids = [...new Set([...preferred, ...Object.keys(catalog)])].filter(id => Object.hasOwn(catalog, id) && !catalog[id].eventOnly);
   const primary = ids.filter(id => pinned.has(id) || !catalog[id].extended);
   const extras = ids.filter(id => !primary.includes(id));
   const castButtons = [];

@@ -23,6 +23,9 @@ body.dm #dm,body.player #player,body.rehearsal #rehearsal,
 body:not(.dm,.player,.rehearsal) article:target{display:block}
 body:not(.dm,.player,.rehearsal) article:has(:target),
 body:not(.dm,.player,.rehearsal):not(:has(article:target,article :target)) #dm{display:block}
+#dm{line-height:1.46}#dm h1{font-size:1.72em;margin:6px 0 9px}
+#dm dl{gap:7px 10px;margin:10px 0}#dm dt,#dm dd{padding-top:6px}
+#dm aside{padding:9px 12px;margin:10px 0}
 #player{font-size:13pt}
 #rehearsal{font-size:10pt;line-height:1.42}#rehearsal h1{font-size:1.6em;margin:4px 0}#rehearsal aside{margin:8px 0;padding:7px 10px}#rehearsal p{margin:5px 0}}
 </style>
@@ -36,12 +39,13 @@ body:not(.dm,.player,.rehearsal):not(:has(article:target,article :target)) #dm{d
 <dt>01　宿と街</dt><dd>「この店で今、どんなふうに過ごしていますか？」　ベルの依頼とタッカーの任意買付を分けて相談。道案内を渡し、街地図で行き先を聞く。塔は1組5 GPか報告の約束で標本と3記録を閲覧。市場の夜目薬（100 GP）は在庫なし。</dd>
 <dt>02　地下へ</dt><dd>リフト：会員無料、非会員は初回のみ1人5 GP。復路は再徴収なし。最終便22時。降下後、中央広場の下に港、その下にGATE 1。別の昇降機で街道入口へ。携行図があれば開き、最初の道・隊列・灯り・暗視を確認。「作中」に出発時刻を入力。</dd>
 <dt>03　街道</dt><dd>R3でA、R65でB→C。往路は各1回、交替でD100。入力してEnter、訂正取消はEsc。Bの「次へ」は絵を変えずにCへ。横道は一行に探してもらう。別の道なら目的を聞く。同時に行った準備は最長の時間だけ進める。</dd>
-<dt>04　洞窟</dt><dd>A2横1枚統合絵地図（r01：PLクリーン版／DMガイド版）を段階開示。足を止めたら骨と抜け毛。耳を澄ませたら「奥の息遣い」。広間では回避も可。巨狼の魔石は実際に取得し売却する場合のみ200 GP。帰路の危険をメモ。</dd>
-<dt>05　地底湖</dt><dd>紙地図は使わず「次へ」で送る（010到着→011a閉蕾→011b単輪→010b月光移動→011開花→012閉蕾→012b月光の縁→013開花後→011c群生）。探索先に合わせて絵を選び直せる。水際の一輪は判定不要。開花の理由を言えなくても採集できる。生花・蕾・余剰を分ける。</dd>
-<dt>06　鯨</dt><dd>影を描写し、反応を待つ。距離と退路を伝え、接近時の20秒は意図だけ。質問中は止める。宣言を処理し、上映なしでも続けられると伝える。映像だけでは目撃にならない。</dd>
+<dt>04　洞窟</dt><dd>A2横のPL用統合図を段階開示。足を止めたら骨と抜け毛。耳を澄ませたら奥の息遣い。巨狼は回避・治療も可。攻撃をやめて通路へ退けば原則追わない。魔石は実際に取得し売る場合のみ200 GP。</dd>
+<dt>救援</dt><dd>戦闘の「4席の状態」で初死亡か全員戦闘不能の時だけリヴ。一撃で狼離脱。蘇生は死者1人、1分以内、接触・同意でHP1。複数・期限外・辞退なら搬送と相談。生存者は回復の言葉2回、ポーション4本、安定化。手当て後に帰還か続行を聞く。</dd>
+<dt>05　地底湖</dt><dd>紙地図なし。「次へ」で到着→閉蕾→単輪→月光移動→開花→閉蕾→光の縁→開花後→五輪。水際の一輪は判定不要。生花・蕾・余剰を区別。採らずに留まっても、相談の区切りで影へ。</dd>
+<dt>06　鯨</dt><dd>影を描写し反応を待つ。距離と退路を伝え、低空接近の20秒は意図だけ。質問中は止める。宣言と継続効果を処理し、上映は任意。映像だけでは目撃にならない。</dd>
 <dt>上映の位置</dt><dd>暗転・全消音後にVLC。終わったらVLCを退け、<b>実際の居場所</b>から再開。<br><b>A 直接</b> 湖畔。散布が見えた時だけ015。 <b>B 俯瞰</b> 視点変更を告げ、退避先から。<br><b>C 昔の回想</b> 工房の会話へ戻る。 <b>D 卓外</b> Fin.後の希望者のみ。本編に戻さない。</dd>
-<dt>07　帰還</dt><dd>「さて、どうしますか？」　発言を待つ。帰還の宣言後、既知の安全路だけ短縮。夜なら西広場016→右にベル「あっ、皆さん！ お帰りなさい！」。返事を待ち、花の反応は見てから。工房・贈呈は任意。依頼分とPC保管分を除き、譲渡に同意した余剰だけを添える。面会なしも可。</dd>
-</dl><aside><b>精算</b>　初期額は0。経路・群生・目撃を個別に確認。売却しないものは加算しない。合意済みの現物払いと前渡しを引く。もう支払った費用は二度引かない。</aside>
+<dt>07　帰還</dt><dd>「さて、どうしますか？」　帰還の宣言後、既知の安全路だけ短縮。街道→GATE→乗り場。22時に遅れたらベルとタッカーの迎えで今夜中に。塔への正直な報告は翌朝でも可。工房・贈呈は任意。カードには譲渡に同意した余剰だけを添える。</dd>
+</dl><aside><b>精算</b>　初期額0。ベルは一行に十分10 GP／少量5 GP／なし・渡さない0 GP。経路・群生・目撃の売却は別。合意した現物払いと前渡しを引く。費用の二重引きに注意。</aside>
 <p>□ 依頼メモ・街図　□ 標本（予備）・携行図改訂04　□ 洞窟統合図・遮蔽紙・駒　□ カードは伏せる　□ 投影・音量</p>
 </article>
 <article id="rehearsal"><small>RUOSUEN　／　01　　DM専用　・　記入後は手元で保管</small>
@@ -54,8 +58,8 @@ body:not(.dm,.player,.rehearsal):not(:has(article:target,article :target)) #dm{d
 □ 黒・全消音でVLCへ。終了後は A 湖畔／B 退避先／C 工房の会話。D はFin.後の希望者だけで、卓外。</p>
 <aside><b>止まったら</b>　上映中は先にVLCを止め、画面を退けて「上映を中断」。投影の失敗は同じ絵を再送。直らなければ紙・口頭・生演技で続ける。再読込後は場面と暗転を確認してから復帰。</aside>
 <h2>② 4人のPC確定後　／　標準経路のほか、分岐は個別に短く試す</h2>
-<p>□ 狼の回避・治療　□ 撤退・救援　□ 自然開花　□ 鯨への干渉・未上映　□ 花不足・面会辞退・贈呈なし<br>
-□ 日本語IMEで「鏡」を検索。会話中に2秒で台詞や判定を探せるか実測。<br>
+<p>□ 狼の回避・治療　□ 撤退・救援・処置を戻す　□ 未採集　□ 鯨への干渉・未上映　□ 最終便後の迎え<br>
+□ 花不足・面会辞退　□ 日本語IMEで「鏡」を検索。会話中に2秒で台詞や判定を探せるか実測。<br>
 □ 質問中は20秒停止。上映だけで目撃にしない。魔石は取得し売却時のみ200 GP。カードは終幕まで伏せる。</p>
 <h2>③ 本番と同じ機材・紙・コマで通す　／　実時間を記録（作中時計とは別）</h2>
 <p>仮配分は計210分。開始・終了は時刻。右4列は重複を除いた内訳（分）。押したら既知の説明から短くし、選択・裁定・余韻は削らない。中断や再開は卓で相談。</p>
@@ -91,4 +95,12 @@ body:not(.dm,.player,.rehearsal):not(:has(article:target,article :target)) #dm{d
 <aside>報酬は一行全体の額です。それぞれ別の取引で、同じ項目の高い方の金額には低い方の金額が含まれます。</aside>
 <h2>道順</h2><p>GATE 1から3番街道へ。<br>途中で65番街道に入る。<br>レムナ谷を過ぎて下った先、GATE 1側へ折り返す短い踏み分け道。<br>その先に洞窟。湖は地図にない。</p>
 <h2>支度と道中のメモ</h2><div id="line"></div></article>
-<script>function sheet(which){document.body.className=which;window.print()}window.onafterprint=()=>document.body.className=''</script></html>
+<script>
+const guideTitle=document.title;
+function sheet(which){document.body.className=which;window.print()}
+window.onbeforeprint=()=>{
+  const active=document.body.className || location.hash.slice(1);
+  if(active==='player'||active==='line')document.title='モグラの寝床　依頼の覚え書き';
+};
+window.onafterprint=()=>{document.body.className='';document.title=guideTitle};
+</script></html>

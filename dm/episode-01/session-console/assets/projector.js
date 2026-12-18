@@ -1,4 +1,5 @@
 import { setPortrait } from "./portraits.js";
+import { syncActor, stopActor } from "./cast-motion.js";
 import { portTraffic } from "./port-traffic.js";
 import { homeDescent, onLift } from "./home-descent.js";
 import {stageCue} from "/paint.js";
@@ -63,12 +64,14 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
     cast = [];
     for (const timer of leaving.values()) clearTimeout(timer);
     leaving.clear();
+    portraitLayer.querySelectorAll("img").forEach(stopActor);
     portraitLayer.replaceChildren();
   }
 
   function syncPortraits() {
-    for (const img of portraitLayer.children) {
+    for (const img of portraitLayer.querySelectorAll("img")) {
       if (cast.some(p => p.id === img.dataset.id) || leaving.has(img)) continue;
+      stopActor(img);
       img.classList.remove("on-stage", "speaker");
       const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280;
       leaving.set(img, setTimeout(() => {
@@ -81,7 +84,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       let img = Array.from(portraitLayer.children).find(el => el.dataset.id === person.id);
       if (!img) {
         // A replacement waits for a free layer, including during rapid repeated taps.
-        if (portraitLayer.childElementCount >= 2) return;
+        if (portraitLayer.querySelectorAll("img").length >= 2) return;
         img = document.createElement("img");
         img.alt = "";
         img.dataset.id = person.id;
@@ -101,6 +104,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       img.dataset.position = person.position;
       img.dataset.flip = person.flip ? "true" : "false";
       img.classList.toggle("speaker", i === cast.length - 1);
+      syncActor(img, person, i === cast.length - 1);
       const inC = stage.dataset.workshop === "ensemble" || stage.dataset.workshop === "ensemble-pending";
       const workshopSrc = inC && person.id === "raul" && person.position === "center" && !person.flip
         ? WORKSHOP_C_RAUL[person.face] : null;
@@ -270,7 +274,8 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       cast = portraits
         .filter(p => p && typeof p.id === "string" && typeof p.face === "string" &&
           ["left", "center", "right"].includes(p.position))
-        .map(p => ({ id: p.id, position: p.position, face: p.face, flip: Boolean(p.flip) }))
+        .map(p => ({ id: p.id, position: p.position, face: p.face, flip: Boolean(p.flip),
+          pose: payload.motion && ["idle","explain","wave","think"].includes(p.pose) ? p.pose : "" }))
         .slice(-2);
       syncPortraits();
     }

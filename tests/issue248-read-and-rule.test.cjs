@@ -66,6 +66,8 @@ test('all authored scenes resolve only for their intended shot, branch, and spea
   for(const image of ['010','011a','011b','011','010b','011c','012','012b','013'])check('lake-'+image,at('lake',null,'010'),{picture:'E01-ST-'+image});
   check('lake-shadow',{...at('lake',null,'010'),beats:[{title:'W　水面の異変'}]});
   check('whale-approach',at('whale',null,'010'));
+  check('whale-resolve',at('whale',null,'010'),{guided:true,beatIndex:1,whaleLink:'A'});
+  for(const whaleLink of 'ABCD')check('whale-'+whaleLink,at('whale',null,'010'),{guided:true,beatIndex:1,whaleLink,whaleSelected:true});
   for(const whaleLink of 'ABCD')check('whale-'+whaleLink,at('whale',null,'010'),{beatIndex:1,whaleLink});
   check('return-still',at('return','return',null),{picture:'E01-ST-010'});
   check('return-road',at('return','return',null),{picture:'E01-ST-006',beatIndex:1});
@@ -144,9 +146,9 @@ test('guided playback waits for the actual reveal, return and flower choices', a
   assert.equal(read({...guided,returnOrigin:'away'},back).id,'return-away');
   assert.equal(read({...guided,picture:'E01-ST-011c'},back).id,'return-away');
   const shop = at('epilogue','workshop','017');
-  for (const flower of ['unknown','none','kept','paper','few','all']) {
+  for (const flower of ['unknown','none','kept','partial','paper','few','all']) {
     const step = workshopStep=>read({...guided,workshopStep,flower},shop)?.id;
-    assert.equal(step('receive'),['paper','few','all'].includes(flower)?'workshop-receive':undefined);
-    assert.equal(step('empty'),['none','kept'].includes(flower)?'workshop-empty':undefined);
+    assert.equal(step('receive'),flower==='partial'?'workshop-partial':['paper','few','all'].includes(flower)?'workshop-receive':undefined);
+    assert.equal(step('empty'),({none:'workshop-none',kept:'workshop-empty'})[flower]);
   }
 });

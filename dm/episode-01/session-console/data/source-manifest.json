@@ -10,12 +10,12 @@
       "size": 41364
     },
     "dm/episode-01/e01-03-rewards-economy-v01.md": {
-      "sha256": "24b17ad17374b8a317c99f8319e7694d47ab6555d89a7724ab40dad99cd8af98",
-      "size": 23272
+      "sha256": "daa9574d79a9cb7c98da7772bcbe185fbaf1636b5ceb197d797bdd937c2e3b94",
+      "size": 23407
     },
     "dm/episode-01/e01-04-town-preparation-v01.md": {
-      "sha256": "131ca98c66452281590d924791b331bc76a45c5f17b33e0787026c7c4ff9da69",
-      "size": 30220
+      "sha256": "866b0b103b479506d94619bb13fa57249efa79aa12874d6944e78ece20b823ec",
+      "size": 30346
     },
     "dm/episode-01/e01-06-whale-rulings-v01.md": {
       "sha256": "51169c11eb80c0f1fb562dc20220bde95a5d591effb1be81c767528747559a73",
@@ -26,16 +26,24 @@
       "size": 39644
     },
     "dm/episode-01/session-playback.md": {
-      "sha256": "7a4282e0cdfd86ce778871470e99bbf903da122a3de41c87804a34b9f7d39a7a",
-      "size": 48385
+      "sha256": "3e7011fdf177a4ffe3d80d029cb3edfa0fb4ddccf890b8c07329cdfdcfdd367e",
+      "size": 59830
     },
     "dm/episode-01/portrait-cast.md": {
-      "sha256": "50e0e460b4b82cb5ee123f0655ed208a6d77d6fe318cdf816c81bbeb5f199e24",
-      "size": 1995
+      "sha256": "c6410b90302cac1fb032ffefa0346b953818e5af23f666f3be30ee20723288f7",
+      "size": 3742
     },
     "dm/episode-01/cave-dungeon-v01.md": {
       "sha256": "8eee79ce1e4153be6792ea710e0d73930f262d0ca77b00ee3ec91a08f6202dd9",
       "size": 19513
+    },
+    "dm/episode-01/contingencies/README.md": {
+      "sha256": "43d59443b9591b148e90118fe39626a4a275ad97c6de60c300821d0f0e24fd57",
+      "size": 20742
+    },
+    "dm/npcs/liv-v01.md": {
+      "sha256": "270fe3b3dda001cf8bee387a992c9e10e9d0e7bbbda8a1024a429cbb542d7e33",
+      "size": 5718
     },
     "dm/episode-01/lake-exploration-v01.md": {
       "sha256": "b73d810d53e77530c26b91d79da29d04fe442105d6b8bd828420a505d9459d9e",
@@ -54,8 +62,8 @@
       "size": 13487
     },
     "dm/episode-01/npc-hooks.md": {
-      "sha256": "b79d43b5c6c53e808b366d570fe9120365eeff5a0e8d36d52786559f44b2da78",
-      "size": 28010
+      "sha256": "741ff1e545c1375bfa46c950c434a48fc1f50711cffc6a88f99f5a6047fd72c9",
+      "size": 28325
     },
     "dm/episode-01/npc-information-matrix-v01.md": {
       "sha256": "42b7563a698d64263e7ccf2d7a34132651cf2d5cec29a55c2942602a3d6fe4c6",
@@ -110,6 +118,7 @@
     "bell_smile.webp": "4c56fa1db4eea6665bc7fc26e209e1b0869cf557ac372e548ba123dfbd54f289",
     "cave_traces.webp": "98a947aedf124f212f31321d021baa04fc1bad5c5ce42bbc9889189718a71eed",
     "great_wolf.webp": "fb4c675722fdc1ac5c5a0fc3fba6ff1c8b4f5fd5c97130d57a95ae045b628304",
+    "liv.webp": "c8d3b51c92e023374f32c363a6d999a71bf190146caadc9c49a1eb9cd20adf7b",
     "map_scholar.webp": "af7fd7b193becf67782193d584c7ad0eec5aae6993b6bd575d5687ce783048bd",
     "mob_citizen.webp": "241820b78a665b099bfe80646d6dff7aa96ca72f669bbe33eb3ed5c2ed480dee",
     "mob_explorer.webp": "9e84fdfa091a01e547a9b1d04d38a1efc25574a76ad15a7cf375eb41d7a6f680",
