@@ -66,6 +66,17 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     const road = await state();
     await click('.pin-drawer > summary');
     await pin('023');
+    // The connection label must never cover a camera control, even when
+    // the compact road layout and the insert's return button are present.
+    for (const [width,height] of [[1366,768],[1280,720],[1024,600]]) {
+      await dm.setViewportSize({width,height});
+      const covered = await dm.locator('.scene-head button').evaluateAll(buttons =>
+        buttons.filter(button=>{
+          const r=button.getBoundingClientRect();
+          return r.width && !button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        }).map(el=>el.innerText));
+      assert.deepEqual(covered,[], 'covered at '+width);
+    }
     await click('[data-cam-id="port"]');
     await pl.waitForFunction(initial => document.querySelector('#cameraRig').style.transform !== initial, wide);
     assert.equal((await state()).activeCamId, road.activeCamId);
