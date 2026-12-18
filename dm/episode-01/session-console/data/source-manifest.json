@@ -34,24 +34,24 @@
       "size": 1995
     },
     "dm/episode-01/cave-dungeon-v01.md": {
-      "sha256": "6213dfbf5dc376f3edb7cc46380c375ec45da4fb18a5f225a1f5ebf65faba4f3",
-      "size": 16798
+      "sha256": "8eee79ce1e4153be6792ea710e0d73930f262d0ca77b00ee3ec91a08f6202dd9",
+      "size": 19513
     },
     "dm/episode-01/lake-exploration-v01.md": {
-      "sha256": "b2872654503a3994d3f0328ec7d9df1491f9307e98c5616b025245ee2f4663ab",
-      "size": 22524
+      "sha256": "b73d810d53e77530c26b91d79da29d04fe442105d6b8bd828420a505d9459d9e",
+      "size": 22855
     },
     "dm/episode-01/whale-encounter-v01.md": {
       "sha256": "b604f2dfe0daef6d658344c10cb9985a74123005fa2ada0b825b510a9db118f6",
       "size": 34334
     },
     "dm/episode-01/return-journey-v01.md": {
-      "sha256": "3af423069d0ded3c4a4f64d5546412a3f1daaec6d420089e2e10c7c6c6603c14",
-      "size": 6790
+      "sha256": "959bdb2b1a66c46a2196e48c9901c7652033c62dcc97149a0a42ae3c93afc16d",
+      "size": 7389
     },
     "dm/episode-01/epilogue-v01.md": {
-      "sha256": "17aead09b461915986615151a28e8e410272c5a755cd378c26ed47d550b88ced",
-      "size": 11636
+      "sha256": "c8da23552098db2ed4b2dd72628bd04769e2612b2ec47f00fb1c26cddf71f909",
+      "size": 13487
     },
     "dm/episode-01/npc-hooks.md": {
       "sha256": "b79d43b5c6c53e808b366d570fe9120365eeff5a0e8d36d52786559f44b2da78",
