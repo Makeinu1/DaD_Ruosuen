@@ -218,7 +218,8 @@ export function createScriptReader() {
     }
     script = data;
     workspace = ws;
-    trigger.textContent = data.label + '　台本 ›';
+    // The encounter heading already contains the full name.
+    trigger.textContent = host.classList.contains('d100-result-title') ? '台本 ›' : data.label + '　台本 ›';
     if (trigger.parentNode !== host) host.append(trigger);
     if (!panel.isConnected) workspace.after(panel);
     layout();

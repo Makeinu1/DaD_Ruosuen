@@ -154,6 +154,16 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     assert.ok(await dm.locator('[data-beat-next="2"]').isDisabled());
     assert.ok(await dm.locator('[data-beat-select="2"]').isDisabled());
     assert.doesNotMatch(await script.innerText(),/岸の上を通り過ぎ/);
+    // Free play can jump directly to the screening controls. Its default A
+    // is not an actual choice if the DM then turns scripted playback back on.
+    await click('.playback-switch');
+    await click('[data-beat-select="2"]');
+    assert.equal(await dm.locator('#btnVlcBlack').count(),1);
+    await click('.playback-switch');
+    assert.equal((await state()).beatIndex,1);
+    assert.equal(await dm.locator('#btnVlcBlack,[data-whale-link].active').count(),0);
+    assert.ok(await dm.locator('#btnNext').isDisabled());
+    await expectText(/とっさの一手を拾う/);
     await click('.playback-option:has-text("飛び乗る") summary');
     await expectText(/手を離すと落ちる/);
     await click('[data-whale-link=B]');
@@ -198,5 +208,36 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     }
     assert.deepEqual(errors,[]);
     console.log('PASS five viewport sizes');
+
+    // One representative roll per encounter. Check the clipped reading pane
+    // itself, since Playwright visibility also includes off-screen elements.
+    await dm.setViewportSize({width:1024,height:600});
+    await jump('road');
+    const clipped = await dm.evaluate(async () => {
+      await document.fonts.ready;
+      const {encounters} = await (await fetch('/data/episode01-data.json')).json();
+      const find = sel => document.querySelector(sel);
+      const rect = sel => find(sel).getBoundingClientRect();
+      const issues = [];
+      for (const [section,rows] of Object.entries(encounters)) {
+        find('[data-rsec="'+section+'"]').click();
+        for (const {lo,title} of rows) {
+          const input = find('#roadRollInp');
+          input.value = String(lo);
+          input.dispatchEvent(new Event('input',{bubbles:true}));
+          find('#confirmRoll').click();
+          const pane = rect('.stage-primary > .scroll-pane');
+          const bottom = Math.min(pane.bottom, rect('#btnNext').top);
+          const fits = sel => rect(sel).top >= pane.top-1 && rect(sel).bottom <= bottom+1;
+          if (!find('.d100-result-title').innerText.includes(title) ||
+              parseFloat(getComputedStyle(find('.d100-result-read')).fontSize)<18 ||
+              !['.d100-head','.d100-result-read','.d100-decisions'].every(fits)) issues.push(section+lo);
+        }
+      }
+      return issues;
+    });
+    assert.deepEqual(clipped,[]);
+    assert.deepEqual(errors,[]);
+    console.log('PASS 55 guided cards fit at 1024x600 with 18px readings');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

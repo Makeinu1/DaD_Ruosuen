@@ -182,7 +182,12 @@ export function take(s,c,esc){
  return `<div class="take">${tools}${film}${choices||acts?`<fieldset ${s.blackout?'disabled':''}>${choices?'<b>投影</b>'+choices:''}${pickup}${acts?'<b>'+(id==='008'?'調査・照明':'演出')+'</b>'+acts:''}</fieldset>`:''}</div>${delivered?gifts(s):""}`;
 }
 export function outcomes(s){
- return `<div class="take"><b>結果を記録</b>${['回避','撤退','異物除去','吐き出し','討伐','即死'].map(v=>button('result',v,({異物除去:'異物除去（非戦闘）',吐き出し:'吐き出し（戦闘・HP1）'})[v]||v,s.wolfResult===v)).join('')}
+ const fallen = s.wolfHp === 0;
+ const result = ['即死','討伐'].includes(s.wolfResult) ? '・'+s.wolfResult : '';
+ const results = s.wolfRelentlessUsed ? ['吐き出し','討伐','即死'] : ['回避','撤退','異物除去','吐き出し','討伐','即死'];
+ const edit = !fallen && !s.wolfRelentlessUsed ? '' : s.caveTab !== 'combat' && s.wolfHistory?.length
+   ? '<button type="button" id="btnWolfUndo">↩ 直前の操作を戻す</button>' : '訂正は戦闘欄の「戻す」から。';
+ return `<div class="take"><b id="wolfOutcome" tabindex="-1">${fallen ? '巨狼 HP0'+result : '結果を記録'}</b>${fallen ? '' : results.map(v=>button('result',v,({異物除去:'異物除去（非戦闘）',吐き出し:'吐き出し（戦闘・HP1）'})[v]||v,s.wolfResult===v)).join('')}${edit}
  <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 巨狼の魔石を取得</label></div>`;
 }
 export function evidence(s){

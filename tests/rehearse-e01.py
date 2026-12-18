@@ -53,9 +53,13 @@ with sync_playwright() as pw:
   for k,id in [('church','028'),('map_hall','019'),('garland_tower','021')]:
    p.locator('[data-beat-select]').last.click()
    key('jump-cue-id',k);seen(id)
-  beat(1);key('jump-cue-id','west_plaza_day');seen('029');nxt();seen('003');key('art','weight');nxt();seen('023');key('art','ship')
-  shot('024');assert 'ROUTE ZERO' in p.inner_text('.seq-script-stage') and not p.locator('[data-art=ship]').count()
-  click('#btnPrev');seen('023');shot('024');nxt();seen('004')
+  beat(1);key('jump-cue-id','west_plaza_day');seen('029');nxt();seen('003');key('art','weight');nxt()
+  q.wait_for_selector('#homeDescent')
+  assert not p.locator('[data-art="ship"]').count()
+  nxt();seen('023');q.wait_for_selector('#homeAperture[data-ready=true]:visible');key('art','ship')
+  nxt();seen('024')
+  assert '石に刻まれている' in p.inner_text('.seq-script-stage') and not p.locator('[data-art=ship]').count()
+  click('#btnPrev');seen('023');nxt();seen('024');nxt();seen('004')
   for sec,roll in zip('ABC',['37','16','83']):
    nxt();seen('005' if sec=='A' else '006')
    assert 'on' in p.get_attribute(f'[data-rsec="{sec}"]','class').split()
@@ -70,8 +74,8 @@ with sync_playwright() as pw:
    assert state()['wolfResult']==outcome and state()['wolfHp']==hp
    click('#btnWolfUndo');assert state()['wolfHp']==52
   key('result','回避')
-  click('.journal summary');p.fill('#fiction','20:54');key('mins','5')
-  assert '20:59' in p.inner_text('.journal summary')
+  click('.journal > summary');p.fill('#fiction','20:54');key('mins','5')
+  assert '20:59' in p.inner_text('.journal > summary')
   p.fill('#lognote','DM限定');chapter('lake');seen('010')
   shot('011');shot('012')
   # Same framing, only the flower region changes on the adopted A2 stills.
@@ -88,8 +92,25 @@ with sync_playwright() as pw:
   left,flower=lake()
   shot('013');opened=lake();assert left==opened[0] and flower!=opened[1]
   assert 'DM限定' not in q.evaluate('localStorage.ruosuen_e01_projector_state_v1')
+  # A completed film is final for that table. Fork the same pre-film save for
+  # each independent rehearsal, including the road rolls and the private note.
+  at_lake=p.context.storage_state()
   for branch in 'ABCD':
-   if branch!='A':chapter('lake');shot('013')
+   if branch!='A':
+    p.context.close()
+    context=b.new_context(viewport={'width':width,'height':round(width*9/16)},storage_state=at_lake)
+    context.on('page',watch)
+    context.set_default_timeout(8500)
+    p=context.new_page()
+    p.goto(base+'/dm.html')
+    click('#btnSetup')
+    with p.expect_popup() as pop:click('#btnOpenProjector')
+    q=pop.value
+    q.wait_for_load_state()
+    black()
+    click('#btnBlackout')
+    seen('013')
+    assert not state()['screened']
    chapter('whale');beat(1);key('whale-link',branch);beat(2)
    if branch in 'AB':
     click('#btnVlcBlack');black();p.keyboard.press('m');chapter('epilogue')

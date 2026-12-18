@@ -903,6 +903,7 @@ function renderBgmPromptBar() {
 function sendCurrentCueToProjector({ silent = false, checkBgmProposal = true, descend = false } = {}) {
   const cue = TIMELINE[state.cueIndex];
   if (!cue) return;
+  validateWhaleStep(cue);
   if (state.blackout || state.pinnedMediaId || cue.chapter !== "return" || state.picture !== "E01-ST-016")
     cancelArrival();
 
@@ -1043,9 +1044,17 @@ function needsCaveExitConfirm(cur) {
   return cur.chapter === "cave" && state.picture !== "E01-ST-012v";
 }
 
+// A legacy save, a Back entry or a switch from free play can reach the
+// screening step with only the default A. Preserve a running screening.
+function validateWhaleStep(cue) {
+  if (cue?.chapter === "whale" && state.beatIndex === 2 &&
+      !state.projectionHold && pendingWhaleChoice(state)) state.beatIndex = 1;
+}
+
 function setPlayback(guided) {
   state.guided = guided;
   state.autoScore = guided;
+  validateWhaleStep(TIMELINE[state.cueIndex]);
   if (TIMELINE[state.cueIndex].chapter === "epilogue") session.validateWorkshopStep(state);
   saveState();
 }
@@ -1798,8 +1807,10 @@ function buildRoadStageHtml(cur) {
       ${state.roadRoll&&!encHit?'<div role="alert">出目は 1 から 100 までの整数です。</div>':''}
       ${encHit ? `
         <article class="d100-result" aria-label="選んだ遭遇の台本と裁定">
-          <div class="d100-result-title">${state.roadSec} ${esc(encHit.range)}：${esc(encHit.title)}</div>
-          ${encHit.portraitIds?.length ? `<button class="d100-cast" data-encounter-cast type="button" aria-pressed="${encHit.portraitIds.every(id => state.portraits.some(p => p.id === id))}" ${state.blackout ? "disabled" : ""}>${encHit.portraitIds.every(id => state.portraits.some(p => p.id === id)) ? "立ち絵を隠す" : "立ち絵を表示"}：${esc((encHit.cast || []).join("・"))}</button>` : ""}
+          <div class="d100-head">
+            <div class="d100-result-title">${state.roadSec} ${esc(encHit.range)}：${esc(encHit.title)}</div>
+            ${encHit.portraitIds?.length ? `<button class="d100-cast" data-encounter-cast type="button" aria-pressed="${encHit.portraitIds.every(id => state.portraits.some(p => p.id === id))}" ${state.blackout ? "disabled" : ""}>${encHit.portraitIds.every(id => state.portraits.some(p => p.id === id)) ? "立ち絵を隠す" : "立ち絵を表示"}：${esc((encHit.cast || []).join("・"))}</button>` : ""}
+          </div>
           <div class="d100-result-read">${esc(firstLine)}</div>
           ${extra.length ? `
             <details class="d100-extra">
@@ -1830,7 +1841,9 @@ function buildCaveStageHtml(cur) {
   const isAvoid = state.caveTab !== "combat";
   const pct = Math.max(0, Math.min(100, Math.round((state.wolfHp / state.wolfMaxHp) * 100)));
   const bloodied = state.wolfHp <= Math.floor(state.wolfMaxHp / 2) && state.wolfHp > 0 && !state.wolfResult;
-  const fleeing = state.wolfRelentlessUsed;
+  const fallen = state.wolfHp === 0;
+  const hasSpat = state.wolfRelentlessUsed;
+  const fleeing = hasSpat && !fallen;
 
   return `
     ${state.picture==="E01-ST-008"&&state.art.clues?
@@ -1877,7 +1890,7 @@ function buildCaveStageHtml(cur) {
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <span class="pill pill-muted">AC ${state.wolfAc}${fleeing ? "（逃走↑16）" : ""}</span>
           <span class="pill pill-muted">移動 60ft</span>
-          <span class="pill ${fleeing ? "pill-safe" : "pill-muted"}">魔石（買付${session.wolfStonePrice}GP）：${state.gem ? "取得済" : fleeing ? "吐き出し済" : "未取得"}</span>
+          <span class="pill ${hasSpat ? "pill-safe" : "pill-muted"}">魔石（買付${session.wolfStonePrice}GP）：${state.gem ? "取得済" : hasSpat ? "吐き出し済・未取得" : "未取得"}</span>
         </div>
 
         <div class="hp-bar">
@@ -1911,7 +1924,7 @@ function buildCaveStageHtml(cur) {
         </div>
         <div class="action-item">
           <span><strong>《不屈の吐き出し》</strong>：1戦闘1回、即死を除くHP0→1。魔石吐出・AC16・戦意喪失。</span>
-          <span class="pill ${fleeing ? "pill-safe" : "pill-muted"}">${fleeing ? "発動済" : "自動"}</span>
+          <span class="pill ${hasSpat ? "pill-safe" : "pill-muted"}">${hasSpat ? "発動済" : fallen ? "未発動" : "自動"}</span>
         </div>
         <button id="btnWolfReset" type="button">巨狼戦を初期化</button>
       </div>
@@ -2186,11 +2199,12 @@ function saveWolfEdit(ws, before) {
     if (state.autoScore) bgm.transitionTo(sceneBgm(cur));
   }
   const control = target && ws.querySelector(target);
-  if (control) (control.disabled ? ws.querySelector("#wolfDmgInput") : control)?.focus();
+  if (state.wolfHp === 0 && before) ws.querySelector("#wolfOutcome")?.focus({preventScroll:true});
+  else if (control) (control.disabled ? ws.querySelector("#wolfDmgInput") : control)?.focus();
 }
 
 function applyWolfDamage(ws, dmg) {
-  if (!Number.isFinite(dmg) || dmg === 0) return;
+  if (!Number.isFinite(dmg) || dmg === 0 || state.wolfHp === 0) return;
   const before = wolfStep("hp");
   const nxt = state.wolfHp - dmg;
   if (nxt <= -state.wolfMaxHp) {
@@ -2838,6 +2852,10 @@ function bindWorkspaceEvents(ws, sc) {
   });
 
   // Wolf combat
+  if (state.wolfHp === 0) {
+    ws.querySelectorAll("[data-dmg],#wolfDmgInput,#btnWolfApplyDmg,#btnWolfNextR,#btnWolfRea")
+      .forEach(control => { control.disabled = true; });
+  }
   ws.querySelectorAll("[data-dmg]").forEach(b => {
     b.addEventListener("click", () => applyWolfDamage(ws, parseInt(b.dataset.dmg, 10)));
   });
@@ -3335,6 +3353,7 @@ async function init() {
     }
   }
   const cue = TIMELINE[state.cueIndex];
+  validateWhaleStep(cue);
   ver4.sync(useVer4() ? cue.opCue : undefined);
   state.portraits = !state.blackout && supportsPortraits(cue) ? restorePortraits(state.portraits, DATA.portraits) : [];
   saveState();
@@ -3785,13 +3804,13 @@ function bindSession(ws,cur){
     refresh();
   });
   ws.querySelectorAll('[data-result]').forEach(el=>el.onclick=()=>{
+    if (!state.wolfHp || el.dataset.result === state.wolfResult) return;
     const before = wolfStep("result");
     state.wolfResult=el.dataset.result;
     if(['即死','討伐'].includes(state.wolfResult)){
       state.wolfHp=0;
-      if(state.wolfResult==='即死'){state.wolfRelentlessUsed=false;state.wolfAc=13}
     }
-    if(state.wolfResult==='吐き出し'){state.wolfHp=1;state.wolfAc=16;state.wolfRelentlessUsed=true}
+    if(state.wolfResult==='吐き出し'){state.wolfHp=1;state.wolfAc=DATA.wolfDefaults.fleeAc;state.wolfRelentlessUsed=true}
     saveWolfEdit(ws, before);
   });
   ws.querySelector('[data-finish]')?.addEventListener('click',finishWithoutVisit);

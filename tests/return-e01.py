@@ -45,6 +45,18 @@ with sync_playwright() as pw:
         assert not state()['projectionHold'] and not state()['blackout']
     def state():
         return dm.evaluate('JSON.parse(localStorage.ruosuen_e01_dm_presenter_v32)')
+    def new_table():
+        # Rehearse mutually exclusive outcomes through the real reset. A second
+        # completed screening must never be offered at the same table.
+        hit('#btnSetup')
+        hit('#btnPending')
+        dm.once('dialog',lambda dialog: dialog.accept())
+        with dm.expect_navigation():
+            hit('#restartTable')
+        dm.wait_for_selector('#btnLaunchAudio')
+        blank()
+        hit('#btnLaunchAudio')
+        assert not state()['screened']
     try:
         with dm.expect_popup() as pop:
             hit('#btnLaunchProj')
@@ -95,6 +107,8 @@ with sync_playwright() as pw:
         assert state()['timerSec']==20 and dm.inner_text('#whaleTimerReadout')=='20s'
 
         for link,k in zip('ABCD',['012','013','011','010']):
+            if link != 'A':
+                new_table()
             scene('lake')
             shot(k)
             if k=='012':choose('art','moon')
@@ -150,6 +164,7 @@ with sync_playwright() as pw:
                 shore('010')
                 shot('015')
                 shore('015')
+                assert state()['screened']==link
             else:
                 assert not dm.locator('#btnVlcBlack').count()
                 hit('#skipFilm')
@@ -169,6 +184,7 @@ with sync_playwright() as pw:
 
         # A skip preserves the current shore. B can be out of sight or see only the aftermath.
         for link in 'AB':
+            new_table()
             scene('lake')
             shot('012')
             choose('art','moon')
@@ -191,6 +207,12 @@ with sync_playwright() as pw:
                 shore(None)
                 scene('whale')
                 choose('beat-select','2')
+                assert not dm.locator('#btnVlcBlack').count()
+                new_table()
+                scene('whale')
+                choose('beat-select','1')
+                choose('whale-link',link)
+                choose('beat-select','2')
                 dm.keyboard.press('m')
             hit('#btnVlcBlack')
             blank()
@@ -207,6 +229,7 @@ with sync_playwright() as pw:
             shore('015')
             assert state()['whaleLink']==link and not state()['witness']
 
+        new_table()
         scene('whale')
         choose('beat-select','1')
         choose('whale-link','C')
@@ -243,6 +266,7 @@ with sync_playwright() as pw:
         assert not dm.locator('#afterFilmPetals').count()
         hit('#afterFilm')
         visible('017')
+        assert state()['screened']=='C' and not dm.locator('[data-movie]').count()
         choose('flower','none')
         assert not dm.locator('[data-work=receive]').count()
         choose('work','story')
@@ -269,8 +293,8 @@ with sync_playwright() as pw:
         choose('beat-select','1')
         choose('whale-link','A')
         choose('beat-select','2')
-        hit('#btnVlcBlack')
-        hit('#afterFilm')
+        assert not dm.locator('#btnVlcBlack').count()
+        hit('#skipFilm')
         shore('010')
         choose('beat-select','1')
         hit('[data-finish]')

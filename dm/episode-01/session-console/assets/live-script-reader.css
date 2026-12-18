@@ -117,7 +117,8 @@
 .ref-check {display:inline-flex; align-items:center; gap:6px}
 .ref-empty {padding:10px 4px; color:var(--muted)}
 .d100-result-read {font-size:18px}
-.d100-cast {align-self:start}
+.d100-head {display:flex; align-items:center; flex-wrap:wrap; gap:5px 12px}
+.d100-head .d100-cast {margin-inline-start:auto}
 .d100-decisions {margin:6px 0; display:grid; gap:5px; font-size:15px; line-height:1.5}
 .d100-decisions > div {display:grid; grid-template-columns:5.4em 1fr; gap:8px}
 .d100-decisions dt {color:#edd29c; font-weight:bold}
@@ -198,3 +199,18 @@
 .road-response summary::after {content:"　台詞"; font-size:13px; color:#a6c9c5}
 .road-response p {font:600 18px/1.6 "Yu Mincho","Noto Serif CJK JP",serif; color:#fff6e5; margin:5px 0}
 .road-response b {font:700 14px sans-serif; color:#9de1d0}
+
+/* Keep the opening line at 18px. Use the width of a short laptop screen
+   for the encounter and group its alternative replies until opened. */
+@media (min-width:921px) and (max-height:710px) {
+  .stage-split:has(.d100-controls) {grid-template-columns:minmax(0,68fr) minmax(302px,32fr)}
+  .stage-split:has(.d100-controls) .stage-reference {padding-inline:10px}
+  .stage-split:has(.d100-controls) .scene-head {min-height:0; padding-block:4px}
+  .stage-split:has(.d100-controls) .scene-head-info {gap:3px}
+  .d100-result {padding:8px 10px; gap:4px}
+  .d100-result-read {line-height:1.45; max-width:none}
+  .d100-decisions {margin:3px 0; gap:3px; line-height:1.4}
+  .d100-decisions > div {grid-template-columns:4.9em minmax(0,1fr)}
+  .road-response:not([open]) {display:inline-block; max-width:100%; vertical-align:top; margin-right:12px}
+  .road-response summary {padding-block:1px}
+}
