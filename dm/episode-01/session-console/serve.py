@@ -366,6 +366,8 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             ctype = "image/webp"
         elif file_path.suffix == ".mp3":
             ctype = "audio/mpeg"
+        elif file_path.suffix == ".flac":
+            ctype = "audio/flac"
         elif file_path.suffix == ".m4a":
             ctype = "audio/mp4"
         elif not ctype:

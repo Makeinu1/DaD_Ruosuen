@@ -1,0 +1,272 @@
+{
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "packs": {
+    "kenney": {
+      "author": "Kenney Vleugels",
+      "title": "50 RPG sound effects",
+      "page": "https://opengameart.org/content/50-rpg-sound-effects",
+      "url": "https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip",
+      "license": "CC0-1.0",
+      "bytes": 690952,
+      "sha256": "3ae398ad63e293f9c450bda22d5d81c3af69c74df66fc1400f33c012c0bbc231"
+    },
+    "rubberduck": {
+      "author": "rubberduck",
+      "title": "100 CC0 metal and wood SFX",
+      "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+      "url": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip",
+      "license": "CC0-1.0",
+      "bytes": 1990361,
+      "sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878"
+    },
+    "fantozzi": {
+      "author": "Fantozzi (edited by qubodup)",
+      "title": "Fantozzi’s Footsteps (Grass/Sand & Stone)",
+      "page": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "url": "https://opengameart.org/sites/default/files/Fantozzi-footsteps.7z",
+      "license": "CC0-1.0",
+      "bytes": 476363,
+      "sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd"
+    }
+  },
+  "clips": [
+    {
+      "group": "paper",
+      "pack": "kenney",
+      "source": "OGG/bookFlip1.ogg",
+      "bytes": 18248,
+      "sha256": "fa81ac2fedc8c641661b87e349630a36c9800e795e0c800e029214efdbe26a7d",
+      "trimMs": [
+        67,
+        710
+      ]
+    },
+    {
+      "group": "paper",
+      "pack": "kenney",
+      "source": "OGG/bookFlip2.ogg",
+      "bytes": 12393,
+      "sha256": "3409042acbfaebc24c1a6327dc073e36f9250841712e96c5040da566a97df73c",
+      "trimMs": [
+        0,
+        404
+      ]
+    },
+    {
+      "group": "paper",
+      "pack": "kenney",
+      "source": "OGG/bookFlip3.ogg",
+      "bytes": 9077,
+      "sha256": "c85db5dceb3f1df073e960630277eaa88a5afda0477c1ddd68dad707621767be",
+      "trimMs": [
+        21,
+        228
+      ]
+    },
+    {
+      "group": "fabric",
+      "pack": "kenney",
+      "source": "OGG/cloth2.ogg",
+      "bytes": 11787,
+      "sha256": "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201",
+      "trimMs": [
+        31,
+        370
+      ]
+    },
+    {
+      "group": "fabric",
+      "pack": "kenney",
+      "source": "OGG/cloth3.ogg",
+      "bytes": 12432,
+      "sha256": "a48632d17a4f1416541d261a32a31612e01267144c407fa3ecab3ff410f0085b",
+      "trimMs": [
+        6,
+        475
+      ]
+    },
+    {
+      "group": "boot",
+      "pack": "kenney",
+      "source": "OGG/footstep00.ogg",
+      "bytes": 9475,
+      "sha256": "6fe61ef1fc3bcf0e253bf2eb64759db6cb69e2fe452f4d88cc597ecf78a3d601",
+      "trimMs": [
+        18,
+        200
+      ]
+    },
+    {
+      "group": "boot",
+      "pack": "kenney",
+      "source": "OGG/footstep01.ogg",
+      "bytes": 9900,
+      "sha256": "313472dba31fd0c855376069fa368bb5a198c27251cc8398ef464578b7047a4c",
+      "trimMs": [
+        26,
+        220
+      ]
+    },
+    {
+      "group": "boot",
+      "pack": "kenney",
+      "source": "OGG/footstep02.ogg",
+      "bytes": 9528,
+      "sha256": "2d9575b7dead6e1217ca113991fc5229e9b6d998ea0726ebbb277e7398ab888f",
+      "trimMs": [
+        7,
+        208
+      ]
+    },
+    {
+      "group": "boot",
+      "pack": "kenney",
+      "source": "OGG/footstep04.ogg",
+      "bytes": 11303,
+      "sha256": "fd264d72a7cd622b82abde202f4ed09fa7de95d34c36473ee938ce66cdf39830",
+      "trimMs": [
+        20,
+        280
+      ]
+    },
+    {
+      "group": "board",
+      "pack": "rubberduck",
+      "source": "wood_squeak_01.ogg",
+      "bytes": 21785,
+      "sha256": "c6c90e02993b2e044937f344351b417aeff6841aa4cd683f208d85ececf23392",
+      "trimMs": [
+        26,
+        336
+      ]
+    },
+    {
+      "group": "board",
+      "pack": "rubberduck",
+      "source": "wood_squeak_02.ogg",
+      "bytes": 19159,
+      "sha256": "841793c92034e419afec66538f7cf08f0f36f307aa3a1a5aaf7b664a0a178dee",
+      "trimMs": [
+        26,
+        290
+      ]
+    },
+    {
+      "group": "cup",
+      "pack": "rubberduck",
+      "source": "wood_hit_05.ogg",
+      "bytes": 9553,
+      "sha256": "a6e1a4cfb65c4fc46248b3db84666275d466c2434c283028c7f0ce70035e75de",
+      "trimMs": [
+        46,
+        176
+      ]
+    },
+    {
+      "group": "cup",
+      "pack": "rubberduck",
+      "source": "wood_hit_07.ogg",
+      "bytes": 14805,
+      "sha256": "80176bf1f0a503df1b802c758af2c62f72b6c93c586b8071615174fd7b5abfca",
+      "trimMs": [
+        0,
+        203
+      ]
+    },
+    {
+      "group": "links",
+      "pack": "rubberduck",
+      "source": "keys_02.ogg",
+      "bytes": 21599,
+      "sha256": "ce802cc346ef49a71fcae75ec2a45bbf8c7a1cfe365d3d5b6755b902ce4b9523",
+      "trimMs": [
+        7,
+        370
+      ]
+    },
+    {
+      "group": "links",
+      "pack": "rubberduck",
+      "source": "keys_03.ogg",
+      "bytes": 20971,
+      "sha256": "7feae62edb5f00bff8f798aca958413a058a3ec3c341677235834903291e6fe4",
+      "trimMs": [
+        12,
+        391
+      ]
+    },
+    {
+      "group": "latch",
+      "pack": "rubberduck",
+      "source": "metal_close_01.ogg",
+      "bytes": 29099,
+      "sha256": "f504b912782760ff3ec25814db6c27bd2d884a94cda2a94d0ffbec921ab478b6",
+      "trimMs": [
+        34,
+        353
+      ]
+    },
+    {
+      "group": "gear",
+      "pack": "rubberduck",
+      "source": "misc_07.ogg",
+      "bytes": 40617,
+      "sha256": "0441a1c4c5b4530d932c67b3786b94791bab65830b8b84f3a9eff6ad838ccae2",
+      "trimMs": [
+        11,
+        794
+      ]
+    },
+    {
+      "group": "gritL",
+      "pack": "fantozzi",
+      "source": "Fantozzi-footsteps/flac/Fantozzi-SandL1.flac",
+      "bytes": 40317,
+      "sha256": "93a2630579a82507e3c6ceab9b012f71a50cf8922f4beadb14057dcc0636b099",
+      "trimMs": [
+        0,
+        421
+      ]
+    },
+    {
+      "group": "gritL",
+      "pack": "fantozzi",
+      "source": "Fantozzi-footsteps/flac/Fantozzi-SandL2.flac",
+      "bytes": 30870,
+      "sha256": "9bb57478cc96e1410cae27d926aa8d77d5f2d368d9776822f63cf0b37c6d2faf",
+      "trimMs": [
+        0,
+        319
+      ]
+    },
+    {
+      "group": "gritR",
+      "pack": "fantozzi",
+      "source": "Fantozzi-footsteps/flac/Fantozzi-SandR1.flac",
+      "bytes": 36934,
+      "sha256": "3514d12f3369297233e915814364ed02902003d4103b010371c2ac15c2aa48fe",
+      "trimMs": [
+        0,
+        405
+      ]
+    },
+    {
+      "group": "gritR",
+      "pack": "fantozzi",
+      "source": "Fantozzi-footsteps/flac/Fantozzi-SandR2.flac",
+      "bytes": 30328,
+      "sha256": "0356f659313887f01a9f21fd5bedf57a77073d0d74d57b5621279ee453a80f3c",
+      "trimMs": [
+        0,
+        332
+      ]
+    }
+  ],
+  "audio": {
+    "rate": 24000,
+    "gapMs": 30,
+    "bytes": 215264,
+    "sha256": "ce581c8d75459f26df59d6a11197241092eb0f24abbe6bb5ed01123b9ec24eb9",
+    "layoutSha256": "b935aca1063eecbdbecb4d77b89777b04c19a475e7fb676c3e2fa04fa21ae280"
+  }
+}

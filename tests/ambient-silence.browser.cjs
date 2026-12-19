@@ -107,5 +107,6 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     assert.equal(result.tail, 0, 'the wind must finish');
     assert.equal(result.off, 0, 'volume zero must be silent');
     console.log('PASS ambient floor / sfx 250-1500Hz / wind at 48 kHz:', JSON.stringify(result));
+    await require('./foley.browser.cjs')(browser, base);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error);process.exitCode=1; });

@@ -157,6 +157,10 @@
     "tucker_normal.webp": "ce6518144aaf60e93ea927e82a50c2f08ec76055af975ae008e9789af36880fd",
     "tucker_talk.webp": "deb4eecd54c1ae39b96caae30b60b7b55e3380b9d310530af5363fdcfd201273"
   },
+  "foley": {
+    "sources.json": "28bb12470d455c72e6eaa27d918bc64b8796b994697582e2aacae7862416f9c0",
+    "contacts.flac": "ce581c8d75459f26df59d6a11197241092eb0f24abbe6bb5ed01123b9ec24eb9"
+  },
   "workshop": {
     "assets/workshop/E01-ST-017-C.webp": "1c98178f1181cf22681995c7f078dcc099233b8f1f9704d2296314b3b6eb3bda",
     "assets/workshop/raul-ensemble-normal.webp": "010debf8567d92e4a96f3f582cd4e429f4c12053d008993420893b415eed02a5",

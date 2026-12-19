@@ -97,7 +97,7 @@ def build(dist: Path) -> None:
 
         web = {
             ".html", ".js", ".mjs", ".css", ".json", ".webp", ".png", ".jpg",
-            ".jpeg", ".svg", ".gif", ".mp3", ".m4a", ".wav", ".woff", ".woff2",
+            ".jpeg", ".svg", ".gif", ".mp3", ".m4a", ".wav", ".flac", ".woff", ".woff2",
             ".ttf", ".ico", ".wasm",
         }
 

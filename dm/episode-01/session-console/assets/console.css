@@ -155,6 +155,14 @@ button.on { background: #334155; color: #fff; border-color: #94a3b8; }
 .pop-divider { height: 1px; background: var(--border-subtle); margin: 2px 0; }
 .setup-popover input { accent-color: var(--info); }
 .setup-popover input[type="range"] { width: 130px; }
+.foley-mix { padding: 7px 9px; border-radius: 6px; background: var(--info-dim); }
+.foley-mix .pop-label { color: var(--text); cursor: pointer; }
+#foleyStatus { display: block; font-size: 12px; line-height: 1.5; color: var(--muted); }
+@media (max-height: 660px) {
+  .setup-popover { gap: 4px; padding: 10px 12px; }
+  .foley-mix { padding-block: 4px; }
+  body:has(#setupPopover:not([hidden])) .toast { left: 12px; right: auto; max-width: max(180px, 100vw - 320px); }
+}
 .clock-chip { font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--text-soft); }
 .btn-ready { background: var(--safe-dim); border-color: rgba(34,197,94,0.4); color: #bbf7d0; padding: 4px 10px; font-size: 11.5px; }
 .btn-ready.unlocked { background: #162332; border-color: var(--border); color: var(--muted); }
