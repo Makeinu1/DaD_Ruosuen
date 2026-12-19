@@ -250,6 +250,13 @@ const short = process.env.INTERRUPTS === "1";
       if (guided) {
         assert.match(await dm.locator(".playback-script").innerText(), /花便りの依頼/);
         assert.equal(await dm.locator("#bgmSelect").inputValue(), "plaza");
+        // This performance deliberately disables WebGL. The first live
+        // conversation must still display both faces without loading a rig.
+        await p.waitForFunction(() => ["bell","tucker"].every(id => {
+          const img = document.querySelector('#portraitLayer img[data-id="' + id + '"].on-stage');
+          return img?.naturalWidth && +getComputedStyle(img).opacity === 1;
+        }));
+        assert.equal(await p.locator("#portraitLayer .live-actor").count(), 0);
         await next();
         assert.match(await dm.locator(".playback-script").innerText(), /花とは別の仕事/);
       }

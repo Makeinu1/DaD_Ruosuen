@@ -48,6 +48,16 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     await click('.portrait-cast [data-value=bell]');
     await click('.portrait-faces [data-value=bell_smile]');
     await actors({tucker:['idle','通常',false],bell:['idle','笑顔',true]});
+    await pl.locator('.live-actor[data-actor=bell]').evaluate(frame => {
+      frame.contentDocument.getElementById('view').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
+    });
+    await pl.waitForFunction(() => {
+      const bell = document.querySelector('#portraitLayer img[data-id=bell][data-face=bell_smile]');
+      return bell?.naturalWidth && +getComputedStyle(bell).opacity===1 &&
+        !document.querySelector('.live-actor[data-actor=bell]') &&
+        !!document.querySelector('.live-actor[data-actor=tucker].on-stage');
+    });
+    console.log('PASS lost actor context restores the same smiling still and preserves the other actor');
     const payload=await dm.evaluate(()=>JSON.parse(localStorage.ruosuen_e01_projector_state_v1));
     assert.doesNotMatch(JSON.stringify(payload),/支払|台本|beatIndex|[0-9]GP|報告済|whaleSelected/);
     await click('#btnSetup'); await dm.locator('#motionEnabled').uncheck();

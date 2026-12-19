@@ -61,6 +61,17 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       await dm.keyboard.press("Escape");
       assert.equal(await query.inputValue(),"");
       assert.equal(await damage.inputValue(),"17");
+      const left = await damage.elementHandle();
+      for (const tab of ["flavor", "npc", "qa"]) {
+        await click(`[data-right-tab="${tab}"]`);
+        assert.equal(await damage.inputValue(),"17",tab+" discarded unsent damage");
+        assert.equal(await left.evaluate(el=>el.isConnected),true);
+        assert.equal(await script.evaluate(el=>el.open),true);
+        assert.match(await hp(),/HP 47 \/ 52/);
+        await safe();
+      }
+      await query.fill("鏡");
+      assert.equal(await dm.locator(".qa-item").count(),2);
     });
 
     await check("C03: focused summary uses native Space; arrows do not change DM/PL scene",async({dm,click,hp,safe,projected})=>{

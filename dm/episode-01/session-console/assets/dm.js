@@ -1636,7 +1636,8 @@ function buildNpcMatrixPanelHtml(cur) {
 
 function buildRefTabsHtml() {
   const tabs = [["qa", "Q&amp;A"], ["flavor", "世界のひと滴"], ["npc", "NPC開示"]];
-  return `<div class="right-tabs">${tabs.map(([id, label]) => `<button class="right-tab-btn ${(state.rightTab || "qa") === id ? "active" : ""}" data-right-tab="${id}" type="button">${label}</button>`).join("")}</div>`;
+  const current = state.rightTab || "qa";
+  return `<div class="right-tabs">${tabs.map(([id, label]) => `<button class="right-tab-btn ${current === id ? "active" : ""}" aria-pressed="${current === id}" data-right-tab="${id}" type="button">${label}</button>`).join("")}</div>`;
 }
 
 function buildQaResults(sc) {
@@ -1696,26 +1697,23 @@ function buildReferenceRailHtml(cur, sc) {
     </details>
   ` : "";
 
-  if (state.rightTab === "flavor" || state.rightTab === "npc") {
-    return `
-      <aside class="stage-reference" aria-label="世界の描写とNPC開示">
-        ${buildRefTabsHtml()}
-        ${state.rightTab === "flavor" ? buildFlavorPanelHtml(cur) : buildNpcMatrixPanelHtml(cur)}
-        ${pinHtml}
-      </aside>
-    `;
-  }
+  return `
+    <aside class="stage-reference" aria-label="DM用の参照資料と補助操作">
+      ${buildRefTabsHtml()}
+      <div class="ref-contents">${referenceContents(cur, sc)}</div>
+      ${pinHtml}
+    </aside>
+  `;
+}
 
+function referenceContents(cur, sc) {
+  if (state.rightTab === "flavor") return buildFlavorPanelHtml(cur);
+  if (state.rightTab === "npc") return buildNpcMatrixPanelHtml(cur);
   const { q, count, results } = buildQaResults(sc);
   return `
-    <aside class="stage-reference" aria-label="Q&A辞書と補助操作">
-      ${buildRefTabsHtml()}
-      <div class="ref-head">
-        <span>聞かれた時の Q&A</span>
-        <span class="qa-count">${count}件</span>
-      </div>
-      <div class="search-wrap">
+      <div class="search-wrap ref-head">
         <input class="search-input" id="qaSearch" type="search" aria-label="全場面の質問を検索" aria-keyshortcuts="/" placeholder="質問を検索…　/" value="${esc(state.qaQuery)}">
+        <span class="qa-count" role="status">${count}件</span>
         <button id="btnClearSearch" type="button" style="padding:5px 9px;font-size:11.5px;" ${q ? "" : "hidden"}>消去</button>
       </div>
       <div class="tag-bar">
@@ -1724,8 +1722,6 @@ function buildReferenceRailHtml(cur, sc) {
       <div class="scroll-pane qa-list">
         ${results}
       </div>
-      ${pinHtml}
-    </aside>
   `;
 }
 
@@ -2224,24 +2220,6 @@ function applyWolfDamage(ws, dmg) {
 }
 
 function movie(line){return `<div class="take">${line}<button data-movie>暗転・消音して上映</button></div>`}
-// Changing the reference tab should not cost the DM their place in the script.
-function refreshReference(ws) {
-  const pane = ws.querySelector(".stage-primary > .scroll-pane");
-  const scroll = pane?.scrollTop;
-  const options = [...ws.querySelectorAll(".playback-option")].map(d => d.open);
-  const draft = ws.querySelector("#roadRollInp")?.value;
-  renderWorkspace();
-  if (!state.guided) return;
-  ws.querySelectorAll(".playback-option").forEach((d,i) => { d.open = !!options[i]; });
-  const input = ws.querySelector("#roadRollInp");
-  if (input && draft !== undefined) {
-    input.value = draft;
-    input.dispatchEvent(new Event("input"));
-  }
-  const restored = ws.querySelector(".stage-primary > .scroll-pane");
-  if (restored) restored.scrollTop = scroll || 0;
-}
-
 function renderWorkspace() {
   const ws = document.getElementById("workspace");
   const seatsOpen = ws.querySelector(".rescue-seats [data-condition]")?.closest("details").open;
@@ -2563,6 +2541,85 @@ function selectBeat(cur, index, cast = true) {
   revealScriptGuide();
 }
 
+// A heading at the bottom of the list may open entirely below the fold.
+// Keep the active summary and its reply together; leave the script and
+// search caret alone. On phones the whole workspace scrolls as one column.
+function revealReference({target}) {
+  if (!target.open || !target.isConnected || !target.closest(".ref-hook")) return;
+  const pane = target.closest(".scroll-pane");
+  if (getComputedStyle(pane).overflowY === "visible") {
+    if (target.firstElementChild === document.activeElement)
+      target.scrollIntoView({block:"start"});
+    return;
+  }
+  const top = target.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+  const overflow = top + target.offsetHeight - pane.clientHeight;
+  if (top < 0 || overflow > 0) pane.scrollTop += top;
+}
+
+function bindReferenceContents(contents, sc) {
+  contents.querySelectorAll("[data-flavor-used]").forEach(chk => {
+    chk.addEventListener("change", () => {
+      const set = new Set(state.usedFlavors || []);
+      if (chk.checked) set.add(chk.dataset.flavorUsed);
+      else set.delete(chk.dataset.flavorUsed);
+      state.usedFlavors = [...set];
+      saveState();
+      chk.closest(".flavor-item").classList.toggle("used", chk.checked);
+      contents.querySelector("#flavorUsedCount").textContent = `使用済 ${set.size}件`;
+    });
+  });
+
+  // Search changes the results, not the search input, the scene, or the combat controls.
+  const qaInp = contents.querySelector("#qaSearch");
+  if (qaInp) {
+    const clear = contents.querySelector("#btnClearSearch");
+    const list = contents.querySelector(".qa-list");
+    const countLabel = contents.querySelector(".qa-count");
+    const tags = contents.querySelectorAll("[data-qa-tag]");
+    const refreshQa = () => {
+      state.qaQuery = qaInp.value;
+      const { q, count, results } = buildQaResults(sc);
+      countLabel.textContent = count + "件";
+      list.innerHTML = results;
+      list.scrollTop = 0;
+      clear.hidden = !q;
+      tags.forEach(b => b.classList.toggle("active", !q && b.dataset.qaTag === state.qaTag));
+      saveState();
+    };
+    const clearQuery = () => {
+      qaInp.value = "";
+      refreshQa();
+    };
+    tags.forEach(b => b.addEventListener("click", () => {
+      state.qaTag = b.dataset.qaTag;
+      clearQuery();
+    }));
+    const commitQuery = () => {
+      if (state.qaQuery !== qaInp.value) refreshQa();
+    };
+    qaInp.addEventListener("input", e => {
+      // Pause at the first actual question, including IME pre-edit. Rebuilding
+      // the workspace here would destroy the composing input and its caret.
+      if (timerRunning && qaInp.value.trim()) {
+        stopCountdown();
+        const btn = document.getElementById("btnTimerGo");
+        if (btn) btn.textContent = "▶ 再開";
+        showToast("質問のため残り" + state.timerSec + "秒で停止。「再開」で続けます");
+      }
+      if (!e.isComposing) commitQuery();
+    });
+    qaInp.addEventListener("compositionend", commitQuery);
+    qaInp.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229) clearQuery();
+    });
+    clear.addEventListener("click", () => {
+      clearQuery();
+      qaInp.focus();
+    });
+  }
+}
+
 function bindWorkspaceEvents(ws, sc) {
   const cur = TIMELINE[state.cueIndex];
 
@@ -2577,27 +2634,25 @@ function bindWorkspaceEvents(ws, sc) {
     ambience.playManual(preset);
   });
 
-  ws.querySelectorAll("[data-right-tab]").forEach(b => {
-    b.addEventListener("click", () => {
-      const focused = b === document.activeElement;
-      state.rightTab = b.dataset.rightTab;
+  const contents = ws.querySelector(".ref-contents");
+  if (contents) {
+    // Only the index changes. Replacing the whole workspace would close
+    // rulings, move the script and recreate every combat control.
+    contents.addEventListener("toggle", revealReference, true);
+    bindReferenceContents(contents, sc);
+    const tabs = ws.querySelectorAll("[data-right-tab]");
+    tabs.forEach(button => button.addEventListener("click", () => {
+      if (button.classList.contains("active")) return;
+      state.rightTab = button.dataset.rightTab;
       saveState();
-      refreshReference(ws);
-      if (focused) ws.querySelector(`[data-right-tab="${state.rightTab}"]`)?.focus({ preventScroll: true });
-    });
-  });
-
-  ws.querySelectorAll("[data-flavor-used]").forEach(chk => {
-    chk.addEventListener("change", () => {
-      const set = new Set(state.usedFlavors || []);
-      if (chk.checked) set.add(chk.dataset.flavorUsed);
-      else set.delete(chk.dataset.flavorUsed);
-      state.usedFlavors = [...set];
-      saveState();
-      chk.closest(".flavor-item").classList.toggle("used", chk.checked);
-      ws.querySelector("#flavorUsedCount").textContent = `使用済 ${set.size}件`;
-    });
-  });
+      tabs.forEach(tab => {
+        tab.classList.toggle("active", tab === button);
+        tab.setAttribute("aria-pressed", String(tab === button));
+      });
+      contents.innerHTML = referenceContents(cur, sc);
+      bindReferenceContents(contents, sc);
+    }));
+  }
 
   ws.querySelectorAll("[data-cam-id]").forEach(b => {
     b.addEventListener("click", () => {
@@ -2724,55 +2779,6 @@ function bindWorkspaceEvents(ws, sc) {
       saveAndKeepPosition(ws);
     });
   });
-
-  // Search changes the results, not the search input, the scene, or the combat controls.
-  const qaInp = ws.querySelector("#qaSearch");
-  if (qaInp) {
-    const clear = ws.querySelector("#btnClearSearch");
-    const list = ws.querySelector(".qa-list");
-    const countLabel = ws.querySelector(".qa-count");
-    const tags = ws.querySelectorAll("[data-qa-tag]");
-    const refreshQa = () => {
-      state.qaQuery = qaInp.value;
-      const { q, count, results } = buildQaResults(sc);
-      countLabel.textContent = count + "件";
-      list.innerHTML = results;
-      list.scrollTop = 0;
-      clear.hidden = !q;
-      tags.forEach(b => b.classList.toggle("active", !q && b.dataset.qaTag === state.qaTag));
-      saveState();
-    };
-    const clearQuery = () => {
-      qaInp.value = "";
-      refreshQa();
-    };
-    tags.forEach(b => b.addEventListener("click", () => {
-      state.qaTag = b.dataset.qaTag;
-      clearQuery();
-    }));
-    const commitQuery = () => {
-      if (state.qaQuery !== qaInp.value) refreshQa();
-    };
-    qaInp.addEventListener("input", e => {
-      // Pause at the first actual question, including IME pre-edit. Rebuilding
-      // the workspace here would destroy the composing input and its caret.
-      if (timerRunning && qaInp.value.trim()) {
-        stopCountdown();
-        const btn = document.getElementById("btnTimerGo");
-        if (btn) btn.textContent = "▶ 再開";
-        showToast("質問のため残り" + state.timerSec + "秒で停止。「再開」で続けます");
-      }
-      if (!e.isComposing) commitQuery();
-    });
-    qaInp.addEventListener("compositionend", commitQuery);
-    qaInp.addEventListener("keydown", e => {
-      if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229) clearQuery();
-    });
-    clear.addEventListener("click", () => {
-      clearQuery();
-      qaInp.focus();
-    });
-  }
 
   // Road D100
   ws.querySelectorAll("[data-rsec]").forEach(b => {

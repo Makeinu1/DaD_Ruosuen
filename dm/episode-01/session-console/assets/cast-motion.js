@@ -5,6 +5,18 @@ const expressions = {
   tucker_normal:"通常", tucker_talk:"にこ"
 };
 const actors = new WeakMap();
+let canAnimate;
+
+// The embedded models require WebGL 2. Probe once, on the first animated
+// entrance, so a projector without it never loads either model.
+function supportsModels() {
+  if (canAnimate === undefined) {
+    const gl = document.createElement("canvas").getContext("webgl2", { antialias: true });
+    canAnimate = !!gl && !gl.isContextLost();
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+  return canAnimate;
+}
 
 export function stopActor(img) {
   const actor = actors.get(img);
@@ -57,6 +69,9 @@ function mount(img, id) {
       const loading = model?.__loading;
       if (loading?.err) return stopActor(img);
       if (model?.__ready && loading?.n === loading?.total && typeof model.__cue === "function") {
+        model.document.getElementById("view")?.addEventListener("webglcontextlost", () => {
+          if (actors.get(img) === actor) stopActor(img);
+        }, {once:true});
         direct(actor, actor.person);
         // Give the ready model a paint before hiding the fallback. A stale load
         // can never replace an actor after a new plate or blackout.
@@ -82,7 +97,7 @@ function mount(img, id) {
 }
 
 export function syncActor(img, person, speaking) {
-  if (!person.pose || !["bell","tucker"].includes(person.id)) return stopActor(img);
+  if (!person.pose || !["bell","tucker"].includes(person.id) || !supportsModels()) return stopActor(img);
   const actor = actors.get(img) || mount(img,person.id);
   actor.person = person;
   actor.speaking = speaking;

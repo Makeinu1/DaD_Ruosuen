@@ -22,6 +22,7 @@ on:
       - 'tests/cave-exit-confirm.browser.cjs'
       - 'tests/session-input.browser.cjs'
       - 'tests/dm-live-reference.browser.cjs'
+      - 'tests/town-preview.browser.cjs'
       - 'tests/setup-assets.browser.cjs'
       - 'tests/field-guide.browser.cjs'
       - 'tests/scene-presets.browser.cjs'
@@ -81,6 +82,7 @@ jobs:
           node tests/cave-exit-confirm.browser.cjs
           node tests/session-input.browser.cjs
           node tests/dm-live-reference.browser.cjs
+          node tests/town-preview.browser.cjs
           node tests/setup-assets.browser.cjs
           node tests/field-guide.browser.cjs
           node tests/whale-seat-notes.browser.cjs
@@ -92,7 +94,7 @@ jobs:
           node tests/conversation-motion.browser.cjs
 
       - name: Verify Ver.4 voices, audience handoff, interruptions and legacy inn
-        timeout-minutes: 6
+        timeout-minutes: 10
         env:
           RUOSUEN_CONSOLE_URL: http://127.0.0.1:8765
         run: |
@@ -105,4 +107,5 @@ jobs:
           # Keep a single real-time performance on the runner at a time.
           STORAGE_ONLY=1 INTERRUPTS=1 node tests/opening-ver4.browser.cjs
           node tests/opening-ver4.browser.cjs
+          GUIDED_PLAYBACK=1 node tests/opening-ver4.browser.cjs
           node tests/inn-a2.browser.cjs

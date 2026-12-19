@@ -103,7 +103,7 @@ button{font-size:14px;border-radius:6px}
   .workspace{display:block;overflow:auto}
   .stage-split,.stage-primary,.stage-single{display:block;overflow:visible;height:auto}
   .stage-reference{display:flex;min-height:24rem;overflow:visible}
-  .stage-reference>.scroll-pane,.stage-primary>.scroll-pane,.stage-single>.scroll-pane,
+  .stage-reference .scroll-pane,.stage-primary>.scroll-pane,.stage-single>.scroll-pane,
   .seq-script-stage{overflow:visible;scrollbar-gutter:auto}
   .top-right{width:100%;gap:4px;justify-content:flex-end;flex-wrap:wrap}
   .top-bar{height:auto;flex-wrap:wrap;padding:6px}
