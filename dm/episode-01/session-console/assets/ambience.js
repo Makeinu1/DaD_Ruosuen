@@ -1,3 +1,5 @@
+import { FOLEY, loadFoley } from "./foley.js";
+
 // A preset owns one timer and a bus for finite sounds. No standing broadband bed:
 // a quiet cue or BGM-only playback must not have an added noise floor.
 const lake = { events: ["lakeDrop", "ripple"] };
@@ -45,6 +47,7 @@ function steps(v, gravel) {
   const pace = between(0.43, 0.62);
   for (let i = 0; i < 3; i++) {
     const at = i * pace, level = 0.13 - i * 0.024;
+    v.step(i, at);
     v.tone(at, 0.16, 102, level, { end: 62 });
     v.noise(at + 0.02, gravel ? 0.21 : 0.12, gravel ? 1850 : 480, level * 1.4);
     if (!gravel) v.tone(at + 0.13, 0.24, 87, level * 0.24);
@@ -183,6 +186,7 @@ const sounds = {
     v.noise(0, 0.22, 1680, 0.25, { end: 980, attack: 0.055 });
     v.noise(0.27, 0.38, 2860, 0.19, { end: 1990, attack: 0.15 });
   },
+  cloth(v) { sounds.fold(v); },
   clock(v) {
     for (let i = 0; i < 4; i++) v.tone(i * 0.56, 0.035, i % 2 ? 1270 : 1540, 0.065, { wave: "triangle" });
   }
@@ -199,7 +203,11 @@ function ramp(ctx, param, target, seconds) {
   param.linearRampToValueAtTime(target, now + seconds);
 }
 
-function playSound({ ctx, buffer, playing }, bus, name) {
+// The rehearsal comparison uses the same renderer as the DM window.
+export function playSound({ ctx, buffer, playing, mix, pickSample }, bus, name) {
+  // Take a snapshot. Loading an asset must never enqueue or restart an old cue.
+  const recipe = pickSample && mix.foley !== false && FOLEY[name];
+  const contacts = [];
   const pan = ctx.createStereoPanner(), gain = ctx.createGain();
   const pitch = between(0.90, 1.10), start = ctx.currentTime;
   // Place foreground sounds at their point of origin on the projected painting.
@@ -209,6 +217,18 @@ function playSound({ ctx, buffer, playing }, bus, name) {
   gain.gain.value = between(0.65, 0.93);
   gain.connect(pan).connect(bus);
   let voices = 0, endTime = start;
+
+  function track(source, end, ...nodes) {
+    voices++;
+    playing.add(source);
+    source.onended = () => {
+      playing.delete(source);
+      source.disconnect();
+      for (const node of nodes) node?.disconnect();
+      if (--voices === 0) { gain.disconnect(); pan.disconnect(); }
+    };
+    endTime = Math.max(endTime, end);
+  }
 
   function voice(isNoise, at, duration, hz, level, options = {}) {
     const when = start + at, end = when + duration;
@@ -227,32 +247,43 @@ function playSound({ ctx, buffer, playing }, bus, name) {
     if (options.end) frequency.exponentialRampToValueAtTime(options.end * pitch, end);
     const env = ctx.createGain();
     env.gain.setValueAtTime(0, when);
-    env.gain.linearRampToValueAtTime(level, when + (options.attack || 0.009));
+    env.gain.linearRampToValueAtTime(level * (recipe ? recipe.body : 1), when + (options.attack || 0.009));
     env.gain.exponentialRampToValueAtTime(0.00002, end);
     (filter || source).connect(env).connect(gain);
-    voices++;
-    playing.add(source);
-    source.onended = () => {
-      playing.delete(source);
-      source.disconnect();
-      filter?.disconnect();
-      env.disconnect();
-      if (--voices === 0) { gain.disconnect(); pan.disconnect(); }
-    };
+    track(source, end, filter, env);
     if (isNoise) source.start(when, between(0, buffer.duration));
     else source.start(when);
     source.stop(end);
-    endTime = Math.max(endTime, end);
   }
   sounds[name]({
     tone: (...args) => voice(false, ...args),
-    noise: (...args) => voice(true, ...args)
+    noise: (...args) => voice(true, ...args),
+    step(i, at) {
+      if (recipe) contacts.push([recipe.steps[i % 2], at, recipe.gain * (1 - .18 * i), recipe.rate]);
+    }
   });
+  if (recipe) {
+    for (const [group, at, level, speed] of recipe.layers || contacts) {
+      const source = ctx.createBufferSource();
+      source.buffer = pickSample(group);
+      const rate = speed * between(.96, 1.04);
+      source.playbackRate.value = rate;
+      const trim = ctx.createGain();
+      trim.gain.value = level;
+      source.connect(trim).connect(gain);
+      track(source, start + at + source.buffer.duration / rate, trim);
+      source.start(start + at);
+    }
+  }
   return endTime;
 }
 
 export class AmbienceEngine {
-  constructor() {
+  constructor(reportFoley = () => {}) {
+    this.reportFoley = reportFoley;
+    this.foleyState = "idle";
+    this.pickSample = null;
+    this.cueRevision = 0;
     this.ctx = null;
     this.scene = null;
     this.timer = null;
@@ -264,7 +295,10 @@ export class AmbienceEngine {
 
   attach(ctx) {
     if (!ctx || this.ctx === ctx) return;
+    this.cueRevision++;
     this.ctx = ctx;
+    this.pickSample = null;
+    this.foleyState = "idle";
     this.master = ctx.createGain();
     this.master.gain.value = 0;
     this.master.connect(ctx.destination);
@@ -283,19 +317,37 @@ export class AmbienceEngine {
       source.stop();
       source.disconnect();
     }
-    // A resume() in flight belongs to the previous set, even if we return to the same lake.
-    this.playing = new Set();
+    this.playing.clear();
   }
 
   update(mix) {
+    // A suspended context may resume after a mute, blackout or scene change.
+    if (mix.muted || !mix.enabled || !mix.volume || mix.presetId !== this.mix.presetId) this.cueRevision++;
+    if (!this.mix.foley && mix.foley && this.foleyState === "failed") this.foleyState = "idle";
     this.mix = mix;
     this.sync();
+  }
+
+  prepareFoley(ctx) {
+    this.foleyState = "loading";
+    this.reportFoley(this.foleyState);
+    loadFoley(ctx).then(pick => {
+      if (ctx !== this.ctx) return;
+      this.pickSample = pick;
+      this.foleyState = "ready";
+      this.reportFoley(this.foleyState);
+    }, () => {
+      if (ctx !== this.ctx) return;
+      this.foleyState = "failed";
+      this.reportFoley(this.foleyState);
+    });
   }
 
   sync() {
     const ctx = this.ctx;
     if (!ctx) return;
     const { presetId, enabled, volume, muted, ducked } = this.mix;
+    if (enabled && this.mix.foley && this.foleyState === "idle") this.prepareFoley(ctx);
     const gain = enabled && !muted ? volume * (ducked ? 0.28 : 1) : 0;
     if (gain !== this.lastGain) {
       ramp(ctx, this.master.gain, gain, gain === 0 ? 0.08 : 0.4);
@@ -338,11 +390,11 @@ export class AmbienceEngine {
   }
 
   async playManual(id) {
-    if (!manual[id] || !this.ctx) return;
+    if (!manual[id] || !this.ctx || this.mix.muted || !this.mix.enabled || !this.mix.volume) return;
     if (this.ctx.state !== "running") {
-      const playing = this.playing;
+      const revision = this.cueRevision;
       try { await this.ctx.resume(); } catch (_) { return; }
-      if (playing !== this.playing) return;
+      if (revision !== this.cueRevision) return;
     }
     this.sync();
     const scene = this.scene;
@@ -351,15 +403,15 @@ export class AmbienceEngine {
   }
 
   async playLivingCue(name) {
-    if (!Object.hasOwn(sounds,name) || !this.ctx) return;
+    if (!Object.hasOwn(sounds,name) || !this.ctx || this.mix.muted || !this.mix.enabled || !this.mix.volume) return;
     const now=performance.now();
     if(now-this.lastPlayed.get(name)<160)return;
     this.lastPlayed.set(name,now);
     const target=this.mix.presetId;
     if (this.ctx.state !== "running") {
-      const playing = this.playing;
+      const revision = this.cueRevision;
       try { await this.ctx.resume(); } catch (_) { return; }
-      if (playing !== this.playing) return;
+      if (revision !== this.cueRevision) return;
     }
     this.sync();
     if(this.scene?.id===target&&target)playSound(this,this.scene.bus,name);

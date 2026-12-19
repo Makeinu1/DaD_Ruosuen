@@ -124,6 +124,7 @@ const DEFAULT_STATE = () => ({
   innClosed: false,
   motionEnabled: !reducedMotion.matches,
   ambienceEnabled: true,
+  foleyEnabled: true,
   ambienceVolume: 0.35,
   sessionStartMs: Date.now(),
   rightTab: "qa",
@@ -149,7 +150,7 @@ let arrivalTimer = null; // One short pause on the plaza painting. Never persist
 let ascending = false;
 
 const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
-const ambience = new AmbienceEngine();
+const ambience = new AmbienceEngine(renderFoleyStatus);
 const bgm = new BgmEngine({
   crossfadeSec: 2.0,
   duckingGain: 0.28,
@@ -837,12 +838,28 @@ function ambienceFor(cue) {
   return cue.chapter === "lake" || cue.chapter === "whale" ? "lake" : null;
 }
 
+function renderFoleyStatus() {
+  const status = document.getElementById("foleyStatus");
+  const toggle = document.getElementById("foleyEnabled");
+  toggle.checked = state.foleyEnabled;
+  toggle.disabled = !state.ambienceEnabled;
+  const text = !state.ambienceEnabled ? "環境SEはオフです" :
+    !state.foleyEnabled ? "合成音のみ" : {
+      idle: "音声解禁後に読み込みます",
+      loading: "読込中は合成音のみ",
+      ready: "紙・布・木・金属・足音に使用",
+      failed: "素材を読めないため合成音で再生。オフ→オンで再試行"
+    }[ambience.foleyState];
+  if (status.textContent !== text) status.textContent = text;
+}
+
 function syncAmbience() {
   const presetId = ambienceFor(TIMELINE[state.cueIndex]);
   ambience.update({
     presetId, enabled: state.ambienceEnabled, volume: state.ambienceVolume,
-    muted: bgm.muted, ducked: bgm.ducked || bgm.speaking
+    muted: bgm.muted, ducked: bgm.ducked || bgm.speaking, foley: state.foleyEnabled
   });
+  renderFoleyStatus();
   const button = document.getElementById("btnManualSe");
   if (button) button.disabled = !state.ambienceEnabled || bgm.muted || state.ambienceVolume === 0;
 }
@@ -3422,6 +3439,11 @@ async function init() {
     syncAmbience();
     saveState();
   });
+  document.getElementById("foleyEnabled").addEventListener("change", e => {
+    state.foleyEnabled = e.target.checked;
+    syncAmbience();
+    saveState();
+  });
 
   const setupPop = document.getElementById("setupPopover");
   document.getElementById("btnSetup").addEventListener("click", (e) => {
@@ -3622,7 +3644,7 @@ function saveAndKeepPosition(ws, sections = ".journal"){
   ws.querySelectorAll(selector).forEach((n,i)=>n.scrollTop=positions[i]||0);
 }
 function performSound(action){
-  const sound={ship:"horn",fold:"crease",give:"page",lift:"pulley",cloth:"fold"}[action];
+  const sound={ship:"horn",fold:"crease",give:"page",lift:"pulley",cloth:"cloth"}[action];
   if(sound&&!state.blackout){
     unlockAudio();
     ambience.playLivingCue(sound);

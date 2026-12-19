@@ -56,6 +56,7 @@ TRACKED_SOURCES = [
 
 JS_FILES = (
     "assets/ambience.js",
+    "assets/foley.js",
     "assets/audio.js",
     "assets/cave-light.js",
     "assets/cast-motion.js",
@@ -107,6 +108,8 @@ ALLOWED_CONSOLE_FILES = {
     "serve.py",
     "threejs-op-demo.html",
     *JS_FILES,
+    "assets/foley/contacts.flac",
+    "assets/foley/sources.json",
     *CJS_FILES,
     "assets/console.css",
     "assets/session.css",
@@ -214,6 +217,8 @@ def collect_current_manifest() -> dict:
         "stills": stills,
         "opSprites": sprites,
         "portraits": portraits,
+        "foley": {name: sha256_file(CONSOLE_DIR / "assets/foley" / name)
+                  for name in ("sources.json", "contacts.flac") if (CONSOLE_DIR / "assets/foley" / name).is_file()},
         "workshop": {rel: sha256_file(CONSOLE_DIR / rel) for rel in WORKSHOP_ASSETS if (CONSOLE_DIR / rel).is_file()},
         "k2dStills": {p.name: sha256_file(p) for p in sorted((CONSOLE_DIR / "assets/k2d-stills").glob("*.webp"))},
     }
@@ -315,6 +320,10 @@ def cmd_check(strict: bool = False) -> int:
     for name in sorted(actual_portraits - expected_portraits):
         errors.append(f"配役・表情に未登録の立ち絵: {name}")
 
+    result = subprocess.run([sys.executable, str(REPO_ROOT / "scripts/build-e01-foley.py")],
+                            capture_output=True, text=True)
+    if result.returncode:
+        errors.append(f"効果音台帳の照合に失敗: {result.stderr.strip()}")
     for rel in sorted(set(TRACKED_SOURCES) - current["trackedSources"].keys()):
         warnings.append(f"正本 '{rel}' が見つかりません")
     if MANIFEST_JSON.exists():
@@ -322,6 +331,8 @@ def cmd_check(strict: bool = False) -> int:
             saved = json.loads(MANIFEST_JSON.read_text(encoding="utf-8"))
             if saved.get("portraits") != current["portraits"]:
                 errors.append("立ち絵が source-manifest.json と一致しません（--build で同期してください）")
+            if saved.get("foley") != current["foley"]:
+                errors.append("効果音が source-manifest.json と一致しません（--build で同期してください）")
             if saved.get("workshop") != current["workshop"]:
                 errors.append("工房C素材が source-manifest.json と一致しません（--build で同期してください）")
             for section in ("stills", "opSprites", "k2dStills"):
