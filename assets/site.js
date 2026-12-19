@@ -8,6 +8,10 @@
  */
 // Dimensions from the original artwork. Variants are derived without replacing it.
 const RESPONSIVE_ART = {
+  "npc-bell-tucker-player-20261125.webp": [
+    1536,
+    1024
+  ],
   "reuna-turn-01.webp": [
     1672,
     941

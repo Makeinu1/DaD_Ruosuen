@@ -96,9 +96,12 @@ if (fs.existsSync(file(manifestPath))) {
       if (!fs.existsSync(file(source))) fail("Responsive HTML references a missing asset: " + source);
     }
   }
-  const firstArticle = read("adventures/最初の冒険.md");
-  const firstArt = firstArticle.match(/!\[[^\]]*\]\(\.\.\/assets\/([^/]+\.webp)\)/)?.[1];
-  if (!firstArt || !manifest[firstArt]) fail("First adventure artwork must be listed in the common responsive manifest");
+  for (const p of publicDocs) {
+    if (!fs.existsSync(file(p))) continue;
+    for (const match of read(p).matchAll(/!\[[^\]]*\]\((?:\.\.\/)?assets\/([^)\s/]+\.webp)(?:\s+"[a-z]+")?\)/g)) {
+      if (!manifest[match[1]]) fail("Article artwork must be listed in the common responsive manifest (" + p + "): " + match[1]);
+    }
+  }
 }
 if (!/new URL\(path,\s*document\.baseURI\)/.test(js) || !/await fetch\(url,/.test(js)) {
   fail("Pages reader no longer fetches the declared Markdown path directly");

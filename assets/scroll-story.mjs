@@ -97,9 +97,12 @@ function initStory() {
       previousLink.setAttribute('aria-label', '前の場面：' + frames[Math.max(0, index - 1)].dataset.filmScene);
     }
     if (nextLink) {
-      nextLink.hidden = index === frames.length - 1;
-      nextLink.href = '#' + frames[Math.min(frames.length - 1, index + 1)].id;
-      nextLink.setAttribute('aria-label', '次の場面：' + frames[Math.min(frames.length - 1, index + 1)].dataset.filmScene);
+      const atEnd = index === frames.length - 1;
+      const glyph = nextLink.querySelector('span');
+      nextLink.hidden = false;
+      nextLink.href = atEnd ? '#guide' : '#' + frames[index + 1].id;
+      nextLink.setAttribute('aria-label', atEnd ? '五つの入口へ進む' : '次の場面：' + frames[index + 1].dataset.filmScene);
+      if (glyph) glyph.textContent = atEnd ? '↓' : '→';
     }
   }
 
@@ -137,6 +140,7 @@ function initStory() {
     if (!readyImages.has(frames[state.from]) || (state.mix > 0 && !readyImages.has(frames[state.to]))) return;
     lastValue = state.value;
     active = state.active;
+    prepare(active + 1);
     frames.forEach((frame, index) => {
       const outgoing = index === state.from;
       const incoming = index === state.to && state.to !== state.from;
@@ -220,7 +224,9 @@ function initStory() {
     else if (!wasEnabled && staticIndex >= 0) window.scrollTo({top: start + timeline.distanceAt(staticIndex) * step, behavior:'instant'});
     // Let non-adjacent frames retain native lazy loading. render() requests
     // the outgoing and incoming artwork explicitly before each dissolve.
-    prepare(sceneAt(timeline.positionAt((window.scrollY - start) / step), frames.length).active);
+    const current = sceneAt(timeline.positionAt((window.scrollY - start) / step), frames.length).active;
+    prepare(current);
+    prepare(current + 1);
     render();
   }
 
@@ -280,6 +286,19 @@ function initStory() {
   }
 
   window.RuosuenStory = {refresh, goTo, capture, restore, cancelPending:() => { selection++; }};
+  window.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    if (!enabled || home.classList.contains('hidden') || window.scrollY > start + travel) return;
+    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (event.key === 'ArrowLeft' && active > 0) {
+      event.preventDefault();
+      goTo(frames[active - 1].id);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      if (active < frames.length - 1) goTo(frames[active + 1].id);
+      else nextLink?.click();
+    }
+  });
   window.addEventListener('scroll', requestRender, {passive:true});
   window.addEventListener('resize', refresh, {passive:true});
   media.addEventListener('change', refresh);
