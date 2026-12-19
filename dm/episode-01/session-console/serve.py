@@ -18,6 +18,8 @@ import re
 import socket
 import socketserver
 import sys
+import threading
+import webbrowser
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
@@ -68,10 +70,6 @@ HD_PIXEL_REQUIRED_ASSETS = (
     "002/official_tuckerT5.webp",
     *(f"002/slip_erase_{i}.webp" for i in (2, 3, 4, 5, 6, 8)),
     *(f"002/{a}_f{f}.webp" for a in ("dragonborn", "elf_woman", "bearded_man") for f in range(1, 6)),
-    "027.webp",
-    "027/027_M.webp",
-    *(f"027/027_{z}_W_{s}.webp" for z in ("center_roof", "left_awning", "right_awning") for s in ("low", "mid", "peak")),
-    *(f"027/027_{a}_F{f}.webp" for a in ("dwarf", "customer", "goblin", "groupA") for f in range(2, 6)),
 )
 # Only individual DM-triggered lines. Never serve the combined master or voice anchors.
 VOICE_DIR = EP01_DIR / "opening-voice"
@@ -85,14 +83,25 @@ VOICES = {
 # The score contains no URLs other than IDs in this fixed list. No preview, anchor,
 # alternate take or legacy master is reachable via the new audio endpoint.
 VER4_ORDER = "01 02 03 04 05 06 T1 T2 B1 T3 B2 T4 B3 T5 B4 T6 T7 B5 T8".split()
-VER4_FILES = {}
+VER4_EXPECTED_AUDIO = len([k for k in VER4_ORDER if k != "T3"])
+VER4_FILES: dict[str, Path] = {}
+VER4_ISSUES: list[str] = []
+TOWER_SPECIMEN = EP01_DIR / "ending/production/flower/v09/FL01_v09_bloom.png"
 
 
-def read_ver4():
+def inspect_ver4() -> tuple[list[dict], dict[str, Path], list[str]]:
     root = VOICE_DIR / "ver4"
-    data = json.loads((root / "ver4_tts_inputs.json").read_text(encoding="utf-8"))
-    by_id = {c["design_id"]: c for c in data["cues"]}
-    score, paths = [], {}
+    manifest_path = root / "ver4_tts_inputs.json"
+    issues: list[str] = []
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        by_id = {c["design_id"]: c for c in data["cues"]}
+    except (OSError, KeyError, ValueError, TypeError) as exc:
+        issues.append(f"Ver.4 台帳を読めません ({manifest_path.name}): {exc}")
+        return [], {}, issues
+
+    score: list[dict] = []
+    paths: dict[str, Path] = {}
     for key in VER4_ORDER:
         design = "OP-" + key
         if key == "T3":
@@ -101,25 +110,41 @@ def read_ver4():
         actor = {"B": "bell", "T": "tucker"}.get(key[0], "narrator")
         name = "n" + key if key.isnumeric() else key.lower()
         filename = f"ver4_{name}_{actor}"
-        cue = by_id[design]
-        if cue["id"] != filename or cue["speaker"] != actor:
-            raise ValueError(f"unexpected Ver.4 role: {design}")
+        cue = by_id.get(design)
+        if not cue:
+            issues.append(f"{design}: 台帳エントリが欠損しています")
+            continue
+        if cue.get("id") != filename or cue.get("speaker") != actor:
+            issues.append(f"{design}: 話者またはID定義が一致しません ({cue.get('id')}/{cue.get('speaker')})")
+            continue
         path = root / (filename + ".mp3")
         src = None
-        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == cue["mp3_sha256"]:
-            paths["ver4/" + design] = path
-            src = "/media/voice/ver4/" + design
+        if not path.is_file():
+            issues.append(f"{design}: 音声ファイル未配置 ({filename}.mp3)")
+        else:
+            actual_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+            if actual_sha != cue.get("mp3_sha256"):
+                issues.append(f"{design}: SHA-256不一致 ({filename}.mp3)")
+            else:
+                paths["ver4/" + design] = path
+                src = "/media/voice/ver4/" + design
         score.append(dict(id=design, actor=actor, speaker=cue["speaker_jp"],
                           text=cue["canon_script"], src=src))
+    return score, paths, issues
+
+
+def read_ver4():
+    score, paths, issues = inspect_ver4()
+    VER4_FILES.clear()
     VER4_FILES.update(paths)
+    VER4_ISSUES.clear()
+    VER4_ISSUES.extend(issues)
+    for msg in issues:
+        print(f"[WARN] Ver.4: {msg}", file=sys.stderr)
     return score
 
 
-try:
-    VER4 = read_ver4()
-except (OSError, KeyError, ValueError, TypeError) as exc:
-    print(f"Ver.4 台帳を読めません。旧版の手動進行のみ: {exc}", file=sys.stderr)
-    VER4 = []
+VER4 = read_ver4()
 
 MUSIC_DIR = DM_DIR / "music"
 CACHE_DIR = CONSOLE_DIR / ".audio-cache"
@@ -229,6 +254,7 @@ def scan_assets() -> dict:
         "openingStageUrl": "/opening-stage.html",
         "openingAssets": opening_assets,
         "ver4": VER4,
+        "ver4Issues": list(VER4_ISSUES),
         "voices": {k: f"/media/voice/{k}" for k, path in VOICES.items() if path.is_file()},
         "keshin2d": {
             "available": k2d_ready and bool(k2d_tucker or k2d_bell),
@@ -236,6 +262,86 @@ def scan_assets() -> dict:
             "tuckerModel": k2d_tucker,
             "bellModel": k2d_bell,
         },
+    }
+
+
+
+def check_health() -> dict:
+    # 1) Ver.4 18 MP3 SHA-256 check
+    _, ver4_paths, ver4_issues = inspect_ver4()
+    ver4_ready = len(ver4_paths)
+    ver4_ok = ver4_ready == VER4_EXPECTED_AUDIO and not ver4_issues
+
+    # 2) BGM 6 tracks SHA-256 check
+    bgm_issues: list[str] = []
+    bgm_ready = 0
+    bgm_expected = 0
+    mix_manifest = MIX_DIR / "mix.json"
+    try:
+        mix_data = json.loads(mix_manifest.read_text(encoding="utf-8"))
+        bgm_expected = len(mix_data)
+        for name, info in mix_data.items():
+            path = MIX_DIR / f"{name}.mp3"
+            if not path.is_file():
+                bgm_issues.append(f"BGM {name}: 未配置 ({path.name})")
+            elif hashlib.sha256(path.read_bytes()).hexdigest() != info.get("sha256"):
+                bgm_issues.append(f"BGM {name}: SHA-256不一致 ({path.name})")
+            else:
+                bgm_ready += 1
+    except (OSError, ValueError, TypeError) as exc:
+        bgm_issues.append(f"BGM 台帳を読めません (mix.json): {exc}")
+    bgm_ok = bgm_expected > 0 and bgm_ready == bgm_expected and not bgm_issues
+
+    # 3) Projection stills check
+    stills_issues: list[str] = []
+    available_stills = stills_library()
+    required_stills: set[str] = set()
+    data_json = CONSOLE_DIR / "data" / "episode01-data.json"
+    try:
+        data_obj = json.loads(data_json.read_text(encoding="utf-8"))
+        for item in (data_obj.get("mediaItems") or []):
+            fname = item.get("file")
+            if fname:
+                required_stills.add(fname)
+                if fname not in available_stills:
+                    stills_issues.append(f"静止画 {item.get('id', fname)}: 未配置 ({fname})")
+    except (OSError, ValueError, TypeError) as exc:
+        stills_issues.append(f"episode01-data.json を読めません: {exc}")
+    stills_expected = len(required_stills)
+    stills_ready = sum(1 for f in required_stills if f in available_stills)
+    stills_ok = stills_expected > 0 and stills_ready == stills_expected and not stills_issues
+
+    # 4) Tower bloom specimen check
+    specimen_ok = TOWER_SPECIMEN.is_file()
+    specimen_issues = [] if specimen_ok else [f"塔の標本が未配置 ({TOWER_SPECIMEN.name})"]
+
+    all_issues = [*ver4_issues, *bgm_issues, *stills_issues, *specimen_issues]
+    return {
+        "ok": ver4_ok and bgm_ok and stills_ok and specimen_ok,
+        "ver4": {
+            "ok": ver4_ok,
+            "ready": ver4_ready,
+            "expected": VER4_EXPECTED_AUDIO,
+            "issues": ver4_issues,
+        },
+        "bgm": {
+            "ok": bgm_ok,
+            "ready": bgm_ready,
+            "expected": bgm_expected,
+            "issues": bgm_issues,
+        },
+        "stills": {
+            "ok": stills_ok,
+            "ready": stills_ready,
+            "expected": stills_expected,
+            "total": len(available_stills),
+            "issues": stills_issues,
+        },
+        "specimen": {
+            "ok": specimen_ok,
+            "issues": specimen_issues,
+        },
+        "issues": all_issues,
     }
 
 
@@ -332,6 +438,15 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(payload)
             return
 
+        if req_path == "/api/health":
+            payload = json.dumps(check_health(), ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
         if req_path.startswith("/media/stills/"):
             rel = Path(req_path.removeprefix("/media/stills/")).name
             target = stills_library().get(rel)
@@ -351,7 +466,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         if req_path == "/media/tower-specimen/bloom.png":
-            specimen = EP01_DIR / "ending/production/flower/v09/FL01_v09_bloom.png"
+            specimen = TOWER_SPECIMEN
             if specimen.is_file():
                 self._serve_file(specimen)
             else:
@@ -442,11 +557,17 @@ class ReusableTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
         super().server_bind()
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="ルオスエン第一話 DMコンソール ローカルサーバー")
     parser.add_argument("--host", default="127.0.0.1", help="バインドホスト (既定: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8765, help="ポート番号 (既定: 8765)")
-    args = parser.parse_args()
+    parser.add_argument("--open", action="store_true", help="起動後に既定ブラウザでDM画面を開く")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = build_parser()
+    args = parser.parse_args(argv)
 
     if not 0 <= args.port <= 65535:
         parser.error("--port は 0〜65535 を指定してください。")
@@ -466,10 +587,19 @@ def main() -> None:
         _, port = httpd.server_address
         print("=" * 60)
         print(" ルオスエン第一話 DMコンソール 起動完了")
-        print(f" DM画面        : http://{args.host}:{port}/dm.html")
+        dm_url = f"http://{args.host}:{port}/dm.html"
+        health = check_health()
+        print(f" DM画面        : {dm_url}")
         print(f" プロジェクター: http://{args.host}:{port}/projector.html")
         print(f" 静止画検出    : {len(assets['stills'])} 枚")
         print(f" BGM検出       : {', '.join(assets['bgm'].keys()) or 'なし'}")
+        print(f" Ver.4音声     : {health['ver4']['ready']}/{health['ver4']['expected']}")
+        if not health["ok"]:
+            print(f" [WARN] 資産点検に異常あり ({len(health['issues'])} 件)", file=sys.stderr)
+        if args.open:
+            timer = threading.Timer(0.35, webbrowser.open, args=(dm_url,))
+            timer.daemon = True
+            timer.start()
         print(f" 追加OP (任意)   : {'ローカル本番' if assets['op3dLocalAvailable'] else '同梱テスト演出'}")
         print(" 終了するには Ctrl+C を押してください")
         print("=" * 60, flush=True)

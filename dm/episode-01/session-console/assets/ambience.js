@@ -144,9 +144,13 @@ const sounds = {
   draft(v) { v.noise(0, 1.95, 680, 0.23, { end: 960, attack: 0.78 }); },
   timber(v) { creak(v, 0, 107, 1.52, 0.25); },
   horn(v) {
-    v.tone(0, 3.4, 99, 0.24, { end: 96, wave: "triangle", attack: 0.62 });
-    v.tone(0.12, 2.86, 148, 0.093, { end: 144, attack: 0.60 });
+    v.tone(0, 3.4, 99, 0.24, { end: 96, wave: "triangle", attack: 0.28 });
+    v.tone(0.08, 2.86, 148, 0.093, { end: 144, attack: 0.26 });
     v.tone(0.53, 3.12, 98, 0.046, { end: 96, attack: 0.68 });
+    // Subtle 250Hz-1.2kHz harmonic presence and steam onset for small tabletop speakers.
+    v.tone(0, 2.6, 297, 0.095, { end: 288, wave: "triangle", attack: 0.14 });
+    v.tone(0.02, 2.1, 495, 0.052, { end: 480, attack: 0.12 });
+    v.noise(0, 0.38, 760, 0.075, { end: 520, attack: 0.035, q: 2.2 });
   },
   lantern(v) {
     v.noise(0, 0.06, 1970, 0.19);
@@ -171,16 +175,25 @@ const sounds = {
     v.noise(3.15,.42,1250,.08,{end:715,attack:.08,q:2.6});
   },
   growl(v) {
-    v.tone(0, 1.8, 75, 0.19, { end: 49, wave: "triangle", attack: 0.36 });
-    v.noise(0, 1.72, 193, 0.48, { end: 116, attack: 0.41 });
+    v.tone(0, 1.8, 75, 0.19, { end: 49, wave: "triangle", attack: 0.18 });
+    v.noise(0, 1.72, 193, 0.48, { end: 116, attack: 0.24 });
     for (let i = 0; i < 15; i++) {
       v.noise(0.10 + i * 0.076, 0.13, between(190, 310), 0.26 * Math.sin(Math.PI * (i + 1) / 16));
     }
+    // Subtle 250Hz-1.2kHz throat formant and snarl attack for small tabletop speakers.
+    v.tone(0, 1.5, 300, 0.085, { end: 210, wave: "triangle", attack: 0.10 });
+    v.noise(0, 0.45, 780, 0.19, { end: 420, attack: 0.03, q: 1.9 });
+    v.noise(0.08, 1.35, 520, 0.16, { end: 320, attack: 0.12, q: 1.7 });
   },
   whale(v) {
-    v.tone(0, 2.5, 64, 0.23, { end: 93, attack: 0.86 });
-    v.tone(1.52, 3.5, 91, 0.19, { end: 57, attack: 0.63 });
-    v.tone(0.35, 3.8, 132, 0.069, { end: 168, attack: 1.25 });
+    v.tone(0, 2.5, 64, 0.23, { end: 93, attack: 0.62 });
+    v.tone(1.52, 3.5, 91, 0.19, { end: 57, attack: 0.55 });
+    v.tone(0.35, 3.8, 132, 0.069, { end: 168, attack: 1.05 });
+    // Subtle 250Hz-1.2kHz resonant overtones and clear onset for small tabletop speakers.
+    v.tone(0.06, 2.4, 256, 0.058, { end: 372, wave: "triangle", attack: 0.22 });
+    v.tone(0.28, 3.1, 528, 0.028, { end: 672, attack: 0.35 });
+    v.tone(1.52, 3.2, 364, 0.044, { end: 228, wave: "triangle", attack: 0.28 });
+    v.noise(0.04, 0.65, 680, 0.045, { end: 440, attack: 0.08, q: 3.2 });
   },
   fold(v) {
     v.noise(0, 0.22, 1680, 0.25, { end: 980, attack: 0.055 });
@@ -194,12 +207,9 @@ const sounds = {
 
 function ramp(ctx, param, target, seconds) {
   const now = ctx.currentTime;
-  if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(now);
-  else {
-    const current = param.value;
-    param.cancelScheduledValues(now);
-    param.setValueAtTime(current, now);
-  }
+  const current = param.value;
+  param.cancelScheduledValues(now);
+  param.setValueAtTime(current, now);
   param.linearRampToValueAtTime(target, now + seconds);
 }
 
@@ -285,10 +295,17 @@ export class AmbienceEngine {
     this.pickSample = null;
     this.cueRevision = 0;
     this.ctx = null;
+    this.master = null;
+    this.sfxBus = null;
+    this.sfxVolume = 0.5;
+    this.duckingGain = 0.28;
+    this.lastGain = null;
+    this.lastSfxGain = null;
+    this.manualUntil = 0;
     this.scene = null;
     this.timer = null;
     this.lastEvent = null;
-    this.mix = { presetId: null, enabled: true, volume: 0.35, muted: false, ducked: false };
+    this.mix = { presetId: null, enabled: true, volume: 0.35, muted: false, ducked: false, blackout: false };
     this.lastPlayed = new Map();
     this.playing = new Set();
   }
@@ -302,6 +319,12 @@ export class AmbienceEngine {
     this.master = ctx.createGain();
     this.master.gain.value = 0;
     this.master.connect(ctx.destination);
+    // Dedicated SFX bus: independent of ambience ON/OFF and [D] ducking; follows only Mute [M] & Blackout [B].
+    this.sfxBus = ctx.createGain();
+    this.sfxBus.gain.value = 0;
+    this.sfxBus.connect(ctx.destination);
+    this.lastGain = null;
+    this.lastSfxGain = null;
     this.buffer = ctx.createBuffer(1, ctx.sampleRate * 5, ctx.sampleRate);
     const samples = this.buffer.getChannelData(0);
     for (let i = 0; i < samples.length; i++) samples[i] = between(-1, 1);
@@ -312,7 +335,22 @@ export class AmbienceEngine {
   // Unlike a regular mute, also cut outgoing and scheduled one-shots for VLC.
   stopAll() {
     this.update({ ...this.mix, muted: true });
-    this.master?.gain.cancelScheduledValues(0).setValueAtTime(0, this.ctx.currentTime);
+    if (this.ctx) {
+      const now = this.ctx.currentTime;
+      if (this.master) {
+        this.master.gain.cancelScheduledValues(0);
+        this.master.gain.setValueAtTime(0, now);
+        this.master.gain.value = 0;
+      }
+      if (this.sfxBus) {
+        this.sfxBus.gain.cancelScheduledValues(0);
+        this.sfxBus.gain.setValueAtTime(0, now);
+        this.sfxBus.gain.value = 0;
+      }
+    }
+    this.lastGain = 0;
+    this.lastSfxGain = 0;
+    this.manualUntil = 0;
     for (const source of this.playing) {
       source.stop();
       source.disconnect();
@@ -346,12 +384,18 @@ export class AmbienceEngine {
   sync() {
     const ctx = this.ctx;
     if (!ctx) return;
-    const { presetId, enabled, volume, muted, ducked } = this.mix;
+    const { presetId, enabled, volume, muted, ducked, blackout, sfxVolume, duckingGain } = this.mix;
     if (enabled && this.mix.foley && this.foleyState === "idle") this.prepareFoley(ctx);
-    const gain = enabled && !muted ? volume * (ducked ? 0.28 : 1) : 0;
+    const duck = Number.isFinite(duckingGain) ? duckingGain : this.duckingGain;
+    const gain = enabled && !muted && !blackout ? volume * (ducked ? duck : 1) : 0;
     if (gain !== this.lastGain) {
       ramp(ctx, this.master.gain, gain, gain === 0 ? 0.08 : 0.4);
       this.lastGain = gain;
+    }
+    const sfxGain = !muted && !blackout ? (Number.isFinite(sfxVolume) ? sfxVolume : this.sfxVolume) : 0;
+    if (this.sfxBus && sfxGain !== this.lastSfxGain) {
+      ramp(ctx, this.sfxBus.gain, sfxGain, sfxGain === 0 ? 0.08 : 0.12);
+      this.lastSfxGain = sfxGain;
     }
     const profile = gain > 0 && ctx.state === "running" && presets[presetId];
     const id = profile ? presetId : null;
@@ -390,16 +434,22 @@ export class AmbienceEngine {
   }
 
   async playManual(id) {
-    if (!manual[id] || !this.ctx || this.mix.muted || !this.mix.enabled || !this.mix.volume) return;
+    if (!manual[id] || !this.ctx || !this.sfxBus) return;
+    if (this.mix.muted || this.mix.blackout) return;
     if (this.ctx.state !== "running") {
       const revision = this.cueRevision;
       try { await this.ctx.resume(); } catch (_) { return; }
       if (revision !== this.cueRevision) return;
     }
     this.sync();
-    const scene = this.scene;
-    if (scene?.id !== id || this.ctx.currentTime < scene.manualUntil) return;
-    scene.manualUntil = playSound(this, scene.bus, manual[id].sound);
+    if (this.mix.muted || this.mix.blackout) return;
+    if (this.mix.presetId && this.mix.presetId !== id) return;
+    const now = this.ctx.currentTime;
+    const until = Math.max(this.manualUntil, this.scene?.id === id ? this.scene.manualUntil : 0);
+    if (now < until) return;
+    const endTime = playSound(this, this.sfxBus, manual[id].sound);
+    this.manualUntil = endTime;
+    if (this.scene?.id === id) this.scene.manualUntil = endTime;
   }
 
   async playLivingCue(name) {

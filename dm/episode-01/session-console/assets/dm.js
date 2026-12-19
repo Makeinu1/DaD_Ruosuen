@@ -164,7 +164,7 @@ const ver4 = openingVer4({
   files: () => ASSETS.ver4,
   muted: () => bgm.muted || state.blackout || state.projectionHold || !!state.pinnedMediaId,
   unlock: unlockAudio,
-  ambienceLevel: () => !state.ambienceEnabled ? 0 : state.ambienceVolume * (bgm.ducked ? .28 : 1),
+  ambienceLevel: () => !state.ambienceEnabled ? 0 : state.ambienceVolume * (bgm.ducked ? bgm.duckingGain : 1),
   context: () => bgm.context,
   mouth: bc && ((id, level) => bc.postMessage({type:"op-command",payload:{command:"mouth", id, level}})),
   speaking: active => bgm.setSpeaking(active),
@@ -397,35 +397,35 @@ function buildTimeline() {
       guide: "①ベル → ②タッカー → ③出発先を選ぶ の順に進めます。",
       beats: [
         {
-          title: "ベル：空雪花の依頼（10GP / 少5GP）",
+          title: "ベル：空雪花の依頼（10GP）",
           cast: { id: "bell", position: "right", face: "bell_normal", label: "ベルを右に出す" },
           points: [
             "年始のお便りに添える「空雪花」を地下の湖から持ち帰ってほしい。",
-            "報酬はベルの自腹で 金貨10枚（少量でも使える花なら 5枚）。",
+            "口頭提示は金貨10枚のみ（少量時の部分達成5枚はDM裏裁定）。",
             "ベルは地図の詳細・月光開花の理由・鯨の全貌を知らない（同行しない）。"
           ],
           scripts: scIntro.scripts.slice(2, 3)
         },
         {
-          title: "タッカー：追加買付（経路 10/20・群生 20/40）",
+          title: "タッカー：情報買付の上乗せ（群生20GP・地図付き+40GP）",
           cast: { id: "tucker", position: "left", face: "tucker_normal", label: "タッカーを左に出す" },
           points: [
-            "道の現況 10GP（迷わず行ける詳細なら 20GP）／ 群生地 20GP（採れる条件まで分かれば 40GP）。",
-            "道案内メモを手渡す。リフトは地図院会員なら無料。紹介先はミラ。",
-            "珍しいものを見つけたらその話も買う。受ける仕事は選んで構わない。"
+            "まず「10枚じゃ安すぎる」とリアクションし、自分の情報依頼を上乗せする。",
+            "群生地20GP・辿り着ける地図付きなら+40GP。珍しい目撃も値をつけて買う（鯨の名・金額は伏せる）。",
+            "道の詳細は宿では出さず、次のビートで王立地図院（ニルス）へ繋ぐ。"
           ],
           scripts: scIntro.scripts.slice(3, 4)
         },
         {
-          title: "依頼の相談が済んだら、街地図で行き先を選ぶ",
+          title: "依頼に必要なもの：地下経験の確認と準備先",
           points: [
-            "西広場の街地図を卓へ。「モグラの寝床」と大昇降機「→ 地下へ」を指す。",
-            "迷えば、買い物なら市場、道なら王立地図院、花なら伽藍の塔。直行も自由。"
+            "地下に潜ったことがあるか尋ね、西広場の街地図を広げて「湖の場所が分かるか」を聞く。",
+            "王立地図院（会員登録は必須級・リフト無料・ニルスに紹介）、伽藍の塔（標本）、市場を提案。"
           ],
           choices: [
-            { targetCueId: "west_plaza_day", label: "▶ そのまま地下へ（HOME降下）", primary: true },
-            { targetCueId: "map_hall", label: "寄り道：王立地図院" },
-            { targetCueId: "garland_tower", label: "寄り道：伽藍の塔" }
+            { targetCueId: "map_hall", label: "▶ 王立地図院へ（推奨・地図と道順）", primary: true },
+            { targetCueId: "garland_tower", label: "寄り道：伽藍の塔（標本と記録）" },
+            { targetCueId: "west_plaza_day", label: "地図院を飛ばして地下へ（HOME降下）" }
           ]
         }
       ],
@@ -449,7 +449,7 @@ function buildTimeline() {
         {
           title: "探索者登録の判断（任意）＆ 次の行き先",
           points: [
-            "年末は今年分と来年分で20GP/人。PCが自らミラにタッカーの紹介を伝えたら来年分10GPのみ。今回から会員。代表携行図は共同利用可。"
+            "年末は今年分と来年分で20GP/人。PCが自らニルスにタッカーの紹介を伝えたら来年分10GPのみ。今回から会員。代表携行図は共同利用可。"
           ],
           choices: [
             { targetCueId: "west_plaza_day", label: "▶ 地下へ出発（HOME降下）", primary: true },
@@ -857,11 +857,12 @@ function syncAmbience() {
   const presetId = ambienceFor(TIMELINE[state.cueIndex]);
   ambience.update({
     presetId, enabled: state.ambienceEnabled, volume: state.ambienceVolume,
-    muted: bgm.muted, ducked: bgm.ducked || bgm.speaking, foley: state.foleyEnabled
+    muted: bgm.muted, ducked: bgm.ducked || bgm.speaking, blackout: state.blackout,
+    duckingGain: bgm.duckingGain, foley: state.foleyEnabled
   });
   renderFoleyStatus();
   const button = document.getElementById("btnManualSe");
-  if (button) button.disabled = !state.ambienceEnabled || bgm.muted || state.ambienceVolume === 0;
+  if (button) button.disabled = bgm.muted || state.blackout;
 }
 
 function sceneBgm(cue) {
@@ -1195,6 +1196,7 @@ function rewindPrev(){
   if (towerStudy) { setTowerStudy(false); return; }
   if(state.pinnedMediaId){togglePinMedia(state.pinnedMediaId);return}
   if (rescue.active(state.rescue)) return undoRescue();
+  if (useVer4() && ver4.canPrev()) { ver4.prev(); return; }
   const previous=state.trail.pop();
   if(!previous)return;
   reader.close({ restore: false });
@@ -1382,7 +1384,10 @@ function viewerEvent(type, viewer = "legacy") {
   if (type === "projector-ready" && TIMELINE.length) publishCue(TIMELINE[state.cueIndex], true);
 }
 
+let everConnected = false;
+
 function setConnBadge(connected) {
+  if (connected) everConnected = true;
   if(connected===projectorConnected)return;
   projectorConnected = connected;
   const label=document.querySelector('.signal');
@@ -1395,6 +1400,10 @@ function setConnBadge(connected) {
   }
   const dot = document.getElementById("connDot");
   if (dot) dot.classList.toggle("ok", connected);
+  const discBar = document.getElementById("projectionDisconnected");
+  if (discBar) {
+    discBar.hidden = connected || !everConnected;
+  }
   if (TIMELINE.length && isStandby()) renderWorkspace();
 }
 
@@ -1492,7 +1501,7 @@ function renderTopBar() {
 
 function buildSceneHeadHtml(cur, sc) {
   const manualSe = descentStartedAt === null && !(cur.chapter === "cave" && state.wolfResult) && manualSoundLabel(ambienceFor(cur));
-  const seDisabled = !state.ambienceEnabled || bgm.muted || state.ambienceVolume === 0;
+  const seDisabled = bgm.muted || state.blackout;
   const activeThumbId = state.pinnedMediaId || state.picture || (cur.kind === "image" ? cur.mediaId : cur.thumb);
   const src = cur.chapter === "epilogue" ? projectionFor(cur).src : state.blackout ? null : activeThumbId ? getStillUrl(activeThumbId)
     : cur.opCue === 1 ? ASSETS.openingAssets?.regionalBg : null;
@@ -2067,8 +2076,8 @@ function buildSettlementHtml() {
     ${state.skippedVisit || state.flower === "unknown" ? session.gifts(state) : ""}
     ${session.evidence(state)}
     ${row("ベル：空雪花", "settleBell", session.bellAmounts(state))}
-    ${row("タッカー：経路現況", "settleRoute", [0, 10, 20])}
-    ${row("タッカー：群生地・条件", "settleColony", [0, 20, 40])}
+    ${row("タッカー：群生地の発見（20）／撤退時の経路救済（10）", "settleRoute", [0, 10, 20])}
+    ${row("タッカー：辿り着ける地図・詳細追加（+40／部分+20）", "settleColony", [0, 20, 40])}
     ${row("タッカー：年渡の鯨（直接目撃のみ）", "settleWhale", state.witness?[0,50,100]:[0])}
     ${row("洞窟の巨狼：魔石（取得後に売却）", "settleGem", state.gem?[0,session.wolfStonePrice]:[0])}
     ${session.account(state)}
@@ -2542,7 +2551,7 @@ function selectBeat(cur, index, cast = true) {
   if (state.guided && cur.chapter === "lake" && !state.blackout && !state.pinnedMediaId) {
     if (index === 4) {
       fadeMusic();
-      if (!state.whaleSoundPlayed && state.ambienceEnabled && state.ambienceVolume && !bgm.muted) {
+      if (!state.whaleSoundPlayed && !bgm.muted) {
         unlockAudio();
         ambience.playManual("lake");
       }
@@ -2925,8 +2934,8 @@ function bindWorkspaceEvents(ws, sc) {
     saveWolfEdit(ws, before);
     showToast(`Round ${state.wolfRound} 開始`);
   });
-  ws.querySelector("#btnWolfReset")?.addEventListener("click", () => {
-    if (!confirm("巨狼戦のHP・AC・ラウンド・リアクション・結果・入力履歴を初期化します。取得済みの魔石と精算は残ります。続けますか？")) return;
+  ws.querySelector("#btnWolfReset")?.addEventListener("click", async () => {
+    if (!(await askConfirm("巨狼戦のHP・AC・ラウンド・リアクション・結果・入力履歴を初期化します。取得済みの魔石と精算は残ります。続けますか？", { confirmLabel: "初期化する" }))) return;
     wolfDamageDraft = "";
     state.wolfHp = state.wolfMaxHp;
     state.wolfAc = DATA.wolfDefaults.baseAc;
@@ -3008,9 +3017,11 @@ function renderMicroDock() {
   const prev = past&&TIMELINE[past.cueIndex];
   const nxt = TIMELINE[state.cueIndex + 1] || null;
 
+  const ver4Prev = useVer4() && ver4.canPrev();
   const btnPrev = document.getElementById("btnPrev");
-  btnPrev.disabled = (state.blackout && !fromTransport()) || state.projectionHold || (!prev&&!state.pinnedMediaId&&!towerStudy);
+  btnPrev.disabled = (state.blackout && !fromTransport()) || state.projectionHold || (!prev&&!state.pinnedMediaId&&!towerStudy&&!ver4Prev);
   document.getElementById("prevBtnLabel").textContent = fromTransport() ? "搬送の相談に戻る" : towerStudy ? "塔の絵に戻す" : state.pinnedMediaId?"差し込みを終了":
+    ver4Prev ? "前のカットへ戻る" :
     prev ? (prev.chapter==="epilogue" ? "工房　"+({door:"扉",receive:"花を渡す",empty:"話を聞く",story:"昔の話",write:"製本の手元",gift:"手渡し"}[past.workshopStep]||"会話") : getMedia(past.picture)?.name||prev.title) : "履歴なし";
 
   const btnNext = document.getElementById("btnNext");
@@ -3279,13 +3290,120 @@ function openPendingModal() {
   `).join("");
 
   body.insertAdjacentHTML("beforeend",'<p><a href="/field-guide.html" target="_blank">卓の早見表・配布用の依頼メモ ↗</a></p><button id="restartTable">新しい卓を開始（PC入力を残す）</button>');
-  body.querySelector("#restartTable").onclick=()=>{
-    if(!confirm("PC入力以外の進行・時計・精算を消して開演前に戻りますか？"))return;
+  body.querySelector("#restartTable").onclick=async ()=>{
+    if(!(await askConfirm("PC入力以外の進行・時計・精算を消して開演前に戻りますか？", { confirmLabel: "開演前に戻す" })))return;
     towerStudy = false;
     stopCountdown();state={...DEFAULT_STATE(),party:state.party};saveState();
     broadcastProjector({mode:"blackout"});location.reload();
   };
   modal.hidden = false;
+}
+
+
+function askConfirm(message, { confirmLabel = "実行する", cancelLabel = "キャンセル" } = {}) {
+  const dialog = document.getElementById("confirmDialog");
+  if (!dialog || typeof dialog.showModal !== "function") return Promise.resolve(false);
+  if (dialog.open) dialog.close();
+  dialog.innerHTML = `<p id="confirmMessage"></p>
+    <div class="confirm-actions">
+      <button type="button" id="confirmCancel" autofocus></button>
+      <button type="button" id="confirmOk" class="confirm-ok"></button>
+    </div>`;
+  dialog.querySelector("#confirmMessage").textContent = message;
+  dialog.querySelector("#confirmCancel").textContent = cancelLabel;
+  dialog.querySelector("#confirmOk").textContent = confirmLabel;
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = ok => {
+      if (settled) return;
+      settled = true;
+      if (dialog.open) dialog.close();
+      resolve(ok);
+    };
+    dialog.querySelector("#confirmCancel").onclick = () => finish(false);
+    dialog.querySelector("#confirmOk").onclick = () => finish(true);
+    dialog.addEventListener("cancel", e => { e.preventDefault(); finish(false); }, { once: true });
+    dialog.showModal();
+  });
+}
+
+function playPreflightTone() {
+  unlockAudio();
+  const ctx = bgm.context;
+  if (!ctx) return { ok: false, detail: "AudioContext 未初期化" };
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(523.25, now);
+    osc.frequency.setValueAtTime(659.25, now + 0.35);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.1, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.98);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.onended = () => {
+      try { osc.disconnect(); gain.disconnect(); } catch (_) {}
+    };
+    osc.start(now);
+    osc.stop(now + 1.0);
+    return { ok: true, detail: "1秒テスト音OK" };
+  } catch (err) {
+    return { ok: false, detail: String(err?.message || err) };
+  }
+}
+
+async function runPreflight() {
+  const box = document.getElementById("preflightResult");
+  const btn = document.getElementById("btnPreflight");
+  if (btn) btn.disabled = true;
+  unlockAudio();
+  if (bgm.context && bgm.context.state === "suspended") {
+    try { await bgm.context.resume(); } catch (_) {}
+  }
+  const audioOk = Boolean(bgm.context && bgm.context.state === "running");
+  let health = null;
+  let healthErr = "";
+  try {
+    const res = await fetch("/api/health", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    health = await res.json();
+  } catch (err) {
+    healthErr = String(err?.message || err);
+  }
+  const ver4Ok = Boolean(health?.ver4?.ok);
+  const ver4Label = health ? `${health.ver4.ready}/${health.ver4.expected}` : "取得失敗";
+  const bgmOk = Boolean(health?.bgm?.ok);
+  const bgmLabel = health ? `${health.bgm.ready}/${health.bgm.expected}` : "取得失敗";
+  const stillsOk = Boolean(health?.stills?.ok);
+  const specimenOk = Boolean(health?.specimen?.ok);
+  const projOk = Boolean(projectorConnected);
+  const tone = playPreflightTone();
+  const allOk = audioOk && ver4Ok && bgmOk && stillsOk && specimenOk && projOk && tone.ok;
+
+  if (box) {
+    const rows = [
+      { label: "音声解錠 (AudioContext)", ok: audioOk, val: audioOk ? "OK" : (bgm.context?.state || "未解錠") },
+      { label: "Ver.4 音声 (18本SHA)", ok: ver4Ok, val: ver4Ok ? `OK (${ver4Label})` : `異常 (${ver4Label})` },
+      { label: "BGM 準備 (6曲SHA)", ok: bgmOk, val: bgmOk ? `OK (${bgmLabel})` : `異常 (${bgmLabel})` },
+      { label: "静止画・標本", ok: stillsOk && specimenOk, val: (stillsOk && specimenOk) ? "OK" : "欠損あり" },
+      { label: "投影窓接続", ok: projOk, val: projOk ? "接続中" : "未接続（投影窓を開く）" },
+      { label: "1秒テスト音", ok: tone.ok, val: tone.ok ? "鳴動OK" : tone.detail }
+    ];
+    const details = [
+      ...(healthErr ? [`/api/health 取得失敗: ${healthErr}`] : []),
+      ...(health?.issues || [])
+    ];
+    box.hidden = false;
+    box.className = "preflight-result " + (allOk ? "ok" : "warn");
+    box.dataset.status = allOk ? "ok" : "warn";
+    box.innerHTML = rows.map(r => `<div class="pf-row"><span>${esc(r.label)}</span><span class="pf-badge ${r.ok ? "ok" : "warn"}">${esc(r.val)}</span></div>`).join("") +
+      (details.length ? `<div class="pf-detail">${details.slice(0, 4).map(d => esc(d)).join("<br>")}</div>` : "");
+  }
+  if (btn) btn.disabled = false;
+  showToast(allOk ? "プリフライト完了：すべて緑（開演OK）" : "プリフライト完了：要確認項目があります");
+  return { ok: allOk, audioOk, ver4Ok, bgmOk, stillsOk, specimenOk, projOk, toneOk: tone.ok, health };
 }
 
 function closeAllModals() {
@@ -3346,6 +3464,21 @@ async function init() {
   ]);
   DATA = await dataRes.json();
   ASSETS = await assetsRes.json();
+  const metaCrossfade = Number(DATA.meta?.bgmCrossfadeSec);
+  if (Number.isFinite(metaCrossfade) && metaCrossfade >= 0) bgm.crossfadeSec = metaCrossfade;
+  const metaDuck = Number(DATA.meta?.duckingGain);
+  if (Number.isFinite(metaDuck) && metaDuck > 0 && metaDuck <= 1) {
+    bgm.duckingGain = metaDuck;
+    ambience.duckingGain = metaDuck;
+  }
+  if (DATA.meta?.version) {
+    const verLabel = `v${DATA.meta.version}`;
+    const verBadge = document.getElementById("consoleVerBadge");
+    if (verBadge) verBadge.textContent = verLabel;
+    document.title = `ルオスエン第一話 DM コックピット ${verLabel}`;
+  }
+  const helpDuckPct = document.getElementById("helpDuckPct");
+  if (helpDuckPct) helpDuckPct.textContent = `${Math.round(bgm.duckingGain * 100)}%`;
   buildTimeline();
   if (!state.plazaTimeline) {
     // v3.4 stored numeric positions, including every Back entry.
@@ -3385,6 +3518,11 @@ async function init() {
   if(state.projectionHold)bgm.setMute(true);
   applyBgmVolume();
   document.getElementById("bgmVolume").value = String(state.bgmVolume ?? 0.65);
+  const voiceVolInput = document.getElementById("voiceVolume");
+  if (voiceVolInput) {
+    voiceVolInput.value = String(ver4.getVolume());
+    voiceVolInput.addEventListener("input", () => ver4.setVolume(voiceVolInput.valueAsNumber));
+  }
 
   document.getElementById("guided").onchange = e => {
     setPlayback(e.target.checked);
@@ -3465,6 +3603,8 @@ async function init() {
   });
 
   document.getElementById("btnOpenProjector").addEventListener("click", openProjectorWindow);
+  document.getElementById("btnReconnectProjector")?.addEventListener("click", openProjectorWindow);
+  document.getElementById("btnPreflight")?.addEventListener("click", () => { void runPreflight(); });
 
   document.getElementById("btnResetClock").addEventListener("click", () => {
     state.sessionStartMs = Date.now();
@@ -3546,6 +3686,7 @@ async function init() {
       return;
     }
     if(e.repeat&&!e.target.closest?.('textarea,input,select')&&['arrowleft','arrowright',' ','b','m','d'].includes(e.key.toLowerCase())){e.preventDefault();return}
+    if(document.getElementById("confirmDialog")?.open)return;
     if(document.getElementById("destination").open){
       if(e.key.toLowerCase()==='b')toggleBlackout();
       return;
@@ -3631,6 +3772,9 @@ async function init() {
   else localStorage.setItem("e01_ping", String(Date.now()));
   syncAmbience();
   renderAll();
+  if (ASSETS.ver4Issues?.length) {
+    showToast(`Ver.4音声に異常があります（${ASSETS.ver4Issues.length}件）。⚙ プリフライトで確認してください`);
+  }
 }
 
 await init();

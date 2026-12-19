@@ -10,68 +10,68 @@
       "size": 41364
     },
     "dm/episode-01/e01-03-rewards-economy-v01.md": {
-      "sha256": "daa9574d79a9cb7c98da7772bcbe185fbaf1636b5ceb197d797bdd937c2e3b94",
-      "size": 23407
+      "sha256": "58ee09e4816dc00ab2c78d999c1b5a41e15e16eee1dc6f68ad465b3b04bf30c2",
+      "size": 24435
     },
     "dm/episode-01/e01-04-town-preparation-v01.md": {
-      "sha256": "866b0b103b479506d94619bb13fa57249efa79aa12874d6944e78ece20b823ec",
-      "size": 30346
+      "sha256": "fc0945b68ed88156b59f16a3a86fc78810682e41fb07afa798a7dbd5eb8c0ccc",
+      "size": 31074
     },
     "dm/episode-01/e01-06-whale-rulings-v01.md": {
-      "sha256": "51169c11eb80c0f1fb562dc20220bde95a5d591effb1be81c767528747559a73",
-      "size": 26749
+      "sha256": "cc80968d5c52cbcd36f6f8233abbf48dbd20752a2a620db359f78663c2b6f34e",
+      "size": 26929
     },
     "dm/episode-01/road-encounters.md": {
-      "sha256": "56573efa3e8069cf46b5544b349b10ff171fe72595987474c02c0cb3d59e992f",
-      "size": 39644
+      "sha256": "b433640cac29ed475b809d302c89c3fa23138ee8fcaa949073cb5282b2736665",
+      "size": 39932
     },
     "dm/episode-01/session-playback.md": {
-      "sha256": "3e7011fdf177a4ffe3d80d029cb3edfa0fb4ddccf890b8c07329cdfdcfdd367e",
-      "size": 59830
+      "sha256": "1b79bc4058009ae3835c3528fa2da8a4f7516ae89849a100139ea925f27d282d",
+      "size": 62767
     },
     "dm/episode-01/portrait-cast.md": {
-      "sha256": "c6410b90302cac1fb032ffefa0346b953818e5af23f666f3be30ee20723288f7",
-      "size": 3742
+      "sha256": "7922f593447d5fee7f293eb9ad51aa70ccd4e6f5b35bf22bf554f8488bf9e859",
+      "size": 3802
     },
     "dm/episode-01/cave-dungeon-v01.md": {
-      "sha256": "8eee79ce1e4153be6792ea710e0d73930f262d0ca77b00ee3ec91a08f6202dd9",
-      "size": 19513
+      "sha256": "75f5ded0b63d4a16520cd880ce1b7c234bac6c79862df410aae14600fc0203f2",
+      "size": 20723
     },
     "dm/episode-01/contingencies/README.md": {
-      "sha256": "43d59443b9591b148e90118fe39626a4a275ad97c6de60c300821d0f0e24fd57",
-      "size": 20742
+      "sha256": "23078812c921f8be097a9eb84fbb51d6ba7882c81141ef605ac9843573a12307",
+      "size": 20825
     },
     "dm/npcs/liv-v01.md": {
       "sha256": "270fe3b3dda001cf8bee387a992c9e10e9d0e7bbbda8a1024a429cbb542d7e33",
       "size": 5718
     },
     "dm/episode-01/lake-exploration-v01.md": {
-      "sha256": "b73d810d53e77530c26b91d79da29d04fe442105d6b8bd828420a505d9459d9e",
-      "size": 22855
+      "sha256": "6917c15bb64a261d991cc78c1f714257430c73dfb439345a1f1ec52492673b1d",
+      "size": 24082
     },
     "dm/episode-01/whale-encounter-v01.md": {
-      "sha256": "b604f2dfe0daef6d658344c10cb9985a74123005fa2ada0b825b510a9db118f6",
-      "size": 34334
+      "sha256": "0bdc694cb85f7880fc51545e96fcee727553e4fc453ee5e7cc870bc4143e850c",
+      "size": 34198
     },
     "dm/episode-01/return-journey-v01.md": {
-      "sha256": "959bdb2b1a66c46a2196e48c9901c7652033c62dcc97149a0a42ae3c93afc16d",
-      "size": 7389
+      "sha256": "d309a83c1b8b3bc2194102fdaea99db4bdc071aa19e2212b69b289f024e435d2",
+      "size": 8052
     },
     "dm/episode-01/epilogue-v01.md": {
-      "sha256": "c8da23552098db2ed4b2dd72628bd04769e2612b2ec47f00fb1c26cddf71f909",
-      "size": 13487
+      "sha256": "03cbb65c53aec526d7759cb8228170d7b8af376c1737f06ac48706e3a99bff25",
+      "size": 13795
     },
     "dm/episode-01/npc-hooks.md": {
-      "sha256": "741ff1e545c1375bfa46c950c434a48fc1f50711cffc6a88f99f5a6047fd72c9",
-      "size": 28325
+      "sha256": "07fcda1caed2683ce6947726396923019cff8c305e59c9e55253f3592cce0c2e",
+      "size": 28431
     },
     "dm/episode-01/npc-information-matrix-v01.md": {
-      "sha256": "42b7563a698d64263e7ccf2d7a34132651cf2d5cec29a55c2942602a3d6fe4c6",
-      "size": 15204
+      "sha256": "025b3ad1c04128a97a314c95afc358a3262fed625b2e925aaf12eb68bddb9f02",
+      "size": 15277
     },
     "dm/npcs/bell-tucker-roleplay.md": {
-      "sha256": "d0262bb69f54d9c16eb2a18c02faeaab157203ee65a2397c79cce025adfa03e1",
-      "size": 6986
+      "sha256": "32537e02cabf0a3180291b2918fd3eba4def23d93b4af344ffd53e87fae88ed4",
+      "size": 7342
     }
   },
   "stills": {
@@ -174,5 +174,27 @@
     "tucker_smile.webp": "fb43028daa352ee610918f7739a5f340259a95effcaecbec3138f737d5f39363",
     "tucker_surprise.webp": "ab141be0d0f17d25b8fcf8fc15ecee39254e7327cf3424107bf55d36b8dafa6b",
     "tucker_talk.webp": "649d224500b232992969ed917e0e56ec9e9df6dc6ab90b32c5770980ac67dd90"
-  }
+  },
+  "ver4Voices": {
+    "OP-01": "6c96558b5281a21260105c1ac3193b98dd7f2ea170c2869f630c5ea788f34360",
+    "OP-02": "0a8041372973da9ae423ce1d1cb158a95e4d6b260b9aa3fe27d98c79584f92e4",
+    "OP-03": "db88b0bd1c8b4d620e297455a4e612acf7a411785d00c8e73ab3e70a0bb8328d",
+    "OP-04": "953c7596acbb4f32841317cbfbbc70f6e4f746d84a371a79b61b217ee2a0bc61",
+    "OP-05": "1864b2068bf02a61030c4c61062e25aa75feb30327a189709c45c512389ecef3",
+    "OP-06": "de2c42f569aa66032a7661cf0d0d32b99595653ca49c1418b5435e220420bf3b",
+    "OP-B1": "bef05edd874884fdba5857c85a1f07710e7c606fcc7b5dc3214839c8968f19fd",
+    "OP-B2": "f5e80959cc2ab4af16b7f80d18a5970f6801fcafc29cca3156ab3b85abba520b",
+    "OP-B3": "d38a63891079ae234389ce51ecc2738541e606990641665c7b5a3f2524084993",
+    "OP-B4": "65b170062fd409b0938eb0368a6292ecd3e7a11fffd734e31f9ceed7e9c36807",
+    "OP-B5": "9274bf71cd7f48e85a6b91e39e0ff322daea513f627a018175c9f279873c3439",
+    "OP-T1": "cb037affcdba1b49382b84625686026251d591d6fbe266451fd66428166644c3",
+    "OP-T2": "1bed68c2ad5458ad6f86a5ddc3075d35b688810f9256cd2d79165ece9c3addd9",
+    "OP-T4": "b6584b46547fd63afaf5e5d908b2a49b168d679a9262857bd7bea83a9b19472a",
+    "OP-T5": "97d31a4c9a9644066aac55c7c7024755443d558c46eef0eb67e52010a9c34c15",
+    "OP-T6": "c322388b5baf5942fa47e7fadfae2e5ffa877ff121e87eee26c503ec2cc06ad1",
+    "OP-T7": "e6af9fa5240c1bc6f13ce60bbd1fb009945c44f4c5e32f17a273c8c79d83e5b9",
+    "OP-T8": "46703e147c7bfffc94712bcf7f6926bcc6b9c5113d7eacff27de674ea2281b0b"
+  },
+  "regionalView": "d96330897bb2e3412bf1d1ab5b2bbaf91b289984320083d1404de25fa424cd8b",
+  "towerSpecimen": "e199dfb2e1d7a75a5c88b4e206b390437ac3ae8cbe6feaa8c31d2981a8c3fda0"
 }

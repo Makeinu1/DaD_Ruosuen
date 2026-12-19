@@ -2,6 +2,7 @@ import { playFootstepsSE, playDoorBellSE, playStartSE, playOpeningWindSE } from 
 
 // Live transport belongs to the DM. Only the visible frame crosses to the stage.
 // No media element, clock position or play intent is part of the saved session.
+const VOICE_VOL_KEY = "ruosuen_e01_voice_volume";
 const cuts = ["遠景", "魔石と冒険", "市場", "西広場", "暗転", "モグラの寝床"];
 const art = [null, "030", "027", "029", "029"];
 const rests = { "OP-T2": 1420, "OP-B1": 900, "OP-T4": 90, "OP-B4": 490, "OP-T6": 850 };
@@ -22,6 +23,17 @@ const innRoomBegins = 2.78;
 const crystalBegins = 5.08;
 const crystalDuration = 2.22;
 
+function loadVoiceVolume() {
+  try {
+    const raw = localStorage.getItem(VOICE_VOL_KEY);
+    if (raw !== null) {
+      const n = Number(raw);
+      if (Number.isFinite(n) && n >= 0 && n <= 1.5) return n;
+    }
+  } catch (_) {}
+  return 1.0;
+}
+
 function captionAt(row, time) {
   const text = row?.text || "";
   let offset = 0;
@@ -34,9 +46,43 @@ function captionAt(row, time) {
   return text.slice(offset);
 }
 
-export function openingVer4({ files, muted, unlock, update, mouth, context, entrance, speaking, finish, legacy, ambienceLevel = () => .35 }) {
+export function openingVer4({ files, muted, unlock, update, mouth, context, entrance, speaking, finish, legacy, ambienceLevel = () => .35, onVolumeChange = () => {} }) {
   let cue, index, mode = "ready", reason = "", hold = false, scoreTime = 0, lastFrame = "";
   let audio, prepared, timer, watchdog, due, remaining = 0, releaseMeter;
+  let voiceVol = loadVoiceVolume();
+  let voiceGainCtx = null, voiceGain = null;
+  const routed = new WeakMap();
+
+  function ensureVoiceGain(ctx) {
+    if (!ctx) return null;
+    if (voiceGain && voiceGainCtx === ctx) return voiceGain;
+    voiceGainCtx = ctx;
+    voiceGain = ctx.createGain();
+    voiceGain.gain.value = voiceVol;
+    voiceGain.connect(ctx.destination);
+    return voiceGain;
+  }
+
+  function getVolume() {
+    return voiceVol;
+  }
+
+  function setVolume(v) {
+    const nextVol = Math.max(0, Math.min(1.5, Number(v)));
+    if (!Number.isFinite(nextVol)) return;
+    voiceVol = Math.round(nextVol * 100) / 100;
+    try { localStorage.setItem(VOICE_VOL_KEY, String(voiceVol)); } catch (_) {}
+    if (voiceGain && voiceGainCtx) {
+      voiceGain.gain.setValueAtTime(voiceVol, voiceGainCtx.currentTime);
+    } else if (audio && !routed.has(audio)) {
+      audio.volume = Math.min(1, voiceVol);
+    }
+    const inlineSlider = document.getElementById("v4Volume");
+    if (inlineSlider && Number(inlineSlider.value) !== voiceVol) inlineSlider.value = String(voiceVol);
+    const setupSlider = document.getElementById("voiceVolume");
+    if (setupSlider && Number(setupSlider.value) !== voiceVol) setupSlider.value = String(voiceVol);
+    onVolumeChange(voiceVol);
+  }
 
   // Warm just one approved line, never across a PC turn, never call play().
   // In particular the city plate may be expensive to decode on a shared GPU.
@@ -85,6 +131,7 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
   }
   const row = () => files()[index];
   const dialogue = () => cue === 6;
+  const baseIndex = () => dialogue() ? cuts.length : 0;
   const last = () => index === (dialogue() ? files().length - 1 : cuts.length - 1);
   const active = () => cue === 1 || dialogue();
   const running = () => ["playing", "loading", "gap"].includes(mode);
@@ -94,29 +141,45 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
     ended: dialogue() ? "返答を待つ。受諾は自由" : "次はDMの合図で"
   })[mode];
 
-  // A real amplitude envelope, never a simulated mouth animation. The fallback
-  // for a suspended audio graph, storage-only transport or still cast is silent.
-  function meter(a) {
+  // Unified GainNode path for both narration and dialogue, plus real amplitude
+  // metering for dialogue lip-sync. Falls back to element volume if AudioContext
+  // is unavailable.
+  function routeAudio(a) {
     const ctx = context();
-    if (!dialogue() || !mouth || ctx?.state !== "running") return;
-    const analyser = ctx.createAnalyser();
-    analyser.fftSize = 1024;
-    const values = new Float32Array(analyser.fftSize);
-    const source = ctx.createMediaElementSource(a);
-    source.connect(ctx.destination);
-    source.connect(analyser);
+    if (!ctx) {
+      a.volume = Math.min(1, voiceVol);
+      return;
+    }
+    const g = ensureVoiceGain(ctx);
+    let source = routed.get(a);
+    if (!source) {
+      source = ctx.createMediaElementSource(a);
+      routed.set(a, source);
+    }
+    source.connect(g);
+    let handle = null;
+    let analyser = null;
     const line = row();
-    const handle = setInterval(() => {
-      if (mode !== "playing" || audio !== a) return;
-      analyser.getFloatTimeDomainData(values);
-      let sum = 0;
-      for (const v of values) sum += v * v;
-      mouth(line.id, Math.max(0, Math.min(1, (Math.sqrt(sum / values.length) - .018) * 5)));
-    }, 64);
+    if (dialogue() && mouth && ctx.state === "running") {
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      const values = new Float32Array(analyser.fftSize);
+      source.connect(analyser);
+      handle = setInterval(() => {
+        if (mode !== "playing" || audio !== a) return;
+        analyser.getFloatTimeDomainData(values);
+        let sum = 0;
+        for (const v of values) sum += v * v;
+        mouth(line.id, Math.max(0, Math.min(1, (Math.sqrt(sum / values.length) - .018) * 5)));
+      }, 64);
+    }
     releaseMeter = () => {
-      clearInterval(handle);
-      source.disconnect();
-      mouth(line.id, 0);
+      if (handle !== null) clearInterval(handle);
+      try { source.disconnect(); } catch (_) {}
+      if (analyser) {
+        try { analyser.disconnect(); } catch (_) {}
+        mouth(line.id, 0);
+      }
     };
   }
 
@@ -240,7 +303,7 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
           }
         }
       };
-      try { meter(a); } catch { /* Prefer unprocessed playback without mouth data. */ }
+      try { routeAudio(a); } catch { a.volume = Math.min(1, voiceVol); }
     }
     set("loading");
     guard();
@@ -249,6 +312,50 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
         if (err.name !== "AbortError" || a.paused) fail();
       });
     } catch { fail(); }
+  }
+
+  // Accident recovery: replay the current line from 0 without advancing (#187).
+  function replayCurrent() {
+    if (!active() || mode === "live") return;
+    release();
+    cutEffects();
+    awaitingDoor = false;
+    scoreTime = 0;
+    lastFrame = "";
+    play();
+  }
+
+  // Accident recovery: return from live acting back to recorded audio at the current line.
+  function returnToAudio() {
+    if (!active() || mode !== "live") return;
+    release();
+    cutEffects();
+    awaitingDoor = false;
+    hold = false;
+    scoreTime = 0;
+    lastFrame = "";
+    play();
+  }
+
+  function canPrev() {
+    return active() && index > baseIndex();
+  }
+
+  // Rewind 1 cut/line inside Ver.4 without jumping back to Cue 0.
+  function prev() {
+    if (!canPrev()) return false;
+    const wasLive = mode === "live";
+    release();
+    forgetNext();
+    cutEffects();
+    awaitingDoor = false;
+    hold = false;
+    index--;
+    if (!wasLive && row()?.id === "OP-T3" && index > baseIndex()) index--;
+    scoreTime = 0;
+    lastFrame = "";
+    set(wasLive ? "live" : "ready", "1カット戻しました");
+    return true;
   }
 
   function next() {
@@ -309,12 +416,18 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
     const btn = document.getElementById("v4Play");
     btn.textContent = label();
     btn.hidden = mode === "ended" || mode === "live";
+    const replayBtn = document.getElementById("v4Replay");
+    if (replayBtn) replayBtn.hidden = mode === "live" || mode === "ready";
     const live = document.getElementById("v4Live");
     live.hidden = mode === "ended" || mode === "live";
+    const returnAudioBtn = document.getElementById("v4ReturnAudio");
+    if (returnAudioBtn) returnAudioBtn.hidden = mode !== "live";
     const waitBtn = document.getElementById("v4Hold");
     waitBtn.hidden = !dialogue() || index > files().findIndex(c => c.id === "OP-T6") || mode === "live";
     waitBtn.textContent = hold ? "区切り待ちを解除" : "区切りで待つ";
     document.getElementById("legacyOp").hidden = dialogue() || index !== 0 || mode !== "ready";
+    const volSlider = document.getElementById("v4Volume");
+    if (volSlider && Number(volSlider.value) !== voiceVol) volSlider.value = String(voiceVol);
     document.getElementById("v4State").textContent = [message(), reason].filter(Boolean).join(" · ");
     document.getElementById("v4Speaker").textContent = "Ver.4  ·  " + item.id + "  " +
       (dialogue() ? item.speaker || "タッカー" : cuts[index] + " ／ " + item.speaker);
@@ -325,20 +438,29 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
 
   function mount(ws) {
     const note = ws.querySelector(".seq-cue-note");
-    note.innerHTML = '<div id="v4Controls"><button id="v4Play" class="btn-sub"></button>' +
-      '<button id="v4Hold" class="btn-sub"></button><button id="v4Live" class="btn-sub">生演技に切替</button>' +
-      '<button id="legacyOp" class="btn-sub">旧版で進行</button><span id="v4State" role="status"></span></div>';
+    note.innerHTML = '<div id="v4Controls">' +
+      '<button id="v4Play" class="btn-sub" type="button"></button>' +
+      '<button id="v4Replay" class="btn-sub" type="button" title="この台詞を頭から再生し直す">↺ 現台詞</button>' +
+      '<button id="v4Hold" class="btn-sub" type="button"></button>' +
+      '<button id="v4Live" class="btn-sub" type="button">生演技に切替</button>' +
+      '<button id="v4ReturnAudio" class="btn-sub" type="button">🎙 音声へ戻る</button>' +
+      '<button id="legacyOp" class="btn-sub" type="button">旧版で進行</button>' +
+      '<label class="v4-vol-wrap" title="開幕音声（語り・掛け合い）の独立声量">声量 <input type="range" id="v4Volume" min="0" max="1.5" step="0.05" value="' + voiceVol + '" aria-label="開幕音声の音量"></label>' +
+      '<span id="v4State" role="status"></span></div>';
     ws.querySelector(".seq-script-stage").innerHTML =
       '<div><div id="v4Speaker" class="speech-speaker"></div><div id="v4Script" class="speech-line"></div>' +
       '<progress max="1" id="v4Time" aria-label="音声の進行"></progress></div>';
     document.getElementById("v4Play").onclick = () => running() ? pause() : play();
+    document.getElementById("v4Replay").onclick = replayCurrent;
     document.getElementById("v4Hold").onclick = () => { hold = !hold; render(); };
     document.getElementById("v4Live").onclick = () => {
       release();
       awaitingDoor = hold = false;
       set("live");
     };
+    document.getElementById("v4ReturnAudio").onclick = returnToAudio;
     document.getElementById("legacyOp").onclick = legacy;
+    document.getElementById("v4Volume").oninput = (e) => setVolume(e.target.value);
     render();
   }
 
@@ -359,5 +481,11 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
   }
 
   window.addEventListener("pagehide", () => { sync(undefined); });
-  return { sync, active, next, mount, pause, label, snapshot, start: () => effect(false) };
+  return {
+    sync, active, next, canPrev, prev,
+    replay: replayCurrent, returnToAudio,
+    mount, pause, label, snapshot,
+    getVolume, setVolume, getVoiceGain: () => voiceGain,
+    start: () => effect(false)
+  };
 }

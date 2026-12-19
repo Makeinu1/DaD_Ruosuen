@@ -113,7 +113,8 @@ def build(dist: Path) -> None:
 
         for name, source in serve.stills_library().items():
             put("media/stills/" + name, source)
-        copy_tree(serve.HD_PIXEL_DIR, "hd-pixel", {".webp", ".png", ".jpg", ".jpeg", ".json"})
+        put("hd-pixel/002.webp", serve.HD_PIXEL_DIR / "002.webp")
+        copy_tree(serve.HD_PIXEL_DIR / "002", "hd-pixel/002", {".webp", ".png", ".jpg", ".jpeg", ".json"})
         for key, path in serve.PAINTINGS.items():
             put("paint/" + key + ".webp", path)
         write("paint.js", serve.live_module())

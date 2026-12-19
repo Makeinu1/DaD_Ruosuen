@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import json
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,15 +49,47 @@ def test_success() -> None:
                         break
                     time.sleep(0.06)
                 assert url and int(url[2]) > 0 and "起動完了" in output, output
-                for route in ("/dm.html", "/projector.html", "/api/assets"):
+                for route in ("/dm.html", "/projector.html", "/api/assets", "/api/health"):
                     with urlopen(url[1] + route, timeout=4) as response:
-                        assert response.status == 200 and response.read(), route
+                        body = response.read()
+                        assert response.status == 200 and body, route
+                        if route == "/api/health":
+                            health = json.loads(body.decode("utf-8"))
+                            assert health["ok"] is True, health
+                            assert health["ver4"]["ok"] is True and health["ver4"]["ready"] == 18 and health["ver4"]["expected"] == 18, health
+                            assert health["bgm"]["ok"] is True and health["bgm"]["ready"] == 6, health
+                            assert health["stills"]["ok"] is True and health["specimen"]["ok"] is True, health
             finally:
                 process.terminate()
                 process.wait(timeout=8)
 
 
+
+
+def test_launchers_and_health_failure() -> None:
+    console_dir = ROOT / "dm/episode-01/session-console"
+    for name in ("start.py", "start.command", "start.bat"):
+        fp = console_dir / name
+        assert fp.is_file(), f"missing launcher: {name}"
+    assert os.access(console_dir / "start.command", os.X_OK), "start.command must be executable"
+
+    sys.path.insert(0, str(console_dir))
+    import serve  # noqa: E402
+    parsed = serve.build_parser().parse_args(["--open", "--port", "0"])
+    assert parsed.open is True and parsed.port == 0
+
+    # Verify missing Ver.4 root is surfaced as issues instead of silently swallowed.
+    orig_voice_dir = serve.VOICE_DIR
+    try:
+        serve.VOICE_DIR = console_dir / "_nonexistent_voice_dir"
+        score, paths, issues = serve.inspect_ver4()
+        assert score == [] and paths == {} and issues, (score, paths, issues)
+    finally:
+        serve.VOICE_DIR = orig_voice_dir
+
+
 if __name__ == "__main__":
     test_occupied()
     test_success()
-    print("PASS local server startup: no false DM URL on collision; real bound URL serves DM, projector, and assets.")
+    test_launchers_and_health_failure()
+    print("PASS local server startup: no false DM URL on collision; real bound URL serves DM, projector, assets, /api/health, and launchers.")

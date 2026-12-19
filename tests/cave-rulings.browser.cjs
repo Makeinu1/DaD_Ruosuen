@@ -128,21 +128,21 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     const state = () => dm.evaluate(() => JSON.parse(localStorage.getItem('ruosuen_e01_dm_presenter_v32')));
     const damaged = await state();
     const reset = dm.locator('#btnWolfReset');
-    const dialogs = [];
-    dm.once('dialog', async dialog => {
-      dialogs.push(dialog.message());
-      await dialog.dismiss();
-    });
     await reset.click();
-    assert.match(dialogs[0] || '', /初期化.*魔石.*精算/);
+    await dm.locator('#confirmDialog[open]').waitFor();
+    const confirmMsg = await dm.locator('#confirmMessage').innerText();
+    assert.match(confirmMsg, /初期化.*魔石.*精算/);
+    await dm.locator('#confirmCancel').click();
+    await dm.waitForFunction(() => !document.getElementById('confirmDialog')?.open);
     assert.equal(await reset.innerText(), '巨狼戦を初期化');
     assert.deepEqual(await state(), damaged);
     assert.equal(await pending.inputValue(), '17');
     await projected();
 
     const approve = async () => {
-      dm.once('dialog', dialog => dialog.accept());
       await reset.click();
+      await dm.locator('#confirmDialog[open]').waitFor();
+      await dm.locator('#confirmOk').click();
       await projected();
       assert.match(await hp(), /HP 52 \/ 52/);
       const cleared = await state();
