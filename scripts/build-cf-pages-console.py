@@ -56,10 +56,12 @@ def build(dist: Path) -> None:
     serve = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(serve)
 
-    # Never package optional local-only assets or private PC files.
+    # Never package optional local-only assets, 64MB local film, or private PC files.
     serve.LOCAL_OPENING_DIR = ROOT / ".no-local-opening"
     serve.LOCAL_OP3D_DIR = ROOT / ".no-local-op3d"
     serve.LOCAL_KESHIN2D_DIR = ROOT / ".no-local-keshin2d"
+    serve.LOCAL_FILM_DIR = ROOT / ".no-local-film"
+    serve.A10_FILM = ROOT / ".no-local-a10"
     serve.load_music()
     assets = serve.scan_assets()
 

@@ -20,7 +20,10 @@ const soundsById = {
   chain: ["鎖が動く", "金属の輪が続けて鳴り、最後に留め具が当たります。", "鎖 くさり クサリ チェーン じゃら ジャラ 金属 鉄 引く 動く 昇降機の鎖 links metal rattle"],
   grate: ["鉄格子を閉める", "金具がかみ合う音に、重い扉の響きが続きます。", "格子 鉄格子 柵 扉 門 ドア 閉ま 閉め 開け 錠 金属 金具 鉄 ガシャン gate door metal latch"],
   pulley: ["滑車が回る", "歯車のような細かい音に、木のきしみを重ねます。", "滑車 歯車 ロープ 縄 巻き上げ 昇降機 リフト 回転 回る 機械 木 wheel gear lift rope"],
-  lantern: ["ランタンが揺れる", "小さな金具が触れる、高い音です。", "ランプ ランタン 灯 灯り 明かり 揺れ 揺ら 金属 金具 ちりん 小さな金具 lamp light metal jingle"]
+  lantern: ["ランタンが揺れる", "小さな金具が触れる、高い音です。", "ランプ ランタン 灯 灯り 明かり 揺れ 揺ら 金属 金具 ちりん 小さな金具 lamp light metal jingle"],
+  whale: ["鯨の低い遠鳴り", "実録ザトウクジラの鳴き声を緩やかに落とし、地底湖の響きへ馴染ませます。", "鯨 クジラ くじら 遠鳴り 地底湖 年渡 海獣 鳴き声 低い whale humpback call lake"],
+  growl: ["巨狼の低い唸り声", "96kHz録音の犬科の唸りを低く落とし、大型獣の喉鳴りを作ります。", "狼 オオカミ 巨狼 唸り 唸る 威嚇 獣 喉 洞窟 wolf growl snarl beast"],
+  manastone: ["魔石が転がる", "硬い石の落下音に結晶の短い響きと転がり音を重ねます。", "魔石 石 結晶 吐き出し 落とす 転がる ころがる コロン ゴトン 鉱石 manastone gem stone crystal roll drop"]
 };
 const cues = Object.entries(soundsById).map(([id, [title, description, words]]) => {
   const recipe = FOLEY[id];

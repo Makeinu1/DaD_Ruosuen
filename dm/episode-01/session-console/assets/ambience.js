@@ -195,6 +195,17 @@ const sounds = {
     v.tone(1.52, 3.2, 364, 0.044, { end: 228, wave: "triangle", attack: 0.28 });
     v.noise(0.04, 0.65, 680, 0.045, { end: 440, attack: 0.08, q: 3.2 });
   },
+  manastone(v) {
+    // Egg-sized dense crystalline stone hitting cave rock and rolling to a stop (fallback synthesis).
+    v.tone(0, 0.22, 240, 0.36, { end: 115, wave: "triangle", attack: 0.005 });
+    v.noise(0, 0.14, 880, 0.42, { end: 460, attack: 0.004, q: 1.2 });
+    v.tone(0.01, 0.85, 1140, 0.14, { end: 1110, attack: 0.006 });
+    v.tone(0.015, 0.55, 680, 0.10, { end: 660, attack: 0.006 });
+    for (const [at, hz, level] of [[0.18, 620, 0.28], [0.32, 740, 0.24], [0.47, 680, 0.20], [0.64, 590, 0.15]]) {
+      v.noise(at, 0.075, hz * 1.45, level, { q: 1.5 });
+      v.tone(at, 0.10, hz, level * 0.72, { end: hz * 0.78, wave: "triangle", attack: 0.004 });
+    }
+  },
   fold(v) {
     v.noise(0, 0.22, 1680, 0.25, { end: 980, attack: 0.055 });
     v.noise(0.27, 0.38, 2860, 0.19, { end: 1990, attack: 0.15 });
@@ -221,7 +232,7 @@ export function playSound({ ctx, buffer, playing, mix, pickSample }, bus, name) 
   const pan = ctx.createStereoPanner(), gain = ctx.createGain();
   const pitch = between(0.90, 1.10), start = ctx.currentTime;
   // Place foreground sounds at their point of origin on the projected painting.
-  const position={scoop:.35,grate:.47,chain:-.64,crease:-.12,horn:.56}[name];
+  const position={scoop:.35,grate:.47,chain:-.64,crease:-.12,horn:.56,whale:0,growl:.14,manastone:-.08}[name];
   pan.pan.setValueAtTime(position??between(-.58,.58), start);
   if(name==="horn")pan.pan.linearRampToValueAtTime(.27,start+3.4);
   gain.gain.value = between(0.65, 0.93);
@@ -385,7 +396,7 @@ export class AmbienceEngine {
     const ctx = this.ctx;
     if (!ctx) return;
     const { presetId, enabled, volume, muted, ducked, blackout, sfxVolume, duckingGain } = this.mix;
-    if (enabled && this.mix.foley && this.foleyState === "idle") this.prepareFoley(ctx);
+    if (this.mix.foley && (enabled || !muted) && this.foleyState === "idle") this.prepareFoley(ctx);
     const duck = Number.isFinite(duckingGain) ? duckingGain : this.duckingGain;
     const gain = enabled && !muted && !blackout ? volume * (ducked ? duck : 1) : 0;
     if (gain !== this.lastGain) {
@@ -450,6 +461,24 @@ export class AmbienceEngine {
     const endTime = playSound(this, this.sfxBus, manual[id].sound);
     this.manualUntil = endTime;
     if (this.scene?.id === id) this.scene.manualUntil = endTime;
+  }
+
+  async playEffect(name) {
+    if (!Object.hasOwn(sounds, name) || !this.ctx || !this.sfxBus) return false;
+    if (this.mix.muted || this.mix.blackout) return false;
+    const wallNow = performance.now();
+    const last = this.lastPlayed.get("sfx:" + name);
+    if (last !== undefined && wallNow - last < 900) return false;
+    this.lastPlayed.set("sfx:" + name, wallNow);
+    if (this.ctx.state !== "running") {
+      const revision = this.cueRevision;
+      try { await this.ctx.resume(); } catch (_) { return false; }
+      if (revision !== this.cueRevision) return false;
+    }
+    this.sync();
+    if (this.mix.muted || this.mix.blackout) return false;
+    playSound(this, this.sfxBus, name);
+    return true;
   }
 
   async playLivingCue(name) {

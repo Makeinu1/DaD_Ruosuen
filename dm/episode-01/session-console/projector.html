@@ -38,6 +38,17 @@
   .still-plane, .living-canvas, .loop-video { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .loop-video { object-fit: cover; opacity: 0; transition: opacity 0.55s ease; }
   .loop-video.visible { opacity: 1; }
+  .film-video {
+    position: fixed; inset: 0; z-index: 4;
+    width: 100%; height: 100%;
+    object-fit: contain; background: #000;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.55s ease;
+  }
+  .film-video.visible { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .film-video { transition: none; }
+  }
   .still-plane[data-camera] { will-change: transform; }
   .still-plane[data-camera="lift"] { animation: lift-travel 1.9s linear infinite; }
   .still-plane[data-camera="release"] { animation: cavern-release 3.6s ease-out; }
@@ -257,6 +268,7 @@
   </div>
   <iframe class="webapp-layer" id="webappFrame" title="Web Stage" allow="autoplay" tabindex="-1"></iframe>
   <iframe class="webapp-layer visible" id="towerStudyFrame" title="伽藍の塔　閲覧資料" sandbox tabindex="-1" hidden></iframe>
+  <video class="film-video" id="filmVideo" playsinline preload="none" aria-hidden="true"></video>
   <div class="portrait-layer" id="portraitLayer" aria-hidden="true"></div>
 </div>
 <div class="input-shield" id="inputShield" aria-hidden="true"></div>

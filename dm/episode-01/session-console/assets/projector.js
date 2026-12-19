@@ -19,6 +19,7 @@ import { createLivingBackground } from "./living-bg.js";
   const imgA = document.getElementById("imgA");
   const imgB = document.getElementById("imgB");
   const loopVideo = document.getElementById("loopVideo");
+  const filmVideo = document.getElementById("filmVideo");
   const cameraRig = document.getElementById("cameraRig");
   const webappFrame = document.getElementById("webappFrame");
   const studyFrame = document.getElementById("towerStudyFrame");
@@ -41,6 +42,156 @@ import { createLivingBackground } from "./living-bg.js";
   const leaving = new Map();
   let currentVideoMediaId = null;
   const missingVideoIds = new Set();
+  let activeFilmRequest = null;
+  let preloadedFilmUrl = "";
+  let lastFilmProgressAt = 0;
+
+  function emitFilmEvent(event, extra = {}) {
+    if (activeFilmRequest === null && event !== "preloaded") return;
+    const msg = { type: "film-event", event, request: activeFilmRequest, ...extra };
+    if (bc) bc.postMessage(msg);
+    else {
+      try { localStorage.setItem("e01_film_event", JSON.stringify({ ...msg, at: Date.now() })); } catch (_) {}
+    }
+  }
+
+  function ensureFilmPreload(url) {
+    if (!filmVideo || !url || preloadedFilmUrl === url) return;
+    preloadedFilmUrl = url;
+    filmVideo.preload = "auto";
+    filmVideo.muted = true;
+    filmVideo.src = url;
+    try { filmVideo.load(); } catch (_) {}
+  }
+
+  function stopFilmVideo({ dropSrc = false } = {}) {
+    activeFilmRequest = null;
+    if (!filmVideo) return;
+    filmVideo.classList.remove("visible");
+    try { filmVideo.pause(); } catch (_) {}
+    filmVideo.muted = true;
+    try { if (filmVideo.readyState > 0) filmVideo.currentTime = 0; } catch (_) {}
+    if (dropSrc) {
+      preloadedFilmUrl = "";
+      filmVideo.removeAttribute("src");
+      try { filmVideo.load(); } catch (_) {}
+    }
+  }
+
+  async function playFilmElement(requestId) {
+    if (!filmVideo || activeFilmRequest !== requestId) return;
+    filmVideo.muted = false;
+    filmVideo.volume = 1;
+    try {
+      await filmVideo.play();
+      if (activeFilmRequest !== requestId) return;
+      filmVideo.classList.add("visible");
+      emitFilmEvent("playing", {
+        currentTime: filmVideo.currentTime || 0,
+        duration: Number.isFinite(filmVideo.duration) ? filmVideo.duration : 81.25,
+        muted: false
+      });
+    } catch (err) {
+      if (activeFilmRequest !== requestId) return;
+      if (err?.name === "NotAllowedError") {
+        // Secondary projector popup had no direct click: play video muted and hand audio to DM window.
+        filmVideo.muted = true;
+        try {
+          await filmVideo.play();
+          if (activeFilmRequest !== requestId) return;
+          filmVideo.classList.add("visible");
+          emitFilmEvent("autoplay-muted", {
+            currentTime: filmVideo.currentTime || 0,
+            duration: Number.isFinite(filmVideo.duration) ? filmVideo.duration : 81.25,
+            muted: true
+          });
+          return;
+        } catch (mutedErr) {
+          if (activeFilmRequest !== requestId) return;
+          const msg = mutedErr?.message || "film-play-failed";
+          emitFilmEvent("error", { message: msg });
+          stopFilmVideo();
+          return;
+        }
+      }
+      if (err?.name === "AbortError") return;
+      emitFilmEvent("error", { message: err?.message || "film-play-failed" });
+      stopFilmVideo();
+    }
+  }
+
+  function startFilmPlayback(payload) {
+    if (!filmVideo || !payload.src) {
+      activeFilmRequest = payload.filmRequest ?? 0;
+      emitFilmEvent("error", { message: "no-film-src" });
+      stopFilmVideo();
+      return;
+    }
+    const requestId = payload.filmRequest ?? Date.now();
+    if (activeFilmRequest === requestId && !filmVideo.paused) return;
+    activeFilmRequest = requestId;
+    unloadWebapp();
+    stopLoopVideo();
+    showMotion(null, false);
+    finMark.hidden = true;
+    clearPortraits();
+    if (preloadedFilmUrl !== payload.src || filmVideo.error) {
+      preloadedFilmUrl = payload.src;
+      filmVideo.preload = "auto";
+      filmVideo.src = payload.src;
+    } else if (filmVideo.readyState >= 1) {
+      try { filmVideo.currentTime = 0; } catch (_) {}
+    }
+    void playFilmElement(requestId);
+  }
+
+  function handleFilmCommand(cmd) {
+    if (!filmVideo || !cmd) return;
+    if (cmd.request !== undefined && activeFilmRequest !== null && cmd.request !== activeFilmRequest) return;
+    if (cmd.command === "stop") {
+      stopFilmVideo();
+    } else if (cmd.command === "pause") {
+      if (activeFilmRequest === null) return;
+      try { filmVideo.pause(); } catch (_) {}
+      emitFilmEvent("paused", {
+        currentTime: filmVideo.currentTime || 0,
+        duration: Number.isFinite(filmVideo.duration) ? filmVideo.duration : 81.25
+      });
+    } else if (cmd.command === "resume") {
+      if (activeFilmRequest === null) return;
+      void playFilmElement(activeFilmRequest);
+    } else if (cmd.command === "seek" && Number.isFinite(cmd.time)) {
+      if (activeFilmRequest === null) return;
+      try { filmVideo.currentTime = Math.max(0, cmd.time); } catch (_) {}
+    }
+  }
+
+  if (filmVideo) {
+    filmVideo.addEventListener("timeupdate", () => {
+      if (activeFilmRequest === null || filmVideo.paused) return;
+      const now = performance.now();
+      if (now - lastFilmProgressAt < 450) return;
+      lastFilmProgressAt = now;
+      emitFilmEvent("progress", {
+        currentTime: filmVideo.currentTime || 0,
+        duration: Number.isFinite(filmVideo.duration) ? filmVideo.duration : 81.25,
+        muted: filmVideo.muted
+      });
+    });
+    filmVideo.addEventListener("ended", () => {
+      if (activeFilmRequest === null) return;
+      emitFilmEvent("ended", {
+        currentTime: Number.isFinite(filmVideo.duration) ? filmVideo.duration : 81.25,
+        duration: Number.isFinite(filmVideo.duration) ? filmVideo.duration : 81.25
+      });
+      stopFilmVideo();
+    });
+    filmVideo.addEventListener("error", () => {
+      if (activeFilmRequest === null) return;
+      emitFilmEvent("error", { message: filmVideo.error?.message || "media-error" });
+      stopFilmVideo({ dropSrc: true });
+    });
+  }
 
   // Projector is 100% display-only: block clicks, contextmenu, and stray key inputs
   const swallow = event => { event.preventDefault(); event.stopImmediatePropagation(); };
@@ -212,6 +363,16 @@ import { createLivingBackground } from "./living-bg.js";
 
   function applyState(payload) {
     if (!payload || !payload.mode) return;
+    if (payload.mode === "film") {
+      stage.dataset.mode = "film";
+      if (projCaption) projCaption.classList.remove("on");
+      if (projTitleCard) projTitleCard.classList.remove("on");
+      studyFrame.hidden = true;
+      startFilmPlayback(payload);
+      return;
+    }
+    if (activeFilmRequest !== null) stopFilmVideo();
+    if (payload.preloadFilm) ensureFilmPreload(payload.preloadFilm);
     if (projCaption) {
       const text = typeof payload.caption === "string" ? payload.caption.trim() : "";
       if (projCaption.textContent !== text) projCaption.textContent = text;
@@ -268,6 +429,7 @@ import { createLivingBackground } from "./living-bg.js";
     }
 
     if (payload.mode === "blackout" || payload.mode === "portraits" || payload.mode === "tower-study") {
+      if (payload.mode === "blackout") stopFilmVideo();
       hideImages();
       unloadWebapp();
       return;
@@ -395,6 +557,7 @@ import { createLivingBackground } from "./living-bg.js";
       if (!data) return;
       if (data.type === "set-state") applyState(data.payload);
       else if (data.type === "op-command") forwardOpCommand(data.payload);
+      else if (data.type === "film-command") handleFilmCommand(data.payload);
       else if (data.type === "ping") presence("pong");
     };
   }
@@ -402,6 +565,9 @@ import { createLivingBackground } from "./living-bg.js";
   window.addEventListener("storage", (ev) => {
     if (ev.key === 'e01_ping' && !bc) presence('pong');
     // Don't apply a late storage copy after the channel has already delivered this shot.
+    if (!bc && ev.key === "e01_film_command" && ev.newValue) {
+      try { handleFilmCommand(JSON.parse(ev.newValue)); } catch (_) {}
+    }
     if (!bc && ev.key === STORAGE_KEY && ev.newValue) {
       try { applyState(JSON.parse(ev.newValue)); } catch (_) {}
     }
@@ -410,6 +576,7 @@ import { createLivingBackground } from "./living-bg.js";
   // Start black until the current DM replies. Do not replay an abandoned table.
   presence('projector-ready');
   addEventListener('pagehide',()=>{
+    stopFilmVideo();
     ships.stop();
     descent.stop();
     presence('projector-closed');

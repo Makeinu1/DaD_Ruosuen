@@ -27,6 +27,42 @@
       "license": "CC0-1.0",
       "bytes": 476363,
       "sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd"
+    },
+    "humpback_cc0": {
+      "author": "Spyrogumas",
+      "title": "Song of Humpback Whales (Humpbackwhale2.ogg)",
+      "page": "https://commons.wikimedia.org/wiki/File:Humpbackwhale2.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Humpbackwhale2.ogg",
+      "license": "CC0-1.0",
+      "bytes": 400820,
+      "sha256": "cf05e8aa82b3e0296a6fa83a464ee179a8c0e462270493d35af4019c545d5f04"
+    },
+    "qubodup_dog": {
+      "author": "qubodup (Iwan Gabovitch)",
+      "title": "Dog Snarl Grunt Grumble (96kHz FLAC)",
+      "page": "https://opengameart.org/content/dog-snarl-grunt-grumble",
+      "url": "https://opengameart.org/sites/default/files/dog_0.7z",
+      "license": "CC0-1.0",
+      "bytes": 311217,
+      "sha256": "fbd39c35b8743651f48e423d61ca3cee4e67f33ae3a28b5ef4eef0dd46bb043e"
+    },
+    "rubberduck_bfh": {
+      "author": "rubberduck",
+      "title": "75 CC0 breaking / falling / hit sfx",
+      "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+      "url": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip",
+      "license": "CC0-1.0",
+      "bytes": 1624406,
+      "sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451"
+    },
+    "kenney_casino": {
+      "author": "Kenney Vleugels",
+      "title": "54 Casino sound effects (cards, dice, chips)",
+      "page": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+      "url": "https://opengameart.org/sites/default/files/kenney_casino-audio.zip",
+      "license": "CC0-1.0",
+      "bytes": 876839,
+      "sha256": "f36250766ac5bc378c13708ddf12a23a8e54a3251f8d482c7536e51b5dbafa18"
     }
   },
   "clips": [
@@ -260,13 +296,185 @@
         0,
         332
       ]
+    },
+    {
+      "group": "whaleCall",
+      "pack": "humpback_cc0",
+      "source": "Humpbackwhale2.ogg",
+      "bytes": 400820,
+      "sha256": "cf05e8aa82b3e0296a6fa83a464ee179a8c0e462270493d35af4019c545d5f04",
+      "speed": 0.72,
+      "hpHz": 45,
+      "lpHz": 1500,
+      "fadeMs": [
+        260,
+        420
+      ],
+      "trimMs": [
+        1200,
+        5800
+      ]
+    },
+    {
+      "group": "whaleCall",
+      "pack": "humpback_cc0",
+      "source": "Humpbackwhale2.ogg",
+      "bytes": 400820,
+      "sha256": "cf05e8aa82b3e0296a6fa83a464ee179a8c0e462270493d35af4019c545d5f04",
+      "speed": 0.72,
+      "hpHz": 45,
+      "lpHz": 1500,
+      "fadeMs": [
+        220,
+        420
+      ],
+      "trimMs": [
+        6500,
+        11300
+      ]
+    },
+    {
+      "group": "wolfGrowl",
+      "pack": "qubodup_dog",
+      "source": "dog/dog-growl.flac",
+      "bytes": 97784,
+      "sha256": "84a4ecc14152ad1523e62800223def75b92fe7b16c6b78943b8bd236ab82cd29",
+      "speed": 0.3,
+      "hpHz": 48,
+      "fadeMs": [
+        35,
+        140
+      ],
+      "trimMs": [
+        0,
+        1900
+      ]
+    },
+    {
+      "group": "wolfGrowl",
+      "pack": "qubodup_dog",
+      "source": "dog/dog-snarl.flac",
+      "bytes": 112665,
+      "sha256": "086614716a3d402c906079ea3ff1820a993a3fb7f6913653f50f1665eb444cab",
+      "speed": 0.32,
+      "hpHz": 48,
+      "fadeMs": [
+        35,
+        150
+      ],
+      "trimMs": [
+        0,
+        2150
+      ]
+    },
+    {
+      "group": "stoneDrop",
+      "pack": "rubberduck_bfh",
+      "source": "bfh1_rock_falling_03.ogg",
+      "bytes": 40966,
+      "sha256": "16080f9bc90924b0e4ede52922529e30e34e72af32a505b39bdfc5ebcbb9248c",
+      "speed": 0.94,
+      "hpHz": 60,
+      "fadeMs": [
+        2,
+        30
+      ],
+      "trimMs": [
+        0,
+        840
+      ]
+    },
+    {
+      "group": "stoneDrop",
+      "pack": "rubberduck_bfh",
+      "source": "bfh1_rock_falling_09.ogg",
+      "bytes": 30700,
+      "sha256": "3a85c1110c4c67837270ad78b8679a8afb48a1bad3ee6351ef4e360f28fa6096",
+      "speed": 0.92,
+      "hpHz": 60,
+      "fadeMs": [
+        2,
+        30
+      ],
+      "trimMs": [
+        0,
+        680
+      ]
+    },
+    {
+      "group": "crystalRing",
+      "pack": "rubberduck_bfh",
+      "source": "bfh1_glass_hit_01.ogg",
+      "bytes": 11267,
+      "sha256": "eb32d258cb72a304a3571fb0849f4b89c212cf21f434aad304bfb7eacfe9cb49",
+      "speed": 0.62,
+      "hpHz": 120,
+      "fadeMs": [
+        1,
+        50
+      ],
+      "trimMs": [
+        0,
+        440
+      ]
+    },
+    {
+      "group": "crystalRing",
+      "pack": "rubberduck_bfh",
+      "source": "bfh1_glass_hit_02.ogg",
+      "bytes": 14091,
+      "sha256": "451e56c4c581305c985ad58ca1e6b15cd7562a5ff1b2a49d66a732fec0ca9a0b",
+      "speed": 0.64,
+      "hpHz": 120,
+      "fadeMs": [
+        1,
+        50
+      ],
+      "trimMs": [
+        0,
+        480
+      ]
+    },
+    {
+      "group": "stoneRoll",
+      "pack": "kenney_casino",
+      "source": "Audio/die-throw-1.ogg",
+      "bytes": 8410,
+      "sha256": "b31d716165be60e442da3c1ca25a3968aad1e0851a7f0859f495aecc02fd9e13",
+      "speed": 0.82,
+      "hpHz": 80,
+      "fadeMs": [
+        1,
+        35
+      ],
+      "trimMs": [
+        0,
+        610
+      ]
+    },
+    {
+      "group": "stoneRoll",
+      "pack": "kenney_casino",
+      "source": "Audio/die-throw-2.ogg",
+      "bytes": 9824,
+      "sha256": "a2702cfe14d24aab302483a1499daa88474a4af4acd794b58d97f4af16333b3d",
+      "speed": 0.82,
+      "hpHz": 80,
+      "fadeMs": [
+        1,
+        35
+      ],
+      "trimMs": [
+        0,
+        740
+      ]
     }
   ],
   "audio": {
     "rate": 24000,
     "gapMs": 30,
-    "bytes": 215264,
-    "sha256": "ce581c8d75459f26df59d6a11197241092eb0f24abbe6bb5ed01123b9ec24eb9",
-    "layoutSha256": "b935aca1063eecbdbecb4d77b89777b04c19a475e7fb676c3e2fa04fa21ae280"
+    "bytes": 550329,
+    "sha256": "27ec7daaaf9ee106dfdbf76d8dcfa0b032b84a2ad545ed3d5132a8ac44fa49fe",
+    "layoutSha256": "7eead06a73fbd9210f0efef47620d544a48ad7368a0431555f520d0145cfcba6"
   }
 }

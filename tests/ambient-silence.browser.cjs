@@ -9,13 +9,16 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     await page.goto(base + '/assets/opening-se.js');
     const result = await page.evaluate(async () => {
       const {AmbienceEngine} = await import('/assets/ambience.js');
+      const {decodeFoley} = await import('/assets/foley.js');
       const {playOpeningWindSE} = await import('/assets/opening-se.js');
+      const foleyIndex = await (await fetch('/assets/foley/sources.json')).json();
+      const foleyAudio = await (await fetch('/assets/foley/contacts.flac')).arrayBuffer();
       const rate = 48000;
       async function render(setup, seconds = 3) {
         const ctx = new OfflineAudioContext(1, Math.round(rate * seconds), rate);
         // With hardware, attach() follows unlock; emulate that state before rendering.
         Object.defineProperty(ctx, 'state', {get: () => 'running'});
-        setup(ctx);
+        await setup(ctx);
         return (await ctx.startRendering()).getChannelData(0);
       }
       async function bandRms(samples, lowHz, highHz) {
@@ -57,19 +60,28 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
         });
         idle[id] = rms(samples, 1.5, 3);
       }
-      // Verify manual important SE (horn/growl/whale) play via independent sfxBus when ambience is OFF & ducked,
+      // Verify manual important SE (horn/growl/whale/manastone) play via independent sfxBus when ambience is OFF & ducked,
       // carry clear 250-1500Hz presence for small tabletop speakers, stay below safe peak ceiling, and end silently.
       const sfx = {};
-      for (const [presetId, key, durSec] of [
-        ['E01-ST-023', 'horn', 6.0],
-        ['E01-ST-009v', 'growl', 3.5],
-        ['lake', 'whale', 6.5]
+      for (const [presetId, key, durSec, mode, useFoley] of [
+        ['E01-ST-023', 'horn', 6.0, 'manual', false],
+        ['E01-ST-009v', 'growl', 3.5, 'manual', false],
+        ['lake', 'whale', 6.5, 'manual', false],
+        ['E01-ST-009v', 'manastone', 1.8, 'effect', false],
+        ['E01-ST-009v', 'growl_cc0', 3.5, 'manual', true],
+        ['lake', 'whale_cc0', 6.5, 'manual', true],
+        ['E01-ST-009v', 'manastone_cc0', 1.8, 'effect', true]
       ]) {
-        const samples = await render(ctx => {
+        const samples = await render(async ctx => {
           const room = new AmbienceEngine();
           room.attach(ctx);
-          room.update({presetId, enabled: false, volume: 0.35, muted: false, ducked: true, blackout: false});
-          room.playManual(presetId);
+          if (useFoley) {
+            room.pickSample = await decodeFoley(ctx, foleyIndex, foleyAudio.slice());
+            room.foleyState = 'ready';
+          }
+          room.update({presetId, enabled: false, volume: 0.35, muted: false, ducked: true, blackout: false, foley: useFoley});
+          if (mode === 'effect') await room.playEffect('manastone');
+          else await room.playManual(presetId);
         }, durSec);
         sfx[key] = {
           rms: rms(samples, 0, durSec - 0.5),
@@ -96,10 +108,10 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     });
     for (const [scene, value] of Object.entries(result.idle)) assert.equal(value, 0, scene);
     for (const [key, m] of Object.entries(result.sfx)) {
-      assert.ok(m.rms > 0.005, `${key} must sound on sfxBus when ambience OFF & ducked`);
-      assert.ok(m.mid250_1500 > 0.003, `${key} must have audible 250-1500Hz presence: ${m.mid250_1500}`);
-      assert.ok(m.peak < 0.85, `${key} peak exceeds safe ceiling: ${m.peak}`);
-      assert.equal(m.tail, 0, `${key} must return to exact silence`);
+      assert.ok(m.rms > 0.005, `${key} must sound on sfxBus when ambience OFF & ducked (${JSON.stringify(m)})`);
+      assert.ok(m.mid250_1500 > 0.003, `${key} must have audible 250-1500Hz presence: ${JSON.stringify(m)}`);
+      assert.ok(m.peak < 0.85, `${key} peak exceeds safe ceiling: ${JSON.stringify(m)}`);
+      assert.equal(m.tail, 0, `${key} must return to exact silence (${JSON.stringify(m)})`);
     }
     assert.equal(result.sfxMuted, 0, 'sfxBus must be silent when muted');
     assert.equal(result.sfxBlackout, 0, 'sfxBus must be silent during blackout');

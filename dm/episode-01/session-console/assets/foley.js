@@ -12,7 +12,10 @@ export const FOLEY = {
   chain:      { body: .63, layers: [["links", .05, .15, .60], ["links", .60, .12, .57], ["latch", 1.08, .11, .67]] },
   grate:      { body: .76, layers: [["latch", .03, .21, .70]] },
   pulley:     { body: .61, layers: [["gear", 0, .15, .79], ["board", .20, .09, .61]] },
-  lantern:    { body: .60, layers: [["links", 0, .09, 1.03]] }
+  lantern:    { body: .60, layers: [["links", 0, .09, 1.03]] },
+  whale:      { body: .08, layers: [["whaleCall", 0, .58, 1.0]] },
+  growl:      { body: .06, layers: [["wolfGrowl", 0, .62, 1.0]] },
+  manastone:  { body: .14, layers: [["stoneDrop", 0, .54, .98], ["crystalRing", .015, .30, 1.0], ["stoneRoll", .18, .48, 1.0]] }
 };
 
 export async function loadFoley(ctx) {

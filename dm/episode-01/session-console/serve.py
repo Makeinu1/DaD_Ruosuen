@@ -152,6 +152,8 @@ LOCAL_ASSETS_DIR = CONSOLE_DIR / "local-assets"
 LOCAL_OP3D_DIR = LOCAL_ASSETS_DIR / "op-3d"
 LOCAL_OPENING_DIR = LOCAL_ASSETS_DIR / "opening"
 LOCAL_KESHIN2D_DIR = LOCAL_ASSETS_DIR / "keshin2d"
+LOCAL_FILM_DIR = LOCAL_ASSETS_DIR / "film"
+A10_FILM = EP01_DIR / "ending" / "current" / "Ruosuen-E01-A10-1080p-screening.mp4"
 # ベルとタッカーの動く立ち絵（main の tools/portrait-motion-lab/keshin2d）。同じ出どころで出し、親ページから表情を直接切り替える。
 REPO_KESHIN2D_DIR = DM_DIR.parent / "tools" / "portrait-motion-lab" / "keshin2d"
 
@@ -220,6 +222,17 @@ def live_module():
     return (code+(CONSOLE_DIR/'assets/live-stage.js').read_text()).encode()
 
 
+def a10_film_path() -> Path | None:
+    for candidate in (
+        LOCAL_FILM_DIR / "Ruosuen-E01-A10-1080p-screening.mp4",
+        LOCAL_FILM_DIR / "a10.mp4",
+        A10_FILM,
+    ):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def scan_assets() -> dict:
     stills = {name: f"/media/stills/{name}" for name in sorted(stills_library())}
     bgm = {k: f"/media/bgm/{k}" for k, v in BGM_FILES.items() if v.exists()}
@@ -244,6 +257,7 @@ def scan_assets() -> dict:
     k2d_models_dir = LOCAL_KESHIN2D_DIR / "models"
     k2d_tucker = "ruosuen_tucker" if (k2d_models_dir / "ruosuen_tucker" / "model.json").exists() else ""
     k2d_bell = "ruosuen_bell" if (k2d_models_dir / "ruosuen_bell" / "model.json").exists() else ""
+    film = a10_film_path()
     return {
         "stills": stills,
         "townMapUrl": "/media/maps/west-plaza.webp" if TOWN_MAP.is_file() else None,
@@ -256,6 +270,13 @@ def scan_assets() -> dict:
         "ver4": VER4,
         "ver4Issues": list(VER4_ISSUES),
         "voices": {k: f"/media/voice/{k}" for k, path in VOICES.items() if path.is_file()},
+        "a10Film": {
+            "available": film is not None,
+            "url": "/media/film/a10.mp4" if film is not None else None,
+            "bytes": film.stat().st_size if film is not None else 0,
+            "durationSec": 81.25,
+            "file": film.name if film is not None else None,
+        },
         "keshin2d": {
             "available": k2d_ready and bool(k2d_tucker or k2d_bell),
             "baseUrl": "/media/keshin2d" if k2d_ready else "",
@@ -315,6 +336,9 @@ def check_health() -> dict:
     specimen_ok = TOWER_SPECIMEN.is_file()
     specimen_issues = [] if specimen_ok else [f"塔の標本が未配置 ({TOWER_SPECIMEN.name})"]
 
+    # 5) Optional local A10 screening film (informational; VLC fallback handles absence)
+    film = a10_film_path()
+
     all_issues = [*ver4_issues, *bgm_issues, *stills_issues, *specimen_issues]
     return {
         "ok": ver4_ok and bgm_ok and stills_ok and specimen_ok,
@@ -341,6 +365,11 @@ def check_health() -> dict:
             "ok": specimen_ok,
             "issues": specimen_issues,
         },
+        "a10Film": {
+            "available": film is not None,
+            "bytes": film.stat().st_size if film is not None else 0,
+            "file": film.name if film is not None else None,
+        },
         "issues": all_issues,
     }
 
@@ -355,7 +384,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
-    def _serve_file(self, file_path: Path) -> None:
+    def _serve_file(self, file_path: Path, head_only: bool = False) -> None:
         if not file_path.exists() or not file_path.is_file():
             self.send_error(404, "Not Found")
             return
@@ -370,39 +399,78 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             ctype = "audio/flac"
         elif file_path.suffix == ".m4a":
             ctype = "audio/mp4"
+        elif file_path.suffix == ".mp4":
+            ctype = "video/mp4"
+        elif file_path.suffix == ".webm":
+            ctype = "video/webm"
         elif not ctype:
             ctype = "application/octet-stream"
 
         size = file_path.stat().st_size
         range_hdr = self.headers.get("Range")
-        if range_hdr and range_hdr.startswith("bytes="):
-            m = re.match(r"bytes=(\d*)-(\d*)", range_hdr)
-            if m:
-                start = int(m.group(1)) if m.group(1) else 0
+        start = 0
+        end = size - 1
+        status = 200
+        if range_hdr:
+            m = re.fullmatch(r"bytes=(\d*)-(\d*)", range_hdr.strip())
+            if not m or (not m.group(1) and not m.group(2)) or size == 0:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if m.group(1):
+                start = int(m.group(1))
                 end = int(m.group(2)) if m.group(2) else size - 1
-                end = min(end, size - 1)
-                if start <= end < size:
-                    length = end - start + 1
-                    self.send_response(206)
-                    self.send_header("Content-Type", ctype)
-                    self.send_header("Accept-Ranges", "bytes")
-                    self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
-                    self.send_header("Content-Length", str(length))
+            else:
+                suffix = int(m.group(2))
+                if suffix <= 0:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.send_header("Content-Length", "0")
                     self.end_headers()
-                    with file_path.open("rb") as f:
-                        f.seek(start)
-                        self.wfile.write(f.read(length))
                     return
+                start = max(0, size - suffix)
+                end = size - 1
+            if start >= size or start > end:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            end = min(end, size - 1)
+            status = 206
 
-        self.send_response(200)
+        length = max(0, end - start + 1) if size else 0
+        self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Accept-Ranges", "bytes")
-        self.send_header("Content-Length", str(size))
+        if status == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.send_header("Content-Length", str(length))
         self.end_headers()
-        with file_path.open("rb") as f:
-            self.wfile.write(f.read())
+        if head_only or length == 0:
+            return
+        try:
+            with file_path.open("rb") as f:
+                f.seek(start)
+                remaining = length
+                while remaining > 0:
+                    chunk = f.read(min(65536, remaining))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    remaining -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def do_HEAD(self) -> None:
+        self._handle_request(head_only=True)
 
     def do_GET(self) -> None:
+        self._handle_request(head_only=False)
+
+    def _handle_request(self, head_only: bool = False) -> None:
         parsed = urlparse(self.path)
         req_path = unquote(parsed.path)
 
@@ -416,17 +484,18 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "text/javascript; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
-            self.wfile.write(data)
+            if not head_only:
+                self.wfile.write(data)
             return
         if req_path.startswith("/paint/"):
             path = PAINTINGS.get(Path(req_path).stem)
             if path:
-                self._serve_file(path)
+                self._serve_file(path, head_only=head_only)
             else:
                 self.send_error(404)
             return
         if req_path in ("/", "/index.html"):
-            self._serve_file(CONSOLE_DIR / "dm.html")
+            self._serve_file(CONSOLE_DIR / "dm.html", head_only=head_only)
             return
 
         if req_path == "/api/assets":
@@ -435,7 +504,8 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(payload)))
             self.end_headers()
-            self.wfile.write(payload)
+            if not head_only:
+                self.wfile.write(payload)
             return
 
         if req_path == "/api/health":
@@ -444,14 +514,23 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(payload)))
             self.end_headers()
-            self.wfile.write(payload)
+            if not head_only:
+                self.wfile.write(payload)
+            return
+
+        if req_path == "/media/film/a10.mp4":
+            film = a10_film_path()
+            if film:
+                self._serve_file(film, head_only=head_only)
+            else:
+                self.send_error(404, "A10 film not found")
             return
 
         if req_path.startswith("/media/stills/"):
             rel = Path(req_path.removeprefix("/media/stills/")).name
             target = stills_library().get(rel)
             if target:
-                self._serve_file(target)
+                self._serve_file(target, head_only=head_only)
             else:
                 self.send_error(404, "Not Found")
             return
@@ -460,7 +539,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             rel = req_path.removeprefix("/hd-pixel/")
             target = (HD_PIXEL_DIR / rel).resolve()
             if target.is_relative_to(HD_PIXEL_DIR.resolve()) and target.is_file():
-                self._serve_file(target)
+                self._serve_file(target, head_only=head_only)
             else:
                 self.send_error(404, "Not Found")
             return
@@ -468,7 +547,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
         if req_path == "/media/tower-specimen/bloom.png":
             specimen = TOWER_SPECIMEN
             if specimen.is_file():
-                self._serve_file(specimen)
+                self._serve_file(specimen, head_only=head_only)
             else:
                 self.send_error(404, "Specimen not found")
             return
@@ -477,7 +556,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             key = req_path.removeprefix("/media/voice/")
             fp = VER4_FILES.get(key) or VOICES.get(key)
             if fp and fp.is_file():
-                self._serve_file(fp)
+                self._serve_file(fp, head_only=head_only)
             else:
                 self.send_error(404, "Voice not found")
             return
@@ -486,24 +565,24 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             track_id = req_path.removeprefix("/media/bgm/").strip("/")
             fp = BGM_FILES.get(track_id)
             if fp:
-                self._serve_file(fp)
+                self._serve_file(fp, head_only=head_only)
             else:
                 self.send_error(404, "BGM track not found")
             return
 
         if req_path == "/media/maps/west-plaza.webp":
-            self._serve_file(TOWN_MAP)
+            self._serve_file(TOWN_MAP, head_only=head_only)
             return
 
         if req_path == "/media/opening/regional.webp":
-            self._serve_file(REGIONAL_VIEW)
+            self._serve_file(REGIONAL_VIEW, head_only=head_only)
             return
 
         if req_path.startswith("/media/opening/"):
             rel = req_path.removeprefix("/media/opening/")
             target = (LOCAL_OPENING_DIR / rel).resolve()
             if target.is_relative_to(LOCAL_OPENING_DIR.resolve()):
-                self._serve_file(target)
+                self._serve_file(target, head_only=head_only)
             else:
                 self.send_error(403, "Forbidden")
             return
@@ -512,7 +591,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             rel = req_path.removeprefix("/media/op-3d/")
             target = (LOCAL_OP3D_DIR / rel).resolve()
             if target.is_relative_to(LOCAL_OP3D_DIR.resolve()):
-                self._serve_file(target)
+                self._serve_file(target, head_only=head_only)
             else:
                 self.send_error(403, "Forbidden")
             return
@@ -521,7 +600,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             rel = req_path.removeprefix("/k2d/")
             target = (REPO_KESHIN2D_DIR / rel).resolve()
             if target.is_relative_to(REPO_KESHIN2D_DIR.resolve()) and target.is_file():
-                self._serve_file(target)
+                self._serve_file(target, head_only=head_only)
             else:
                 self.send_error(404, "Not Found")
             return
@@ -530,7 +609,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             rel = req_path.removeprefix("/media/keshin2d/")
             target = (LOCAL_KESHIN2D_DIR / rel).resolve()
             if target.is_relative_to(LOCAL_KESHIN2D_DIR.resolve()):
-                self._serve_file(target)
+                self._serve_file(target, head_only=head_only)
             else:
                 self.send_error(403, "Forbidden")
             return
@@ -539,7 +618,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
         rel_static = req_path.lstrip("/")
         target = (CONSOLE_DIR / rel_static).resolve()
         if target.is_relative_to(CONSOLE_DIR.resolve()) and target.is_file():
-            self._serve_file(target)
+            self._serve_file(target, head_only=head_only)
             return
 
         self.send_error(404, "Not Found")
@@ -594,6 +673,11 @@ def main(argv: list[str] | None = None) -> None:
         print(f" 静止画検出    : {len(assets['stills'])} 枚")
         print(f" BGM検出       : {', '.join(assets['bgm'].keys()) or 'なし'}")
         print(f" Ver.4音声     : {health['ver4']['ready']}/{health['ver4']['expected']}")
+        a10_info = assets.get("a10Film") or {}
+        if a10_info.get("available"):
+            print(f" A10本編映像   : 直接再生可 ({a10_info['bytes'] / (1024 * 1024):.1f} MB / {a10_info['file']})")
+        else:
+            print(" A10本編映像   : 未配置（外部VLC予備モード）")
         if not health["ok"]:
             print(f" [WARN] 資産点検に異常あり ({len(health['issues'])} 件)", file=sys.stderr)
         if args.open:
