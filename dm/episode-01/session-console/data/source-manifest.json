@@ -10,12 +10,12 @@
       "size": 41364
     },
     "dm/episode-01/e01-03-rewards-economy-v01.md": {
-      "sha256": "daa9574d79a9cb7c98da7772bcbe185fbaf1636b5ceb197d797bdd937c2e3b94",
-      "size": 23407
+      "sha256": "3ddffea10ce7cf2d4685adcf2ef63ed784c1e967f8ebecc3030848a05be4c647",
+      "size": 23413
     },
     "dm/episode-01/e01-04-town-preparation-v01.md": {
-      "sha256": "866b0b103b479506d94619bb13fa57249efa79aa12874d6944e78ece20b823ec",
-      "size": 30346
+      "sha256": "ecb5f38b2d93a4deeb74e5617535147e1fcc957afef49d370931cef5e5068e5e",
+      "size": 30349
     },
     "dm/episode-01/e01-06-whale-rulings-v01.md": {
       "sha256": "51169c11eb80c0f1fb562dc20220bde95a5d591effb1be81c767528747559a73",
@@ -26,12 +26,12 @@
       "size": 39644
     },
     "dm/episode-01/session-playback.md": {
-      "sha256": "3e7011fdf177a4ffe3d80d029cb3edfa0fb4ddccf890b8c07329cdfdcfdd367e",
-      "size": 59830
+      "sha256": "0b61b1ff1504570c838686e43a3748aa261a78a2a0250fd93c3a518e80435e18",
+      "size": 60002
     },
     "dm/episode-01/portrait-cast.md": {
-      "sha256": "c6410b90302cac1fb032ffefa0346b953818e5af23f666f3be30ee20723288f7",
-      "size": 3742
+      "sha256": "7922f593447d5fee7f293eb9ad51aa70ccd4e6f5b35bf22bf554f8488bf9e859",
+      "size": 3802
     },
     "dm/episode-01/cave-dungeon-v01.md": {
       "sha256": "8eee79ce1e4153be6792ea710e0d73930f262d0ca77b00ee3ec91a08f6202dd9",
@@ -62,12 +62,12 @@
       "size": 13487
     },
     "dm/episode-01/npc-hooks.md": {
-      "sha256": "741ff1e545c1375bfa46c950c434a48fc1f50711cffc6a88f99f5a6047fd72c9",
-      "size": 28325
+      "sha256": "6a5a1052b21a07763c938c893f19d7997406f4d8aed8d5beac191c1df3dd2a31",
+      "size": 28328
     },
     "dm/episode-01/npc-information-matrix-v01.md": {
-      "sha256": "42b7563a698d64263e7ccf2d7a34132651cf2d5cec29a55c2942602a3d6fe4c6",
-      "size": 15204
+      "sha256": "6ee0b0d7d514034ef07dad69cb55d2c130e75ba39ce28614af309e279d5e8979",
+      "size": 15213
     },
     "dm/npcs/bell-tucker-roleplay.md": {
       "sha256": "d0262bb69f54d9c16eb2a18c02faeaab157203ee65a2397c79cce025adfa03e1",
