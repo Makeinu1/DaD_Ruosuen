@@ -32,6 +32,7 @@ WORKSHOP_ASSETS = (
     "assets/workshop/raul-ensemble-normal.webp",
     "assets/workshop/raul-ensemble-smile.webp",
 )
+TOWER_SPECIMEN = EP01_DIR / "ending/production/flower/v09/FL01_v09_bloom.png"
 
 TRACKED_SOURCES = [
     "dm/episode-01/stills/SCENE_SPECS_PRUNED.md",
@@ -68,9 +69,7 @@ JS_FILES = (
     "assets/home-descent.js",
     "assets/home-gear.js",
     "assets/port-traffic.js",
-    "assets/hd-pixel-living.js",
     "assets/living-bg.js",
-    "assets/op-director.js",
     "assets/portraits.js",
     "assets/projector.js",
     "assets/title-living/title-living.js",
@@ -211,6 +210,11 @@ def collect_current_manifest() -> dict:
         for p in sorted(PORTRAITS_DIR.glob("*.webp")):
             portraits[p.name] = sha256_file(p)
 
+    ver4_voices = {
+        key.removeprefix("ver4/"): sha256_file(path)
+        for key, path in sorted(serve.VER4_FILES.items())
+        if path.is_file()
+    }
     return {
         "schemaVersion": "1.0",
         "trackedSources": sources,
@@ -219,6 +223,9 @@ def collect_current_manifest() -> dict:
         "portraits": portraits,
         "workshop": {rel: sha256_file(CONSOLE_DIR / rel) for rel in WORKSHOP_ASSETS if (CONSOLE_DIR / rel).is_file()},
         "k2dStills": {p.name: sha256_file(p) for p in sorted((CONSOLE_DIR / "assets/k2d-stills").glob("*.webp"))},
+        "ver4Voices": ver4_voices,
+        "regionalView": sha256_file(serve.REGIONAL_VIEW) if serve.REGIONAL_VIEW.is_file() else None,
+        "towerSpecimen": sha256_file(TOWER_SPECIMEN) if TOWER_SPECIMEN.is_file() else None,
     }
 
 
@@ -293,6 +300,34 @@ def cmd_check(strict: bool = False) -> int:
         for name,item in mix.items():
             if sha256_file(serve.MIX_DIR/(name+".mp3")) != item["sha256"]:
                 errors.append(f"BGMのハッシュ不一致 {name}")
+        ver4_ledger = serve.VOICE_DIR / "ver4" / "ver4_tts_inputs.json"
+        if not ver4_ledger.is_file():
+            errors.append(f"Ver.4 音声台帳が見つかりません: {ver4_ledger}")
+        else:
+            ver4_data = json.loads(ver4_ledger.read_text(encoding="utf-8"))
+            by_id = {c["design_id"]: c for c in ver4_data.get("cues", [])}
+            expected_audio_ids = [f"OP-{k}" for k in serve.VER4_ORDER if k != "T3"]
+            if len(expected_audio_ids) != 18 or len(serve.VER4) != 19 or len(serve.VER4_FILES) != 18:
+                errors.append(f"Ver.4 音声の登録件数を確認（期待: 台本19/音声18, 実際: {len(serve.VER4)}/{len(serve.VER4_FILES)}）")
+            score_by_id = {c["id"]: c for c in serve.VER4}
+            for design_id in expected_audio_ids:
+                cue = by_id.get(design_id)
+                fp = serve.VER4_FILES.get("ver4/" + design_id)
+                if not cue or not fp or not fp.is_file():
+                    errors.append(f"Ver.4 音声ファイル欠落: {design_id}")
+                elif sha256_file(fp) != cue.get("mp3_sha256"):
+                    errors.append(f"Ver.4 音声の SHA-256 不一致: {design_id}")
+                if not score_by_id.get(design_id, {}).get("src"):
+                    errors.append(f"Ver.4 音声の配信URL未設定: {design_id}")
+        if not serve.REGIONAL_VIEW.is_file() or serve.REGIONAL_VIEW.stat().st_size == 0:
+            errors.append(f"OP遠景（REGIONAL_VIEW）が見つかりません: {serve.REGIONAL_VIEW}")
+        if not serve.TOWN_MAP.is_file() or serve.TOWN_MAP.stat().st_size == 0:
+            errors.append(f"街マップ（TOWN_MAP）が見つかりません: {serve.TOWN_MAP}")
+        if not TOWER_SPECIMEN.is_file() or TOWER_SPECIMEN.stat().st_size == 0:
+            errors.append(f"塔標本配信アセットが見つかりません: {TOWER_SPECIMEN}")
+        tower_html = CONSOLE_DIR / "tower-study.html"
+        if not tower_html.is_file() or "/media/tower-specimen/bloom.png" not in tower_html.read_text(encoding="utf-8"):
+            errors.append("tower-study.html の塔標本配信パス（/media/tower-specimen/bloom.png）の整合を確認")
     except Exception as exc:
         errors.append(f"投影レイヤーまたはBGMの検証失敗 {exc}")
 
@@ -327,7 +362,7 @@ def cmd_check(strict: bool = False) -> int:
                 errors.append("立ち絵が source-manifest.json と一致しません（--build で同期してください）")
             if saved.get("workshop") != current["workshop"]:
                 errors.append("工房C素材が source-manifest.json と一致しません（--build で同期してください）")
-            for section in ("stills", "opSprites", "k2dStills"):
+            for section in ("stills", "opSprites", "k2dStills", "ver4Voices", "regionalView", "towerSpecimen"):
                 if saved.get(section) != current[section]:
                     warnings.append(f"{section} のファイル一覧またはハッシュが source-manifest.json と異なります")
             for rel, meta in current["trackedSources"].items():
