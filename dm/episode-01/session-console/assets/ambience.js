@@ -145,8 +145,8 @@ const sounds = {
     v.tone(0.08, 2.86, 148, 0.093, { end: 144, attack: 0.26 });
     v.tone(0.53, 3.12, 98, 0.046, { end: 96, attack: 0.68 });
     // Subtle 250Hz-1.2kHz harmonic presence and steam onset for small tabletop speakers.
-    v.tone(0, 2.6, 297, 0.068, { end: 288, wave: "triangle", attack: 0.14 });
-    v.tone(0.02, 2.1, 495, 0.036, { end: 480, attack: 0.12 });
+    v.tone(0, 2.6, 297, 0.095, { end: 288, wave: "triangle", attack: 0.14 });
+    v.tone(0.02, 2.1, 495, 0.052, { end: 480, attack: 0.12 });
     v.noise(0, 0.38, 760, 0.075, { end: 520, attack: 0.035, q: 2.2 });
   },
   lantern(v) {
