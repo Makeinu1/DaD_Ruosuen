@@ -30,6 +30,9 @@ export function createScriptReader() {
   const panel = element('aside');
   const heading = element('h2');
   const exit = button('liveScriptClose', '閉じる　Esc');
+  const pop = button("liveScriptWindow", "別窓で読む ↗");
+  const status = element("span", "lsr-status");
+  status.setAttribute("role", "status");
   const header = element('div', 'lsr-head');
   const body = element('div');
   panel.id = 'liveScriptReader';
@@ -38,8 +41,8 @@ export function createScriptReader() {
   body.tabIndex = 0;
   body.setAttribute('role', 'region');
   body.setAttribute('aria-label', '台本を読む');
-  header.append(heading, exit);
-  panel.append(header, body);
+  header.append(heading, pop, exit);
+  panel.append(header, status, body);
   panel.setAttribute('aria-labelledby', heading.id);
   trigger.setAttribute('aria-controls', panel.id);
   trigger.setAttribute('aria-expanded', 'false');
@@ -94,20 +97,77 @@ export function createScriptReader() {
     body.replaceChildren();
   }
 
-  function open() {
+  // The popup is a DM-only document: no controller, audio, localStorage or projector channel.
+  let popup = null, popupId, popupSize = 22;
+  function pageContent(data) {
     const content = element('div', 'lsr-page');
-    heading.textContent = script.title + '　／　読み上げ';
-    passages(content, script);
-    if (script.more?.paragraphs?.length) {
+    passages(content, data);
+    if (data.more?.paragraphs?.length) {
       const more = element('details');
-      more.id = 'liveScriptMore';
-      more.append(element('summary', '', script.more.label || '会話が続いたら'));
-      passages(more, script.more);
+      more.className = 'lsr-more';
+      more.append(element('summary', '', data.more.label || '会話が続いたら'));
+      passages(more, data.more);
+      content.append(more);
       more.addEventListener('toggle', () => {
         if (more.open) more.scrollIntoView({block: 'nearest'});
       });
-      content.append(more);
     }
+    return content;
+  }
+  function updatePopup(data) {
+    if (!popup || popup.closed) { popup = null; return; }
+    // A presenter may navigate or close this auxiliary window without touching the controller.
+    let doc;
+    try { doc = popup.document; } catch { popup = null; return; }
+    if (!doc || !doc.body.classList.contains('lsr-detached')) { popup = null; return; }
+    const id = data?.id || '';
+    if (popupId === id) return; // preserve the reader's scroll position on unrelated DM updates
+    popupId = id;
+    doc.querySelector('h1').textContent = data?.title || '台本は待機中';
+    doc.querySelector('main').replaceChildren(data ? pageContent(data) : element('p', '', 'この場面で読む台本はありません。'));
+    doc.querySelector('main').scrollTop = 0;
+  }
+  pop.onclick = () => {
+    if (!popup || popup.closed) {
+      popup = window.open('about:blank', '_blank', 'popup,width=760,height=780');
+      if (!popup) { status.textContent = '別窓を開けません。ここでそのまま台本を読めます。'; return; }
+      popup.opener = null;
+      const doc = popup.document;
+      doc.title = 'DM専用 ｜ ルオスエン読み上げ台本';
+      doc.documentElement.lang = 'ja';
+      const css = doc.createElement('link');
+      css.rel = 'stylesheet'; css.href = new URL('./live-script-reader.css', import.meta.url).href;
+      doc.head.append(css);
+      doc.body.className = 'lsr-detached';
+      const head = doc.createElement('header');
+      const title = doc.createElement('h1');
+      const size = element('button', '', '文字を大きく');
+      size.type = 'button';
+      size.onclick = () => { popupSize = popupSize === 22 ? 28 : 22; doc.body.style.setProperty('--read-size', popupSize + 'px'); size.textContent = popupSize === 22 ? '文字を大きく' : '標準の文字'; };
+      const finish = element('button', '', '別窓を閉じる');
+      finish.onclick = () => popup?.close();
+      const main = doc.createElement('main');
+      main.tabIndex = 0;
+      const meta = doc.createElement('meta'); meta.name = 'viewport'; meta.content = 'width=device-width, initial-scale=1'; doc.head.append(meta);
+      doc.body.style.setProperty('--read-size', popupSize + 'px');
+      size.textContent = popupSize === 22 ? '文字を大きく' : '標準の文字';
+      head.append(title, size, finish);
+      doc.body.append(head, main);
+      doc.addEventListener('keydown', event => { if (event.key === 'Escape' && !event.isComposing) popup?.close(); });
+      popupId = undefined;
+    }
+    status.textContent = '';
+    updatePopup(script);
+    popup?.focus();
+    close();
+  };
+  window.addEventListener('pagehide', () => { popup?.close(); popup = null; });
+  function open() {
+    status.textContent = '';
+    const content = pageContent(script);
+    const more = content.querySelector('.lsr-more');
+    if (more) more.id = 'liveScriptMore';
+    heading.textContent = script.title + '　／　読み上げ';
     body.replaceChildren(content);
     body.scrollTop = 0;
     panel.hidden = false;
@@ -134,9 +194,9 @@ export function createScriptReader() {
       close();
     } else if (event.key === 'Tab' && isOpen()) {
       const last = body.querySelector('summary') || body;
-      if (event.target === trigger || (event.shiftKey ? event.target === exit : event.target === last)) {
+      if (event.target === trigger || (event.shiftKey ? event.target === pop : event.target === last)) {
         event.preventDefault();
-        (event.shiftKey ? last : exit).focus();
+        (event.shiftKey ? last : pop).focus();
       }
     } else if (event.repeat && ['Enter', ' '].includes(event.key) && event.target !== body) {
       event.preventDefault();
@@ -147,6 +207,7 @@ export function createScriptReader() {
 
   // Called after workspace renders. A new beat never opens a script on its own.
   function mount(host, data) {
+    updatePopup(data);
     const ws = host?.closest('#workspace');
     if (!ws || !data?.paragraphs?.length || script?.id !== data.id || ws !== workspace) {
       close({restore: false});
@@ -157,11 +218,40 @@ export function createScriptReader() {
     }
     script = data;
     workspace = ws;
-    trigger.textContent = data.label + '　台本 ›';
+    // The encounter heading already contains the full name.
+    trigger.textContent = host.classList.contains('d100-result-title') ? '台本 ›' : data.label + '　台本 ›';
     if (trigger.parentNode !== host) host.append(trigger);
     if (!panel.isConnected) workspace.after(panel);
     layout();
   }
 
   return { mount, close, isOpen };
+}
+
+// A compact score on the DM's desk. Conditional lines stay exactly where
+// they belong in the exchange, behind one disclosure per consecutive group.
+export function playbackScript(script) {
+  const section = element("section", "playback-script");
+  section.setAttribute("aria-label", "今読む台本");
+  const head = element("div", "playback-head");
+  head.append(element("h2", "", script.title));
+  section.append(head);
+  if (script.note) section.append(element("div", "playback-note", script.note));
+  let group, lastTag;
+  for (const {speaker, text, tag, direction} of script.paragraphs) {
+    const optional = direction ? "" : tag;
+    if (optional && lastTag !== optional) {
+      group = element("details", "playback-option");
+      group.append(element("summary", "", tag));
+      section.append(group);
+    }
+    const line = element("div", "playback-line");
+    const name = element("b", "", speaker);
+    if (direction) name.append(element("small", "", tag));
+    line.append(name, element("p", "", text));
+    (optional ? group : section).append(line);
+    lastTag = optional;
+  }
+  if (script.pause) section.append(element("div", "lsr-pause", "DM　" + script.pause));
+  return section;
 }

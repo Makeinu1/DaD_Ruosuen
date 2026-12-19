@@ -15,54 +15,47 @@ with sync_playwright() as pw:
       const stage = document.querySelector('#stage');
       stage.dataset.mode = 'image';
       const canvas = document.querySelector('#e01Stage'), old = canvas.nextElementSibling;
-      let time = 1000, tick, serial = 0;
-      performance.now = () => time;
+      // A2 plates own the lift, lamp and flower cuts. Only the cave exit still
+      // runs through the older paint.js canvas. It must relinquish the stage.
+      let tick, serial = 0;
       window.requestAnimationFrame = cb => {tick = cb; return 1};
       window.cancelAnimationFrame = () => {tick = null};
       const sounds = [];
       const show = (id, cue='', motion=true) => stageCue({
         mode:'image', mediaId:'E01-ST-'+id, art:{cue, repeat:++serial}, motion
       }, name => sounds.push(name));
-      const at = ms => {time = 1000+ms; tick?.(time)};
       const check = (ok, msg) => {if(!ok)throw Error(msg)};
-      await show('003','fuel');
-      at(302);
-      await show('003','fuel');
-      at(500);
-      await show('003','weight');
-      at(2350);
-      at(2690);
-      at(2790);
-      check(sounds.join() === 'scoop,chain,grate','Lost or repeated contacts '+sounds);
-      await show('003','weight',false);
-      check(!tick && old.hidden,'Movement left running in still mode');
+      const clear = () => canvas.hidden && old.hidden && !tick && !canvas.dataset.scene;
+      for (const cue of ['fuel','fuel','weight']) {
+        await show('003',cue);
+        check(clear() && !sounds.length,'Obsolete lift or doubled contacts');
+      }
       const decode = Image.prototype.decode;
-      let resume;
+      let resume, blocked = false;
       const held = new Promise(resolve => resume=resolve);
       Image.prototype.decode = async function(){
-        if(this.src.includes('017_reference'))await held;
+        if(this.src.includes('012v_M')) {blocked=true;await held;}
         return decode.call(this);
       };
-      const delayed = show('017');
-      check(canvas.dataset.scene==='003' && !canvas.hidden,'Lost the outgoing frame');
+      const delayed = show('012v');
+      check(blocked,'The interrupted load must reach the actual exit plate');
       await stageCue({mode:'blackout'});
       resume();
       await delayed;
-      check(canvas.hidden && old.hidden && !tick,'Delayed response exposed the workshop');
+      check(clear(),'Delayed cave exit exposed after blackout');
       Image.prototype.decode = decode;
-      await show('017');
-      const sample = c => c.getContext('2d').getImageData(890,130,300,440).data.reduce((n,x)=>n+x,0);
-      const face = sample(canvas);
-      await show('017','fold');
-      check(!old.hidden && sample(old)===face && sample(canvas)!==face,'Wrong cutaway');
-      await show('017','give');
-      check(!old.hidden && old.getAnimations().length===1,'Overlapping transitions');
-      await stageCue({mode:'blackout'});
-      check(canvas.hidden && old.hidden && !tick,'Blackout during transition failed');
-      await show('012');
-      await show('013');
-      check(old.hidden && canvas.dataset.scene==='013','Bloom must remain a registered cut');
+      await show('012v');
+      check(canvas.dataset.scene==='012v' && !canvas.hidden && tick,'Missing live cave exit');
+      const stale = tick;
+      await show('012v','',false);
+      check(!canvas.hidden && !tick,'Movement left running in still mode');
+      for (const [id,cue] of [['017','fold'],['017','give'],['012',''],['013','']]) {
+        await show(id,cue);
+        stale(performance.now()+500);
+        check(clear(),'Obsolete stage or delayed frame covered '+id);
+      }
+      check(!sounds.length,'Obsolete cue played');
     }""")
     assert not errors, errors
     browser.close()
-    print("PASS overlapping lift cues, paused frame, stale assets, workshop closeup, blackout, registered bloom")
+    print("PASS no duplicate lift, real cave exit, paused frame, stale decodes and callbacks, blackout, A2 and bloom")

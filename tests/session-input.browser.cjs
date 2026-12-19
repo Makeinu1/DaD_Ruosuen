@@ -61,6 +61,17 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       await dm.keyboard.press("Escape");
       assert.equal(await query.inputValue(),"");
       assert.equal(await damage.inputValue(),"17");
+      const left = await damage.elementHandle();
+      for (const tab of ["flavor", "npc", "qa"]) {
+        await click(`[data-right-tab="${tab}"]`);
+        assert.equal(await damage.inputValue(),"17",tab+" discarded unsent damage");
+        assert.equal(await left.evaluate(el=>el.isConnected),true);
+        assert.equal(await script.evaluate(el=>el.open),true);
+        assert.match(await hp(),/HP 47 \/ 52/);
+        await safe();
+      }
+      await query.fill("鏡");
+      assert.equal(await dm.locator(".qa-item").count(),2);
     });
 
     await check("C03: focused summary uses native Space; arrows do not change DM/PL scene",async({dm,click,hp,safe,projected})=>{
@@ -121,6 +132,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       ]) {
         await query.fill(text);
         assert.equal(await results.count(), 1, text);
+        await results.locator(".ref-conditions > summary").click();
         assert.match(await results.locator(".qa-a").innerText(), answer, text);
         assert.ok(await results.evaluate(el => el.open), text);
       }
@@ -131,11 +143,21 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       }
       await query.fill("鏡");
       assert.equal(await results.count(), 2);
-      assert.equal(await results.filter({hasText:/自然の月光.*十分.*未(?:決|確定)/}).count(), 1);
+      // #159 settled the reflected moonlight ruling. Ordinary light still cannot open a bud.
+      const moon = results.filter({hasText:/自然の月光.*十分.*開花/});
+      assert.equal(await moon.count(), 1);
+      assert.match(await moon.textContent(), /通常の光呪文では開花しない/);
+      assert.doesNotMatch(await moon.textContent(), /未(?:決|確定)/);
       assert.equal(await results.filter({hasText:/鏡.*5GP/}).count(), 1);
       await query.fill("薬");
       assert.equal(await results.count(), 3);
-      for (const row of await results.all()) assert.ok(await row.locator(".qa-a").isVisible());
+      assert.equal(await dm.locator(".qa-item[open]").count(), 0);
+      for (const row of await results.all()) {
+        await row.locator(":scope > summary").click();
+        assert.equal(await dm.locator(".qa-item[open]").count(), 1);
+        assert.ok(await row.locator(".ref-point").isVisible());
+        assert.ok(await row.locator(".ref-spoken").isVisible());
+      }
       await click('[data-qa-tag="scene"]');
       assert.equal(await query.inputValue(), "");
       assert.match(await results.first().innerText(), /狼に気づかれる/);

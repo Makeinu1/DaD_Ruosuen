@@ -326,8 +326,8 @@ const horizons = {
   "006": [0.30,0.50]
 };
 
-export function createLivingBackground(frame, plane, gpuCanvas, fallbackCanvas) {
-  const guests = innGuests(plane);
+export function createLivingBackground(frame, plane, gpuCanvas, fallbackCanvas, openingInn = false) {
+  const guests = innGuests(plane, openingInn);
   let gpu, fallback, renderer, scene = null, raf = 0, started = 0;
   const field = {
     time: 0, wind: 0, light: 0, horizon: [0.5, 0.5],

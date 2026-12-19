@@ -1,6 +1,6 @@
-// The opening has its own 002-B animation. Only sample the approved A2 plate here.
+// Both uses of 002 share the approved A2 plate; only the opening advances the first guest beat.
 // Coordinates are in the 1672×941 painting, including the elbow and neck pivots.
-export function innGuests(plane) {
+export function innGuests(plane, opening = false) {
   // Only the crop x=500..1150, y=400..580 is allocated; it follows the plate zoom.
   const layer = document.createElement("canvas");
   layer.id = "innGuests";
@@ -75,11 +75,14 @@ export function innGuests(plane) {
     if (plate === image && beat === previous) return;
     previous = beat;
     plate = image;
-    const i = beat >= 24 ? beat - 24 : beat >= 16 ? beat - 16 : beat - 6;
+    // The first shot of the inn is brief. Place the load adjustment before
+    // the narration reaches the party, not in the third second of the plate.
+    const i = beat >= 24 ? beat - 24 : beat >= 16 ? beat - 16 : beat - (opening ? 1 : 6);
     if (i < 0 || i > 4) { layer.hidden = true; return; }
     ctx.clearRect(500, 400, 650, 180);
     if (!layer.isConnected) plane.append(layer);
     layer.hidden = false;
+    layer.dataset.actor = beat < 16 ? "dragonborn" : beat < 24 ? "elf" : "man";
     if (beat < 16) buckle([.34, .8, 1, .72, .26][i]);
     else if (beat < 24) tell([.36, 1, .65, -.18, .18][i]);
     else toast([.38, .88, 1, .74, .32][i]);

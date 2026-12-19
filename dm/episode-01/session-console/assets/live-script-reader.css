@@ -1,3 +1,16 @@
+/* The seat ledger is only present in a fight, never on the projection. */
+.rescue-seats, .rescue-panel {
+  background: #12272c; color: #dbebdd; border: 1px solid #406263;
+  padding: 8px 12px; border-radius: 8px; margin-block: 6px;
+  font-size: 14px; line-height: 1.6; overflow-wrap: anywhere;
+}
+.rescue-seats summary, .rescue-panel summary { cursor: pointer; font-weight: 700; color: #c1eadf; }
+.rescue-grid, .care-seats { display:grid; gap: 6px; margin-block: 6px; grid-template-columns: repeat(auto-fit,minmax(min(100%,142px),1fr)); }
+.care-seats { grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr)); }
+.care-seat { display: grid; gap: 3px; }
+.rescue-grid select, .care-seat select { font-size: 14px; width: 100%; min-width: 0; min-height: 34px; padding: 4px; color: #effff7; background:#1b3539; border:1px solid #5e8585; border-radius:6px; }
+.care-warning, .care-log { color: #ffdc9b; margin: 4px 0; }
+.care-log { color: #b3d4ce; }
 /* Quiet inline cue; the script is never added to the height of a beat. */
 #liveScriptTrigger, #liveScriptClose {
   font-size: 14px; line-height: 1.45; font-weight: 700;
@@ -80,4 +93,134 @@
   #liveScriptMore { margin-top: 4px; }
   #liveScriptMore summary { padding-block: 5px; }
   #liveScriptBody { padding-block: 8px; }
+}
+
+/* Operate vs Read: the rail is an index, never a wall of answers. */
+.ref-collection {display:flex; flex-direction:column; flex:1; min-height:0}
+.ref-contents {display:contents}
+.search-wrap .search-input {min-width:0}
+.search-wrap .qa-count {white-space:nowrap; font-variant-numeric:tabular-nums}
+.stage-reference .scroll-pane {overflow-anchor:none}
+@media (min-width:921px) and (max-height:700px) {
+  .stage-reference {gap:5px; padding:8px 12px 5px}
+  .stage-reference .ref-body {padding:3px 7px 6px}
+  .stage-reference .ref-point {margin:2px 0 5px}
+  .stage-reference .ref-spoken {padding:2px 7px}
+}
+.ref-hook, .ref-hook.flavor-item {display:block; padding:0; margin:0; border:0; border-radius:0; background:transparent; border-bottom:1px solid var(--border-subtle); flex:none}
+.ref-hook > summary, .qa-item.ref-hook > summary {font-size:16px; font-weight:700; line-height:1.4; display:flex; align-items:center; justify-content:space-between; gap:.4em; padding:8px 6px; min-height:38px; cursor:pointer; color:#eef4f2; list-style:none}
+.ref-hook > summary::-webkit-details-marker {display:none}
+.ref-hook > summary::after {content:"＋"; flex:none; color:#9dc7bd}
+.ref-hook[open] > summary::after {content:"−"}
+.ref-hook:not([open]) > summary > span {min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ref-hook > summary:hover,.ref-hook[open] > summary {background:#263c3c}
+.ref-hook:focus-within {outline-offset:-2px}
+.ref-hook.flavor-item.used:not([open]) {opacity:.8}
+.ref-hook.flavor-item.used > summary::before {content:"✓"; color:#a9dbbd}
+.ref-body,.qa-a.ref-body {padding:5px 10px 12px; font-size:15px; line-height:1.55}
+.ref-point {font-weight:700; margin:4px 0 7px; color:#f2d6a0}
+.ref-spoken {color:#faf5e8; border-inline-start:3px solid #77b9a4; margin:0 0 6px; padding:4px 9px; font-size:17px; line-height:1.6}
+.ref-conditions {color:#cedcde; font-size:14px; line-height:1.5; margin:6px 0 0}
+.ref-conditions summary,.ref-check {padding:6px 2px; cursor:pointer}
+.ref-conditions p {margin:4px 0 8px}
+.ref-withhold {color:#f2cdad}
+.ref-check {display:inline-flex; align-items:center; gap:6px}
+.ref-empty {padding:10px 4px; color:var(--muted)}
+.d100-result-read {font-size:18px}
+.d100-head {display:flex; align-items:center; flex-wrap:wrap; gap:5px 12px}
+.d100-head .d100-cast {margin-inline-start:auto}
+.d100-decisions {margin:6px 0; display:grid; gap:5px; font-size:15px; line-height:1.5}
+.d100-decisions > div {display:grid; grid-template-columns:5.4em 1fr; gap:8px}
+.d100-decisions dt {color:#edd29c; font-weight:bold}
+.d100-decisions dd {margin:0; overflow-wrap:anywhere}
+.lsr-status:empty {display:none}
+.lsr-status {padding:.4em 1em; color:#ffe1ae}
+#liveScriptWindow {margin-left:auto; flex:none; font-size:14px; min-height:36px; padding:4px 9px}
+.lsr-detached {margin:0; height:100vh; display:flex; flex-direction:column; background:#15292d; color:#fff6e5; font:16px/1.6 system-ui,sans-serif}
+.lsr-detached header {display:flex; align-items:center; gap:.6em; padding:.5em 1em; border-bottom:1px solid #58716f}
+.lsr-detached h1 {flex:1; font-size:clamp(16px,2.4vw,24px); margin:0}
+.lsr-detached h1::before {content:"DM用台本"; display:block; font:600 12px/1.5 system-ui,sans-serif; color:#b0d6c9}
+.lsr-detached button {border:1px solid #72958e; background:#223c3c; color:#fff; font:inherit; cursor:pointer; padding:.35em .65em}
+.lsr-detached main {overflow:auto; padding:1em; flex:1; min-height:0}
+.lsr-detached .lsr-part p {font-size:var(--read-size,22px)}
+.lsr-detached .lsr-part {display:block; margin:0 0 1em}
+.lsr-detached summary {color:#b5e5d7; cursor:pointer}
+
+/* Keep the speaking column aligned through dialogue and optional replies. */
+.playback-script {
+  text-align: left;
+  margin: 0 0 12px;
+  padding: 0 4px;
+  min-width: 0;
+  color: #fff6e5;
+  overflow-wrap: anywhere;
+  flex: none;
+}
+.playback-head {display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:4px 0 8px}
+.playback-head h2 {margin:0 auto 0 0; font:700 17px/1.4 sans-serif; color:#9de1d0}
+.playback-head button, .scene-meta .playback-switch {
+  font-size:14px; min-height:34px; padding:5px 10px;
+}
+.scene-meta .playback-switch[aria-pressed=true] {color:#aff0de; border-color:#618f88; background:#152b30}
+.playback-note {font:500 14px/1.55 sans-serif; color:#c1d2d2; margin-bottom:6px}
+.playback-line {
+  display:grid; grid-template-columns:minmax(4.2em, 14%) 1fr;
+  gap:12px; padding:7px 0; border-top:1px solid #ffffff14;
+}
+.playback-line b {font:700 15px/1.5 sans-serif; color:#9de1d0; padding-top:4px}
+.playback-line b small {display:block; color:#c1d2d2; font-size:13px}
+.gift:focus {outline:2px solid #ffe1ae; outline-offset:4px}
+.playback-timer {
+  position:sticky; top:0; z-index:1; background:#18292d; border-bottom:1px solid #47706e;
+  display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:5px 10px;
+}
+.playback-timer .whale-timer-big {min-width:2.5em; font-size:30px; padding:0}
+.playback-timer button {font-size:15px; min-height:36px}
+@media(max-width:460px){
+  .playback-timer {padding:5px 2px; gap:6px}
+  .playback-timer .whale-timer-big {font-size:24px}
+  .playback-timer button {padding-inline:6px; font-size:14px}
+}
+.playback-line p {
+  margin:0; font:600 clamp(18px,1.4vw,23px)/1.6 "Yu Mincho","Noto Serif CJK JP",serif;
+  line-break:strict; text-wrap:pretty; white-space:pre-line;
+}
+.playback-option summary {cursor:pointer; color:#b0e0de; font:600 15px/1.5 sans-serif; padding:7px 0}
+.playback-option[open] {padding-inline:10px; background:#1b3436}
+.playback-script .lsr-pause {margin-top:5px}
+.playback-script :focus-visible,.playback-switch:focus-visible {outline:2px solid #ffe1ae; outline-offset:2px}
+.playback-head #liveScriptTrigger {margin:0}
+.setup-popover {max-height:calc(100dvh - 100px); overflow:auto}
+@media (max-width:600px) {
+  .playback-line {display:block}
+  .playback-line p {font-size:17px}
+  .playback-head h2 {width:100%}
+}
+
+.playback-outline > summary {
+  padding:10px 6px;
+  font-size:15px;
+  color:#b0e0de;
+  cursor:pointer;
+}
+#rollStatus:not(:empty) {padding-top:8px; color:#ffda9f; font-size:15px}
+#roadRollInp[aria-invalid="true"] {border-color:#ffad9d}
+.road-response summary {cursor:pointer; color:#bce9df; padding:2px 0}
+.road-response summary::after {content:"　台詞"; font-size:13px; color:#a6c9c5}
+.road-response p {font:600 18px/1.6 "Yu Mincho","Noto Serif CJK JP",serif; color:#fff6e5; margin:5px 0}
+.road-response b {font:700 14px sans-serif; color:#9de1d0}
+
+/* Keep the opening line at 18px. Use the width of a short laptop screen
+   for the encounter and group its alternative replies until opened. */
+@media (min-width:921px) and (max-height:710px) {
+  .stage-split:has(.d100-controls) {grid-template-columns:minmax(0,68fr) minmax(302px,32fr)}
+  .stage-split:has(.d100-controls) .stage-reference {padding-inline:10px}
+  .stage-split:has(.d100-controls) .scene-head {min-height:0; padding-block:4px}
+  .stage-split:has(.d100-controls) .scene-head-info {gap:3px}
+  .d100-result {padding:8px 10px; gap:4px}
+  .d100-result-read {line-height:1.45; max-width:none}
+  .d100-decisions {margin:3px 0; gap:3px; line-height:1.4}
+  .d100-decisions > div {grid-template-columns:4.9em minmax(0,1fr)}
+  .road-response:not([open]) {display:inline-block; max-width:100%; vertical-align:top; margin-right:12px}
+  .road-response summary {padding-block:1px}
 }

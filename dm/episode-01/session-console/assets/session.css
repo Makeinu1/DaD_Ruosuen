@@ -44,7 +44,7 @@ button{font-size:14px;border-radius:6px}
 .scene-head-info{gap:7px}.scene-meta{font-size:13px;color:#cbdbdc}.scene-title{font:700 clamp(19px,1.7vw,26px)/1.35 "Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:.03em;text-shadow:0 1px 5px #000}
 .scene-head-top .pill{border-radius:4px;background:#123233;border:1px solid #40706c;font-size:12px;color:#a4d9cc}
 .scene-head-top .pill-live{background:#6d2121;color:#fff}
-.signal{position:absolute;right:12px;bottom:10px;font-size:12px;font-weight:600;color:#f7bd86;background:#071316d9;padding:3px 9px;border-radius:5px}
+.signal{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:600;color:#f7bd86;background:#071316d9;padding:3px 9px;border-radius:5px}
 .signal:before{content:"";display:inline-block;background:currentColor;border-radius:50%;width:7px;height:7px;margin:0 7px 1px 0}
 .linked .signal{color:#9ae6c7}
 #projectionError{display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 10px;background:#692720;color:#fff;font-weight:700}
@@ -103,7 +103,7 @@ button{font-size:14px;border-radius:6px}
   .workspace{display:block;overflow:auto}
   .stage-split,.stage-primary,.stage-single{display:block;overflow:visible;height:auto}
   .stage-reference{display:flex;min-height:24rem;overflow:visible}
-  .stage-reference>.scroll-pane,.stage-primary>.scroll-pane,.stage-single>.scroll-pane,
+  .stage-reference .scroll-pane,.stage-primary>.scroll-pane,.stage-single>.scroll-pane,
   .seq-script-stage{overflow:visible;scrollbar-gutter:auto}
   .top-right{width:100%;gap:4px;justify-content:flex-end;flex-wrap:wrap}
   .top-bar{height:auto;flex-wrap:wrap;padding:6px}
@@ -128,7 +128,7 @@ button{font-size:14px;border-radius:6px}
   .frontispiece{padding:24px 16px;font-size:13px}
   .frontispiece h1{font-size:23px;letter-spacing:0;margin:12px 0}
   .frontispiece a{display:block;margin-top:6px}
-  .scene-head{padding:12px}.signal{position:static;font-size:11px}
+  .scene-head{padding:12px}.signal{font-size:11px}
   .scene-meta{gap:4px}.scene-title{font-size:17px}.line-guide span{font-size:16px}
   .scene-head-top{gap:6px}.stage-reference{padding:14px 10px}
   .bgm-select{width:79px}.top-right .bgm-dot{display:none}

@@ -36,6 +36,37 @@ export function playStartSE(ctx, output = ctx?.destination) {
   click.start(now);
 }
 
+// 遠景への切り替わりに一息だけ。固定長・低中域・残響なし。
+export function playOpeningWindSE(ctx, output = ctx?.destination, level = 0.35) {
+  if (!ctx || level <= 0) return;
+  const now = ctx.currentTime;
+  const start = now + 0.18, duration = 1.9;
+  const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * duration), ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  let drift = 0;
+  for (let i = 0; i < data.length; i++) {
+    drift = 0.965 * drift + (Math.random() * 2 - 1) * 0.035;
+    data[i] = drift * 3;
+  }
+  const wind = ctx.createBufferSource();
+  const body = ctx.createBiquadFilter(), soften = ctx.createBiquadFilter(), envelope = ctx.createGain();
+  wind.buffer = buffer;
+  body.type = "bandpass";
+  body.frequency.setValueAtTime(380, start);
+  body.frequency.exponentialRampToValueAtTime(620, start + .68);
+  body.frequency.exponentialRampToValueAtTime(240, start + duration);
+  body.Q.value = .68;
+  soften.type = "lowpass";
+  soften.frequency.value = 760;
+  envelope.gain.setValueAtTime(0, start);
+  envelope.gain.linearRampToValueAtTime(.43 * Math.min(1, level), start + .62);
+  envelope.gain.exponentialRampToValueAtTime(.0001, start + duration - .02);
+  envelope.gain.linearRampToValueAtTime(0, start + duration);
+  wind.connect(body).connect(soften).connect(envelope).connect(output);
+  wind.onended = () => [wind, body, soften, envelope].forEach(node => node.disconnect());
+  wind.start(start);
+}
+
 // キュー7 の予兆：外の石畳を駆けてくる軽い足音（4歩、だんだん近く）
 export function playFootstepsSE(ctx, output = ctx?.destination) {
   if (!ctx) return;

@@ -106,6 +106,9 @@ def build(dist: Path) -> None:
                 put(page.name, page)
         put("index.html", CONSOLE / "dm.html")
         copy_tree(CONSOLE / "assets", "assets", web)
+        # TitleLiving fetches its particle coordinates at runtime. Only this
+        # data file is public to the console, not other text notes in assets.
+        put("assets/title-living/moss_pts.txt", CONSOLE / "assets/title-living/moss_pts.txt")
         put("data/episode01-data.json", CONSOLE / "data/episode01-data.json")
 
         for name, source in serve.stills_library().items():
@@ -115,6 +118,7 @@ def build(dist: Path) -> None:
             put("paint/" + key + ".webp", path)
         write("paint.js", serve.live_module())
         put("media/opening/regional.webp", serve.REGIONAL_VIEW)
+        put("media/maps/west-plaza.webp", serve.TOWN_MAP)
         put("media/tower-specimen/bloom.png", serve.EP01_DIR / "ending/production/flower/v09/FL01_v09_bloom.png")
 
         for key, path in {**serve.VOICES, **serve.VER4_FILES}.items():

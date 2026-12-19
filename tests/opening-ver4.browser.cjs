@@ -71,6 +71,33 @@ const short = process.env.INTERRUPTS === "1";
     });
     const lines = () => dm.evaluate(() => window.played);
     const op = p.frameLocator("#webappFrame");
+    const offlineEffects = await dm.evaluate(async () => {
+      const { AmbienceEngine } = await import("/assets/ambience.js");
+      const { playOpeningWindSE } = await import("/assets/opening-se.js");
+      const render = async setup => {
+        const ctx = new OfflineAudioContext(1, 3 * 48000, 48000);
+        await setup(ctx);
+        return (await ctx.startRendering()).getChannelData(0);
+      };
+      const quiet = await render(ctx => {
+        // Exercise the active preset bus without waiting for a scheduled one-shot.
+        Object.defineProperty(ctx, "state", { get: () => "running" });
+        const room = new AmbienceEngine();
+        room.attach(ctx);
+        room.update({ presetId:"E01-ST-002", enabled:true, volume:.35, muted:false, ducked:false });
+        // The scheduled sporadic sounds are not part of a background floor measurement.
+        clearTimeout(room.timer);
+      });
+      const air = await render(ctx => playOpeningWindSE(ctx));
+      const disabled = await render(ctx => playOpeningWindSE(ctx,ctx.destination,0));
+      return { quiet:quiet.every(x=>x===0), off:disabled.every(x=>x===0),
+        begins:air.findIndex(x=>x!==0)/48000,
+        audible:air.some(x=>Math.abs(x)>.001),
+        ends:air.subarray(2.10*48000).every(x=>Math.abs(x)<1e-10) };
+    });
+    assert.deepEqual({quiet:offlineEffects.quiet,off:offlineEffects.off,audible:offlineEffects.audible,ends:offlineEffects.ends},
+      {quiet:true,off:true,audible:true,ends:true});
+    assert.ok(offlineEffects.begins>=.18 && offlineEffects.begins<.20, "finite opening wind attack");
     // The same overlay stays on for all four PCs. Wait for this turn’s own cue
     // before observing the exchange, not a late PC transition sound.
     const waitForPC = n => op.locator("#partyOverlay.on #pcSpotlight.show #pcSpotRole")
@@ -94,9 +121,11 @@ const short = process.env.INTERRUPTS === "1";
       assert.deepEqual(actual,{origin, paper:1, door:motion ? 1 : 0, sounds:0});
       console.log("PASS: one inn frame, one notice removed, door poses:",actual.door,"projector oscillators:",actual.sounds);
     };
-    await click("#btnLaunchAudio"); await click("#btnLaunchStart");
+    const guided = process.env.GUIDED_PLAYBACK === "1";
+    await click("#btnLaunchAudio"); await click(guided ? "#btnGuidedStart" : "#btnLaunchStart");
+    await op.locator("#titleOverlay.on .title-common").filter({hasText:/^Ruosuen$/}).waitFor();
     if (!short) {
-      await click("#btnApplySuggestedBgm");
+      if (!guided) await click("#btnApplySuggestedBgm");
       await dm.waitForFunction(() => document.querySelector("#bgmSelect").value === "waltz");
     }
     await next();
@@ -166,9 +195,30 @@ const short = process.env.INTERRUPTS === "1";
         if (n >= 2 && n <= 4) {
           await p.locator('.img-layer.visible[src*="ST-'+ ["030","027","029"][n-2] +'-"]').waitFor();
         }
-        if (n === 5) await p.locator('#stage[data-mode="blackout"]').waitFor({state:"attached"});
+        const caption = p.locator("#projCaption.on.op-top");
+        if (n === 1) {
+          await caption.filter({hasText:/^大地を深く裂く、巨大な谷。$/}).waitFor();
+          assert.ok((await caption.boundingBox()).y < 50);
+          await caption.filter({hasText:/^その両岸に築かれた街。$/}).waitFor();
+          assert.ok(await dm.evaluate(() => speech.currentTime >= 4.9));
+        }
+        if (n === 2) {
+          await p.waitForFunction(() => Number(document.querySelector("#opCrystalGlow").style.opacity) > .35);
+          assert.ok(await dm.evaluate(() => speech.currentTime >= 5 && speech.currentTime < 7.8));
+          assert.match(await caption.innerText(), /魔石や品々/);
+        }
+        if (n === 5) {
+          await p.locator('#stage[data-mode="blackout"]').waitFor({state:"attached"});
+          assert.equal(await p.locator("#projTitleCard.on").count(),0);
+        }
         if (n === 6) {
+          const card = p.locator("#projTitleCard.on");
+          assert.equal(await card.count(),0);
+          await card.filter({hasText:/^モグラの寝床$/}).waitFor();
+          assert.ok(await dm.evaluate(() => speech.currentTime >= 1.25 && speech.currentTime < 2.78));
           await op.locator("#innLiving").waitFor({state:"attached"});
+          await op.locator('#innGuests[data-actor="dragonborn"]:not([hidden])').waitFor();
+          assert.equal(await card.count(),0);
           assert.equal(await op.locator("#partyOverlay.on").count(),0);
         }
         await at("0" + n,"ended");
@@ -197,6 +247,19 @@ const short = process.env.INTERRUPTS === "1";
       assert.deepEqual(await lines(),order.filter(x => x !== "OP-T3"));
       assert((await dm.locator("#v4State").innerText()).includes("返答"));
       await next(); await p.locator('.img-layer.visible[src*="ST-002-"]').waitFor();
+      if (guided) {
+        assert.match(await dm.locator(".playback-script").innerText(), /花便りの依頼/);
+        assert.equal(await dm.locator("#bgmSelect").inputValue(), "plaza");
+        // This performance deliberately disables WebGL. The first live
+        // conversation must still display both faces without loading a rig.
+        await p.waitForFunction(() => ["bell","tucker"].every(id => {
+          const img = document.querySelector('#portraitLayer img[data-id="' + id + '"].on-stage');
+          return img?.naturalWidth && +getComputedStyle(img).opacity === 1;
+        }));
+        assert.equal(await p.locator("#portraitLayer .live-actor").count(), 0);
+        await next();
+        assert.match(await dm.locator(".playback-script").innerText(), /花とは別の仕事/);
+      }
       console.log("PASS: 6 independent cuts, 4 PC turns, 1 continuous 12-line exchange + T3, stop at T8");
     }
     assert(requests.length && requests.every(url => url.endsWith("/dm.html")));

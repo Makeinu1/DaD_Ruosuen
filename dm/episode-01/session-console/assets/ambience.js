@@ -1,24 +1,24 @@
-// All sound is synthesized in the DM window. A preset owns one bed, one timer
-// and a gain bus shared by the bed, its passing sounds and the DM's one-shots.
-const lake = { cutoff: 116, air: 0.003, events: ["lakeDrop", "ripple"] };
+// A preset owns one timer and a bus for finite sounds. No standing broadband bed:
+// a quiet cue or BGM-only playback must not have an added noise floor.
+const lake = { events: ["lakeDrop", "ripple"] };
 const presets = {
-  "E01-ST-001": { cutoff: 158, air: 0.007, events: ["bird", "cart", "bell"] },
-  "E01-ST-002": { cutoff: 118, air: 0.003, hum: 53, events: ["log", "mug", "floorboard"] },
-  "E01-ST-019": { cutoff: 91, air: 0.002, events: ["page", "pen", "hallSteps"] },
-  "E01-ST-021": { cutoff: 129, air: 0.004, hum: 72, events: ["glass", "page", "distantDrop"] },
-  "E01-ST-003": { cutoff: 102, air: 0.002, hum: 47, pulse: 3.8, events: ["pulley", "coldDraft"] },
-  "E01-ST-023": { cutoff: 139, air: 0.006, hum: 59, events: ["horn", "timber", "highWind"] },
-  "E01-ST-024": { cutoff: 134, air: 0.004, events: ["cart", "mug", "hallSteps"] },
-  "E01-ST-004": { cutoff: 164, air: 0.005, events: ["drop", "hallSteps", "lantern"] },
-  "E01-ST-005": { cutoff: 147, air: 0.004, hum: 66, events: ["gravelSteps", "cart", "distantDrop"] },
-  "E01-ST-006": { cutoff: 105, air: 0.003, level: 0.45, minGap: 46, events: ["pebbles", "distantDrop", "draft"] },
-  "E01-ST-007v": { cutoff:105, air:0.004, events:["draft","pebbles"] },
-  "E01-ST-008": { cutoff:84, air:0.005, hum:48, torch:true, events:["heavyDrop","pebbles"] },
-  "E01-ST-009v": { cutoff:84, air:0.005, hum:48, torch:true, events:["heavyDrop","distantDrop"] },
-  "E01-ST-012v": { cutoff:100, air:0.003, events:["heavyDrop","drop","distantDrop"] },
+  "E01-ST-001": { events: ["bird", "cart", "bell"] },
+  "E01-ST-002": { events: ["log", "mug", "floorboard"] },
+  "E01-ST-019": { events: ["page", "pen", "hallSteps"] },
+  "E01-ST-021": { events: ["glass", "page", "distantDrop"] },
+  "E01-ST-003": { events: ["pulley", "coldDraft"] },
+  "E01-ST-023": { events: ["horn", "timber", "highWind"] },
+  "E01-ST-024": { events: ["cart", "mug", "hallSteps"] },
+  "E01-ST-004": { events: ["drop", "hallSteps", "lantern"] },
+  "E01-ST-005": { events: ["gravelSteps", "cart", "distantDrop"] },
+  "E01-ST-006": { level: 0.45, minGap: 46, events: ["pebbles", "distantDrop", "draft"] },
+  "E01-ST-007v": { events:["draft","pebbles"] },
+  "E01-ST-008": { events:["heavyDrop","pebbles"] },
+  "E01-ST-009v": { events:["heavyDrop","distantDrop"] },
+  "E01-ST-012v": { events:["heavyDrop","drop","distantDrop"] },
   lake,
   ripples: { ...lake, events: ["ripple"] },
-  "E01-ST-017": { cutoff: 96, air: 0.002, events: ["fold", "clock", "floorboard"] }
+  "E01-ST-017": { events: ["fold", "clock", "floorboard"] }
 };
 
 const manual = {
@@ -199,58 +199,6 @@ function ramp(ctx, param, target, seconds) {
   param.linearRampToValueAtTime(target, now + seconds);
 }
 
-function startBed({ ctx, buffer, playing }, profile, bus) {
-  const wind = ctx.createBufferSource();
-  wind.buffer = buffer;
-  wind.loop = true;
-  const sources = [wind], nodes = [];
-  // Two 12 dB/octave filters per branch leave a wide gap around speech.
-  function airBand(type, hz, level) {
-    const a = ctx.createBiquadFilter(), b = ctx.createBiquadFilter(), gain = ctx.createGain();
-    for (const filter of [a, b]) {
-      filter.type = type;
-      filter.frequency.value = hz;
-      filter.Q.value = Math.SQRT1_2;
-    }
-    gain.gain.value = level;
-    wind.connect(a).connect(b).connect(gain).connect(bus);
-    nodes.push(a, b, gain);
-    return gain;
-  }
-  const low = airBand("lowpass", profile.cutoff, 0.48);
-  const upperAir = airBand("highpass", 4800, profile.air);
-  if (profile.torch) {
-    const flutter = ctx.createOscillator(), amount = ctx.createGain();
-    flutter.frequency.value = 4.7;
-    amount.gain.value = 0.0025;
-    flutter.connect(amount).connect(upperAir.gain);
-    sources.push(flutter);
-    nodes.push(amount);
-  }
-  const pulse = ctx.createOscillator(), depth = ctx.createGain();
-  pulse.frequency.value = profile.pulse || between(0.055, 0.10);
-  depth.gain.value = 0.057;
-  pulse.connect(depth).connect(low.gain);
-  nodes.push(depth);
-  sources.push(pulse);
-  if (profile.hum) {
-    const hum = ctx.createOscillator(), level = ctx.createGain();
-    hum.frequency.value = profile.hum;
-    level.gain.value = 0.016;
-    hum.connect(level).connect(bus);
-    nodes.push(level);
-    sources.push(hum);
-  }
-  sources.forEach(source => { playing.add(source); source.start(); });
-  return (when) => {
-    wind.onended = () => {
-      for (const source of sources) playing.delete(source);
-      for (const node of [...sources, ...nodes, bus]) node.disconnect();
-    };
-    sources.forEach(source => source.stop(when));
-  };
-}
-
 function playSound({ ctx, buffer, playing }, bus, name) {
   const pan = ctx.createStereoPanner(), gain = ctx.createGain();
   const pitch = between(0.90, 1.10), start = ctx.currentTime;
@@ -327,7 +275,7 @@ export class AmbienceEngine {
     this.sync();
   }
 
-  // Unlike a regular mute, also cut outgoing beds and scheduled one-shots for VLC.
+  // Unlike a regular mute, also cut outgoing and scheduled one-shots for VLC.
   stopAll() {
     this.update({ ...this.mix, muted: true });
     this.master?.gain.cancelScheduledValues(0).setValueAtTime(0, this.ctx.currentTime);
@@ -360,16 +308,16 @@ export class AmbienceEngine {
     this.timer = null;
     const fade = gain && ctx.state === "running" ? 1.2 : 0.08;
     if (this.scene) {
-      ramp(ctx, this.scene.bus.gain, 0, fade);
-      this.scene.stopBed(ctx.currentTime + fade);
+      const { bus } = this.scene;
+      ramp(ctx, bus.gain, 0, fade);
+      setTimeout(() => bus.disconnect(), fade * 1000 + 25);
       this.scene = null;
     }
     if (!profile) return;
     const bus = ctx.createGain();
     bus.gain.value = 0;
     bus.connect(this.master);
-    const stopProc = startBed(this, profile, bus);
-    const sceneObj = { id, bus, profile, remaining: [], stopBed: stopProc, manualUntil: 0 };
+    const sceneObj = { id, bus, profile, remaining: [], manualUntil: 0 };
     this.scene = sceneObj;
     ramp(ctx, bus.gain, profile.level || 1, 1.2);
     if (id === "ripples") playSound(this, bus, "ripple");

@@ -250,6 +250,43 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     await approve();
     console.log('PASS: round / reaction / HP / result Undo, IME, blackout, reload');
 
+    // A lethal overkill must not be followed by another "first" 0 -> 1.
+    const impact = async value => {
+      await pending.fill(String(value));
+      await pending.press('Enter');
+    };
+    const fallen = async (result, spent) => {
+      const s = await state();
+      assert.deepEqual([s.wolfResult, s.wolfHp, s.wolfRelentlessUsed], [result,0,spent]);
+      assert.equal(await dm.locator('.alert-banner.flee,[data-result]').count(), 0);
+      for (const selector of ['[data-dmg="1"]','[data-dmg="-5"]','#btnWolfApplyDmg','#wolfDmgInput','#btnWolfRea','#btnWolfNextR'])
+        assert.ok(await dm.locator(selector).isDisabled(), selector);
+      assert.ok(await undo.isEnabled());
+    };
+    await impact(104);
+    await fallen('即死',false);
+    await dm.reload();
+    await undo.waitFor();
+    await fallen('即死',false);
+    await click('#btnBlackout');
+    await undo.click();
+    await impact(103);
+    assert.equal((await state()).wolfHp,1);
+    assert.equal((await state()).wolfAc,16);
+    await impact(1);
+    await fallen('討伐',true);
+    await undo.click();
+    assert.equal((await state()).wolfResult,'吐き出し');
+    assert.equal(await dm.locator('.alert-banner.flee').count(),1);
+    await undo.click();
+    assert.equal((await state()).wolfHp,52);
+    await click('[data-cave-tab="avoid"]');
+    await outcome('即死');
+    await undo.click();
+    assert.equal((await state()).wolfHp,52);
+    await click('[data-cave-tab="combat"]');
+    console.log('PASS: lethal thresholds, no resurrection or flight after defeat, two-step undo');
+
     // Simulate loading a pre-200 GP save; reset must leave the explicitly recorded 40 GP alone.
     await dm.evaluate(() => {
       const key = 'ruosuen_e01_dm_presenter_v32';

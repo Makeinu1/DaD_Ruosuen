@@ -106,7 +106,9 @@ with sync_playwright() as pw:
     screen.wait_for_selector('#innGuests', state='detached')
     measure(dm, screen, '027', (409, 239, 482, 375), .29)
     dm.click('[data-jump-chap=epilogue]')
-    measure(dm, screen, '017', (104, 485, 252, 662), .18)
+    # The ensemble room (017-C) has the left desk lamp at 13% x 38.8%.
+    screen.wait_for_selector('#stage[data-workshop="ensemble"]')
+    measure(dm, screen, '017', (216, 364, 318, 509), .18)
     dm.click('[data-jump-chap=lake]')
     screen.wait_for_selector('.img-layer.visible[src*="ST-010"]')
     assert not screen.locator('#stillPlane[data-accent]').count()

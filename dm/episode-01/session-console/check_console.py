@@ -40,7 +40,11 @@ TRACKED_SOURCES = [
     "dm/episode-01/e01-04-town-preparation-v01.md",
     "dm/episode-01/e01-06-whale-rulings-v01.md",
     "dm/episode-01/road-encounters.md",
+    "dm/episode-01/session-playback.md",
+    "dm/episode-01/portrait-cast.md",
     "dm/episode-01/cave-dungeon-v01.md",
+    "dm/episode-01/contingencies/README.md",
+    "dm/npcs/liv-v01.md",
     "dm/episode-01/lake-exploration-v01.md",
     "dm/episode-01/whale-encounter-v01.md",
     "dm/episode-01/return-journey-v01.md",
@@ -54,9 +58,11 @@ JS_FILES = (
     "assets/ambience.js",
     "assets/audio.js",
     "assets/cave-light.js",
+    "assets/cast-motion.js",
     "assets/dm.js",
     "assets/live-stage.js",
     "assets/session.js",
+    "assets/rescue.js",
     "assets/live-script-cues.js",
     "assets/live-script-reader.js",
     "assets/home-descent.js",
@@ -374,9 +380,13 @@ def cmd_check(strict: bool = False) -> int:
 
         # A rebuilt hash alone cannot detect stale or overlapping D100 rows.
         road_test = REPO_ROOT / "tests" / "road-encounters.test.cjs"
-        result = subprocess.run([node_bin, "--test", str(road_test)], capture_output=True, text=True)
+        playback_test = REPO_ROOT / "tests" / "issue248-read-and-rule.test.cjs"
+        questions = REPO_ROOT / "tests" / "dm-question-coverage.test.cjs"
+        contingencies = REPO_ROOT / "tests" / "contingencies.test.cjs"
+        result = subprocess.run([node_bin, "--test", str(road_test), str(playback_test),
+                                 str(questions), str(contingencies)], capture_output=True, text=True)
         if result.returncode:
-            errors.append(f"街道D100の正本と実データの照合に失敗: {result.stdout.strip()} {result.stderr.strip()}")
+            errors.append(f"街道D100・台本・想定問答・例外処理の照合に失敗: {result.stdout.strip()} {result.stderr.strip()}")
 
         op_html = CONSOLE_DIR / "opening-stage.html"
         if op_html.exists():

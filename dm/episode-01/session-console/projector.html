@@ -75,7 +75,7 @@
   .portrait-layer {
     z-index: 2; pointer-events: none;
   }
-  .portrait-layer img {
+  .portrait-layer :is(img,.live-actor) {
     --scale: .96; --flip: 1; --light: .65; --color: 1;
     position: absolute; bottom: 0; left: 50%;
     width: auto; max-width: 46%; height: 70%;
@@ -87,10 +87,23 @@
   .portrait-layer [data-position="left"] { left: 24%; }
   .portrait-layer [data-position="right"] { left: 76%; }
   .portrait-layer [data-flip="true"] { --flip: -1; }
-  .portrait-layer [data-id="bell"] { height: 69%; }
-  .portrait-layer:has([data-id="raul"]) [data-id="bell"] { height: 52%; }
-  .portrait-layer [data-id="tucker"] { height: 79%; }
-  .portrait-layer .mob { height: 58%; --color: .86; }
+  .portrait-layer .live-actor {
+    border: 0; background: transparent; pointer-events: none; color-scheme: dark;
+    /* The camera uses height. Give outstretched hands room beyond the still crop. */
+    aspect-ratio: 1.14;
+  }
+  .portrait-layer img.on-stage.rigged { opacity: 0; }
+  .portrait-layer :is([data-id="bell"],[data-actor="bell"]) { height: 69%; }
+  .portrait-layer:has([data-id="raul"]) :is([data-id="bell"],[data-actor="bell"]) { height: 52%; }
+  .portrait-layer :is([data-id="tucker"],[data-actor="tucker"]) { height: 79%; }
+  .portrait-layer img[data-id="tucker"] { aspect-ratio: 884 / 1080; }
+  .portrait-layer .live-actor[data-actor="tucker"] { aspect-ratio: 1.02; }
+  .portrait-layer :is(.mob, [data-id^="road_"], [data-id="map_scholar"], [data-id="station_guide"], [data-id="route_guide"]) {
+    height: 58%; --color: .86;
+  }
+  /* Standard-size sprite canvas, with a full-body horizontal silhouette inside. */
+  .portrait-layer [data-id="great_wolf"] { height: 86%; }
+  .portrait-layer [data-id="cave_traces"] { height: 72%; bottom: 4%; }
   .portrait-layer .speaker { z-index: 1; --scale: 1; --light: 1; }
   .portrait-layer .on-stage { opacity: 1; transform: translate(-50%, 0) scale(calc(var(--scale) * var(--flip)), var(--scale)); }
   #finMark {
@@ -112,7 +125,7 @@
     top: 29%; height: 54%; bottom: auto;
     clip-path: polygon(0 0, 100% 0, 100% 63%, 0 57%);
   }
-  .stage[data-workshop="ensemble"] .portrait-layer > [data-id="bell"][data-position="right"] {
+  .stage[data-workshop="ensemble"] .portrait-layer > :is([data-id="bell"],[data-actor="bell"])[data-position="right"] {
     --scale: 1;
     height: 50%; left: 82%; bottom: 0; z-index: 3;
     filter: brightness(.9) saturate(.92) sepia(.18);
@@ -151,6 +164,23 @@
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
     opacity: 0; transition: opacity 0.32s ease, transform 0.32s ease;
   }
+  #projCaption.op-top {
+    top: max(2.25vh, env(safe-area-inset-top)); bottom: auto;
+    width: min(84vw, 1080px); padding: 1vh 2vw;
+    font-size: clamp(1rem, 2.5vmin, 1.55rem);
+    transform: translateX(-50%);
+  }
+  #opCrystalGlow {
+    position: absolute; left: 32.9%; top: 34.8%; width: 5.8%; height: 9.2%;
+    opacity: 0; pointer-events: none;
+    mix-blend-mode: screen;
+    clip-path: polygon(7% 86%,16% 60%,30% 42%,40% 42%,50% 16%,58% 3%,68% 6%,68% 20%,87% 6%,98% 1%,95% 29%,89% 56%,79% 70%,73% 90%,35% 100%);
+    background:
+      radial-gradient(ellipse at 77% 24%, #d8ebffbd 0%, #a6c2ff84 35%, transparent 64%),
+      radial-gradient(ellipse at 42% 75%, #bcdaff88 0%, transparent 67%);
+    transition: opacity .22s linear;
+  }
+  @media (prefers-reduced-motion: reduce) { #opCrystalGlow { display: none; } }
   #projCaption.on { opacity: 1; transform: translateX(-50%) translateY(0); }
   #projTitleCard {
     position: fixed; inset: 0; z-index: 12; pointer-events: none;
@@ -165,7 +195,7 @@
   #projTitleCard.on { opacity: 1; }
   .stage[data-mode="portraits"] :is(.still-frame, .webapp-layer) { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) {
-    .portrait-layer img { transition: none; }
+    .portrait-layer :is(img,.live-actor) { transition: none; }
   }
   /* A2 (1672 × 941). One detail per plate, below the portrait plane.
      No new animation clock: blackout, switching plates or motion OFF removes the pseudo-element. */
@@ -213,6 +243,7 @@
       <div class="still-plane" id="stillPlane">
         <img class="img-layer" id="imgA" alt="">
         <img class="img-layer" id="imgB" alt="">
+        <div id="opCrystalGlow" aria-hidden="true"></div>
         <video class="loop-video" id="loopVideo" loop muted playsinline aria-hidden="true"></video>
         <canvas class="living-canvas" id="livingCanvas" aria-hidden="true" hidden></canvas>
         <canvas class="living-canvas" id="livingFallback" aria-hidden="true" hidden></canvas>
