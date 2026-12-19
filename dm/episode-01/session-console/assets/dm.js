@@ -163,7 +163,7 @@ const ver4 = openingVer4({
   files: () => ASSETS.ver4,
   muted: () => bgm.muted || state.blackout || state.projectionHold || !!state.pinnedMediaId,
   unlock: unlockAudio,
-  ambienceLevel: () => !state.ambienceEnabled ? 0 : state.ambienceVolume * (bgm.ducked ? .28 : 1),
+  ambienceLevel: () => !state.ambienceEnabled ? 0 : state.ambienceVolume * (bgm.ducked ? bgm.duckingGain : 1),
   context: () => bgm.context,
   mouth: bc && ((id, level) => bc.postMessage({type:"op-command",payload:{command:"mouth", id, level}})),
   speaking: active => bgm.setSpeaking(active),
@@ -841,7 +841,8 @@ function syncAmbience() {
   const presetId = ambienceFor(TIMELINE[state.cueIndex]);
   ambience.update({
     presetId, enabled: state.ambienceEnabled, volume: state.ambienceVolume,
-    muted: bgm.muted, ducked: bgm.ducked || bgm.speaking, blackout: state.blackout
+    muted: bgm.muted, ducked: bgm.ducked || bgm.speaking, blackout: state.blackout,
+    duckingGain: bgm.duckingGain
   });
   const button = document.getElementById("btnManualSe");
   if (button) button.disabled = bgm.muted || state.blackout;
@@ -1178,6 +1179,7 @@ function rewindPrev(){
   if (towerStudy) { setTowerStudy(false); return; }
   if(state.pinnedMediaId){togglePinMedia(state.pinnedMediaId);return}
   if (rescue.active(state.rescue)) return undoRescue();
+  if (useVer4() && ver4.canPrev()) { ver4.prev(); return; }
   const previous=state.trail.pop();
   if(!previous)return;
   reader.close({ restore: false });
@@ -1365,7 +1367,10 @@ function viewerEvent(type, viewer = "legacy") {
   if (type === "projector-ready" && TIMELINE.length) publishCue(TIMELINE[state.cueIndex], true);
 }
 
+let everConnected = false;
+
 function setConnBadge(connected) {
+  if (connected) everConnected = true;
   if(connected===projectorConnected)return;
   projectorConnected = connected;
   const label=document.querySelector('.signal');
@@ -1378,6 +1383,10 @@ function setConnBadge(connected) {
   }
   const dot = document.getElementById("connDot");
   if (dot) dot.classList.toggle("ok", connected);
+  const discBar = document.getElementById("projectionDisconnected");
+  if (discBar) {
+    discBar.hidden = connected || !everConnected;
+  }
   if (TIMELINE.length && isStandby()) renderWorkspace();
 }
 
@@ -2908,8 +2917,8 @@ function bindWorkspaceEvents(ws, sc) {
     saveWolfEdit(ws, before);
     showToast(`Round ${state.wolfRound} 開始`);
   });
-  ws.querySelector("#btnWolfReset")?.addEventListener("click", () => {
-    if (!confirm("巨狼戦のHP・AC・ラウンド・リアクション・結果・入力履歴を初期化します。取得済みの魔石と精算は残ります。続けますか？")) return;
+  ws.querySelector("#btnWolfReset")?.addEventListener("click", async () => {
+    if (!(await askConfirm("巨狼戦のHP・AC・ラウンド・リアクション・結果・入力履歴を初期化します。取得済みの魔石と精算は残ります。続けますか？", { confirmLabel: "初期化する" }))) return;
     wolfDamageDraft = "";
     state.wolfHp = state.wolfMaxHp;
     state.wolfAc = DATA.wolfDefaults.baseAc;
@@ -2991,9 +3000,11 @@ function renderMicroDock() {
   const prev = past&&TIMELINE[past.cueIndex];
   const nxt = TIMELINE[state.cueIndex + 1] || null;
 
+  const ver4Prev = useVer4() && ver4.canPrev();
   const btnPrev = document.getElementById("btnPrev");
-  btnPrev.disabled = (state.blackout && !fromTransport()) || state.projectionHold || (!prev&&!state.pinnedMediaId&&!towerStudy);
+  btnPrev.disabled = (state.blackout && !fromTransport()) || state.projectionHold || (!prev&&!state.pinnedMediaId&&!towerStudy&&!ver4Prev);
   document.getElementById("prevBtnLabel").textContent = fromTransport() ? "搬送の相談に戻る" : towerStudy ? "塔の絵に戻す" : state.pinnedMediaId?"差し込みを終了":
+    ver4Prev ? "前のカットへ戻る" :
     prev ? (prev.chapter==="epilogue" ? "工房　"+({door:"扉",receive:"花を渡す",empty:"話を聞く",story:"昔の話",write:"製本の手元",gift:"手渡し"}[past.workshopStep]||"会話") : getMedia(past.picture)?.name||prev.title) : "履歴なし";
 
   const btnNext = document.getElementById("btnNext");
@@ -3262,13 +3273,120 @@ function openPendingModal() {
   `).join("");
 
   body.insertAdjacentHTML("beforeend",'<p><a href="/field-guide.html" target="_blank">卓の早見表・配布用の依頼メモ ↗</a></p><button id="restartTable">新しい卓を開始（PC入力を残す）</button>');
-  body.querySelector("#restartTable").onclick=()=>{
-    if(!confirm("PC入力以外の進行・時計・精算を消して開演前に戻りますか？"))return;
+  body.querySelector("#restartTable").onclick=async ()=>{
+    if(!(await askConfirm("PC入力以外の進行・時計・精算を消して開演前に戻りますか？", { confirmLabel: "開演前に戻す" })))return;
     towerStudy = false;
     stopCountdown();state={...DEFAULT_STATE(),party:state.party};saveState();
     broadcastProjector({mode:"blackout"});location.reload();
   };
   modal.hidden = false;
+}
+
+
+function askConfirm(message, { confirmLabel = "実行する", cancelLabel = "キャンセル" } = {}) {
+  const dialog = document.getElementById("confirmDialog");
+  if (!dialog || typeof dialog.showModal !== "function") return Promise.resolve(false);
+  if (dialog.open) dialog.close();
+  dialog.innerHTML = `<p id="confirmMessage"></p>
+    <div class="confirm-actions">
+      <button type="button" id="confirmCancel" autofocus></button>
+      <button type="button" id="confirmOk" class="confirm-ok"></button>
+    </div>`;
+  dialog.querySelector("#confirmMessage").textContent = message;
+  dialog.querySelector("#confirmCancel").textContent = cancelLabel;
+  dialog.querySelector("#confirmOk").textContent = confirmLabel;
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = ok => {
+      if (settled) return;
+      settled = true;
+      if (dialog.open) dialog.close();
+      resolve(ok);
+    };
+    dialog.querySelector("#confirmCancel").onclick = () => finish(false);
+    dialog.querySelector("#confirmOk").onclick = () => finish(true);
+    dialog.addEventListener("cancel", e => { e.preventDefault(); finish(false); }, { once: true });
+    dialog.showModal();
+  });
+}
+
+function playPreflightTone() {
+  unlockAudio();
+  const ctx = bgm.context;
+  if (!ctx) return { ok: false, detail: "AudioContext 未初期化" };
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(523.25, now);
+    osc.frequency.setValueAtTime(659.25, now + 0.35);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.1, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.98);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.onended = () => {
+      try { osc.disconnect(); gain.disconnect(); } catch (_) {}
+    };
+    osc.start(now);
+    osc.stop(now + 1.0);
+    return { ok: true, detail: "1秒テスト音OK" };
+  } catch (err) {
+    return { ok: false, detail: String(err?.message || err) };
+  }
+}
+
+async function runPreflight() {
+  const box = document.getElementById("preflightResult");
+  const btn = document.getElementById("btnPreflight");
+  if (btn) btn.disabled = true;
+  unlockAudio();
+  if (bgm.context && bgm.context.state === "suspended") {
+    try { await bgm.context.resume(); } catch (_) {}
+  }
+  const audioOk = Boolean(bgm.context && bgm.context.state === "running");
+  let health = null;
+  let healthErr = "";
+  try {
+    const res = await fetch("/api/health", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    health = await res.json();
+  } catch (err) {
+    healthErr = String(err?.message || err);
+  }
+  const ver4Ok = Boolean(health?.ver4?.ok);
+  const ver4Label = health ? `${health.ver4.ready}/${health.ver4.expected}` : "取得失敗";
+  const bgmOk = Boolean(health?.bgm?.ok);
+  const bgmLabel = health ? `${health.bgm.ready}/${health.bgm.expected}` : "取得失敗";
+  const stillsOk = Boolean(health?.stills?.ok);
+  const specimenOk = Boolean(health?.specimen?.ok);
+  const projOk = Boolean(projectorConnected);
+  const tone = playPreflightTone();
+  const allOk = audioOk && ver4Ok && bgmOk && stillsOk && specimenOk && projOk && tone.ok;
+
+  if (box) {
+    const rows = [
+      { label: "音声解錠 (AudioContext)", ok: audioOk, val: audioOk ? "OK" : (bgm.context?.state || "未解錠") },
+      { label: "Ver.4 音声 (18本SHA)", ok: ver4Ok, val: ver4Ok ? `OK (${ver4Label})` : `異常 (${ver4Label})` },
+      { label: "BGM 準備 (6曲SHA)", ok: bgmOk, val: bgmOk ? `OK (${bgmLabel})` : `異常 (${bgmLabel})` },
+      { label: "静止画・標本", ok: stillsOk && specimenOk, val: (stillsOk && specimenOk) ? "OK" : "欠損あり" },
+      { label: "投影窓接続", ok: projOk, val: projOk ? "接続中" : "未接続（投影窓を開く）" },
+      { label: "1秒テスト音", ok: tone.ok, val: tone.ok ? "鳴動OK" : tone.detail }
+    ];
+    const details = [
+      ...(healthErr ? [`/api/health 取得失敗: ${healthErr}`] : []),
+      ...(health?.issues || [])
+    ];
+    box.hidden = false;
+    box.className = "preflight-result " + (allOk ? "ok" : "warn");
+    box.dataset.status = allOk ? "ok" : "warn";
+    box.innerHTML = rows.map(r => `<div class="pf-row"><span>${esc(r.label)}</span><span class="pf-badge ${r.ok ? "ok" : "warn"}">${esc(r.val)}</span></div>`).join("") +
+      (details.length ? `<div class="pf-detail">${details.slice(0, 4).map(d => esc(d)).join("<br>")}</div>` : "");
+  }
+  if (btn) btn.disabled = false;
+  showToast(allOk ? "プリフライト完了：すべて緑（開演OK）" : "プリフライト完了：要確認項目があります");
+  return { ok: allOk, audioOk, ver4Ok, bgmOk, stillsOk, specimenOk, projOk, toneOk: tone.ok, health };
 }
 
 function closeAllModals() {
@@ -3329,6 +3447,21 @@ async function init() {
   ]);
   DATA = await dataRes.json();
   ASSETS = await assetsRes.json();
+  const metaCrossfade = Number(DATA.meta?.bgmCrossfadeSec);
+  if (Number.isFinite(metaCrossfade) && metaCrossfade >= 0) bgm.crossfadeSec = metaCrossfade;
+  const metaDuck = Number(DATA.meta?.duckingGain);
+  if (Number.isFinite(metaDuck) && metaDuck > 0 && metaDuck <= 1) {
+    bgm.duckingGain = metaDuck;
+    ambience.duckingGain = metaDuck;
+  }
+  if (DATA.meta?.version) {
+    const verLabel = `v${DATA.meta.version}`;
+    const verBadge = document.getElementById("consoleVerBadge");
+    if (verBadge) verBadge.textContent = verLabel;
+    document.title = `ルオスエン第一話 DM コックピット ${verLabel}`;
+  }
+  const helpDuckPct = document.getElementById("helpDuckPct");
+  if (helpDuckPct) helpDuckPct.textContent = `${Math.round(bgm.duckingGain * 100)}%`;
   buildTimeline();
   if (!state.plazaTimeline) {
     // v3.4 stored numeric positions, including every Back entry.
@@ -3368,6 +3501,11 @@ async function init() {
   if(state.projectionHold)bgm.setMute(true);
   applyBgmVolume();
   document.getElementById("bgmVolume").value = String(state.bgmVolume ?? 0.65);
+  const voiceVolInput = document.getElementById("voiceVolume");
+  if (voiceVolInput) {
+    voiceVolInput.value = String(ver4.getVolume());
+    voiceVolInput.addEventListener("input", () => ver4.setVolume(voiceVolInput.valueAsNumber));
+  }
 
   document.getElementById("guided").onchange = e => {
     setPlayback(e.target.checked);
@@ -3443,6 +3581,8 @@ async function init() {
   });
 
   document.getElementById("btnOpenProjector").addEventListener("click", openProjectorWindow);
+  document.getElementById("btnReconnectProjector")?.addEventListener("click", openProjectorWindow);
+  document.getElementById("btnPreflight")?.addEventListener("click", () => { void runPreflight(); });
 
   document.getElementById("btnResetClock").addEventListener("click", () => {
     state.sessionStartMs = Date.now();
@@ -3524,6 +3664,7 @@ async function init() {
       return;
     }
     if(e.repeat&&!e.target.closest?.('textarea,input,select')&&['arrowleft','arrowright',' ','b','m','d'].includes(e.key.toLowerCase())){e.preventDefault();return}
+    if(document.getElementById("confirmDialog")?.open)return;
     if(document.getElementById("destination").open){
       if(e.key.toLowerCase()==='b')toggleBlackout();
       return;
@@ -3609,6 +3750,9 @@ async function init() {
   else localStorage.setItem("e01_ping", String(Date.now()));
   syncAmbience();
   renderAll();
+  if (ASSETS.ver4Issues?.length) {
+    showToast(`Ver.4音声に異常があります（${ASSETS.ver4Issues.length}件）。⚙ プリフライトで確認してください`);
+  }
 }
 
 await init();

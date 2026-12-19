@@ -64,6 +64,10 @@
             <span class="pop-label">BGM 音量</span>
             <input type="range" id="bgmVolume" min="0" max="1" step="0.05" value="0.65" aria-label="BGM音量">
           </div>
+          <div class="pop-row" style="margin-top:4px;">
+            <span class="pop-label">語り・声 音量</span>
+            <input type="range" id="voiceVolume" min="0" max="1.5" step="0.05" value="1" aria-label="語り・声 音量">
+          </div>
           <label class="pop-row pop-label">台本に沿って進める
             <input type="checkbox" role="switch" id="guided">
           </label>
@@ -83,6 +87,9 @@
             <input type="range" id="ambienceVolume" min="0" max="1" step="0.05" value="0.35">
           </label>
           <div class="pop-divider"></div>
+          <button class="btn-preflight" id="btnPreflight" type="button" style="width:100%;">✅ 開演前プリフライト（60秒点検）</button>
+          <div class="preflight-result" id="preflightResult" role="status" aria-live="polite" hidden></div>
+          <div class="pop-divider"></div>
           <div class="pop-row">
             <button id="btnPending" type="button" style="flex:1;">素材・配布物・早見表</button>
             <button id="btnHelp" type="button" title="ショートカット早見表 [?]">ショートカット [?]</button>
@@ -99,6 +106,10 @@
   <div id="projectionError" aria-live="assertive" hidden>
     <span></span>
     <button type="button" id="btnRetryImage">同じ絵を再送</button>
+  </div>
+  <div id="projectionDisconnected" role="alert" aria-live="assertive" hidden>
+    <span id="projectionDisconnectedText">投影窓との接続が切れました。</span>
+    <button type="button" id="btnReconnectProjector">投影窓を再接続</button>
   </div>
 
   <!-- ADAPTIVE SCENE STAGE -->
@@ -140,6 +151,7 @@
 </div>
 
 <dialog id="destination" aria-label="移動先"></dialog>
+<dialog id="confirmDialog" class="confirm-dialog" aria-modal="true" aria-label="確認"></dialog>
 <!-- OVERLAY: FULL OVERVIEW MAP (Tab) -->
 <div class="modal-backdrop" id="overviewModal" hidden>
   <div class="modal-panel overview-panel" role="dialog" aria-modal="true" aria-label="全体マップ">
@@ -195,9 +207,9 @@
       <div class="help-row"><kbd>Tab</kbd><span>台本進行は次の操作へ移動。自由進行では一覧を開閉（入力・資料の操作中を除く）</span></div>
       <div class="help-row"><kbd>/</kbd><span>資料のある場面でQ&amp;Aの検索欄へ移動</span></div>
       <div class="help-row"><kbd>B</kbd><span>緊急黒画面 ＆ BGM・環境SEフェードアウト</span></div>
-      <div class="help-row"><kbd>D</kbd><span>BGM・環境SEを小声にする（0.4秒で28%へ）</span></div>
+      <div class="help-row"><kbd>D</kbd><span>BGM・環境SEを小声にする（0.4秒で<span id="helpDuckPct">28%</span>へ）</span></div>
       <div class="help-row"><kbd>M</kbd><span>BGM・環境SEを消音する</span></div>
-      <div class="help-row"><kbd>Esc</kbd><span>検索クリア・入力フォーカス解除・モーダル閉</span></div>
+      <div class="help-row"><kbd>Esc</kbd><span>語り・音声を一時停止／朗読・モーダルを閉じる／D100訂正取消・検索クリア・入力フォーカス解除</span></div>
       <div class="help-row"><kbd>?</kbd><span>この早見表を表示 / 非表示</span></div>
     </div>
   </div>

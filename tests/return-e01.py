@@ -50,9 +50,10 @@ with sync_playwright() as pw:
         # completed screening must never be offered at the same table.
         hit('#btnSetup')
         hit('#btnPending')
-        dm.once('dialog',lambda dialog: dialog.accept())
+        hit('#restartTable')
+        dm.wait_for_selector('#confirmDialog[open]')
         with dm.expect_navigation():
-            hit('#restartTable')
+            hit('#confirmOk')
         dm.wait_for_selector('#btnLaunchAudio')
         blank()
         hit('#btnLaunchAudio')

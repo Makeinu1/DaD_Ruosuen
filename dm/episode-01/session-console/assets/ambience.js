@@ -145,8 +145,8 @@ const sounds = {
     v.tone(0.08, 2.86, 148, 0.093, { end: 144, attack: 0.26 });
     v.tone(0.53, 3.12, 98, 0.046, { end: 96, attack: 0.68 });
     // Subtle 250Hz-1.2kHz harmonic presence and steam onset for small tabletop speakers.
-    v.tone(0, 2.6, 297, 0.068, { end: 288, wave: "triangle", attack: 0.14 });
-    v.tone(0.02, 2.1, 495, 0.036, { end: 480, attack: 0.12 });
+    v.tone(0, 2.6, 297, 0.095, { end: 288, wave: "triangle", attack: 0.14 });
+    v.tone(0.02, 2.1, 495, 0.052, { end: 480, attack: 0.12 });
     v.noise(0, 0.38, 760, 0.075, { end: 520, attack: 0.035, q: 2.2 });
   },
   lantern(v) {
@@ -267,6 +267,7 @@ export class AmbienceEngine {
     this.master = null;
     this.sfxBus = null;
     this.sfxVolume = 0.5;
+    this.duckingGain = 0.28;
     this.lastGain = null;
     this.lastSfxGain = null;
     this.manualUntil = 0;
@@ -332,8 +333,9 @@ export class AmbienceEngine {
   sync() {
     const ctx = this.ctx;
     if (!ctx) return;
-    const { presetId, enabled, volume, muted, ducked, blackout, sfxVolume } = this.mix;
-    const gain = enabled && !muted && !blackout ? volume * (ducked ? 0.28 : 1) : 0;
+    const { presetId, enabled, volume, muted, ducked, blackout, sfxVolume, duckingGain } = this.mix;
+    const duck = Number.isFinite(duckingGain) ? duckingGain : this.duckingGain;
+    const gain = enabled && !muted && !blackout ? volume * (ducked ? duck : 1) : 0;
     if (gain !== this.lastGain) {
       ramp(ctx, this.master.gain, gain, gain === 0 ? 0.08 : 0.4);
       this.lastGain = gain;

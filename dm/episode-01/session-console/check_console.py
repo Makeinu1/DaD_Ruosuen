@@ -104,6 +104,9 @@ ALLOWED_CONSOLE_FILES = {
     "projector.html",
     "tower-study.html",
     "serve.py",
+    "start.bat",
+    "start.command",
+    "start.py",
     "threejs-op-demo.html",
     *JS_FILES,
     *CJS_FILES,
@@ -386,7 +389,7 @@ def cmd_check(strict: bool = False) -> int:
         if path not in allowed_paths:
             errors.append(f"未登録の孤立ファイル（ゴミ候補）を検出: dm/episode-01/session-console/{rel_str}")
 
-    for py_file in (CONSOLE_DIR / "serve.py", CONSOLE_DIR / "check_console.py"):
+    for py_file in (CONSOLE_DIR / "serve.py", CONSOLE_DIR / "start.py", CONSOLE_DIR / "check_console.py"):
         try:
             py_compile.compile(str(py_file), doraise=True)
         except py_compile.PyCompileError as e:
