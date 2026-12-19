@@ -68,10 +68,6 @@ HD_PIXEL_REQUIRED_ASSETS = (
     "002/official_tuckerT5.webp",
     *(f"002/slip_erase_{i}.webp" for i in (2, 3, 4, 5, 6, 8)),
     *(f"002/{a}_f{f}.webp" for a in ("dragonborn", "elf_woman", "bearded_man") for f in range(1, 6)),
-    "027.webp",
-    "027/027_M.webp",
-    *(f"027/027_{z}_W_{s}.webp" for z in ("center_roof", "left_awning", "right_awning") for s in ("low", "mid", "peak")),
-    *(f"027/027_{a}_F{f}.webp" for a in ("dwarf", "customer", "goblin", "groupA") for f in range(2, 6)),
 )
 # Only individual DM-triggered lines. Never serve the combined master or voice anchors.
 VOICE_DIR = EP01_DIR / "opening-voice"

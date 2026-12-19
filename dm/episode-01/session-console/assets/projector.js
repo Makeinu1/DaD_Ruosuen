@@ -6,7 +6,6 @@ import {stageCue} from "/paint.js";
 import { caveLight } from "./cave-light.js";
 import { setNotice } from "./inn-notice.js";
 import { createLivingBackground } from "./living-bg.js";
-import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
 
 (() => {
   const CHANNEL_NAME = "ruosuen-e01-projector";
@@ -21,8 +20,6 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   const imgB = document.getElementById("imgB");
   const loopVideo = document.getElementById("loopVideo");
   const cameraRig = document.getElementById("cameraRig");
-  const lightDoor = document.getElementById("lightDoor");
-  const lightHearth = document.getElementById("lightHearth");
   const webappFrame = document.getElementById("webappFrame");
   const studyFrame = document.getElementById("towerStudyFrame");
   const stage = document.getElementById("stage");
@@ -37,7 +34,6 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
   const ships = portTraffic(document.getElementById("stillPlane"));
   const showMotion = createLivingBackground(frame, document.getElementById("stillPlane"),
     document.getElementById("livingCanvas"), document.getElementById("livingFallback"));
-  const hdPixelStage = createHdPixelStage(document.getElementById("hdPixelStage"));
   let activeImage = imgA;
   let pendingImage = null;
   let currentWebappUrl = "";
@@ -160,13 +156,6 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
     loopVideo.src = url;
   }
 
-  function triggerLightFx(kind) {
-    const el = kind === "door" ? lightDoor : (kind === "hearth" ? lightHearth : null);
-    if (!el) return;
-    el.classList.add("on");
-    setTimeout(() => el.classList.remove("on"), kind === "door" ? 1500 : 1200);
-  }
-
   function setCameraTransform(transformCss) {
     if (!cameraRig) return;
     cameraRig.style.transform = transformCss || "scale(1) translate(0%, 0%)";
@@ -198,7 +187,6 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
     cancelPendingImage();
     stopLoopVideo();
     setCameraTransform("");
-    hdPixelStage.stop();
     setNotice(document.getElementById("stillPlane"), null);
     caveLight(null);
     showMotion(null, false);
@@ -262,7 +250,6 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       if(bc)bc.postMessage({type:"lift-sound",name});
       else localStorage.setItem("e01_lift_sound",JSON.stringify({name,at:Date.now()}));
     });
-    const hdPixelActive = hdPixelStage.update(payload);
     // Stage the new cast while the destination image decodes, never on the previous location.
     const waitingForPlate = payload.mode === "image" && !!payload.src &&
       !(activeImage.getAttribute("src") === payload.src && activeImage.classList.contains("visible"));
@@ -298,7 +285,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
         setNotice(document.getElementById("stillPlane"), payload.innClosed ? activeImage : null);
         caveLight(activeImage, payload);
         setCameraTransform(payload.cameraTransform);
-        if (!loopVideo.classList.contains("visible")) showMotion(hdPixelActive ? null : payload.mediaId, !hdPixelActive && payload.motion, activeImage);
+        if (!loopVideo.classList.contains("visible")) showMotion(payload.mediaId, payload.motion, activeImage);
         tryAttachLoopVideo(payload.mediaId, payload.motion && payload.video);
         finMark.hidden = !payload.finale;
         reportImage("image-ready", payload);
@@ -321,8 +308,7 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
         ships.update(request.payload, nextEl);
         caveLight(nextEl, request.payload);
         setCameraTransform(request.payload.cameraTransform || "");
-        const hdOn = HD_PIXEL_MEDIA_IDS.has(request.payload.mediaId) && Boolean(request.payload.motion);
-        showMotion(hdOn ? null : request.payload.mediaId, !hdOn && request.payload.motion, nextEl, !request.payload.homeFrame);
+        showMotion(request.payload.mediaId, request.payload.motion, nextEl, !request.payload.homeFrame);
         tryAttachLoopVideo(request.payload.mediaId, request.payload.motion && request.payload.video);
         finMark.hidden = !request.payload.finale;
         reportImage("image-ready", request.payload);
@@ -409,7 +395,6 @@ import { createHdPixelStage, HD_PIXEL_MEDIA_IDS } from "./hd-pixel-living.js";
       if (!data) return;
       if (data.type === "set-state") applyState(data.payload);
       else if (data.type === "op-command") forwardOpCommand(data.payload);
-      else if (data.type === "living-fx" && data.payload?.kind) triggerLightFx(data.payload.kind);
       else if (data.type === "ping") presence("pong");
     };
   }
