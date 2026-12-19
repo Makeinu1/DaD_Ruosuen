@@ -54,7 +54,7 @@ test('all authored scenes resolve only for their intended shot, branch, and spea
     check(null,at('town',key,image),{picture:'E01-ST-016'});
   }
   const map=check('map-join',at('town','map_hall','019'),{beatIndex:1});
-  assert.ok(map.paragraphs.find(p=>p.speaker==='ミラ').tag.includes('自分から'));
+  assert.ok(map.paragraphs.find(p=>p.speaker==='ニルス' && p.tag.includes('自分から')));
   const tower=check('tower-visit',at('town','garland_tower','021'));
   assert.match(tower.paragraphs[0].text,/五枚/);assert.match(tower.paragraphs[1].tag,/閲覧に合意/);
   check('tower-sketch',at('town','garland_tower','021'),{picture:'E01-ST-tower-flower-sketch'});

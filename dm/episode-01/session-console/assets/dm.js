@@ -410,7 +410,7 @@ function buildTimeline() {
           cast: { id: "tucker", position: "left", face: "tucker_normal", label: "タッカーを左に出す" },
           points: [
             "道の現況 10GP（迷わず行ける詳細なら 20GP）／ 群生地 20GP（採れる条件まで分かれば 40GP）。",
-            "道案内メモを手渡す。リフトは地図院会員なら無料。紹介先はミラ。",
+            "道案内メモを手渡す。リフトは地図院会員なら無料。紹介先はニルス。",
             "珍しいものを見つけたらその話も買う。受ける仕事は選んで構わない。"
           ],
           scripts: scIntro.scripts.slice(3, 4)
@@ -448,7 +448,7 @@ function buildTimeline() {
         {
           title: "探索者登録の判断（任意）＆ 次の行き先",
           points: [
-            "年末は今年分と来年分で20GP/人。PCが自らミラにタッカーの紹介を伝えたら来年分10GPのみ。今回から会員。代表携行図は共同利用可。"
+            "年末は今年分と来年分で20GP/人。PCが自らニルスにタッカーの紹介を伝えたら来年分10GPのみ。今回から会員。代表携行図は共同利用可。"
           ],
           choices: [
             { targetCueId: "west_plaza_day", label: "▶ 地下へ出発（HOME降下）", primary: true },
