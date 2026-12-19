@@ -154,16 +154,25 @@ const short = process.env.INTERRUPTS === "1";
       const extra = await c.newPage();
       await extra.goto(base + "/projector.html");
       await extra.locator("#webappFrame.visible").waitFor();
-      await extra.close(); await dm.waitForTimeout(450);
+      await extra.close({runBeforeUnload:true}); await dm.waitForTimeout(450);
       assert.equal(await dm.evaluate(() => speech.paused),false);
       await p.reload(); await at("01","paused");
       await op.locator("#regionalOverlay.on").waitFor({timeout:6000});
       await p.goto(base + "/field-guide.html");
       await dm.waitForFunction(() => document.querySelector("#projConnBadge").textContent === "未接続");
+      await dm.locator("#projectionDisconnected:not([hidden])").waitFor();
+      await dm.locator("#btnReconnectProjector").waitFor();
       await p.goto(base + "/projector.html");
       await op.locator("#regionalOverlay.on").waitFor({timeout:6000});
+      await dm.waitForFunction(() => document.getElementById("projectionDisconnected")?.hidden === true);
       assert(await dm.evaluate(() => speech.paused));
-      await click("#v4Play"); await at("01","playing");
+      // Independent voice volume slider + localStorage persistence + replay current line
+      await dm.locator("#v4Volume").fill("0.75");
+      await dm.locator("#v4Volume").dispatchEvent("input");
+      assert.equal(await dm.evaluate(() => localStorage.getItem("ruosuen_e01_voice_volume")), "0.75");
+      assert.equal(await dm.locator("#voiceVolume").inputValue(), "0.75");
+      await click("#v4Replay"); await at("01","playing");
+      assert.ok(await dm.evaluate(() => speech.currentTime < 2.0), "replay restarts current line");
       await at("01","ended"); await next(); await at("02","failed"); await click("#v4Live");
       await at("02","live");
       await p.locator('.img-layer.visible[src*="ST-030-"]').waitFor();
@@ -171,6 +180,12 @@ const short = process.env.INTERRUPTS === "1";
       assert.match(await dm.locator("#v4Script").innerText(), /地下へ向かう冒険者たち/);
       await next(); await at("03","live");
       await p.locator('.img-layer.visible[src*="ST-027-"]').waitFor();
+      // Left arrow / Prev steps back 1 cut inside Ver.4 (OP-03 -> OP-02) instead of jumping to Cue 0
+      await click("#btnPrev"); await at("02","live");
+      // Return to audio from live mode (OP-03 has valid audio)
+      await next(); await at("03","live");
+      await click("#v4ReturnAudio"); await at("03","playing");
+      await click("#v4Play"); await at("03","paused");
       await dm.reload();
       await dm.locator("#workspace .scene-head.blackout").waitFor();
       await click("#btnBlackout");
@@ -187,7 +202,13 @@ const short = process.env.INTERRUPTS === "1";
       await click('[data-jump-chap="town"]'); await dm.waitForTimeout(2000);
       assert.deepEqual(await lines(),["OP-T1","OP-T2","OP-B1"]);
       assert(await dm.evaluate(() => speech.paused));
-      console.log("PASS: narrow, stop/resume, mute, blackout, reconnect, failed media, live, reload, break wait and exit");
+      // Preflight check inside ⚙ popover + DATA.meta single source
+      await click("#btnSetup");
+      await click("#btnPreflight");
+      await dm.locator('#preflightResult[data-status="ok"]').waitFor();
+      assert.equal(await dm.locator("#consoleVerBadge").innerText(), "v3.4-rc1");
+      assert.equal(await dm.locator("#helpDuckPct").innerText(), "28%");
+      console.log("PASS: narrow, stop/resume, mute, blackout, reconnect toast, voice slider, replay, 1-cut prev, return-to-audio, preflight, failed media, live, reload, break wait and exit");
     } else {
       for (let n = 1; n <= 6; n++) {
         if (n > 1) await next();
