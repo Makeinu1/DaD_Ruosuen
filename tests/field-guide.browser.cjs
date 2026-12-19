@@ -1,5 +1,7 @@
 // Run with session-console/serve.py. Never feed a handout and private sheets to the same print job.
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { chromium } = require('playwright');
 const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
 
@@ -54,7 +56,20 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
         await guide.emulateMedia({ media: 'screen' });
       }
     }
-    console.log('PASS field-guide | 6 browser routes, 18 print button choices and afterprint resets');
+    // An isolated article can still push its checklist or calibration line onto
+    // a second sheet. Verify pagination on Chromium's actual A4 output.
+    await print();
+    for (const page of ['dm','rehearsal','player','first-table-check']) {
+      if (page === 'first-table-check') {
+        await guide.setContent(fs.readFileSync(path.resolve(__dirname,'../dm/episode-01/print/first-table-check.html'),'utf8'));
+      } else {
+        await guide.goto(base + '/field-guide.html#' + page);
+        await guide.locator('article#' + page).waitFor();
+      }
+      const pdf = await guide.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});
+      assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,1,page);
+    }
+    console.log('PASS field-guide | 6 routes, 18 print choices and resets, 4 single-sided A4 originals');
   } finally {
     await browser.close();
   }

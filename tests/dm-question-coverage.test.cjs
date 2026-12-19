@@ -8,36 +8,26 @@ const data = JSON.parse(fs.readFileSync(
   'utf8',
 ));
 
-// Mirrors buildQaResults() in dm/episode-01/session-console/assets/dm.js.
-const phrase = text => text.toLowerCase().replace(/\s+/g, '').replace(/[?？]+$/, '');
-const pool = data.scenes.flatMap(s => s.qa.map(item => ({
-  sceneId: s.id,
-  sceneShort: s.short,
-  q: item.q,
-  a: item.a,
-  aliases: Array.isArray(item.aliases) ? item.aliases.map(phrase).filter(Boolean) : [],
-})));
+const pool = data.scenes.flatMap(s => s.qa);
+let search;
+test.before(async () => {
+  const { findQuestions } = await import('../dm/episode-01/session-console/assets/session.js');
+  search = query => findQuestions(pool, query);
+});
 
-function search(query) {
-  const q = query.trim().toLowerCase();
-  const key = phrase(q);
-  return pool.filter(i => i.q.toLowerCase().includes(q) || i.a.toLowerCase().includes(q)
-    || (key && (phrase(i.q) === key || i.aliases.includes(key))));
-}
-
-test('all 109 Q&As and 484 aliases resolve uniquely to their exact approved text', () => {
+test('all 111 Q&As and 494 aliases resolve uniquely to their exact approved text', () => {
   let answers = 0;
   let variants = 0;
   for (const item of pool) {
     answers++;
-    for (const query of [item.q, ...item.aliases]) {
+    for (const query of [item.q, ...item.aliases || []]) {
       const hits = search(query);
       assert.equal(hits.length, 1, `expected 1 hit for "${query}", got ${hits.length}`);
       assert.equal(hits[0].a, item.a, query);
     }
-    variants += item.aliases.length;
+    variants += item.aliases?.length || 0;
   }
-  assert.deepEqual([answers, variants], [109, 484]);
+  assert.deepEqual([answers, variants], [111, 494]);
 });
 
 test('natural questions, multi-hit keywords, whale rulings, and negative exclusions behave as expected', () => {
@@ -45,6 +35,14 @@ test('natural questions, multi-hit keywords, whale rulings, and negative exclusi
     ['地図を買わないと地下へ行けない？', /道案内メモ.*加入は任意/],
     ['地図 なしで　行ける?', /口頭案内/],
     ['花を 鏡で照らしたい？', /自然の月光/],
+    ['最終便に遅れた', /ベルとタッカーが迎え/],
+    ['２２時を過ぎたら地上に戻れない？', /その夜のうち/],
+    ['最終便を逃したら', /ベルとタッカーが迎え.*その夜/],
+    ['塔の報告は翌日でもいい', /翌朝でも正直に報告すれば履行/],
+    ['救援はいつ来る', /初のPC死亡か全員戦闘不能.*ロールなし/],
+    ['蘇生を拒んだら', /拒否は遺体を街へ搬送/],
+    ['花は摘まずに見たい', /一段落.*DMが水面の異変/],
+    ['PvP', /確定前に卓外.*強制しない/],
     ['鏡はいくら？', /鏡.*5GP/],
     ['花が無い', /わざわざ行ってくれたんだな/],
     ['ラウルには会わない', /工房.*買付/],

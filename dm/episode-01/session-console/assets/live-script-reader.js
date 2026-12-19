@@ -218,11 +218,40 @@ export function createScriptReader() {
     }
     script = data;
     workspace = ws;
-    trigger.textContent = data.label + '　台本 ›';
+    // The encounter heading already contains the full name.
+    trigger.textContent = host.classList.contains('d100-result-title') ? '台本 ›' : data.label + '　台本 ›';
     if (trigger.parentNode !== host) host.append(trigger);
     if (!panel.isConnected) workspace.after(panel);
     layout();
   }
 
   return { mount, close, isOpen };
+}
+
+// A compact score on the DM's desk. Conditional lines stay exactly where
+// they belong in the exchange, behind one disclosure per consecutive group.
+export function playbackScript(script) {
+  const section = element("section", "playback-script");
+  section.setAttribute("aria-label", "今読む台本");
+  const head = element("div", "playback-head");
+  head.append(element("h2", "", script.title));
+  section.append(head);
+  if (script.note) section.append(element("div", "playback-note", script.note));
+  let group, lastTag;
+  for (const {speaker, text, tag, direction} of script.paragraphs) {
+    const optional = direction ? "" : tag;
+    if (optional && lastTag !== optional) {
+      group = element("details", "playback-option");
+      group.append(element("summary", "", tag));
+      section.append(group);
+    }
+    const line = element("div", "playback-line");
+    const name = element("b", "", speaker);
+    if (direction) name.append(element("small", "", tag));
+    line.append(name, element("p", "", text));
+    (optional ? group : section).append(line);
+    lastTag = optional;
+  }
+  if (script.pause) section.append(element("div", "lsr-pause", "DM　" + script.pause));
+  return section;
 }

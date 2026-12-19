@@ -21,6 +21,13 @@ thead th{font-size:9.4pt;color:#744013;border-top:.8pt solid #8c9a96}
 b{color:#114d4d}
 .guide{padding:1.5mm 0 1.5mm 3mm;margin:1.8mm 0;border-left:2pt solid #975e22;line-height:1.6}
 footer{font-size:9pt;margin-top:3mm;border-top:1pt solid #144e50;padding-top:2mm}
+@media print{
+  body{line-height:1.4}
+  h2{margin:3mm 0 1mm}
+  th,td{padding:1mm 1.2mm}
+  .guide{margin:1mm 0;padding-block:1mm}
+  footer{margin-top:2mm;padding-top:1.5mm;break-inside:avoid}
+}
 @media screen{body{padding:4mm}}
 @media screen and (max-width:640px){header,footer{display:block}th,td{white-space:normal}body{font-size:10pt}}
 </style>

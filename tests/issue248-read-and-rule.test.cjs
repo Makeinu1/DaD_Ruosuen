@@ -66,6 +66,8 @@ test('all authored scenes resolve only for their intended shot, branch, and spea
   for(const image of ['010','011a','011b','011','010b','011c','012','012b','013'])check('lake-'+image,at('lake',null,'010'),{picture:'E01-ST-'+image});
   check('lake-shadow',{...at('lake',null,'010'),beats:[{title:'W　水面の異変'}]});
   check('whale-approach',at('whale',null,'010'));
+  check('whale-resolve',at('whale',null,'010'),{guided:true,beatIndex:1,whaleLink:'A'});
+  for(const whaleLink of 'ABCD')check('whale-'+whaleLink,at('whale',null,'010'),{guided:true,beatIndex:1,whaleLink,whaleSelected:true});
   for(const whaleLink of 'ABCD')check('whale-'+whaleLink,at('whale',null,'010'),{beatIndex:1,whaleLink});
   check('return-still',at('return','return',null),{picture:'E01-ST-010'});
   check('return-road',at('return','return',null),{picture:'E01-ST-006',beatIndex:1});
@@ -77,4 +79,76 @@ test('all authored scenes resolve only for their intended shot, branch, and spea
   const inn=at('town','inn','002');
   for(const key of ['blackout','manualBlackout','projectionHold','pinnedMediaId','skippedVisit'])check(null,inn,{[key]:true});
   assert.ok(seen.size>=48);
+});
+
+test('the detached reader shares all 55 openings, including both spoken outcomes of each fixed DC', async () => {
+  const {getLiveScriptCue:read, encounterOutcome, encounterReply} = await load;
+  const ids = new Set(), checks = [], replies = [], brief = [];
+  for (const [roadSec,rows] of Object.entries(encounters)) {
+    const road = at('road',null,roadSec==='A'?'005':'006');
+    const state = {...flags,roadSec,guided:true};
+    for (const encounter of rows) {
+      const cue = read(state,road,{encounter});
+      assert.equal(cue.paragraphs[0].text,encounter.readExtra[0]);
+      assert.equal(cue.paragraphs[1].text,encounter.resolution.ask);
+      ids.add(cue.id);
+      for (const k of ['blackout','manualBlackout','pinnedMediaId','projectionHold'])
+        assert.equal(read({...state,[k]:true},road,{encounter}),null);
+      const outcome = encounterOutcome(roadSec,encounter);
+      const reply = encounterReply(roadSec,encounter);
+      const id = roadSec+encounter.lo;
+      if (!/DC\s*\d+/u.test(encounter.resolution.check)) {
+        assert.equal(outcome,undefined);
+        if (encounter.ruling === '一文で進む。') {
+          brief.push(id);
+          assert.equal(reply,undefined);
+          assert.equal(cue.more,null);
+        } else {
+          replies.push(id);
+          assert.equal(reply?.label,encounter.title,id);
+          assert.equal(cue.more.label,reply.title);
+          assert.deepEqual(cue.more.paragraphs,reply.paragraphs);
+          if (id==='B16') assert.equal(new Set(reply.paragraphs.map(p=>p.tag)).size,5);
+        }
+        continue;
+      }
+      assert.equal(reply,undefined);
+      checks.push(id);
+      assert.deepEqual(outcome.paragraphs.map(p=>p.tag),id==='B98' ? ['成功','失敗','回収','見送り'] : ['成功','失敗']);
+      for (const line of outcome.paragraphs) assert.ok(cue.more.paragraphs.includes(line));
+      if (id==='B98') {
+        assert.doesNotMatch(outcome.paragraphs.slice(0,2).map(p=>p.text).join(''),/松明|袋を/);
+        assert.match(outcome.paragraphs[2].text,/松明/);
+      }
+    }
+  }
+  assert.equal(ids.size,55);
+  assert.equal(replies.length,42);
+  assert.deepEqual(brief,['A1','B1','C1']);
+  assert.deepEqual(checks,['A92','B38','B58','B63','B81','B98','C38','C44','C56','C79']);
+});
+
+test('guided playback waits for the actual reveal, return and flower choices', async () => {
+  const {getLiveScriptCue:read} = await load;
+  const guided = {...flags,guided:true};
+  const tower = at('town','garland_tower','021');
+  const before = read(guided,tower);
+  assert.equal(before.paragraphs.length,1);
+  assert.doesNotMatch(JSON.stringify(before),/花びら/);
+  const study = read(guided,tower,{study:true});
+  assert.match(study.paragraphs[0].text,/花びら/);
+  assert.equal(study.paragraphs[0].tag,'');
+  const cave = at('cave',null,'009v');
+  assert.equal(read(guided,cave).id,'wolf-hall');
+  assert.equal(read({...guided,art:{wolf:true}},cave).id,'wolf-seen');
+  assert.equal(read({...guided,wolfResult:'討伐'},cave),null);
+  const back = at('return','return',null);
+  assert.equal(read({...guided,returnOrigin:'away'},back).id,'return-away');
+  assert.equal(read({...guided,picture:'E01-ST-011c'},back).id,'return-away');
+  const shop = at('epilogue','workshop','017');
+  for (const flower of ['unknown','none','kept','partial','paper','few','all']) {
+    const step = workshopStep=>read({...guided,workshopStep,flower},shop)?.id;
+    assert.equal(step('receive'),flower==='partial'?'workshop-partial':['paper','few','all'].includes(flower)?'workshop-receive':undefined);
+    assert.equal(step('empty'),({none:'workshop-none',kept:'workshop-empty'})[flower]);
+  }
 });

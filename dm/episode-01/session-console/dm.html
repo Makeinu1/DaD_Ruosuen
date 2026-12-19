@@ -37,7 +37,7 @@
       </div>
       <button class="btn-blackout-top" id="btnBlackout" type="button" title="黒画面＋BGM・環境SEフェードアウト [B]">黒画面</button>
       <button class="btn-util" id="btnParty" type="button" title="PC4人の受動知覚・暗視・光源早見">PC</button>
-      <button class="btn-util" id="btnOverview" type="button" title="全シーン一覧を開いて確認・ワープ [Tab]">一覧</button>
+      <button class="btn-util" id="btnOverview" type="button" title="全シーン一覧を開いて確認・移動">一覧</button>
       <div class="setup-anchor">
         <button class="btn-setup" id="btnSetup" type="button" title="設営・プロジェクター接続・音量・準備確認">
           ⚙ <span class="conn-dot" id="connDot"></span>
@@ -64,6 +64,12 @@
             <span class="pop-label">BGM 音量</span>
             <input type="range" id="bgmVolume" min="0" max="1" step="0.05" value="0.65" aria-label="BGM音量">
           </div>
+          <label class="pop-row pop-label">台本に沿って進める
+            <input type="checkbox" role="switch" id="guided">
+          </label>
+          <label class="pop-row pop-label">場面に合わせて自動選曲
+            <input type="checkbox" role="switch" id="autoScore">
+          </label>
           <label class="pop-row pop-label">環境音を主役（BGMを控えめに）
             <input type="checkbox" role="switch" id="ambientFirst">
           </label>
@@ -186,7 +192,8 @@
     <div class="help-grid">
       <div class="help-row"><kbd>Space</kbd> / <kbd>→</kbd><span>場面を進める。町と帰還時は行き先を選択</span></div>
       <div class="help-row"><kbd>←</kbd><span>直前の場面や絵へ静かに戻る（単発SEを鳴らさない）</span></div>
-      <div class="help-row"><kbd>Tab</kbd><span>全体マップ（全シーン一覧）の開閉</span></div>
+      <div class="help-row"><kbd>Tab</kbd><span>台本進行は次の操作へ移動。自由進行では一覧を開閉（入力・資料の操作中を除く）</span></div>
+      <div class="help-row"><kbd>/</kbd><span>資料のある場面でQ&amp;Aの検索欄へ移動</span></div>
       <div class="help-row"><kbd>B</kbd><span>緊急黒画面 ＆ BGM・環境SEフェードアウト</span></div>
       <div class="help-row"><kbd>D</kbd><span>BGM・環境SEを小声にする（0.4秒で28%へ）</span></div>
       <div class="help-row"><kbd>M</kbd><span>BGM・環境SEを消音する</span></div>

@@ -9,6 +9,10 @@ on:
       - 'scripts/build-issue248-cues.py'
       - 'tests/issue248-read-and-rule.test.cjs'
       - 'tests/issue248-scene-playback.browser.cjs'
+      - 'tests/guided-playback.browser.cjs'
+      - 'tests/contingencies.test.cjs'
+      - 'tests/contingencies.browser.cjs'
+      - 'tests/conversation-motion.browser.cjs'
       - 'tests/lake-projection.test.cjs'
       - 'tests/road-encounters.test.cjs'
       - 'tests/dm-question-coverage.test.cjs'
@@ -18,6 +22,7 @@ on:
       - 'tests/cave-exit-confirm.browser.cjs'
       - 'tests/session-input.browser.cjs'
       - 'tests/dm-live-reference.browser.cjs'
+      - 'tests/town-preview.browser.cjs'
       - 'tests/setup-assets.browser.cjs'
       - 'tests/field-guide.browser.cjs'
       - 'tests/scene-presets.browser.cjs'
@@ -45,8 +50,8 @@ jobs:
           python3 dm/episode-01/session-console/check_console.py --build
           git diff --exit-code -- dm/episode-01/session-console/data/source-manifest.json
           python3 dm/episode-01/session-console/check_console.py --check --strict
-      - name: Verify lake plates, encounters, and Q&A coverage
-        run: node --test tests/issue248-read-and-rule.test.cjs tests/lake-projection.test.cjs tests/road-encounters.test.cjs tests/dm-question-coverage.test.cjs
+      - name: Verify lake plates, encounters, rescue, and Q&A coverage
+        run: node --test tests/issue248-read-and-rule.test.cjs tests/lake-projection.test.cjs tests/road-encounters.test.cjs tests/dm-question-coverage.test.cjs tests/contingencies.test.cjs
       - name: Verify local startup and port collisions
         run: python3 tests/dm-local-startup.test.py
       - name: Install pinned Chromium test runner
@@ -55,7 +60,7 @@ jobs:
           npm install --prefix "$test_deps" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
           "$test_deps/node_modules/.bin/playwright" install --with-deps chromium
       - name: Verify DM console UX, safety guards, and single live writer in Chromium
-        timeout-minutes: 9
+        timeout-minutes: 14
         env:
           RUOSUEN_CONSOLE_URL: http://127.0.0.1:8765
         run: |
@@ -77,15 +82,19 @@ jobs:
           node tests/cave-exit-confirm.browser.cjs
           node tests/session-input.browser.cjs
           node tests/dm-live-reference.browser.cjs
+          node tests/town-preview.browser.cjs
           node tests/setup-assets.browser.cjs
           node tests/field-guide.browser.cjs
           node tests/whale-seat-notes.browser.cjs
           node tests/whale-qa-pause.browser.cjs
           node tests/duplicate-dm.browser.cjs
           node tests/raul-workshop.browser.cjs
+          node tests/guided-playback.browser.cjs
+          node tests/contingencies.browser.cjs
+          node tests/conversation-motion.browser.cjs
 
       - name: Verify Ver.4 voices, audience handoff, interruptions and legacy inn
-        timeout-minutes: 6
+        timeout-minutes: 10
         env:
           RUOSUEN_CONSOLE_URL: http://127.0.0.1:8765
         run: |
@@ -98,4 +107,5 @@ jobs:
           # Keep a single real-time performance on the runner at a time.
           STORAGE_ONLY=1 INTERRUPTS=1 node tests/opening-ver4.browser.cjs
           node tests/opening-ver4.browser.cjs
+          GUIDED_PLAYBACK=1 node tests/opening-ver4.browser.cjs
           node tests/inn-a2.browser.cjs

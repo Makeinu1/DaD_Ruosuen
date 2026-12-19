@@ -1,7 +1,8 @@
 // E01 session policy. Only the selected painting and its visible effects reach the projector.
 export function fresh(){
  return {trail:[],rolls:{},workshopStep:'door',skippedVisit:false,minutes:null,elapsed:0,art:{},picture:'',witness:false,gem:false,flower:'unknown',
-  paid:0,goods:0,notes:'',wolfResult:'',signed:false,projectionHold:false,displayBloom:false,
+  paid:0,goods:0,notes:'',wolfResult:'',signed:false,reported:false,latePickup:false,
+  projectionHold:false,screened:'',scattered:false,displayBloom:false,
   settleBell:0,settleRoute:0,settleColony:0,settleWhale:0,settleGem:0};
 }
 const towns=[['inn','酒場（モグラの寝床）'],['map_hall','王立地図院'],['garland_tower','伽藍の塔'],['market','年末市場'],['church','星路教会']];
@@ -56,9 +57,30 @@ export function arrange(op,main,state){
   ]});
  return [...op,...main];
 }
+export const noDelivery = s => ["none","kept"].includes(s.flower);
+// An explicitly covered question takes precedence over a mention in another
+// answer. Keep broad keyword matches, but don't guess at negated statements.
+export function findQuestions(items, query) {
+ const normalize = value => value.normalize("NFKC").toLowerCase().trim();
+ const phrase = value => normalize(value).replace(/\s+/g, "").replace(/\?+$/, "");
+ const key = phrase(query);
+ if (key) {
+  const exact = items.filter(item => phrase(item.q) === key ||
+    item.aliases?.some(alias => phrase(alias) === key));
+  if (exact.length) return exact;
+ }
+ const word = normalize(query);
+ return items.filter(item => normalize(item.q).includes(word) || normalize(item.a).includes(word));
+}
+export function bellAmounts(s) {
+ if (noDelivery(s)) return [0];
+ if (s.flower==="partial") return [0,5];
+ if (s.flower==="unknown") return s.guided && !s.settleBell ? [0] : [0,5,10];
+ return [0,10];
+}
 export const wolfStonePrice=200;
 export function totals(s){
- const bell=s.flower==='none'?0:s.settleBell;
+ const bell=bellAmounts(s).includes(s.settleBell)?s.settleBell:0;
  const buy=s.settleRoute+s.settleColony+(s.witness?s.settleWhale:0);
  const goods=Math.min(buy,s.goods),paid=Math.min(bell+buy-goods,s.paid);
  // Preserve a previously agreed sale until the DM explicitly changes it.
@@ -73,7 +95,7 @@ const cues={
  '009v':[['wolf','巨狼を見せる／隠す'],['night','暗視'],['floor','灯を足元に置く']]
 };
 const shots={cave:[['007v','入口'],['008','接近通路'],['009v','広間（狼は発見後に表示）'],['012v','湖への道']],
- lake:[['010','① 到着（L0）'],['011a','② 閉蕾（B初）'],['011b','③ 単輪（A）'],['010b','⑤ 月光移動'],['011','④ 開花（B再訪）'],['012','⑦ 閉蕾（L3）'],['012b','⑧ 月光の縁'],['013','⑨ 開花後（L4）'],['011c','⑥ 5輪群生（C）']],
+ lake:[['010','① 到着（L0）'],['011a','② 閉蕾（B初）'],['011b','③ 単輪（A）'],['010b','④ 月光移動'],['011','⑤ 開花（B再訪）'],['012','⑥ 閉蕾（L3）'],['012b','⑦ 月光の縁'],['013','⑧ 開花後（L4）'],['011c','⑨ 5輪群生（C）']],
  return:[['015','散布が見える → 花びら'],['010','湖面'],['006','帰還 → 街道'],['016','HOME地上出口（西の広場・夜）']]};
 export function nextLakeShot(picture){
  const index=shots.lake.findIndex(([id])=>'E01-ST-'+id===picture);
@@ -102,7 +124,7 @@ export function clock(s){
 const button=(key,value,label,on=false)=>`<button type="button" data-${key}="${value}" aria-pressed="${on}">${label}</button>`;
 // Looking ahead in the DM's notes must not move the party away from the shore.
 export function atReturnLake(s,c){
- return c.chapter==='return'&&!['E01-ST-006','E01-ST-016'].includes(s.picture);
+ return c.chapter==='return'&&!['E01-ST-006','E01-ST-004','E01-ST-024','E01-ST-029','E01-ST-016'].includes(s.picture);
 }
 // Leaving the lake doesn't by itself establish scattering; 015 is an explicit DM choice.
 export function returnShotAllowed(s, shot){
@@ -122,11 +144,16 @@ export function take(s,c,esc){
  const tower=c.cueId==='garland_tower'&&!s.pinnedMediaId?[['021','伽藍の塔'],['tower-flower-sketch','空雪花スケッチ']]:[];
  const atShore=atReturnLake(s,c);
  const shoreCard=atShore&&!s.beatIndex;
- const choices=(shots[c.chapter]||(home.length?home:tower))
+ const rescuing=c.chapter==='cave' && s.rescue?.phase && s.rescue.phase!=='done';
+ const shortcut = c.chapter==='return' && s.guided && !atShore
+    ? [['006','街道'],['004','ゲート'],['024','乗り場'],['016','西広場・夜'],['029','西広場・昼']]
+    : shots[c.chapter];
+ const choices=(rescuing?[]:shortcut||(home.length?home:tower))
   .filter(([v])=>c.chapter!=='return'||returnShotAllowed(s,v))
   .filter(([v])=>!shoreCard||v!=='016')
   .map(([v,t])=>button('shot',v,atShore&&v==='016'?'帰還 → 西の広場・夜':t,v===id)).join('');
- if(s.pinnedMediaId||c.chapter==='whale')options=[];
+ if(s.pinnedMediaId||c.chapter==='whale'||rescuing)options=[];
+ if(s.rescue?.phase==='done')options=options.filter(([action])=>action!=='wolf');
  const acts=options.map(([k,t])=>button('art',k,t,active(k))).join('');
  const w=s.minutes===null?'':clock(s).split(' ').at(-1);
  const tools=`<details class="journal"><summary>作中 ${clock(s)}　·　記録</summary>
@@ -134,24 +161,45 @@ export function take(s,c,esc){
  <label>現在 <input type="time" id="fiction" value="${w}"></label>
  ${[-5,1,5,10,15].map(v=>button('mins',v,(v>0?'+':'')+v+'分')).join('')}
  <label><input type="checkbox" data-flag="signed" ${s.signed?'checked':''}> 塔と観測報告の約束</label>
+ ${['whale','return','epilogue'].includes(c.chapter) ? `<label><input type="checkbox" data-flag="scattered" ${s.scattered?'checked':''}> 今回、実際に散布が起きた</label>
+ <span>映像　${s.screened ? "上映済み（"+esc(s.screened)+"）" : "未上映"} ／ PCの目撃と売却は精算で確認。</span>` : ""}
  <textarea id="lognote" rows="3" placeholder="出発時刻・契約・光源・目撃者・生花と蕾・残った危険">${esc(s.notes)}</textarea>
+ <details class="reply"><summary>判断に迷ったら　·　救援からPC同士の対立まで</summary>
+ <ul>
+ <li>巨狼戦で全員が戦闘不能、または初めて死亡したら「戦闘」の4席を確認。複数死亡・1分超・蘇生辞退は搬送。</li>
+ <li>自力撤退は広間Cを出て通路Bで攻撃をやめたら原則追跡終了。消耗を維持。</li>
+ <li>反射や健全な蕾の移動でも、自然の月光が十分なら開く。普通の灯りは不可。損傷は実際の範囲だけ。</li>
+ <li>未採集でも相談が落ち着いたらDMが異変へ。休憩で鯨は消えない。最終便に遅れたら二人が迎えに来る。</li>
+ <li>鯨への干渉は射程・効果を通常処理。上映と、実際の目撃・散布・売却は別に確認。</li>
+ <li>依頼は個別に断れる。虚偽は発覚時だけ反応。前渡し分は合意に沿って精算。</li>
+ <li>対立時は確定前に卓外で相談。対人判定でPCの意思を強制しない。分割は同意があり進行が成立する時だけ。</li>
+ </ul></details>
  </div></details>`;
- const film=c.chapter==='return'?`${s.returnOrigin==='away'?'':`<span>${({A:'直接目撃した範囲だけ描写',B:'退避した位置から再開',C:'回想は工房で任意',D:'Fin.後に希望者だけ鑑賞'})[s.whaleLink]}</span>`}${shoreCard?'':button('finish','skip',atShore?'帰還 → 面会なし・精算':'面会なし・精算へ')}`:'';
- return `<div class="take">${tools}${film}${choices||acts?`<fieldset ${s.blackout?'disabled':''}>${choices?'<b>投影</b>'+choices:''}${acts?'<b>'+(id==='008'?'調査・照明':'演出')+'</b>'+acts:''}</fieldset>`:''}</div>`;
+ const film=c.chapter==='return'?`${s.returnOrigin!=='whale'?'':`<span>${({A:'直接目撃した範囲だけ描写',B:'退避した位置から再開',C:'回想は工房で任意',D:'Fin.後に希望者だけ鑑賞'})[s.whaleLink]}</span>`}${shoreCard?'':button('finish','skip',atShore?'帰還 → 面会なし・精算':'面会なし・精算へ')}`:'';
+ const pickup=c.chapter==='return' && (id==='024'||(!s.guided&&id==='006')) && !s.pinnedMediaId?
+   `<button type="button" id="latePickup" aria-pressed="${s.latePickup}">${s.latePickup?'迎えを取り消す':'22時の便を逃した → 二人の迎え'}</button>`:'';
+ const delivered=c.chapter==='return' && id==='016' && s.beatIndex===2 && !s.pinnedMediaId && !s.blackout;
+ return `<div class="take">${tools}${film}${choices||acts?`<fieldset ${s.blackout?'disabled':''}>${choices?'<b>投影</b>'+choices:''}${pickup}${acts?'<b>'+(id==='008'?'調査・照明':'演出')+'</b>'+acts:''}</fieldset>`:''}</div>${delivered?gifts(s):""}`;
 }
 export function outcomes(s){
- return `<div class="take"><b>結果を記録</b>${['回避','撤退','異物除去','吐き出し','討伐','即死'].map(v=>button('result',v,({異物除去:'異物除去（非戦闘）',吐き出し:'吐き出し（戦闘・HP1）'})[v]||v,s.wolfResult===v)).join('')}
+ const fallen = s.wolfHp === 0;
+ const result = ['即死','討伐'].includes(s.wolfResult) ? '・'+s.wolfResult : '';
+ const results = s.wolfRelentlessUsed ? ['吐き出し','討伐','即死'] : ['回避','撤退','異物除去','吐き出し','討伐','即死'];
+ const edit = !fallen && !s.wolfRelentlessUsed ? '' : s.caveTab !== 'combat' && s.wolfHistory?.length
+   ? '<button type="button" id="btnWolfUndo">↩ 直前の操作を戻す</button>' : '訂正は戦闘欄の「戻す」から。';
+ return `<div class="take"><b id="wolfOutcome" tabindex="-1">${fallen ? '巨狼 HP0'+result : '結果を記録'}</b>${fallen ? '' : results.map(v=>button('result',v,({異物除去:'異物除去（非戦闘）',吐き出し:'吐き出し（戦闘・HP1）'})[v]||v,s.wolfResult===v)).join('')}${edit}
  <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 巨狼の魔石を取得</label></div>`;
 }
 export function evidence(s){
  return `<div class="take"><label><input type="checkbox" data-flag="witness" ${s.witness?'checked':''}> PCが実際に鯨を目撃</label>
  <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 巨狼の魔石を取得</label>
- ${s.signed?'塔の報告契約を確認。':''} 売却に同意した分だけ。上映のみの知識は除外。
+ ${s.signed?`<label><input type="checkbox" data-flag="reported" ${s.reported?'checked':''}> 塔に正直に報告済み</label>${s.latePickup?'翌朝でも履行。':''}未発見も報告可。`:''} 売却に同意した分だけ。上映のみの知識は除外。
  ${s.gem&&s.settleGem===40?'旧セーブの魔石売却額40GPを合計に含めています。変更する場合のみ、下で0GPか新価格200GPを選択。':''}</div>`;
 }
 export function gifts(s){
- const help={unknown:'依頼に使える花と譲ってよい余剰を確認。',none:'「わざわざ行ってくれたんだな。ありがとう」紙カードは任意。',paper:'依頼分は確保。余りなし、または譲渡なし。紙カードを渡す。',few:'余剰の数だけ花付きにし、残りは紙カード。',all:'各自に一輪を添えたカード。読む間を置く。'};
- return `<div class="gift"><div class="take"><b>花の受け渡し</b>${[['none','採集なし'],['paper','余剰なし'],['few','1〜3輪'],['all','4輪以上']].map(([k,v])=>button('flower',k,v,s.flower===k)).join('')}</div>${help[s.flower]}</div>`;
+ const help={unknown:'使える生花と、譲る余剰を一行に確認。蕾・散布体だけなら通常0GP。',none:'花なし・0GP。紙カードは任意。',kept:'手元に残す・0GP。前渡しがあれば返還方法を相談。',partial:'少量・5GP。花便りに優先し、カードは紙で。',paper:'十分・10GP。余剰なし、または譲渡なし。紙カードで。',few:'十分・10GP。余剰の数だけ花付き、残りは紙カード。',all:'十分・10GP。各自に一輪を添えたカード。'};
+ const delegated=s.skippedVisit && ['partial','paper','few','all'].includes(s.flower);
+ return `<div class="gift" role="group" aria-label="花の受け渡し" tabindex="-1"><div class="take"><b>花の受け渡し</b>${[['none','花なし'],['kept','渡さない'],['partial','少量を渡す'],['paper','十分・余剰なし'],['few','余剰1〜3輪'],['all','余剰4輪以上']].map(([k,v])=>button('flower',k,v,s.flower===k)).join('')}</div>${delegated?'ベルに預けたら「お花は私からしっかりお届けしておきますね！」':s.skippedVisit?'実際にベルに渡した分だけ。面会なしでも精算可。':help[s.flower]}</div>`;
 }
 export function account(s){
  const t=totals(s);
@@ -166,11 +214,18 @@ export function voice(s,c){
  if(s.blackout||s.pinnedMediaId||c.chapter==='op'||c.chapter==='epilogue')return null;
  if(c.chapter==='whale')return s.beatIndex===0?['一行へ','「どうしますか？」','距離と退路を伝え、低空接近で一度だけ20秒。質問中は止める。']:null;
  if(c.chapter==='return'){
+  if(id==='024' && s.latePickup)return ['ベル','「あっ、皆さん！　よかった、会えました！」','タッカーと一緒に迎えに来た。その夜のうちに地上へ。'];
+  if(id==='024')return ['語り','「見覚えのあるリフトの扉があります」','乗り込むかを確認。最終便は22時。'];
+  if(id==='004')return ['一行へ','「ここから、そのまま地上へ戻りますか？」','復路の再徴収なし。'];
+  if(id==='029')return ['一行へ','「地上で、まずどこへ向かいますか？」','ベルとの合流を決めつけない。'];
+  if(id==='016' && s.latePickup)return ['ベル','「ここまで来たら、もう地上です。少し休んで行きませんか？」','二人は夜間便で一緒に戻ってきた。塔への正直な報告は翌朝でもよい。'];
   if(s.beatIndex===2 && id!=='016')return ['投影','「HOME地上出口（西の広場・夜）」を選ぶとベルを出せます。','時刻に合わなければ口頭で。'];
   if(s.beatIndex===2)return ['ベル','「あっ、皆さん！　お帰りなさい！」','扉が開き、時計から顔を上げる。返事を待ち、花は見せてもらってから。'];
   if(s.beatIndex>0)return ['一行へ','「ここまで通った道を戻りますか？」',s.wolfResult?'往路の巨狼　'+s.wolfResult+'。帰路の安全を確認。':'残る危険を先に解決。安全な既知の道なら短く。'];
   return ['自由行動','「さて、どうしますか？」','発言を待ち、今いる場所から。映像を見ただけでは目撃にしない。'];
  }
+ if(c.chapter==='cave' && (s.wolfResult || s.rescue?.phase))return null;
+ if(c.chapter==='cave' && s.caveTab==='combat')return ['巨狼戦','「誰から動きますか？」','移動・救助・死亡セーヴは通常どおり。撤退は通路Bまで。'];
  if(c.cueId==='inn')return [
   ['ベル','「花便りに使えるくらい、持ち帰っていただけませんか？」','報酬は一行全体の額。引き受ける理由を一人ずつ聞く。'],
   ['タッカー','「十枚か。四人で地下へ潜るには少々厳しいねえ」','追加の買付は選べる。経路と群生を別々に相談。'],
@@ -194,7 +249,7 @@ export function voice(s,c){
   '010':['語り','水面に、細い光の道が一本、伸びています。','紙地図なし。どこへ向かうか聞いてから、調べた場所だけを投影差分で映す。'],
   '011a':['語り','平たい岩の向こう側にも草がまとまって生えています。まだ薄暗く、白い花は見当たりません。','「枯れ草？」の違和感を先に作る。近くで見れば同じ葉と閉じた蕾。'],
   '011b':['語り','水際の岩のそばに、淡く照らされた小さな白い花が一輪あります。','「たくさん咲いている」という話との違和感を待つ。判定不要、摘んでもよい。'],
-  '011':['語り','先ほど調べた平たい岩のそばに、白い花が一輪見えます。','011aと同一構図。「さっきは確かになかった」という反応を待ち、原因は先出ししない。'],
+  '011':['語り','平たい岩のそばに、白い花が一輪見えます。','011aと同一構図。「さっきは確かになかった」という反応を待ち、原因は先出ししない。'],
   '010b':['比較','天井の裂け目から差す月光と水面の反射が、少しずつ右の岸辺側へ移っています。','違いを考える任意判定（自然/捜査/知覚 DC10案）や比較のヒントに。'],
   '011c':['語り','さらに光が届いた岸の一角に、いくつもの白い花が開いています。','手の届く控えめな若齢5輪。普通の採集は自動成功。生花と蕾・余剰を分けて記録。'],
   '012':s.art.cue==='moon'?['比較','「さっきと、何か違うところはありますか？」','待機や調査で時間が経った分だけ。開く時機はDMが決める。']:['語り','平たい岩のそばにも、同じ形の葉と閉じた蕾があります。','比較に時間をかけたら影の変化を返す。まだ開花は映さない。'],
@@ -205,20 +260,31 @@ export function voice(s,c){
 }
 
 function workshopSteps(s){
- return [['door','扉','look'],...(s.flower==='none'?[]:[['receive','花を渡す','thank']]),['story','昔の話','listen'],['write','製本の手元','fold'],['gift','手渡し','give']];
+ const steps=[['door','扉','look']];
+ if(noDelivery(s)){
+  steps.push(['empty','話を聞く','listen']);
+ }else if(!s.guided || s.flower!=='unknown')steps.push(['receive','花を渡す','thank']);
+ return [...steps,['story','昔の話','listen'],['write','製本の手元','fold'],['gift','手渡し','give']];
+}
+export function validateWorkshopStep(s){
+ if(!workshopSteps(s).some(([key])=>key===s.workshopStep)){
+  s.workshopStep='door';
+  s.art={};
+ }
 }
 export function nextWork(s){
  const steps=workshopSteps(s);
  return steps[steps.findIndex(([key])=>key===s.workshopStep)+1];
 }
 export function workshop(s){
- const empty=s.flower==='none',page=s.workshopStep;
+ const empty=noDelivery(s),page=s.workshopStep;
  const steps=workshopSteps(s);
  const i=Math.max(0,steps.findIndex(([id])=>id===page));
  const move=([key,label,gesture])=>`<button type="button" data-work="${key}" data-gesture="${gesture}" aria-pressed="${key===page}" ${s.blackout?'disabled':''}>${label}</button>`;
  const words={
   door:['工房の扉','「おや、ベル。今日は何か届く予定だったかな？」',empty?'花を受け取ったことにしない。ベルから事情を伝える。':'ベル「今日は、お手紙じゃないんです！」　ここで待つ。誰が何を渡すかは一行が決める。'],
-  receive:['ラウル','「……空雪花？」','花をしばらく眺めて、顔を上げる。「今年は花なしで送るつもりだったんだが……参ったな。ありがとう」'],
+  empty:['ラウル',s.flower==='none'?'「今年は花なしだな。まあ、手紙は送れるさ」':'「そうか。……話を聞かせてくれて、ありがとう」','渡さなかった花は使わない。'],
+  receive:s.flower==='partial'?['ラウル','「おっ、ちゃんと届けてくれたのか。ありがとうな」','花便りに優先。余剰なしなら紙のカード。']:['ラウル','「……空雪花？」','花をしばらく眺めて、顔を上げる。「今年は花なしで送るつもりだったんだが……参ったな。ありがとう」'],
   story:['ラウル','「昔、あの湖でね。仲間と一緒に、白い花びらが空に舞い上がるのを見たんだ」','「まるで、空に向かって雪が降っているみたいだったよ」　ここで黙って反応を待つ。'],
   write:['ラウル','「……そうだ。ちょっと待っていてくれるかい？」','厚紙を切る様子を語り、作中の約15分を短く描写。依頼分と手元に残す花は使わない。'],
   gift:['ラウル','「いつもは、昔の仲間に送るんだがね。今年は君たちにも」','カードを手渡し、読み終わるのを待つ。ラウル「よいお年を」　ベル「また、お会いしましょうね！」　卓が望めば精算前に一言だけ。「モグラの寝床の同じ卓に、今度は人数分の湯気の立つスープが並びます」']
@@ -230,4 +296,46 @@ export function workshop(s){
  page==='receive'?'宛名入りの封筒を見せる。「昔、一緒に潜っていた連中にね。毎年、この花を添えて手紙を送っているんだ」':'';
  return `<div class="work-nav">${steps.map(a=>move(a)).join('')}</div>
  <div class="reading"><b>${who}</b><p>${line}</p>${note}</div>${detail}`;
+}
+
+// A cue describes the *next deliberate press*, never an inferred PC decision.
+// Both the dock and the keyboard use this plan. Branches stay on the existing
+// controls so their confirmation, projection, clock and undo rules still apply.
+export function playbackStep(s, c, study = false) {
+ if (!s.guided || s.blackout || s.manualBlackout || s.projectionHold || s.skippedVisit) return null;
+ const step = (action, label, hint, value) => ({action, label, hint, value});
+ if (s.pinnedMediaId) return step('unpin','元の場面に戻る','差し込み中・進行はそのまま');
+ const image = (s.picture || c.mediaId || '').replace(/^E01-ST-/,'');
+ if (c.chapter === 'town') {
+  if (c.cueId === 'garland_tower') {
+   if (image === 'tower-flower-sketch') return step('shot','塔の絵に戻す','スケッチをしまう','021');
+   if (!s.beatIndex && !study) return step('study','合意したので標本を映す','閲覧料または報告に合意した時だけ');
+   if (study && !s.signed) return step('route','行き先を選ぶ','報告の約束は台本の上で記録');
+  }
+  const next = c.beats[s.beatIndex + 1];
+  if (next) return step('beat', next.title.split('（')[0], '返事を待って次の台本へ', s.beatIndex + 1);
+ }
+ if (c.chapter === 'cave' && (s.caveTab !== 'combat' || s.wolfResult)) {
+  if (image === '007v') return step('shot','接近通路へ','灯りと隊列を確認したら','008');
+  if (image === '008') return step('shot','角を回って広間へ','調査は上の「調査・照明」から','009v');
+  if (image === '009v' && !s.art.wolf && !s.wolfResult)
+   return step('wolf','発見した巨狼を映す','一行が姿を捉えた時だけ');
+  if (image === '009v') return step('shot','通れることを確認 → 湖への道','戦闘や交渉が続く間は進めない','012v');
+ }
+ if (c.chapter === 'lake') {
+  if (s.beatIndex === 4) return step('whale','低空接近へ','位置と退路を伝えたら・時計はまだ開始しない');
+  if (image === '011c') return step('beat','水面の異変を語る','採集や相談が一段落したら',4);
+ }
+ if (c.chapter === 'return') {
+  if (image === '006') return step('shot','ゲートに戻る','既知の帰路は再抽選なし','004');
+  if (image === '004') return step('shot','リフト乗り場へ','街へ戻ると決まったら','024');
+  if (image === '024') {
+   if (!s.latePickup && s.minutes !== null && s.minutes+s.elapsed > 22*60)
+    return step('checkLift','最終便を確認する','作中22時を過ぎています。迎えと到着先を選ぶ');
+   return step('shot',s.latePickup?'二人と夜の地上へ':'通常便で西の広場へ','夜に帰着・昼の帰還は「西広場・昼」','016');
+  }
+ }
+ if (c.chapter === 'epilogue' && !s.beatIndex && s.workshopStep === 'door' && s.flower === 'unknown')
+  return step('flowers','花の受け渡しを選ぶ','実際に渡す分だけ確認');
+ return null;
 }

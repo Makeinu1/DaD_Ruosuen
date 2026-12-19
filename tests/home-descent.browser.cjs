@@ -17,7 +17,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
     await view.setViewportSize({width:480,height:270});
     await dm.waitForFunction(() => document.querySelector("#projConnBadge").textContent === "接続中");
     await click("#btnLaunchAudio");
-    await click("#btnLaunchStart");
+    await click(process.env.GUIDED_PLAYBACK === "1" ? "#btnGuidedStart" : "#btnLaunchStart");
     await dm.evaluate(async () => {
       const { AmbienceEngine } = await import("/assets/ambience.js");
       const original = AmbienceEngine.prototype.playLivingCue;
@@ -39,7 +39,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
     const start = async () => {
       await next();
       await view.waitForSelector("#homeDescent");
-      assert.match(await dm.locator("#nextBtnLabel").textContent(), /短縮/);
+      assert.match(await dm.locator("#nextBtnLabel").textContent(), /視界が開ける/);
     };
     const clearLift = async () => {
       await view.waitForSelector("#homeDescent, #homeAperture, #portTraffic", {state:"detached"});
@@ -54,31 +54,50 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
     assert.match(await dm.locator("#workspace").innerText(), /すぐ脇を上へ/);
     await click('[data-art="fuel"]');
     await start();
-    const ys = await view.evaluate(async () => {
-      const screen = document.querySelector("#homeDescent");
-      const ctx = screen.getContext("2d");
+    assert.equal(await dm.locator('[data-art="ship"],#btnManualSe').count(),0);
+    if (process.env.GUIDED_PLAYBACK === "1") {
+      const line = await dm.locator(".playback-script").innerText();
+      assert.match(line,/岩壁のつなぎ目/);
+      assert.doesNotMatch(line,/扉が閉まり|世界が広がって/);
+    }
+    // The current shaft loops a rock texture until the DM explicitly reveals 023.
+    // Estimate its vertical translation between frames, ignoring the initial dissolve.
+    await view.waitForTimeout(700);
+    const shifts = await view.evaluate(async () => {
+      const ctx = document.querySelector("#homeDescent").getContext("2d");
+      const strip = () => ctx.getImageData(352, 80, 1, 400).data;
       const samples = [];
-      for (let i=0; i<7 && screen.isConnected; i++) {
-        const column = ctx.getImageData(352,0,1,492).data;
-        for (let j=0; j<column.length; j+=4) {
-          if (column[j]===255 && column[j+1]===242 && column[j+2]===188) {
-            samples.push(j/4); break;
-          }
-        }
-        await new Promise(resolve=>setTimeout(resolve,110));
+      let prior = strip();
+      for (let i = 0; i < 8; i++) {
+        await new Promise(requestAnimationFrame);
+        const current = strip();
+        const error = dy => {
+          let sum = 0;
+          for (let y = 16; y < 384; y++) sum += Math.abs(current[y*4] - prior[(y+dy)*4]);
+          return sum;
+        };
+        const offsets = Array.from({length:33}, (_,n) => n - 16);
+        samples.push(offsets.sort((a,b) => error(a)-error(b))[0]);
+        prior = current;
       }
       return samples;
     });
-    assert.ok(ys.length>=2 && ys[0]>ys.at(-1), "light travels upward: "+ys);
+    assert.ok(shifts.filter(y => y > 0).length >= 2, "shaft travels upward: "+shifts);
+    await view.waitForTimeout(4400);
+    assert.ok(await view.locator("#homeDescent").isVisible());
+    await next();
     await ended();
-    await dm.waitForFunction(()=>!document.querySelector("#nextBtnLabel").textContent.includes("短縮"));
+    if (process.env.GUIDED_PLAYBACK === "1") {
+      assert.match(await dm.locator(".playback-script").innerText(),/世界が広がって/);
+    }
+    await dm.waitForFunction(()=>!document.querySelector("#nextBtnLabel").textContent.includes("視界が開ける"));
     await active("023");
     assert.deepEqual(await dm.evaluate(()=>window.contacts),["chain"]);
     await view.reload(); await ended();
     assert.equal(await view.locator("#homeDescent").count(),0);
     assert.deepEqual(await dm.evaluate(()=>window.contacts),["chain"]);
     await click('[data-art="ship"]');
-    await click('[data-shot="024"]');
+    await next();
     await active("024"); await clearLift();
     await next(); await active("004"); await clearLift();
     // A map discussion may insert the same painting without the lift or its ships.
@@ -87,6 +106,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
     await click('[data-pin-media="E01-ST-023"]');
     await active("023"); await clearLift();
     await home(); await start(); await next(); await ended();
+    await next(); await active("024");
     await next(); await active("004"); await clearLift();
     await home(); await start(); await click("#btnPrev"); await active("003"); await clearLift();
     assert.equal(await view.locator("#homeDescent").count(),0);
@@ -109,7 +129,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
     await dm.emulateMedia({reducedMotion:"reduce"});
     await ended();
     await dm.waitForFunction(()=>window.chainDetached && document.querySelector("#motionEnabled").disabled &&
-      !document.querySelector("#nextBtnLabel").textContent.includes("短縮"));
+      !document.querySelector("#nextBtnLabel").textContent.includes("視界が開ける"));
     await dm.emulateMedia({reducedMotion:"no-preference"});
     await dm.waitForFunction(()=>document.querySelector("#motionEnabled").checked);
     assert.equal(await view.locator("#homeDescent").count(),0);
@@ -121,9 +141,9 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
     await clearLift();
     await active("003");
     await dm.waitForFunction(()=>document.querySelector("#toast.show")?.textContent.includes("再送"));
-    assert.doesNotMatch(await dm.locator("#nextBtnLabel").textContent(), /短縮/);
+    assert.doesNotMatch(await dm.locator("#nextBtnLabel").textContent(), /視界が開ける/);
     await view.unroute("**/E01-ST-023-r01.webp");
-    await click('[data-shot="023"]');
+    await click('#btnRetryImage');
     await ended();
     await home();
     await view.route("**/E01-ST-023-r01.webp",route=>route.fulfill({status:503,body:"offline"}));
@@ -138,10 +158,10 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
     await home(); await start();
     await view.emulateMedia({reducedMotion:"reduce"});
     await ended();
-    await dm.waitForFunction(()=>window.chainDetached && !document.querySelector("#nextBtnLabel").textContent.includes("短縮"));
+    await dm.waitForFunction(()=>window.chainDetached && !document.querySelector("#nextBtnLabel").textContent.includes("視界が開ける"));
     await view.waitForSelector("#stillPlane[data-camera]",{state:"detached"});
     await home(); await next(); await ended();
-    await dm.waitForFunction(()=>!document.querySelector("#nextBtnLabel").textContent.includes("短縮"));
+    await dm.waitForFunction(()=>!document.querySelector("#nextBtnLabel").textContent.includes("視界が開ける"));
     await view.emulateMedia({reducedMotion:"no-preference"});
     await view.waitForSelector("#livingCanvas:visible, #livingFallback:visible");
     assert.equal(await view.locator("#homeDescent, #stillPlane[data-camera=release]").count(), 0);
@@ -157,8 +177,8 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
     assert.equal(await view.locator("#portTraffic:visible").count(),0);
     assert.equal(output.motion,false);
     assert.equal(output.descentAt,undefined);
-    assert.doesNotMatch(await dm.locator("#nextBtnLabel").textContent(), /短縮/);
+    assert.doesNotMatch(await dm.locator("#nextBtnLabel").textContent(), /視界が開ける/);
     assert.deepEqual(errors,[]);
-    console.log("PASS: HOME 003 → 023; lamp heights:",ys);
+    console.log("PASS: HOME 003 → 023; shaft shifts:",shifts);
   } finally { await browser.close(); }
 })().catch(e=>{ console.error(e); process.exitCode=1; });

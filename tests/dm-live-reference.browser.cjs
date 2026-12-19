@@ -3,10 +3,58 @@ const assert = require('node:assert/strict');
 const {chromium}=require('playwright');
 const base=process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
 const source=require('../dm/episode-01/session-console/data/episode01-data.json');
+
+async function checkSmallReference(dm) {
+  const questions = source.scenes.flatMap(s => s.qa.map(q => q.q));
+  const clipped = await dm.locator('#qaSearch').evaluate(async (input, questions) => {
+    await document.fonts.ready;
+    const pane = document.querySelector('.qa-list');
+    input.focus();
+    return questions.filter(q => {
+      input.value = q;
+      input.dispatchEvent(new InputEvent('input', {bubbles:true}));
+      const card = pane.querySelector('.qa-item[open]');
+      const spoken = card?.querySelector('.ref-spoken');
+      const bounds = pane.getBoundingClientRect();
+      return !spoken || !card.querySelector('summary').innerText.includes(q) ||
+        !card.querySelector('.ref-point') || document.activeElement !== input ||
+        card.getBoundingClientRect().top < bounds.top-1 ||
+        spoken.getBoundingClientRect().bottom > bounds.bottom+1 ||
+        parseFloat(getComputedStyle(spoken).fontSize) < 17;
+    });
+  }, questions);
+  assert.deepEqual(clipped, [], 'missing or clipped spoken answers');
+  await dm.click('[data-qa-tag=all]');
+  for (const tab of ['qa','flavor','npc']) {
+    await dm.click('[data-right-tab="'+tab+'"]');
+    const pane = dm.locator('.ref-contents .scroll-pane');
+    const last = await pane.evaluate(el => {
+      const bottom = el.getBoundingClientRect().bottom;
+      return [...el.querySelectorAll('.ref-hook > summary')].filter(s => s.getBoundingClientRect().bottom <= bottom).length-1;
+    });
+    assert.ok(last>0);
+    const summary = pane.locator('.ref-hook > summary').nth(last);
+    if (tab === 'npc') await summary.press('Space');
+    else await summary.click();
+    await dm.waitForFunction(() => {
+      const card = document.querySelector('.ref-contents .ref-hook[open]');
+      const spoken = card?.querySelector('.ref-spoken');
+      if (!spoken) return false;
+      const bounds = card.closest('.scroll-pane').getBoundingClientRect();
+      return card.getBoundingClientRect().top >= bounds.top-1 &&
+        spoken.getBoundingClientRect().bottom <= bounds.bottom+1;
+    });
+    assert.ok(await summary.evaluate(el=>el===document.activeElement));
+  }
+  await dm.click('[data-right-tab=qa]');
+  await dm.click('[data-qa-tag=scene]');
+  console.log('PASS',questions.length,'spoken answers and last visible Q&A, topic and NPC at 1024x600');
+}
+
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, args:['--mute-audio']});
   try {
-    for(const [width,height] of [[854,480],[1366,768],[1920,1080]]) {
+    for(const [width,height] of [[854,480],[1024,600],[1366,768],[1920,1080]]) {
       const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',locale:'ja-JP'});
       const errors=[]; context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
       context.setDefaultTimeout(8000);
@@ -16,6 +64,7 @@ const source=require('../dm/episode-01/session-console/data/episode01-data.json'
       const state=()=>pl.evaluate(()=>localStorage.ruosuen_e01_projector_state_v1);
       await pl.waitForFunction(()=>!!JSON.parse(localStorage.ruosuen_e01_projector_state_v1||'null'));
       const before=await state();
+      if (width===1024) await checkSmallReference(dm);
       assert.equal(await dm.locator('[data-living-moment]').count(),0);
       assert.equal(await dm.locator('.qa-list > details[open]').count(),0);
       const q=dm.locator('.qa-list > details').first(); await q.locator(':scope > summary').click();

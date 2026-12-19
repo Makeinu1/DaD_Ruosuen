@@ -41,7 +41,7 @@ const projectionKey = 'ruosuen_e01_projector_state_v1';
         await dm.locator('[data-jump-chap="cave"]').click();
         await dm.locator('[data-cave-tab="combat"]').first().click();
         await dm.locator('[data-dmg="5"]').click();
-        await dm.locator('.journal summary').click();
+        await dm.locator('.journal > summary').click();
         await dm.locator('#fiction').fill('20:49');
         assert.match(await hp(dm), /HP 47 \/ 52/);
         await cave(projector);

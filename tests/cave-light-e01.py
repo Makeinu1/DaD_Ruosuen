@@ -25,10 +25,15 @@ with sync_playwright() as pw:
 
     def visible(scene):
         screen.wait_for_selector(f'#stage[data-mode=image] .img-layer.visible[src*="ST-{scene}"]')
-        screen.wait_for_timeout(580)
+        screen.wait_for_function("""() => [...document.querySelectorAll('.img-layer')].every(
+            el => getComputedStyle(el).opacity === (el.classList.contains('visible') ? '1' : '0'))""")
 
     def frame(name=''):
         screen.wait_for_timeout(100)
+        # Caption, image, and portrait dissolves finish independently of the DM
+        # click. Let finite transitions finish but do not stop the live torch.
+        screen.wait_for_function("""() => !document.getAnimations().some(a =>
+            a.playState === 'running' && Number.isFinite(a.effect.getComputedTiming().endTime))""")
         image = Image.open(BytesIO(screen.screenshot())).convert('RGB')
         if name and os.getenv('AUDIT_DIR'):
             image.save(os.path.join(os.environ['AUDIT_DIR'], 'cave-'+name+'.png'))
@@ -58,8 +63,17 @@ with sync_playwright() as pw:
             lamp = frame(scene+'-lamp')
             if scene == '008':
                 act('bone')
+                screen.wait_for_selector('#projCaption.on.op-top')
+                assert '骨' in screen.inner_text('#projCaption')
+                assert screen.locator('#portraitLayer [data-id=cave_traces]').count() == 1
                 act('trace')
-                assert diff(frame(), lamp) == 0, 'DM clues must never reach the painting'
+                screen.wait_for_selector('#projCaption.on:not(.op-top)')
+                assert '革紐' in screen.inner_text('#projCaption')
+                assert 'clues' not in screen.evaluate('localStorage.ruosuen_e01_projector_state_v1')
+                act('none')
+                screen.wait_for_selector('#projCaption.on, #portraitLayer img', state='detached')
+                screen.wait_for_function("getComputedStyle(document.querySelector('#projCaption')).opacity==='0'")
+                assert diff(frame(), lamp) == 0, 'clearing the public discovery must restore the original painting'
             act('cover')
             art = dm.evaluate('JSON.parse(localStorage.ruosuen_e01_projector_state_v1).art')
             assert art['cover'] and not {'clues','beforeCover'}.intersection(art)

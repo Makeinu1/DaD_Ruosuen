@@ -61,6 +61,17 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       await dm.keyboard.press("Escape");
       assert.equal(await query.inputValue(),"");
       assert.equal(await damage.inputValue(),"17");
+      const left = await damage.elementHandle();
+      for (const tab of ["flavor", "npc", "qa"]) {
+        await click(`[data-right-tab="${tab}"]`);
+        assert.equal(await damage.inputValue(),"17",tab+" discarded unsent damage");
+        assert.equal(await left.evaluate(el=>el.isConnected),true);
+        assert.equal(await script.evaluate(el=>el.open),true);
+        assert.match(await hp(),/HP 47 \/ 52/);
+        await safe();
+      }
+      await query.fill("鏡");
+      assert.equal(await dm.locator(".qa-item").count(),2);
     });
 
     await check("C03: focused summary uses native Space; arrows do not change DM/PL scene",async({dm,click,hp,safe,projected})=>{
@@ -132,7 +143,11 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       }
       await query.fill("鏡");
       assert.equal(await results.count(), 2);
-      assert.equal(await results.filter({hasText:/自然の月光.*十分.*未(?:決|確定)/}).count(), 1);
+      // #159 settled the reflected moonlight ruling. Ordinary light still cannot open a bud.
+      const moon = results.filter({hasText:/自然の月光.*十分.*開花/});
+      assert.equal(await moon.count(), 1);
+      assert.match(await moon.textContent(), /通常の光呪文では開花しない/);
+      assert.doesNotMatch(await moon.textContent(), /未(?:決|確定)/);
       assert.equal(await results.filter({hasText:/鏡.*5GP/}).count(), 1);
       await query.fill("薬");
       assert.equal(await results.count(), 3);

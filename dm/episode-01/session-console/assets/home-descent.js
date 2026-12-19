@@ -277,6 +277,7 @@ export function homeDescent(frame) {
       ctx.clearRect(0, 0, W, H);
       ctx.save();
       const tileOff = Math.round((scrollY % H) * 2) / 2;
+      const blend = revealStart ? Math.min(1, (now - revealStart) / 280) : 0;
       if (!revealStart) {
         // Continuous shaft descent: seamless rock tile scrolling upward
         if (tileCtx) {
@@ -296,7 +297,6 @@ export function homeDescent(frame) {
         // then lift the jagged rock lip upward out of frame over REVEAL_MS.
         const ease = revealK * revealK * (3 - 2 * revealK);
         const lift = Math.round(584 * ease * 2) / 2;
-        const blend = Math.min(1, (now - revealStart) / 280);
         if (blend < 1 && tileCtx) {
           ctx.drawImage(shaftTile, 0, -tileOff, W, H);
           ctx.drawImage(shaftTile, 0, H - tileOff, W, H);
@@ -310,15 +310,18 @@ export function homeDescent(frame) {
       ctx.globalCompositeOperation = "source-atop";
       ctx.fillStyle = `rgba(7,18,33,${Math.min(.42, elapsed * .14)})`;
       ctx.fillRect(0, 0, W, H);
-      const travel = scrollY * 1.45;
-      const b1 = ((264 - travel) % 420 + 420) % 420 - 60;
-      const b2 = ((474 - travel) % 420 + 420) % 420 - 60;
-      beam(ctx, b1);
-      ctx.save();
-      ctx.globalAlpha = .58;
-      ctx.transform(1, -.035, 0, .68, 0, 10);
-      beam(ctx, b2 / .68);
-      ctx.restore();
+      // Crossbeams belong to the looping shaft. Fade them with its tile so
+      // they cannot slide through the opening at a different speed to the lip.
+      if (blend < 1) {
+        const travel = scrollY * 1.45;
+        const b1 = ((264 - travel) % 420 + 420) % 420 - 60;
+        const b2 = ((474 - travel) % 420 + 420) % 420 - 60;
+        ctx.globalAlpha = 1 - blend;
+        beam(ctx, b1);
+        ctx.globalAlpha *= .58;
+        ctx.transform(1, -.035, 0, .68, 0, 10);
+        beam(ctx, b2 / .68);
+      }
       ctx.restore();
       raf = requestAnimationFrame(draw);
     }
