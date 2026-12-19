@@ -422,9 +422,9 @@ function buildTimeline() {
             "王立地図院（会員登録は必須級・リフト無料・ニルスに紹介）、伽藍の塔（標本）、市場を提案。"
           ],
           choices: [
-            { targetCueId: "west_plaza_day", label: "▶ そのまま地下へ（HOME降下）", primary: true },
-            { targetCueId: "map_hall", label: "寄り道：王立地図院" },
-            { targetCueId: "garland_tower", label: "寄り道：伽藍の塔" }
+            { targetCueId: "map_hall", label: "▶ 王立地図院へ（推奨・地図と道順）", primary: true },
+            { targetCueId: "garland_tower", label: "寄り道：伽藍の塔（標本と記録）" },
+            { targetCueId: "west_plaza_day", label: "地図院を飛ばして地下へ（HOME降下）" }
           ]
         }
       ],
@@ -2050,8 +2050,8 @@ function buildSettlementHtml() {
     ${state.skippedVisit || state.flower === "unknown" ? session.gifts(state) : ""}
     ${session.evidence(state)}
     ${row("ベル：空雪花", "settleBell", session.bellAmounts(state))}
-    ${row("タッカー：経路現況", "settleRoute", [0, 10, 20])}
-    ${row("タッカー：群生地・条件", "settleColony", [0, 20, 40])}
+    ${row("タッカー：群生地の発見（20）／撤退時の経路救済（10）", "settleRoute", [0, 10, 20])}
+    ${row("タッカー：辿り着ける地図・詳細追加（+40／部分+20）", "settleColony", [0, 20, 40])}
     ${row("タッカー：年渡の鯨（直接目撃のみ）", "settleWhale", state.witness?[0,50,100]:[0])}
     ${row("洞窟の巨狼：魔石（取得後に売却）", "settleGem", state.gem?[0,session.wolfStonePrice]:[0])}
     ${session.account(state)}

@@ -30,7 +30,7 @@ const base=process.env.RUOSUEN_CONSOLE_URL||'http://127.0.0.1:8765';
  await click('[data-shot="008"]');await open('岩床が湿って');
  await click('[data-shot="009v"]');await open('まだこちらを見てはいません');
  await click('[data-jump-chap="lake"]');await open('暗がりの奥まで続く湖');
- for(const [id,str] of [['011a','茎は折れていません'],['011b','二つの星'],['011','さっき調べた'],['010b','岸の方へ寄って'],['011c','五輪ほど'],['012','まだ蕾に'],['012b','少しずつ細ります'],['013','ゆっくり起き上がり']]){
+ for(const [id,str] of [['011a','茎は折れていません'],['011b','二つの星'],['011','さっき調べた'],['010b','岸の方へ寄って'],['011c','十輪ほど'],['012','まだ蕾に'],['012b','少しずつ細ります'],['013','ゆっくり起き上がり']]){
  await click('[data-shot="'+id+'"]');await open(str);
  }
  assert.deepEqual(errors,[]);console.log('PASS',passed,'reading cues; verified in the DM and absent on the projector.');
