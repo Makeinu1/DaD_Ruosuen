@@ -1,8 +1,12 @@
 name: Verify DM console
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'dm/episode-01/**'
+      - 'scripts/build-cf-pages-console.py'
+      - 'tools/portrait-motion-lab/**'
+      - 'notes/maps/ruosuen-episode01-player-town-map.webp'
       - 'dm/music/**'
       - 'dm/npcs/**'
       - '.github/workflows/verify-dm-console.yml'
@@ -35,6 +39,13 @@ on:
       - 'tests/ambient-silence.browser.cjs'
       - 'tests/opening-ver4.browser.cjs'
       - 'tests/inn-a2.browser.cjs'
+      - 'tests/session-bgm.browser.cjs'
+      - 'tests/session-console.browser.cjs'
+      - 'tests/projector-blackout.browser.cjs'
+      - 'tests/projection-stills.browser.cjs'
+      - 'tests/home-descent.browser.cjs'
+      - 'tests/tower-study.browser.cjs'
+      - 'tests/rehearse-e01.py'
 permissions:
   contents: read
 jobs:
@@ -92,6 +103,12 @@ jobs:
           node tests/guided-playback.browser.cjs
           node tests/contingencies.browser.cjs
           node tests/conversation-motion.browser.cjs
+          node tests/session-bgm.browser.cjs
+          node tests/session-console.browser.cjs
+          node tests/projector-blackout.browser.cjs
+          node tests/projection-stills.browser.cjs
+          node tests/home-descent.browser.cjs
+          node tests/tower-study.browser.cjs
 
       - name: Verify Ver.4 voices, audience handoff, interruptions and legacy inn
         timeout-minutes: 10
@@ -109,3 +126,18 @@ jobs:
           node tests/opening-ver4.browser.cjs
           GUIDED_PLAYBACK=1 node tests/opening-ver4.browser.cjs
           node tests/inn-a2.browser.cjs
+
+      - name: Run Python Playwright full rehearsal (rehearse-e01.py)
+        timeout-minutes: 6
+        env:
+          RUOSUEN_CONSOLE_URL: http://127.0.0.1:8765
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/ruosuen-console-tests/node_modules"
+          export RUOSUEN_CHROMIUM="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          python3 -m venv "$RUNNER_TEMP/py-pw"
+          "$RUNNER_TEMP/py-pw/bin/pip" install --quiet playwright
+          python3 dm/episode-01/session-console/serve.py --port 8765 > "$RUNNER_TEMP/ruosuen-rehearse.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 "$RUOSUEN_CONSOLE_URL/dm.html" > /dev/null
+          "$RUNNER_TEMP/py-pw/bin/python" tests/rehearse-e01.py 1366
