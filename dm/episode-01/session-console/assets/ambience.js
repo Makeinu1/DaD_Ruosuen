@@ -267,6 +267,7 @@ export class AmbienceEngine {
     this.master = null;
     this.sfxBus = null;
     this.sfxVolume = 0.5;
+    this.duckingGain = 0.28;
     this.lastGain = null;
     this.lastSfxGain = null;
     this.manualUntil = 0;
@@ -332,8 +333,9 @@ export class AmbienceEngine {
   sync() {
     const ctx = this.ctx;
     if (!ctx) return;
-    const { presetId, enabled, volume, muted, ducked, blackout, sfxVolume } = this.mix;
-    const gain = enabled && !muted && !blackout ? volume * (ducked ? 0.28 : 1) : 0;
+    const { presetId, enabled, volume, muted, ducked, blackout, sfxVolume, duckingGain } = this.mix;
+    const duck = Number.isFinite(duckingGain) ? duckingGain : this.duckingGain;
+    const gain = enabled && !muted && !blackout ? volume * (ducked ? duck : 1) : 0;
     if (gain !== this.lastGain) {
       ramp(ctx, this.master.gain, gain, gain === 0 ? 0.08 : 0.4);
       this.lastGain = gain;

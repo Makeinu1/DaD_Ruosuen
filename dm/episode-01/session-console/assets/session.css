@@ -150,3 +150,27 @@ button{font-size:14px;border-radius:6px}
 #v4Play {background:#234e47; color:#d3fff2}
 #v4Controls[data-mode=failed] #v4State {color:#ffcc91}
 #v4Time {width:100%; height:6px; accent-color:#9ad6c9}
+
+#projectionDisconnected{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:7px 12px;background:#783816;color:#fff7e6;font-weight:700;font-size:13.5px;border-bottom:1px solid #d48a4c}
+#projectionDisconnected[hidden]{display:none}
+#btnReconnectProjector{flex-shrink:0;border:1px solid #ffd59e;color:#fff;background:#4e2108;padding:4px 12px;border-radius:6px;font-weight:700;cursor:pointer}
+#btnReconnectProjector:hover{background:#662d0d}
+.v4-vol-wrap{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#cde3df;margin-left:auto;max-width:100%}
+#v4Volume{width:88px;max-width:26vw;accent-color:#9ad6c9}
+.btn-preflight{background:#1d3f3a;color:#d6fff4;border:1px solid #4c8c80;padding:7px 10px;border-radius:7px;font-weight:700;cursor:pointer}
+.btn-preflight:hover{background:#25504a}
+.preflight-result{margin-top:6px;padding:8px 10px;border-radius:7px;background:#0e1d21;border:1px solid #355459;font-size:12px;line-height:1.5;display:flex;flex-direction:column;gap:4px}
+.preflight-result[hidden]{display:none}
+.preflight-result.ok{border-color:#4fa387;background:#102925}
+.preflight-result.warn{border-color:#c98a4b;background:#2b1f14}
+.pf-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pf-badge{flex-shrink:0;font-weight:700}
+.pf-badge.ok{color:#8ce8c4}
+.pf-badge.warn{color:#ffcb87}
+.pf-detail{font-size:11.5px;color:#e6c7a1;word-break:break-word}
+.confirm-dialog{background:#112025;color:var(--text);width:min(460px,92vw);padding:20px 22px;border:1px solid #537072;border-radius:12px;box-shadow:0 20px 88px #0009}
+.confirm-dialog::backdrop{background:#03090dcc}
+.confirm-dialog p{margin:0 0 16px;font-size:15px;line-height:1.6;color:#f3f7f6}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.confirm-actions button{min-height:38px;padding:6px 14px;border-radius:7px;font-weight:700;cursor:pointer}
+.confirm-actions .confirm-ok{background:#7b2e26;color:#fff;border:1px solid #c7695e}

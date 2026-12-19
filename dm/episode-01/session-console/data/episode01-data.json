@@ -3,7 +3,7 @@
     "title": "第一話『ある年の瀬、ルオスエンにて』DMコンソール",
     "version": "3.4-rc1",
     "bgmCrossfadeSec": 2,
-    "duckingGain": 0.25,
+    "duckingGain": 0.28,
     "defaultClockMin": null
   },
   "bgmTracks": {
