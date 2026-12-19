@@ -1,11 +1,61 @@
 /**
- * スイッチャー自動連動型シンプル BGM エンジン（v2.0）
+ * スイッチャー自動連動型シンプル BGM エンジン（v2.1）
+ * - 全6曲を Web Audio GainNode 統一経路＋曲別 gainTrim で再生（MP3原本は無改変）
+ * - AudioBuffer キャッシュ＋次曲アイドル先読みにより 2 回目以降の切替をゼロ遅延化
  * - 同じ曲が割り当てられている画同士では継続再生（頭出ししない）
- * - 別曲への切替時は 2.0 秒クロスフェード
- * - 黒画面 [B] / silent 指定時は 2.0 秒フェードアウト
- * - 読み上げ用ダッキング [D]（0.4 秒滑らかフェード）・ミュート [M] 対応
- * - 開演前の音声解禁 unlock() 対応
+ * - 別曲への切替時は Web Audio ハードウェアランプで 2.0 秒イコールパワークロスフェード
+ * - 黒画面 [B] / silent 指定時は 2.0 秒フェードアウト（タブ非表示時も完走）
+ * - 読み上げ用ダッキング [D]（0.4 秒 Web Audio ランプ）・ミュート [M] 対応
+ * - 開演前の音声解禁 unlock() および未初期化時の自動 unlock() 試行に対応
  */
+const NEXT_TRACKS = {
+  waltz: ["theme", "plaza"],
+  theme: ["plaza", "underfield"],
+  plaza: ["underfield", "dungeon"],
+  underfield: ["dungeon", "theme", "plaza"],
+  dungeon: ["duel", "underfield"],
+  duel: ["dungeon", "underfield"]
+};
+
+const FADE_CURVE_STEPS = 16;
+
+function holdParam(param, now) {
+  if (param.cancelAndHoldAtTime) {
+    param.cancelAndHoldAtTime(now);
+  } else {
+    const current = param.value;
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(current, now);
+  }
+  return param.value;
+}
+
+function rampLinear(ctx, param, target, seconds) {
+  const now = ctx.currentTime;
+  holdParam(param, now);
+  if (seconds <= 0) {
+    param.setValueAtTime(target, now);
+  } else {
+    param.linearRampToValueAtTime(target, now + seconds);
+  }
+}
+
+function rampEqualPower(ctx, param, fromVal, toVal, seconds, fadeIn) {
+  const now = ctx.currentTime;
+  param.cancelScheduledValues(now);
+  param.setValueAtTime(fromVal, now);
+  if (seconds <= 0) {
+    param.setValueAtTime(toVal, now);
+    return;
+  }
+  for (let i = 1; i <= FADE_CURVE_STEPS; i++) {
+    const t = i / FADE_CURVE_STEPS;
+    const curve = fadeIn ? Math.sin(t * Math.PI * 0.5) : Math.cos(t * Math.PI * 0.5);
+    const value = fadeIn ? fromVal + (toVal - fromVal) * curve : toVal + (fromVal - toVal) * curve;
+    param.linearRampToValueAtTime(value, now + seconds * t);
+  }
+}
+
 export class BgmEngine {
   constructor({ crossfadeSec = 2.0, duckingGain = 0.28, duckRampMs = 400, onChange = () => {} } = {}) {
     this.crossfadeSec = crossfadeSec;
@@ -15,6 +65,7 @@ export class BgmEngine {
 
     this.tracksMeta = {};
     this.availableUrls = {};
+    this.loops = {};
     this.currentTrackId = null;
     this.volume = 0.65;
     this.muted = false;
@@ -22,21 +73,46 @@ export class BgmEngine {
     this.speaking = false;
     this.unlocked = false;
     this.context = null;
+    this.masterGain = null;
+    this.duckGain = null;
 
     this._duckFactor = 1.0;
-    this._duckRaf = null;
+
+    this.bufferCache = new Map();
+    this._bufferUrls = new Map();
+    this._decoding = new Map();
+    this._prefetchTimer = null;
 
     this.pending = null;
     this.fadingSlot = null;
     this.activeSlot = null;
-    this._fadeRaf = null;
+    this._fadeTimer = null;
   }
 
   configure(tracksMeta, availableUrls, loops = {}) {
-    this.loops = loops;
+    this.loops = loops || {};
     this.tracksMeta = tracksMeta || {};
-    this.availableUrls = availableUrls || {};
+    const nextUrls = availableUrls || {};
+    for (const [id, prevUrl] of this._bufferUrls.entries()) {
+      if (nextUrls[id] !== prevUrl) {
+        this.bufferCache.delete(id);
+        this._bufferUrls.delete(id);
+      }
+    }
+    this.availableUrls = nextUrls;
     this._emit();
+  }
+
+  _ensureBus() {
+    const ctx = this.context;
+    if (!ctx || this.masterGain) return;
+    this.masterGain = ctx.createGain();
+    this.masterGain.gain.value = this.muted ? 0 : this.volume;
+    this.masterGain.connect(ctx.destination);
+
+    this.duckGain = ctx.createGain();
+    this.duckGain.gain.value = this._duckFactor;
+    this.duckGain.connect(this.masterGain);
   }
 
   unlock() {
@@ -45,11 +121,14 @@ export class BgmEngine {
       if (AC) {
         if (!this.context) {
           this.context = new AC();
+          this._ensureBus();
           const src = this.context.createBufferSource();
           src.buffer = this.context.createBuffer(1, 1, 22050);
           src.connect(this.context.destination);
           src.onended = () => src.disconnect();
           src.start();
+        } else {
+          this._ensureBus();
         }
         if (this.context.state !== "running") this.context.resume().catch(() => {});
       }
@@ -61,16 +140,22 @@ export class BgmEngine {
     }
   }
 
+  _gainTrim(cue) {
+    const trim = Number(this.tracksMeta?.[cue]?.gainTrim);
+    return Number.isFinite(trim) && trim > 0 ? trim : 1.0;
+  }
+
   _targetGain() {
     if (this.muted) return 0;
     return this.volume * this._duckFactor;
   }
 
   _applyInstantGains() {
-    const g = this._targetGain();
-    for (const slot of [this.activeSlot, this.fadingSlot]) {
-      if (slot) slot.setGain(slot.baseGain * g);
-    }
+    if (!this.context || !this.masterGain) return;
+    const now = this.context.currentTime;
+    const target = this.muted ? 0 : this.volume;
+    holdParam(this.masterGain.gain, now);
+    this.masterGain.gain.setValueAtTime(target, now);
   }
 
   get currentTime() {
@@ -110,84 +195,187 @@ export class BgmEngine {
   }
 
   _rampDuckFactor(target) {
-    if (this._duckRaf) cancelAnimationFrame(this._duckRaf);
-    const startVal = this._duckFactor;
-    const startTime = performance.now();
-    const dur = Math.max(60, this.duckRampMs);
+    this._duckFactor = target;
+    if (!this.context || !this.duckGain) return;
+    const durSec = Math.max(0.06, this.duckRampMs / 1000);
+    rampLinear(this.context, this.duckGain.gain, target, durSec);
+  }
 
-    const step = (now) => {
-      const t = Math.min(1, (now - startTime) / dur);
-      this._duckFactor = startVal + (target - startVal) * t;
-      this._applyInstantGains();
-      if (t < 1) {
-        this._duckRaf = requestAnimationFrame(step);
-      } else {
-        this._duckFactor = target;
-        this._duckRaf = null;
-      }
+  async _loadBuffer(cue, url, signal) {
+    if (this.bufferCache.has(cue) && this._bufferUrls.get(cue) === url) {
+      return this.bufferCache.get(cue);
+    }
+    const ctx = this.context;
+    if (!ctx) throw new Error("AudioContext locked");
+
+    let task = this._decoding.get(cue);
+    if (!task) {
+      task = (async () => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("BGM " + response.status);
+        const arrayBuf = await response.arrayBuffer();
+        const buffer = await ctx.decodeAudioData(arrayBuf);
+        this.bufferCache.set(cue, buffer);
+        this._bufferUrls.set(cue, url);
+        return buffer;
+      })().finally(() => {
+        if (this._decoding.get(cue) === task) this._decoding.delete(cue);
+      });
+      this._decoding.set(cue, task);
+    }
+
+    if (!signal) return task;
+    if (signal.aborted) {
+      signal.throwIfAborted();
+    }
+    return new Promise((resolve, reject) => {
+      const onAbort = () => reject(signal.reason || new DOMException("Aborted", "AbortError"));
+      signal.addEventListener("abort", onAbort, { once: true });
+      task.then(
+        (buf) => {
+          signal.removeEventListener("abort", onAbort);
+          resolve(buf);
+        },
+        (err) => {
+          signal.removeEventListener("abort", onAbort);
+          reject(err);
+        }
+      );
+    });
+  }
+
+  async prefetch(cue) {
+    if (!cue || !this.context || this.context.state === "closed") return false;
+    const url = this.availableUrls[cue];
+    if (!url) return false;
+    if (this.bufferCache.has(cue) && this._bufferUrls.get(cue) === url) return true;
+    try {
+      await this._loadBuffer(cue, url, null);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  _schedulePrefetch(cue) {
+    this._cancelPrefetch();
+    const candidates = (NEXT_TRACKS[cue] || []).filter(
+      (id) => this.availableUrls[id] && !this.bufferCache.has(id) && !this._decoding.has(id)
+    );
+    if (!candidates.length || !this.context || this.context.state === "closed") return;
+    const nextId = candidates[0];
+    const run = () => {
+      this._prefetchTimer = null;
+      if (this.currentTrackId !== cue) return;
+      this.prefetch(nextId);
     };
-    this._duckRaf = requestAnimationFrame(step);
+    if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
+      const handle = window.requestIdleCallback(run, { timeout: 1500 });
+      this._prefetchTimer = { idle: true, handle };
+    } else {
+      const handle = setTimeout(run, 400);
+      this._prefetchTimer = { idle: false, handle };
+    }
+  }
+
+  _cancelPrefetch() {
+    if (!this._prefetchTimer) return;
+    if (this._prefetchTimer.idle && typeof window !== "undefined" && typeof window.cancelIdleCallback === "function") {
+      window.cancelIdleCallback(this._prefetchTimer.handle);
+    } else {
+      clearTimeout(this._prefetchTimer.handle);
+    }
+    this._prefetchTimer = null;
   }
 
   /**
-   * cue: "keep" | "silent" | trackId (e.g. "m06", "city_secrets", "quiet_road")
+   * cue: "keep" | "silent" | trackId (e.g. "waltz", "theme", "plaza", "underfield", "dungeon", "duel")
    */
   async _prepare(cue, url, signal) {
-    const loop = this.loops[cue];
-    if (!loop) {
-      // Keep the original title clock and whole-file playback for Waltz/Cover.
-      const el = new Audio(url);
-      el.volume = 0;
-      el.loop = true;
-      signal.addEventListener("abort", () => el.pause(), { once: true });
-      await el.play();
-      return {
-        clock: () => el.currentTime,
-        setGain: value => { el.volume = value; },
-        stop: () => el.pause()
-      };
-    }
-
     const ctx = this.context;
     if (!ctx || ctx.state !== "running") throw new Error("AudioContext locked");
-    const response = await fetch(url, { signal });
-    if (!response.ok) throw new Error("BGM " + response.status);
-    const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+    this._ensureBus();
+
+    const buffer = await this._loadBuffer(cue, url, signal);
     signal.throwIfAborted();
-    if (!(loop.start >= 0 && loop.start < loop.end && loop.end <= buffer.duration)) {
+
+    const loop = this.loops[cue];
+    if (loop && !(loop.start >= 0 && loop.start < loop.end && loop.end <= buffer.duration)) {
       throw new Error("Invalid loop points");
     }
-    const gain = ctx.createGain();
-    gain.gain.value = 0;
-    gain.connect(ctx.destination);
+
+    const fadeGain = ctx.createGain();
+    fadeGain.gain.setValueAtTime(0, ctx.currentTime);
+    fadeGain.connect(this.duckGain);
+
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-    source.loopStart = loop.start;
-    source.loopEnd = loop.end;
-    source.connect(gain);
+    if (loop) {
+      source.loopStart = loop.start;
+      source.loopEnd = loop.end;
+    }
+    source.connect(fadeGain);
+
     const start = ctx.currentTime;
-    source.start(start);
-    return {
+    const trim = this._gainTrim(cue);
+    let stopped = false;
+
+    const slot = {
+      trackId: cue,
+      trim,
+      fadeGain,
+      source,
       clock() {
-        const t = ctx.currentTime - start;
-        return t < loop.end ? t : loop.start + (t - loop.end) % (loop.end - loop.start);
+        const t = Math.max(0, ctx.currentTime - start);
+        if (loop) {
+          return t < loop.end ? t : loop.start + (t - loop.end) % (loop.end - loop.start);
+        }
+        return buffer.duration > 0 ? t % buffer.duration : t;
       },
-      setGain: value => { gain.gain.value = value; },
+      scheduleStop(when) {
+        if (stopped) return;
+        try {
+          source.stop(when);
+        } catch (_) {}
+      },
       stop() {
-        source.stop();
-        source.disconnect();
-        gain.disconnect();
+        if (stopped) return;
+        stopped = true;
+        try {
+          source.stop();
+        } catch (_) {}
+        try {
+          source.disconnect();
+        } catch (_) {}
+        try {
+          fadeGain.disconnect();
+        } catch (_) {}
       }
     };
+
+    source.onended = () => {
+      stopped = true;
+      try {
+        source.disconnect();
+      } catch (_) {}
+      try {
+        fadeGain.disconnect();
+      } catch (_) {}
+      if (this.fadingSlot === slot) this.fadingSlot = null;
+    };
+
+    source.start(start);
+    return slot;
   }
 
   // VLC owns the sound now. Unmuting after a quick abort must not revive a fade.
   stopAll() {
     this.pending?.abort();
     this.pending = null;
-    if (this._fadeRaf !== null) cancelAnimationFrame(this._fadeRaf);
-    this._fadeRaf = null;
+    this._cancelPrefetch();
+    if (this._fadeTimer !== null) clearTimeout(this._fadeTimer);
+    this._fadeTimer = null;
     this.activeSlot?.stop();
     this.fadingSlot?.stop();
     this.activeSlot = this.fadingSlot = null;
@@ -199,6 +387,8 @@ export class BgmEngine {
     if (!cue || cue === "keep") return;
     this.pending?.abort();
     this.pending = null;
+    this._cancelPrefetch();
+
     if (cue === "silent") {
       if (this.activeSlot) this._crossfade(null);
       this.currentTrackId = null;
@@ -220,7 +410,8 @@ export class BgmEngine {
     this.pending = request;
     this._emit("loading");
     try {
-      if (this.loops[cue] && this.context?.state === "suspended") await this.context.resume();
+      if (!this.context) this.unlock();
+      if (this.context?.state === "suspended") await this.context.resume();
       request.signal.throwIfAborted();
       const incoming = await this._prepare(cue, url, request.signal);
       if (request.signal.aborted) {
@@ -231,6 +422,7 @@ export class BgmEngine {
       this.unlocked = true;
       this.currentTrackId = cue;
       this._crossfade(incoming);
+      this._schedulePrefetch(cue);
       this._emit("playing");
     } catch (error) {
       if (request.signal.aborted) return;
@@ -241,27 +433,44 @@ export class BgmEngine {
   }
 
   _crossfade(incoming) {
-    if (this._fadeRaf) cancelAnimationFrame(this._fadeRaf);
+    if (this._fadeTimer !== null) {
+      clearTimeout(this._fadeTimer);
+      this._fadeTimer = null;
+    }
     this.fadingSlot?.stop();
-    this.fadingSlot = this.activeSlot;
+    const outgoing = this.activeSlot;
+    this.fadingSlot = outgoing;
     this.activeSlot = incoming;
-    if (incoming) incoming.baseGain = 0;
-    const initial = this.fadingSlot?.baseGain ?? 0;
-    const start = performance.now();
-    const step = () => {
-      const t = Math.min(1, (performance.now() - start) / Math.max(150, this.crossfadeSec * 1000));
-      if (this.fadingSlot) this.fadingSlot.baseGain = initial * (1 - t);
-      if (incoming) incoming.baseGain = t;
-      this._applyInstantGains();
-      if (t < 1) {
-        this._fadeRaf = requestAnimationFrame(step);
-      } else {
-        this.fadingSlot?.stop();
-        this.fadingSlot = null;
-        this._fadeRaf = null;
+
+    const ctx = this.context;
+    const durSec = Math.max(0.15, this.crossfadeSec);
+
+    if (ctx) {
+      const now = ctx.currentTime;
+      if (incoming && outgoing) {
+        const outStart = holdParam(outgoing.fadeGain.gain, now);
+        rampEqualPower(ctx, outgoing.fadeGain.gain, outStart, 0, durSec, false);
+        rampEqualPower(ctx, incoming.fadeGain.gain, 0, incoming.trim, durSec, true);
+      } else if (incoming) {
+        rampLinear(ctx, incoming.fadeGain.gain, incoming.trim, durSec);
+      } else if (outgoing) {
+        rampLinear(ctx, outgoing.fadeGain.gain, 0, durSec);
       }
-    };
-    step();
+
+      if (outgoing) {
+        outgoing.scheduleStop(now + durSec + 0.02);
+        this._fadeTimer = setTimeout(() => {
+          this._fadeTimer = null;
+          if (this.fadingSlot === outgoing) {
+            outgoing.stop();
+            this.fadingSlot = null;
+          }
+        }, Math.ceil(durSec * 1000) + 40);
+      }
+    } else if (outgoing) {
+      outgoing.stop();
+      this.fadingSlot = null;
+    }
   }
 
   _emit(status) {

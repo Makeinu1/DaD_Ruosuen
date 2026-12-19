@@ -841,10 +841,10 @@ function syncAmbience() {
   const presetId = ambienceFor(TIMELINE[state.cueIndex]);
   ambience.update({
     presetId, enabled: state.ambienceEnabled, volume: state.ambienceVolume,
-    muted: bgm.muted, ducked: bgm.ducked || bgm.speaking
+    muted: bgm.muted, ducked: bgm.ducked || bgm.speaking, blackout: state.blackout
   });
   const button = document.getElementById("btnManualSe");
-  if (button) button.disabled = !state.ambienceEnabled || bgm.muted || state.ambienceVolume === 0;
+  if (button) button.disabled = bgm.muted || state.blackout;
 }
 
 function sceneBgm(cue) {
@@ -1475,7 +1475,7 @@ function renderTopBar() {
 
 function buildSceneHeadHtml(cur, sc) {
   const manualSe = descentStartedAt === null && !(cur.chapter === "cave" && state.wolfResult) && manualSoundLabel(ambienceFor(cur));
-  const seDisabled = !state.ambienceEnabled || bgm.muted || state.ambienceVolume === 0;
+  const seDisabled = bgm.muted || state.blackout;
   const activeThumbId = state.pinnedMediaId || state.picture || (cur.kind === "image" ? cur.mediaId : cur.thumb);
   const src = cur.chapter === "epilogue" ? projectionFor(cur).src : state.blackout ? null : activeThumbId ? getStillUrl(activeThumbId)
     : cur.opCue === 1 ? ASSETS.openingAssets?.regionalBg : null;
@@ -2525,7 +2525,7 @@ function selectBeat(cur, index, cast = true) {
   if (state.guided && cur.chapter === "lake" && !state.blackout && !state.pinnedMediaId) {
     if (index === 4) {
       fadeMusic();
-      if (!state.whaleSoundPlayed && state.ambienceEnabled && state.ambienceVolume && !bgm.muted) {
+      if (!state.whaleSoundPlayed && !bgm.muted) {
         unlockAudio();
         ambience.playManual("lake");
       }
