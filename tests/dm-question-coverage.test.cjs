@@ -15,7 +15,7 @@ test.before(async () => {
   search = query => findQuestions(pool, query);
 });
 
-test('all 111 Q&As and 494 aliases resolve uniquely to their exact approved text', () => {
+test('all 114 Q&As and 504 aliases resolve uniquely to their exact approved text', () => {
   let answers = 0;
   let variants = 0;
   for (const item of pool) {
@@ -27,7 +27,7 @@ test('all 111 Q&As and 494 aliases resolve uniquely to their exact approved text
     }
     variants += item.aliases?.length || 0;
   }
-  assert.deepEqual([answers, variants], [111, 494]);
+  assert.deepEqual([answers, variants], [114, 504]);
 });
 
 test('natural questions, multi-hit keywords, whale rulings, and negative exclusions behave as expected', () => {
@@ -53,6 +53,11 @@ test('natural questions, multi-hit keywords, whale rulings, and negative exclusi
     ["Tasha's Hideous Laughter", /空中に静止/],
     ['Tasha’s Hideous Laughter', /空中に静止/],
     ['鯨を拘束すると落ちる？', /ホバー中なら落下しない/],
+    ['なぜ地上では咲かない', /地上屋外.*高マナ.*地下の培養室.*月光/],
+    ['R3の上りに行きたい', /作業じまい.*最終便は22時/],
+    ['S33に入りたい', /急な下り.*未踏の暗がり/],
+    ['洞窟の岩棚から先を見渡せる？', /北西\+2\.5m岩棚.*落下ダメージ0.*半遮蔽.*岩柱1〜3/],
+    ['教会や摩天楼で話を聞いてみたい', /摩天楼.*星路教会.*九聖獣はDM裏メモ限定.*竜骨亭/],
   ]) {
     const hits = search(query);
     assert.equal(hits.length, 1, query);
@@ -69,7 +74,7 @@ test('natural questions, multi-hit keywords, whale rulings, and negative exclusi
     assert.equal(search(unsupported).length, 0, unsupported);
   }
   assert.equal(search('鏡').length, 2);
-  assert.equal(search('薬').length, 3);
+  assert.equal(search('薬').length, 4);
 });
 
 test('wolfDefaults gemGp is 200 GP and outcomes distinguish noncombat removal from combat spit', async () => {

@@ -150,7 +150,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       assert.doesNotMatch(await moon.textContent(), /未(?:決|確定)/);
       assert.equal(await results.filter({hasText:/鏡.*5GP/}).count(), 1);
       await query.fill("薬");
-      assert.equal(await results.count(), 3);
+      assert.equal(await results.count(), 4);
       assert.equal(await dm.locator(".qa-item[open]").count(), 0);
       for (const row of await results.all()) {
         await row.locator(":scope > summary").click();

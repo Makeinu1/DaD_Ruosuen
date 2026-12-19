@@ -11,6 +11,7 @@
 | **【現行採用】** 洞窟案C＋巨狼広間（A2横 1枚統合・絵地図 r01） | [PL用A2 PDF](cave-plan-c-a2-pl-clean-r01.pdf)／[DM用A2 PDF](cave-plan-c-a2-dm-guide-r01.pdf)／[水彩ベースWebP](../maps/cave-plan-c-watercolor-base-r01.webp) | 1枚統合版（`23×16` マス、`1マス＝5 ft＝25.4 mm`、DM用に `50.8 mm` 校正バー）。PL用は下部注記・ネタバレなし。Z1左上スタート（クランクあり）→Z2伏線窪み→Z3/Z4小ループ＋北西岩棚(`+2.5m`)→Z5広間(`13×11`)→Z6湖へ。未探索部分は不透明な紙で段階開示。 |
 | 【旧版・参考】洞窟の探索（分離試作） | [案Cの既存A2 PDF](https://github.com/Makeinu1/DaD_Ruosuen/blob/13b369963e415d6a6b5465ab2ec345e424c7514b/dm/episode-01/maps/cave-plan-c-a2-print.pdf) | 上記1枚統合版 `r01` へ更新済み。履歴・比較用の参照として保持（当日は統合版を印刷）。 |
 | 【旧版・参考】狼の広間の戦闘（分離試作） | [A2 PDF](cave-hall-a2.pdf)／[HTML生成元](../e01-01-cave-hall-a2-print.html) | 上記1枚統合版 `r01` へ更新済み（旧 `80×70ft` 分離図）。履歴・比較用の参照として保持。 |
+| **【現行採用】** 地底湖＋鯨 DMチートシート（A4縦 1枚） | [A4 HTML原稿](../e01-06-lake-whale-dm-cheatsheet-print.html)／[接近図SVG](../e01-06-whale-approach-v01.svg) | **DM専用（配布不可）**。南岸概略図（E/V/A/B/C/S1＋ft距離、旧P0・方位北除去）＋確定9枚投影順＋20秒前確認＋鯨3行データ＆A〜D分岐を1枚に集約。 |
 | 終幕 | [既存A4原稿](../e01-07-card-print.html) | 1ページ目は実物の花を添える台紙、2ページ目は花の絵入り。実際の採集・譲渡に合わせて使い分ける。 |
 
 ## 当日の紙を分ける（DM専用）

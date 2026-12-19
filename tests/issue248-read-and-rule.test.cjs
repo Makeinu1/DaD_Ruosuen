@@ -99,7 +99,7 @@ test('the detached reader shares all 55 openings, including both spoken outcomes
       const id = roadSec+encounter.lo;
       if (!/DC\s*\d+/u.test(encounter.resolution.check)) {
         assert.equal(outcome,undefined);
-        if (encounter.ruling === '一文で進む。') {
+        if (encounter.ruling.startsWith('一文で進む。')) {
           brief.push(id);
           assert.equal(reply,undefined);
           assert.equal(cue.more,null);
