@@ -60,8 +60,9 @@
 .is-scroll-story .film-frame { padding-bottom: 64px; }
 .is-scroll-story .film-story-hud { inset: auto 20px 16px; margin: 0; max-width: none; display: flex; justify-content: flex-end; pointer-events: none; }
 .film-story-hud::before { display: none; }
-.film-story-controls { gap: 10px; justify-content: flex-end; pointer-events: auto; }
+.film-story-controls { gap: 10px; align-items: center; justify-content: flex-end; flex-shrink: 0; pointer-events: auto; }
 .film-story-controls a { width: 44px; height: 44px; padding: 0; font-size: 22px; color: #edf6fa; background: #03081055; border: 1px solid #d5e8f366; border-radius: 50%; }
+.film-story-controls a.film-guide-link { width: auto; padding: 0 12px; font-size: 12px; letter-spacing: .06em; color: #c6e2f1; border-color: #80bbde55; border-radius: 999px; white-space: nowrap; }
 .film-story-controls a:hover { background: #173a55; text-decoration: none; }
 #film-next { margin-left: 0; }
 @media (max-width: 720px) {
@@ -265,7 +266,9 @@
 @media (max-width:700px) {
   .article-body.storybook-walk > h2 { padding-inline: 24px; }
   .article-body.storybook-walk > h2 + p { padding-inline: 24px; }
-  .film-story-status { min-width: 0; width: min(48vw,240px); font-size: 10px; }
+  .film-story-status { flex: 1 1 0; min-width: 0; width: auto; max-width: 240px; font-size: 10px; }
+  .film-story-controls { gap: 8px; }
+  .film-story-controls a.film-guide-link { padding: 0 10px; font-size: 11px; }
   .is-scroll-story .film-story-hud { gap: 8px; }
 }
 

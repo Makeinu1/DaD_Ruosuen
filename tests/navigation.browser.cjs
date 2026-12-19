@@ -139,7 +139,7 @@ async function checkWorldPanels(page) {
   const worldText=await page.locator('#article-content').innerText();
   for(const term of ['レウナ','マナ','魔石','大転流','約三十年','大断裂','地下','ルオスエン'])assert(worldText.includes(term));
   assert.equal((worldText.match(/君は、何を求めて、この街へ？/g)||[]).length,1);
-  const question=page.locator('#article-content p').filter({hasText:'君は、何を求めて、この街へ？'});
+  const question=page.locator('#article-content h2').filter({hasText:'君は、何を求めて、この街へ？'});
   assert.equal(await question.textContent(),'君は、何を求めて、この街へ？');
   assert(await question.evaluate(element=>{
     const finalScene=[...document.querySelectorAll('#article-content .story-panel')].at(-1);
