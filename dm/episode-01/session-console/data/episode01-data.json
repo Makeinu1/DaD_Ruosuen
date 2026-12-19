@@ -10,32 +10,38 @@
     "waltz": {
       "id": "waltz",
       "name": "メイン（The Cobblestone Waltz）",
-      "url": "/media/bgm/waltz"
+      "url": "/media/bgm/waltz",
+      "gainTrim": 0.63
     },
     "theme": {
       "id": "theme",
       "name": "OP（Ruosuen Main Theme）",
-      "url": "/media/bgm/theme"
+      "url": "/media/bgm/theme",
+      "gainTrim": 0.63
     },
     "plaza": {
       "id": "plaza",
       "name": "街（Lanterns at the Plaza）",
-      "url": "/media/bgm/plaza"
+      "url": "/media/bgm/plaza",
+      "gainTrim": 1.12
     },
     "underfield": {
       "id": "underfield",
       "name": "地下外（Ruosen UnderField）",
-      "url": "/media/bgm/underfield"
+      "url": "/media/bgm/underfield",
+      "gainTrim": 1.0
     },
     "dungeon": {
       "id": "dungeon",
       "name": "洞窟（dungeon1）",
-      "url": "/media/bgm/dungeon"
+      "url": "/media/bgm/dungeon",
+      "gainTrim": 1.0
     },
     "duel": {
       "id": "duel",
       "name": "遭遇（Baroque Duel）",
-      "url": "/media/bgm/duel"
+      "url": "/media/bgm/duel",
+      "gainTrim": 0.89
     }
   },
   "portraits": {
