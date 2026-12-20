@@ -996,7 +996,7 @@ function projectionFor(cue) {
     };
     const clueCaption = (!state.pinnedMediaId && mediaId === "E01-ST-008" && clueCaptions[clues]) ? clueCaptions[clues] : "";
     const keepLoop = descentStartedAt !== null && motionAllowed() && cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId;
-    const lake = (!state.pinnedMediaId && /^E01-ST-(?:010b?|012b?|013|015)$/.test(mediaId)) ? {
+    const lake = (motionAllowed() && !state.pinnedMediaId && /^E01-ST-(?:010b?|012b?|013|015)$/.test(mediaId)) ? {
       anomaly: cue.chapter === "whale" ? "approach" : (cue.chapter === "lake" && state.beatIndex === 4 ? "ripple" : null),
       anomalyProgress: cue.chapter === "whale" ? Math.max(0, Math.min(1, (20 - state.timerSec) / 20))
         : (cue.chapter === "lake" && state.beatIndex === 4 ? 0.08 : 0),
@@ -2917,7 +2917,7 @@ function bindReferenceContents(contents, sc) {
         if (btn) btn.textContent = "▶ 再開";
         showToast("質問のため残り" + state.timerSec + "秒で停止。「再開」で続けます");
         const activeCue = TIMELINE[state.cueIndex];
-        if (activeCue?.chapter === "whale" && !state.blackout && !state.pinnedMediaId && !state.projectionHold) {
+        if (motionAllowed() && activeCue?.chapter === "whale" && !state.blackout && !state.pinnedMediaId && !state.projectionHold) {
           broadcastProjector(projectionFor(activeCue));
         }
       }
@@ -3253,7 +3253,7 @@ function bindWorkspaceEvents(ws, sc) {
   }));
   const syncWhaleProjection = () => {
     const activeCue = TIMELINE[state.cueIndex];
-    if (activeCue?.chapter === "whale" && !state.blackout && !state.pinnedMediaId && !state.projectionHold) {
+    if (motionAllowed() && activeCue?.chapter === "whale" && !state.blackout && !state.pinnedMediaId && !state.projectionHold) {
       broadcastProjector(projectionFor(activeCue));
     }
   };
