@@ -397,6 +397,7 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
         black: isBlack,
         caption,
         crystalGlow,
+        regionalZoom: id === "OP-01" && (advancing || done || live),
         titleCard: nameSpoken ? "モグラの寝床" : ""
       };
     }

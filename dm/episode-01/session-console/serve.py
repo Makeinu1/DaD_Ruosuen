@@ -26,7 +26,7 @@ from urllib.parse import unquote, urlparse
 CONSOLE_DIR = Path(__file__).resolve().parent
 EP01_DIR = CONSOLE_DIR.parent
 DM_DIR = EP01_DIR.parent
-REGIONAL_VIEW = DM_DIR.parent / "notes" / "maps" / "ruosuen-regional-map-20261214-v2.webp"
+REGIONAL_VIEW = DM_DIR.parent / "notes" / "maps" / "ruosuen-regional-map-20261220-v3-clean.webp"
 TOWN_MAP = DM_DIR.parent / "notes" / "maps" / "ruosuen-episode01-player-town-map.webp"
 STILLS_DIR = EP01_DIR / "stills" / "projection"
 HD_PIXEL_DIR = EP01_DIR / "stills" / "hd-pixel-b"
