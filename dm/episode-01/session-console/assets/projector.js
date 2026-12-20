@@ -331,15 +331,16 @@ import { createLivingBackground } from "./living-bg.js";
     handoffTimer = handoffFadeOutTimer = 0;
     const wasActive = Boolean(handoffActiveSrc);
     handoffActiveSrc = "";
-    if (!filmVideo) {
+    if (!filmVideo || !wasActive) {
       if (restoreLake) showMotion.cancelVideoHandoff();
       return;
     }
     filmVideo.onloadeddata = filmVideo.oncanplay = filmVideo.onended = filmVideo.onerror = null;
     filmVideo.classList.remove("visible");
     const finalize = () => {
-      if (handoffActiveSrc) return;
+      if (handoffActiveSrc || activeFilmRequest !== null) return;
       filmVideo.pause();
+      preloadedFilmUrl = "";
       filmVideo.removeAttribute("src");
       filmVideo.load();
     };
