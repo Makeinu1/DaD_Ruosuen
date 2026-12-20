@@ -185,6 +185,28 @@ Synthesize the exact character design from Image 1 (front cloak and colors) and 
 - **Lv1 準備呪文の確定**：D&D Beyond 上で準備チェック（`P`）がまだ未選択（Lv2 クレリックは 5 種準備）。なお、リストにパートナー出典呪文も混ざっているため PHB 2024 範囲で選ぶかも併せて確認推奨。
 - **巨狼戦バランス（#119 朗報）**：AC 17・HP 17・**Relentless Endurance（HP 1 踏みとどまり）**・**Divine Spark ×2（`1d8+3` 回復）**・**Cure Wounds（無料1回＋Lv1枠3）**・*Spare the Dying* と、パーティの生存力が一気に安定する強力なヒーラー兼タンク支援です。さらに **暗視 120 ft.** により洞窟・地底湖の視界確保でも大活躍します。
 
-### 立ち絵方針（本名・外見確定待ち）
-- 添付画像は仮アイコン（モノクロ漫画風の鋭い眼光）のため、プレイヤーから本名・性別・髪型・信仰モチーフを聞いてから立ち絵プロンプトを本確定する。
-- 装備ベース（シート準拠）：チェイン・シャツ＋侍祭ローブ＋盾＋メイス＋聖印＋祈祷書・書道道具。世界樹の迷宮系テイストで、オリバ（小型）・ファルシーク（小型）と並んだ際に頼もしい中型オーク体格として差別化予定。
+### 立ち絵方針＆ChatGPT（GPT-Image）仮プロンプト（本名・外見確定前の暫定案）
+- 添付画像は仮アイコン（モノクロ漫画風の鋭い眼光）のため、**本名・性別・細部の外見・信仰モチーフが確定したら差し替える前提の仮プロンプト**。
+- **配色差別化**：オリバ（灰紫）やファルシーク（空色＋茶）と被らないよう、**生成り（アイボリー）＋深緑（セージ／オリーブ）の侍祭ローブ＋鈍い鉄のチェイン・シャツ＋落ち着いたオリーブ灰緑のオーク肌**で設計。
+- **信仰モチーフ**：特定の神格を先決めしないよう、聖印は中立的な「星／光輪の幾何学紋章」に留める。
+
+```text
+[TASK]
+Create a full-body standing character portrait (立ち絵) of a male Orc Cleric & Acolyte (Thaumaturge) in a classic Japanese dungeon-crawler fantasy RPG character illustration style (Etrian Odyssey / Yuji Himukai inspired aesthetic), matching the exact art style of a party alongside a stylized Rock Gnome Monk and a cute Plasmoid Artificer.
+
+[CHARACTER DESIGN & POSE]
+- Species & Proportions: Sturdy Medium-sized Orc (~5.5 heads tall, expressive stylized RPG proportions—broad-shouldered and reliable next to smaller party members, yet composed and scholarly rather than berserk). Muted sage-olive skin, subtle small lower tusks, tousled wavy light-ash hair, and a sharp, intense, deeply focused gaze with furrowed brows (intimidating at first glance, yet calm and devout).
+- Outfit & Gear: Layered worn ivory-cream and deep forest-sage acolyte robes and hooded mantle with subtle muted gold-olive trim worn over a practical linked-steel chain shirt. A warm brass pendant holy symbol (neutral geometric starburst/lantern emblem) hangs on his chest. A sturdy iron-rimmed wooden heater/round shield is strapped to his left forearm, a simple flanged steel mace hangs at his leather belt alongside a thick leather-bound prayer book, a scroll tube for parchment, and a small calligraphy ink pouch. Worn dark-brown leather boots.
+- Pose: Full-body standing three-quarter view facing slightly right, standing grounded and resolute. His right hand rests thoughtfully near the brass holy symbol or holds the leather-bound prayer book against his chest, while his left arm holds the shield steady at his side.
+
+[ART STYLE & RENDERING]
+- Delicate, clean warm-brown / sepia hand-drawn ink outlines.
+- Soft, airy watercolor and matte gouache coloring with subtle cold-press watercolor paper grain texture across the illustration.
+- Gentle warm top-left lighting with soft slate-cool shadows (no harsh pitch-black shadows).
+- Crisp, readable silhouette and charming storybook-fantasy RPG clarity.
+
+[BACKGROUND & CONSTRAINTS]
+- 100% flat pure solid white background (#FFFFFF) for clean cutout.
+- Full body from the top of his head to the bottom of his boots completely inside the frame with comfortable white margins on all sides.
+- No cast shadow on the floor, no background scenery, no text, no borders, no watermark, no glossy 3D/CGI rendering, no heavy oil paint, no dramatic lens flare or particle bursts.
+```
