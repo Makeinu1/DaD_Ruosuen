@@ -123,6 +123,7 @@ ALLOWED_CONSOLE_FILES = {
     "assets/regional-meadow.webp",
     *WORKSHOP_ASSETS,
     "assets/title-living/plate.webp",
+    "assets/title-living/camp-4pc-v01.webp",
     "assets/title-living/mana_glow.webp",
     "assets/title-living/dragon_Body.webp",
     "assets/title-living/dragon_FW.webp",
