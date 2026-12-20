@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://makeinu1.github.io/DaD_Ruosuen/dm/episode-01/post-session/outcome-schema.json",
+  "title": "Episode 1 Post-Session Outcome Schema",
+  "description": "DM-only structured record of Episode 1 actual play outcomes used by scripts/prepare-e01-post-session.mjs to generate spoiler-audited Living Atlas patch plans, Ruosuen Kawaraban drafts, and player-facing adventure logs AFTER Episode 1 finishes. Fictional character names only; NEVER include real player personal data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "session_id",
+    "session_date",
+    "in_world_date",
+    "party_name",
+    "pc_names",
+    "pl_publish_consent",
+    "atlas_commit_ref",
+    "explored_zones",
+    "faction_reports",
+    "whale_seen",
+    "whale_disclosed",
+    "flower_delivered",
+    "wolf_outcome",
+    "optional_commemorative_art_path"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$",
+      "description": "Unique identifier for the played session (e.g. e01-20261228)."
+    },
+    "session_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Real-world session date in YYYY-MM-DD format."
+    },
+    "in_world_date": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "In-world timeframe label (e.g. 年の瀬、ルオスエンにて)."
+    },
+    "party_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Fictional party name agreed by the 4 PCs (or descriptive label if unnamed)."
+    },
+    "pc_names": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "description": "Fictional PC names ONLY. NEVER put real player names, emails, or personal data."
+    },
+    "pl_publish_consent": {
+      "type": "boolean",
+      "description": "Must be true (explicit consent from all participating PLs) before generating publishable Pages candidate drafts."
+    },
+    "atlas_commit_ref": {
+      "type": "string",
+      "minLength": 7,
+      "maxLength": 40,
+      "description": "Git commit SHA of world/underground/atlas.json at session start."
+    },
+    "explored_zones": {
+      "type": "array",
+      "description": "Zones referenced strictly by real Institute IDs existing in world/underground/atlas.json. NEVER invent numbered IDs or distances.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "atlas_id",
+          "discovery_status",
+          "report_status",
+          "registration_status"
+        ],
+        "properties": {
+          "atlas_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact existing ID in world/underground/atlas.json (e.g. AREA:1, NODE:GATE, ROUTE:3, SEGMENT:2, ROUTE:65, SEGMENT:11, SEGMENT:12, NODE:108, SEGMENT:34, FACILITY:HOME)."
+          },
+          "discovery_status": {
+            "type": "string",
+            "enum": [
+              "visited_known",
+              "discovered_unregistered",
+              "not_visited"
+            ],
+            "description": "What the PCs actually did on table (distinct from reporting and Institute registration)."
+          },
+          "report_status": {
+            "type": "string",
+            "enum": [
+              "reported",
+              "partial",
+              "kept_secret",
+              "not_visited"
+            ],
+            "description": "Whether PCs disclosed this zone's findings publicly or to institutions."
+          },
+          "registration_status": {
+            "type": "string",
+            "enum": [
+              "existing_registered",
+              "propose_report_only",
+              "pending_survey",
+              "unregistered_dm_only"
+            ],
+            "description": "Target atlas lifecycle state per world/underground/README.md (discovery != report != registration)."
+          },
+          "observed_summary": {
+            "type": "string",
+            "maxLength": 400,
+            "description": "Brief factual observation. If report_status is kept_secret or discovery_status is not_visited, this summary is hard-blocked from public outputs."
+          },
+          "secret_keywords": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "description": "Optional additional terms tied to a kept_secret zone that must never appear in public outputs."
+          }
+        }
+      }
+    },
+    "unregistered_observations": {
+      "type": "array",
+      "description": "Newly observed places beyond an existing opening (such as beyond SEGMENT:34). Must use pending temporary keys (tmp:<scope>:<target>) per world/underground/README.md; NEVER invent formal NODE/SEGMENT numbers.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "temp_key",
+          "anchor_atlas_id",
+          "label",
+          "visited",
+          "report_status"
+        ],
+        "properties": {
+          "temp_key": {
+            "type": "string",
+            "pattern": "^tmp:[a-z0-9_-]+:[a-z0-9_-]+$"
+          },
+          "anchor_atlas_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Existing ID in world/underground/atlas.json from which this observation branches (e.g. SEGMENT:34 or NODE:108)."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "visited": {
+            "type": "boolean"
+          },
+          "report_status": {
+            "type": "string",
+            "enum": [
+              "reported",
+              "partial",
+              "kept_secret",
+              "not_visited"
+            ]
+          },
+          "reported_to": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "tucker",
+                "cartographers",
+                "garan",
+                "seiro",
+                "quentha"
+              ]
+            }
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "secret_keywords": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        }
+      }
+    },
+    "faction_reports": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tucker",
+        "cartographers",
+        "garan",
+        "seiro",
+        "quentha"
+      ],
+      "properties": {
+        "tucker": {
+          "$ref": "#/$defs/reportState"
+        },
+        "cartographers": {
+          "$ref": "#/$defs/reportState"
+        },
+        "garan": {
+          "$ref": "#/$defs/reportState"
+        },
+        "seiro": {
+          "$ref": "#/$defs/reportState"
+        },
+        "quentha": {
+          "$ref": "#/$defs/reportState"
+        }
+      }
+    },
+    "whale_seen": {
+      "type": "boolean",
+      "description": "True only if at least one PC directly observed the Year-Crossing Whale (screening C/D past vision alone is false)."
+    },
+    "whale_disclosed": {
+      "type": "string",
+      "enum": [
+        "reported",
+        "partial",
+        "kept_secret",
+        "not_applicable"
+      ],
+      "description": "Public/faction disclosure status of the whale sighting. Must not be reported/partial when whale_seen is false."
+    },
+    "flower_delivered": {
+      "type": "string",
+      "enum": [
+        "full",
+        "partial",
+        "none",
+        "declined_delivery"
+      ],
+      "description": "Actual delivery result for Bell's Snowflower request (full=10GP, partial=5GP, none=0GP retreat/uncollected, declined_delivery=kept instead of delivering)."
+    },
+    "flower_location_status": {
+      "type": "string",
+      "enum": [
+        "reported",
+        "partial",
+        "kept_secret",
+        "not_visited"
+      ],
+      "description": "Whether the Snowflower colony location itself was reported publicly/to factions or kept secret."
+    },
+    "wolf_outcome": {
+      "type": "string",
+      "enum": [
+        "defeated",
+        "driven_off",
+        "bypassed",
+        "cured_and_left",
+        "retreated",
+        "not_encountered",
+        "kept_secret"
+      ],
+      "description": "Actual table resolution of the stray giant wolf in the S34 cave."
+    },
+    "wolf_report_status": {
+      "type": "string",
+      "enum": [
+        "reported",
+        "partial",
+        "kept_secret",
+        "not_visited"
+      ],
+      "description": "Whether the wolf's presence or clearance was reported to the city/Cartographers or kept secret."
+    },
+    "optional_commemorative_art_path": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^assets/[a-zA-Z0-9._-]+\\.webp$",
+      "description": "Optional WebP-optimized commemorative artwork path under assets/ (L6-b). Must be null if not yet approved and optimized."
+    },
+    "kawaraban_issue_label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Optional street paper issue label (e.g. 新春号外)."
+    },
+    "public_notes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "description": "Optional spoiler-safe table highlights to include in the public adventure log. Audited against both Ep2+ blocklist and kept_secret guards."
+        },
+        "extra_secret_terms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "description": "Additional session-specific secret words that must never leak into public candidate outputs."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "reportState": {
+      "type": "string",
+      "enum": [
+        "reported",
+        "partial",
+        "kept_secret",
+        "not_visited"
+      ]
+    }
+  }
+}
