@@ -59,6 +59,7 @@ JS_FILES = (
     "assets/ambience.js",
     "assets/foley.js",
     "assets/audio.js",
+    "assets/perf-profile.js",
     "assets/cave-light.js",
     "assets/cast-motion.js",
     "assets/dm.js",
@@ -179,6 +180,7 @@ ALLOWED_CONSOLE_FILES = {
     "assets/op-sprites/tucker_stand.webp",
     "assets/portraits/*.webp",
     "assets/k2d-stills/*.webp",
+    "assets/thumbs/*.webp",
     "data/episode01-data.json",
     "data/source-manifest.json",
 }

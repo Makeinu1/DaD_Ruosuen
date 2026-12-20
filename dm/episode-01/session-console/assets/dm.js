@@ -1,3 +1,5 @@
+import { applyDocumentPerfClasses, getPerfProfile } from "./perf-profile.js";
+applyDocumentPerfClasses();
 import { changeLine, stopLine, voiceButton } from "./opening-voice.js";
 import { openingVer4 } from "./opening-ver4.js";
 import * as session from "./session.js";
@@ -237,8 +239,14 @@ function syncWolfAudio({ spitOutTriggered = false, restored = false } = {}) {
   });
 }
 
+let _lastSavedStateJson = "";
 function saveState() {
-  try { localStorage.setItem(DM_STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  try {
+    const raw = JSON.stringify(state);
+    if (raw === _lastSavedStateJson) return;
+    _lastSavedStateJson = raw;
+    localStorage.setItem(DM_STORAGE_KEY, raw);
+  } catch (_) {}
 }
 function loadState() {
   try {
@@ -287,6 +295,12 @@ function getStillUrl(mediaId) {
   const m = getMedia(mediaId);
   if (!m || m.type !== "image") return null;
   return ASSETS.stills[m.file] || null;
+}
+function getThumbUrl(mediaId) {
+  if (mediaId === "town-map") return ASSETS.townMapThumbUrl || ASSETS.townMapUrl || null;
+  const m = getMedia(mediaId);
+  if (!m || m.type !== "image") return null;
+  return ASSETS.thumbs?.[m.file] || ASSETS.stills[m.file] || null;
 }
 function trackShortName(bgmId) {
   if (!bgmId || bgmId === "keep") return "継続";
@@ -734,7 +748,7 @@ function startDirectFilm(origin = "lake") {
   };
   if (!dmFilmAudio) {
     dmFilmAudio = document.createElement("audio");
-    dmFilmAudio.preload = "auto";
+    dmFilmAudio.preload = "metadata";
   }
   if (dmFilmAudio.getAttribute("src") !== directFilm.src) dmFilmAudio.src = directFilm.src;
   directFilm.silenceTimer = setTimeout(() => {
@@ -1029,9 +1043,10 @@ function projectionFor(cue) {
     } : undefined;
     const preloadFilm = (hasLocalA10() && !state.screened && ["lake", "whale", "epilogue"].includes(cue.chapter))
       ? ASSETS.a10Film.url : undefined;
+    const preloadFilmMode = preloadFilm ? (cue.chapter === "whale" ? "auto" : "metadata") : undefined;
     if (src) return { mode: "image", src, mediaId, homeFrame,
       ...(keepLoop ? { descentAt: descentStartedAt, descending: true } : {}),
-      ...(preloadFilm ? { preloadFilm } : {}),
+      ...(preloadFilm ? { preloadFilm, preloadFilmMode } : {}),
       // The bone-and-fur cut-in fills the lower centre. Keep its descriptive text above it.
       ...(clueCaption ? { caption: clueCaption, captionAtTop: portraits.some(p => p.id === "cave_traces") } : {}),
       ...(inWorkshopC ? { workshopVariant: "ensemble" } : {}),
@@ -1514,11 +1529,11 @@ function openDestinations(cur){
   dialog.innerHTML=`<div class="way-head"><div><small>${cur.cueId==='inn'?'西広場の街地図を卓へ。宿と「→ 地下へ」を指す。':'場面を選ぶまで投影はそのまま'}</small>
     <h2>${town?'次はどこへ向かいますか？':'ラウルに会いに行きますか？'}</h2></div>
     <button id="cancelRoute">閉じる　Esc</button></div><div class="way-choices">`+
-    (town && ASSETS.townMapUrl ? `<button id="toggleTownMap"><img src="${esc(ASSETS.townMapUrl)}" alt=""><strong>${state.pinnedMediaId === "town-map" ? "街の地図をしまう" : "街の地図を映す"}</strong><small>現在地・訪問記録は変わりません</small></button>` : "") +
+    (town && ASSETS.townMapUrl ? `<button id="toggleTownMap"><img src="${esc(ASSETS.townMapThumbUrl || ASSETS.townMapUrl)}" alt="" loading="lazy" decoding="async"><strong>${state.pinnedMediaId === "town-map" ? "街の地図をしまう" : "街の地図を映す"}</strong><small>現在地・訪問記録は変わりません</small></button>` : "") +
     choices.map(({targetCueId:key,label})=>{
       const dest=TIMELINE.find(c=>c.cueId===key);
-      const src=key === "workshop" ? workshopRoomC : dest?.mediaId&&getStillUrl(dest.mediaId);
-      return `<button data-route="${key}">${src?`<img src="${src}" alt="">`:'<span>暗転</span>'}
+      const src=key === "workshop" ? workshopRoomC : dest?.mediaId&&getThumbUrl(dest.mediaId);
+      return `<button data-route="${key}">${src?`<img src="${src}" alt="" loading="lazy" decoding="async">`:'<span>暗転</span>'}
         <strong>${esc(label)}</strong><small>${state.visitedCues.includes(key)?'訪問済み':'→'}</small></button>`;
     }).join('')+'</div>';
   dialog.querySelector('#cancelRoute').onclick=()=>dialog.close();
@@ -1619,8 +1634,13 @@ function togglePinMedia(mediaId) {
 
 function openProjectorWindow() {
   unlockAudio();
-  const popup=window.open("/projector.html", "ruosuen_projector", "width=1280,height=720");
-  if(!popup){showToast("投影窓が開けません。ブラウザのポップアップを許可して、もう一度開いてください");return}
+  const useNoopener = getPerfProfile().isSafari;
+  const features = useNoopener ? "width=1280,height=720,noopener" : "width=1280,height=720";
+  const popup = window.open("/projector.html", "ruosuen_projector", features);
+  if (!popup && !useNoopener) {
+    showToast("投影窓が開けません。ブラウザのポップアップを許可して、もう一度開いてください");
+    return;
+  }
   if (bc) setTimeout(() => bc.postMessage({ type: "ping" }), 400);
 }
 
@@ -1748,15 +1768,18 @@ function renderTopBar() {
 
   const curChapIdx = CHAPTERS.findIndex(c => c.id === cur.chapter);
   const track = document.getElementById("chapterTrack");
-  track.innerHTML = CHAPTERS.map((ch, idx) => {
-    const cls = idx === curChapIdx ? "current" : (idx < curChapIdx ? "done" : "");
-    const arrow = idx < CHAPTERS.length - 1 ? `<span class="chap-arrow">›</span>` : "";
-    return `<button class="chap-pill ${cls}" data-jump-chap="${ch.id}" type="button" title="${esc(ch.label)}へ直接移動">${esc(ch.label)}</button>${arrow}`;
-  }).join("");
+  if (track.dataset.renderedChapIdx !== String(curChapIdx) || track.childElementCount === 0) {
+    track.dataset.renderedChapIdx = String(curChapIdx);
+    track.innerHTML = CHAPTERS.map((ch, idx) => {
+      const cls = idx === curChapIdx ? "current" : (idx < curChapIdx ? "done" : "");
+      const arrow = idx < CHAPTERS.length - 1 ? `<span class="chap-arrow">›</span>` : "";
+      return `<button class="chap-pill ${cls}" data-jump-chap="${ch.id}" type="button" title="${esc(ch.label)}へ直接移動">${esc(ch.label)}</button>${arrow}`;
+    }).join("");
 
-  track.querySelectorAll("[data-jump-chap]").forEach(b => {
-    b.addEventListener("click", () => jumpToChapter(b.dataset.jumpChap));
-  });
+    track.querySelectorAll("[data-jump-chap]").forEach(b => {
+      b.addEventListener("click", () => jumpToChapter(b.dataset.jumpChap));
+    });
+  }
 
   renderBgmPromptBar();
 }
@@ -1767,6 +1790,8 @@ function buildSceneHeadHtml(cur, sc) {
   const activeThumbId = state.pinnedMediaId || state.picture || (cur.kind === "image" ? cur.mediaId : cur.thumb);
   const src = cur.chapter === "epilogue" ? projectionFor(cur).src : state.blackout ? null : activeThumbId ? getStillUrl(activeThumbId)
     : cur.opCue === 1 ? ASSETS.openingAssets?.regionalBg : null;
+  const stampSrc = cur.chapter === "epilogue" ? src : state.blackout ? null : activeThumbId ? getThumbUrl(activeThumbId)
+    : cur.opCue === 1 ? (ASSETS.regionalThumbUrl || ASSETS.openingAssets?.regionalBg) : null;
   const allPins = Object.values(PIN_STILLS_BY_CHAPTER).flat();
   const pinMeta = state.pinnedMediaId ? allPins.find(c => c.id === state.pinnedMediaId) : null;
 
@@ -1781,10 +1806,10 @@ function buildSceneHeadHtml(cur, sc) {
 
   return `
     <div class="scene-head ${state.blackout ? "blackout" : ""}">
-      ${src?`<img class="head-landscape" alt="" src="${esc(src)}">`:""}
+      ${src?`<img class="head-landscape" alt="" decoding="async" src="${esc(src)}">`:""}
       <div class="stamp-thumb">
-        ${src
-          ? `<img src="${esc(src)}" alt="">`
+        ${stampSrc
+          ? `<img src="${esc(stampSrc)}" alt="" loading="lazy" decoding="async">`
           : `<div class="stamp-fb">${state.blackout ? "黒画面" : (cur.opCue === 1 ? "都市名" : cur.kind === "op" ? "暗転" : "口頭")}</div>`
         }
       </div>
@@ -3383,8 +3408,11 @@ function renderMicroDock() {
     kicker.textContent = "台本で開演・自動選曲";
     badgesEl.innerHTML = "";
     label.textContent = `▶ ${cur.title} を投影`;
-    const startSrc = getStillUrl(cur.thumb);
-    if (startSrc) { thumbImg.src = startSrc; thumbWrap.hidden = false; }
+    const startSrc = getThumbUrl(cur.thumb);
+    if (startSrc) {
+      if (thumbImg.dataset.src !== startSrc) { thumbImg.dataset.src = startSrc; thumbImg.src = startSrc; }
+      thumbWrap.hidden = false;
+    }
     else thumbWrap.hidden = true;
     return;
   }
@@ -3499,9 +3527,9 @@ function renderMicroDock() {
   }
 
   const nxtThumbId = nxt.kind === "image" ? nxt.mediaId : nxt.thumb;
-  const nxtSrc = (cur.mode === "sequence" && nxtThumbId) ? getStillUrl(nxtThumbId) : null;
+  const nxtSrc = (cur.mode === "sequence" && nxtThumbId) ? getThumbUrl(nxtThumbId) : null;
   if (nxtSrc) {
-    thumbImg.src = nxtSrc;
+    if (thumbImg.dataset.src !== nxtSrc) { thumbImg.dataset.src = nxtSrc; thumbImg.src = nxtSrc; }
     thumbWrap.hidden = false;
   } else {
     thumbWrap.hidden = true;
@@ -3760,15 +3788,19 @@ function renderBgmBar(info) {
   }
 }
 
-function updateClock() {
+function updateClock(force = false) {
+  const pop = document.getElementById("setupPopover");
+  if (!force && pop && pop.hidden) return;
+  const el = document.getElementById("clockChip");
+  if (!el) return;
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, "0");
   const mm = String(now.getMinutes()).padStart(2, "0");
   const elapsedSec = Math.max(0, Math.floor((Date.now() - (state.sessionStartMs || Date.now())) / 1000));
   const em = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
   const es = String(elapsedSec % 60).padStart(2, "0");
-  const el = document.getElementById("clockChip");
-  if (el) el.textContent = `${hh}:${mm} ｜ ${em}:${es}`;
+  const next = `${hh}:${mm} ｜ ${em}:${es}`;
+  if (el.textContent !== next) el.textContent = next;
 }
 
 function renderAll() {
@@ -3920,6 +3952,7 @@ async function init() {
     e.stopPropagation();
     reader.close({ restore: false });
     setupPop.hidden = !setupPop.hidden;
+    if (!setupPop.hidden) updateClock(true);
   });
   document.addEventListener("click", (e) => {
     if (!setupPop.hidden && !setupPop.contains(e.target) && e.target.id !== "btnSetup") {

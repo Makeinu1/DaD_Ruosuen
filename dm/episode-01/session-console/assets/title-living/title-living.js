@@ -1,6 +1,7 @@
 // タイトル「光苔の星空の下、岩棚の野営」の生きた絵。
 // 座標はすべて原画（1672 × 941）のピクセル。外枠に合わせて全体を拡縮する。
 // 前景は4人の野営。終幕で使う旧 plate.webp は独立して残す。
+import { getPerfProfile } from "../perf-profile.js";
 const W = 1672, H = 941, TAU = Math.PI * 2;
 
 // メインテーマ（The Cobblestone Waltz, Seamless Loop）：142.8953秒 = 384拍 = 128小節（3/4）
@@ -128,24 +129,17 @@ function ceiling(plate) {
     for (let x = 0; x < W; x += 3) {
       const i = (y*W+x)*4;
       if (pixels[i+1] > 155 && pixels[i+2] > 195 && pixels[i] < 166) {
-        points.push({x,y,r: 2 + pixels[i+1]/180, seed:i, rate:0.15 + 0.10*noise(i, 0)});
+        const radius = (2 + pixels[i+1]/180) * 2.6;
+        points.push({x, dx: x-radius, dy: y-radius, size: radius*2, seed:i, rate:0.15 + 0.10*noise(i, 0)});
       }
     }
   }
   return points;
 }
 
-function motes(ctx, t, breeze, flick) {
+function motes(ctx, t, breeze, flick, glow) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  function glow(x, y, r, color, a) {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, color);
-    g.addColorStop(1, color + "00");
-    ctx.globalAlpha = a;
-    ctx.fillStyle = g;
-    ctx.fillRect(x-r, y-r, r*2, r*2);
-  }
   // 火の粉。鍋の両脇から巻き上がり、風下へ流れる。
   for (let i = 0; i < 16; i++) {
     const u = (t/(1.6 + 0.12*i) + i*0.618) % 1;
@@ -231,6 +225,46 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
   const blackout = shade(`left:0;top:0;width:${W}px;height:${H}px;background:#000;`);
   let douseAt = null, douseDone = null;
 
+  function makeGlowSprite(size, stops, innerRadius = 0, offsetY = 0) {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const g = c.getContext("2d");
+    const half = size / 2;
+    const grad = g.createRadialGradient(half, half + offsetY, innerRadius, half, half, half);
+    for (const [off, col] of stops) grad.addColorStop(off, col);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  const fireOuterSprite = makeGlowSprite(540, [
+    [0, "rgba(255,150,60,1)"],
+    [0.35, "rgba(220,110,40,0.42)"],
+    [1, "rgba(0,0,0,0)"]
+  ], 4);
+  const fireCoreSprite = makeGlowSprite(92, [
+    [0, "rgba(255,220,140,1)"],
+    [1, "rgba(0,0,0,0)"]
+  ], 2, 4);
+  const smokeSprite = makeGlowSprite(64, [
+    [0, "rgba(225,228,235,1)"],
+    [1, "rgba(225,228,235,0)"]
+  ]);
+  const mossDotSprite = makeGlowSprite(48, [
+    [0, "rgba(140,235,220,1)"],
+    [1, "rgba(0,0,0,0)"]
+  ]);
+
+  // 火の粉・胞子・魔石・気泡も色ごとに初回だけ描き、同じ光を使い回す。
+  const lights = new Map();
+  function glow(x, y, r, color, alpha) {
+    if (!lights.has(color)) {
+      lights.set(color, makeGlowSprite(72, [[0, color], [1, color + "00"]]));
+    }
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(lights.get(color), x-r, y-r, r*2, r*2);
+  }
+
   function fit() {
     const r = host.getBoundingClientRect();
     const s = Math.max(r.width / W, r.height / H);
@@ -257,12 +291,22 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
 
   let nextGust = 12, gustAt = -99;
   let raf = 0, alive = true, last = -Infinity;
+  const { livingMinFrameMs } = getPerfProfile();
+  // 非表示タブと本編では予約を止め、復帰時に音楽の現在位置から再開する。
+  function syncPlayback() {
+    cancelAnimationFrame(raf);
+    if (!alive || document.hidden || (host.id === "titleLiving" && !host.classList.contains("on"))) return;
+    last = -Infinity;
+    raf = requestAnimationFrame(frame);
+  }
+  const visibility = new MutationObserver(syncPlayback);
+  visibility.observe(host, { attributes: true, attributeFilter: ["class"] });
+  document.addEventListener("visibilitychange", syncPlayback);
+
   function frame(now) {
     if (!alive) return;
     raf = requestAnimationFrame(frame);
-    // 本編中は休止。試写用ページは単独で常時再生する。
-    if (host.id === "titleLiving" && !host.classList.contains("on")) return;
-    if (now - last < 1000/30 - 1) return;
+    if (now - last < livingMinFrameMs) return;
     last = now;
     const t = (now - t0) / 1000;
     const mt = musicTime(t);
@@ -283,54 +327,46 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
       if (du > 0.88 && douseDone) { const done = douseDone; douseDone = null; done(); }
     }
 
-    // ── 焚き火：揺らぎは2つの周波数の連続ノイズ。照り返しも同じ値で動かす。
+    // ── 焚き火：揺らぎは2つの周波数の連続ノイズ。事前ベイク・スプライトで描画（グラデーション生成0回）。
     const flick = 0.5 + 0.32 * noise(11, t * 3.1) + 0.18 * noise(29, t * 7.3);
     ctx.globalCompositeOperation = "lighter";
-    const fx = FIRE.x - 12 * breeze;                // 風で炎が左へなびく（風は右の大空洞から吹く）
-    let g = ctx.createRadialGradient(fx, FIRE.y, 4, fx, FIRE.y, 260 + 20 * breeze);
-    g.addColorStop(0, `rgba(255,150,60,${0.06 + 0.20 * flick})`);
-    g.addColorStop(0.35, `rgba(220,110,40,${0.02 + 0.09 * flick})`);
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(FIRE.x - 270, FIRE.y - 270, 540, 540);
-    g = ctx.createRadialGradient(fx, FIRE.y + 4, 2, fx, FIRE.y, 46);
-    g.addColorStop(0, `rgba(255,220,140,${0.08 + 0.32 * flick + 0.12 * breeze})`);
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(FIRE.x - 50, FIRE.y - 50, 100, 100);
+    // マフラーに届いた風が焚き火に達するまでの遅れと、4人用の光量を保つ。
+    const fx = FIRE.x - 12 * breeze;
+    const fireR = 260 + 20 * breeze;
+    ctx.globalAlpha = 0.06 + 0.20 * flick;
+    ctx.drawImage(fireOuterSprite, fx - fireR, FIRE.y - fireR, fireR * 2, fireR * 2);
+    ctx.globalAlpha = 0.08 + 0.32 * flick + 0.12 * breeze;
+    ctx.drawImage(fireCoreSprite, fx - 46, FIRE.y - 46, 92, 92);
 
-    // ── 光苔：一粒ずつ違う速さで明滅。ときどき天井の一角がゆっくり明るくなる。
+    // ── 光苔：一粒ずつ独立した位相・速度で明滅（事前ベイク mossDotSprite を直接描画し、グラデーション生成0回・同期感ゼロ）。
     const swellX = W * (0.5 + 0.45 * noise(5, t / 23)), swell = Math.max(0, noise(9, t / 17));
-    for (const p of moss) {
+    const invTwoSigmaSq = 1 / (2 * 260 * 260);
+    for (let i = 0; i < moss.length; i++) {
+      const p = moss[i];
       const n = noise(p.seed, t * p.rate * 4);
-      const near = Math.exp(-((p.x - swellX) ** 2) / (2 * 260 ** 2)) * swell;
-      const a = Math.max(0, n * 0.32 + near * 0.3);
+      const dx = p.x - swellX;
+      const near = swell > 0.005 ? Math.exp(-(dx * dx) * invTwoSigmaSq) * swell : 0;
+      const a = n * 0.32 + near * 0.3;
       if (a < 0.03) continue;
-      g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.6);
-      g.addColorStop(0, `rgba(140,235,220,${a})`);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(p.x - p.r * 2.6, p.y - p.r * 2.6, p.r * 5.2, p.r * 5.2);
+      ctx.globalAlpha = a > 1 ? 1 : a;
+      ctx.drawImage(mossDotSprite, p.dx, p.dy, p.size, p.size);
     }
 
-    // ── 鍋の湯気：蓋の隙間から立ち、広がりながら消える。
+    // ── 鍋の湯気：蓋の隙間から立ち、広がりながら消える（スプライト9回）。
     ctx.globalCompositeOperation = "source-over";
     for (let i = 0; i < 9; i++) {
       const ph = (t / 5.5 + i / 9) % 1;
       const x = STEAM.x + 3 + 10 * noise(100 + i, t * 0.5 + i) + ph * 14 * noise(7, t * 0.2) - ph * 66 * breeze;
       const y = STEAM.y - ph * 95;
       const r = 5 + ph * 20;
-      const a = 0.16 * Math.sin(Math.PI * ph) * (0.8 + 0.2 * flick);
-      g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(225,228,235,${a})`);
-      g.addColorStop(1, "rgba(225,228,235,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      ctx.globalAlpha = 0.16 * Math.sin(Math.PI * ph) * (0.8 + 0.2 * flick);
+      ctx.drawImage(smokeSprite, x - r, y - r, r * 2, r * 2);
     }
+    ctx.globalAlpha = 1;
 
-    motes(ctx, t, breeze, flick);
+    motes(ctx, t, breeze, flick, glow);
 
-    // ── 竜（④）。曲の静かな区間に、右から左へ。数回羽ばたいて滑空、を繰り返す。
+    // ── 竜。曲の静かな区間に、右から左へ。数回羽ばたいて滑空、を繰り返す。
     let ft = ((mt - DRAGON.at + MUSIC.loop) % MUSIC.loop) / DRAGON.duration;
     if (forceDragonAt !== null) ft = (t - forceDragonAt) / DRAGON.duration;
     if (forceDragonAt !== null && ft >= 1) forceDragonAt = null;
@@ -366,7 +402,7 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
     };
     for (const pose of poses) pose(state);
   }
-  raf = requestAnimationFrame(frame);
+  syncPlayback();
 
   return {
     stage,
@@ -386,6 +422,8 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
     },
     destroy() {
       alive = false; cancelAnimationFrame(raf); ro.disconnect();
+      visibility.disconnect();
+      document.removeEventListener("visibilitychange", syncPlayback);
       bc?.removeEventListener("message", onMsg); bc?.close(); stage.remove();
     },
   };

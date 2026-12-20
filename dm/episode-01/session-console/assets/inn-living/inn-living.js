@@ -1,3 +1,4 @@
+import { getPerfProfile } from "../perf-profile.js";
 // 宿「モグラの寝床」の生きた絵（オープニングのキュー2〜10）— HDピクセル版 002 統合
 // 正本アセット: dm/episode-01/stills/hd-pixel-b/002.webp および 002/ 配下（/hd-pixel/ 経由で配信）
 //   - 暖炉: 実コマ4状態（4.5fps不規則ゆらぎ）＋薪崩れの火の粉・照り返し
@@ -64,6 +65,29 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
   canvas.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;`;
   stage.appendChild(canvas);
   const ctx = canvas.getContext("2d", { alpha: false });
+  function makeRadialSprite(size, stops) {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const g = c.getContext("2d");
+    const half = size / 2;
+    const grad = g.createRadialGradient(half, half, 0, half, half, half);
+    for (const [off, col] of stops) grad.addColorStop(off, col);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    return c;
+  }
+  const tuckerShadowSprite = makeRadialSprite(128, [[0, "rgba(22, 13, 8, 0.46)"], [1, "rgba(22, 13, 8, 0)"]]);
+  const lanternHaloSprite = makeRadialSprite(256, [[0, "rgba(255, 206, 118, 1)"], [0.45, "rgba(255, 174, 76, 0.42)"], [1, "rgba(255, 150, 50, 0)"]]);
+  const lanternFlameSprite = makeRadialSprite(64, [[0, "rgba(255, 248, 212, 1)"], [0.45, "rgba(255, 198, 86, 0.69)"], [1, "rgba(255, 140, 36, 0)"]]);
+  const hearthGlowSprite = makeRadialSprite(256, [[0, "rgba(255, 162, 68, 1)"], [1, "rgba(255, 130, 40, 0)"]]);
+  const steamPuffSprite = makeRadialSprite(64, [[0, "rgba(248, 236, 216, 1)"], [1, "rgba(248, 236, 216, 0)"]]);
+  const cachedShaftGrad = ctx.createLinearGradient(535, 320, 770, 680);
+  cachedShaftGrad.addColorStop(0, "rgba(195, 215, 235, 1)");
+  cachedShaftGrad.addColorStop(1, "rgba(195, 215, 235, 0)");
+  const cachedWedgeGrad = ctx.createLinearGradient(0, 722, 0, H);
+  cachedWedgeGrad.addColorStop(0, "rgba(140, 185, 255, 1)");
+  cachedWedgeGrad.addColorStop(1, "rgba(100, 140, 225, 0.24)");
+
 
   function fit() {
     const r = host.getBoundingClientRect();
@@ -187,7 +211,13 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
   }
 
   let raf = 0, alive = true;
+  const perf = getPerfProfile();
+  const minFrameMs = perf.livingMinFrameMs ?? (perf.livingFps >= 60 ? 0 : (1000 / Math.max(12, perf.livingFps || 30)) - 2);
+  let lastPaint = 0;
   function frame(now) {
+    if (document.hidden) { raf = requestAnimationFrame(frame); return; }
+    if (minFrameMs > 0 && lastPaint && (now - lastPaint) < minFrameMs) { raf = requestAnimationFrame(frame); return; }
+    lastPaint = now;
     if (!alive) return;
     const real = (now - t0) / 1000;
     const dt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000));
@@ -253,13 +283,7 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
     // 5. 正本タッカー（T0〜T5）
     if (tuckerPose && imgs[tuckerPose]) {
       const tx = 366, ty = 352, tw = 156, th = 395;
-      ctx.save();
-      const sg = ctx.createRadialGradient(tx + tw * 0.52, ty + th - 6, 6, tx + tw * 0.52, ty + th - 6, 62);
-      sg.addColorStop(0, "rgba(22, 13, 8, 0.46)");
-      sg.addColorStop(1, "rgba(22, 13, 8, 0)");
-      ctx.fillStyle = sg;
-      ctx.fillRect(tx - 10, ty + th - 36, tw + 20, 54);
-      ctx.restore();
+      ctx.drawImage(tuckerShadowSprite, tx + tw * 0.52 - 62, ty + th - 6 - 30, 124, 60);
       ctx.drawImage(imgs[tuckerPose], tx, ty, tw, th);
     }
 
@@ -270,10 +294,8 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
     const cloud1 = 0.5 + 0.5 * Math.sin(t * ((Math.PI * 2) / 23.0));
     const cloud2 = 0.5 + 0.5 * Math.sin(t * ((Math.PI * 2) / 37.0) + 2.1);
     const sunStrength = 0.35 + 0.65 * (0.6 * cloud1 + 0.4 * cloud2);
-    const shaftGrad = ctx.createLinearGradient(535, 320, 770, 680);
-    shaftGrad.addColorStop(0, `rgba(195, 215, 235, ${(0.12 * sunStrength).toFixed(3)})`);
-    shaftGrad.addColorStop(1, "rgba(195, 215, 235, 0)");
-    ctx.fillStyle = shaftGrad;
+    ctx.globalAlpha = 0.12 * sunStrength;
+    ctx.fillStyle = cachedShaftGrad;
     ctx.beginPath();
     ctx.moveTo(525, 315);
     ctx.lineTo(605, 325);
@@ -292,12 +314,9 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
     const swayX = Math.round((0.6 * f1 + 0.4 * f2) * (L.flameR * 0.18) - 4 * draft);
     const stretchY = 1.0 + (0.14 * f2 + 0.1 * f3);
 
-    const hgL = ctx.createRadialGradient(L.cx + swayX, L.cy, L.flameR * 0.5, L.cx, L.cy, L.haloR);
-    hgL.addColorStop(0, `rgba(255, 206, 118, ${(L.haloA * flick).toFixed(3)})`);
-    hgL.addColorStop(0.45, `rgba(255, 174, 76, ${(L.haloA * 0.42 * flick).toFixed(3)})`);
-    hgL.addColorStop(1, "rgba(255, 150, 50, 0)");
-    ctx.fillStyle = hgL;
-    ctx.fillRect(L.cx - L.haloR, L.cy - L.haloR, L.haloR * 2, L.haloR * 2);
+    ctx.globalAlpha = L.haloA * flick;
+    ctx.drawImage(lanternHaloSprite, L.cx + swayX * 0.5 - L.haloR, L.cy - L.haloR, L.haloR * 2, L.haloR * 2);
+    ctx.globalAlpha = 1;
 
     ctx.save();
     ctx.beginPath();
@@ -307,14 +326,9 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
     const lfy = Math.round(L.cy - L.flameR * 0.15 * (stretchY - 1.0));
     const rx = Math.max(2, Math.round(L.flameR * (0.68 + 0.12 * f1)));
     const ry = Math.max(3, Math.round(L.flameR * 1.18 * stretchY));
-    const flOut = ctx.createRadialGradient(lfx, lfy, 1, lfx, lfy - ry * 0.15, ry * 1.15);
-    flOut.addColorStop(0, `rgba(255, 248, 212, ${(0.52 * flick).toFixed(3)})`);
-    flOut.addColorStop(0.45, `rgba(255, 198, 86, ${(0.36 * flick).toFixed(3)})`);
-    flOut.addColorStop(1, "rgba(255, 140, 36, 0)");
-    ctx.fillStyle = flOut;
-    ctx.beginPath();
-    ctx.ellipse(lfx, lfy, rx * 1.3, ry * 1.25, swayX * 0.04, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.globalAlpha = 0.52 * flick;
+    ctx.drawImage(lanternFlameSprite, lfx - rx * 1.3, lfy - ry * 1.25, rx * 2.6, ry * 2.5);
+    ctx.globalAlpha = 1;
     const pxStep = 2;
     const cxP = Math.round(lfx / pxStep) * pxStep;
     const cyP = Math.round((lfy - ry * 0.2) / pxStep) * pxStep;
@@ -326,11 +340,9 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
 
     const flare = t >= logFlareAt ? Math.exp(-(t - logFlareAt) * 2.2) : 0;
     const firePulse = (0.68 + 0.32 * Math.sin(t * 9.5) * Math.cos(t * 4.3)) * (1 - 0.4 * draft) + 0.55 * flare;
-    const hg = ctx.createRadialGradient(1380 - 16 * draft, 470, 20, 1380, 470, 360);
-    hg.addColorStop(0, `rgba(255, 162, 68, ${Math.min(0.45, 0.22 * firePulse).toFixed(3)})`);
-    hg.addColorStop(1, "rgba(255, 130, 40, 0)");
-    ctx.fillStyle = hg;
-    ctx.fillRect(1000, 120, 672, 660);
+    ctx.globalAlpha = Math.min(0.45, 0.22 * firePulse);
+    ctx.drawImage(hearthGlowSprite, 1380 - 16 * draft - 360, 470 - 360, 720, 720);
+    ctx.globalAlpha = 1;
 
     // 冬の青い光の楔（キュー7 ベル乱入時）
     if (wedge > 0.002) {
@@ -341,10 +353,8 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
       ctx.lineTo(1520, H);
       ctx.lineTo(1000, H);
       ctx.closePath();
-      const wg = ctx.createLinearGradient(0, 722, 0, H);
-      wg.addColorStop(0, `rgba(140, 185, 255, ${(0.34 * wedge).toFixed(3)})`);
-      wg.addColorStop(1, `rgba(100, 140, 225, ${(0.08 * wedge).toFixed(3)})`);
-      ctx.fillStyle = wg;
+      ctx.globalAlpha = 0.34 * wedge;
+      ctx.fillStyle = cachedWedgeGrad;
       ctx.fill();
       ctx.restore();
     }
@@ -364,14 +374,10 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
       const sy = o.y - u * 62 * o.scale;
       const alpha = Math.sin(u * Math.PI) * 0.18 * (1 - 0.4 * draft);
       const rad = (7 + u * 16) * o.scale;
-      const g = ctx.createRadialGradient(sx, sy, 1, sx, sy, rad);
-      g.addColorStop(0, `rgba(248, 236, 216, ${alpha.toFixed(3)})`);
-      g.addColorStop(1, "rgba(248, 236, 216, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(sx, sy, rad, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(steamPuffSprite, sx - rad, sy - rad, rad * 2, rad * 2);
     }
+    ctx.globalAlpha = 1;
     for (const m of motes) {
       const mx = 525 + ((m.x - 525 + t * m.vx) % 260);
       const my = 315 + ((m.y - 315 + t * m.vy + Math.sin(t + m.ph) * 8 + 340) % 340);
@@ -440,7 +446,22 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
       door = clockT;
       onCut = cut || null;
     },
-    setFocus(on) { stage.style.filter = on ? "blur(2.4px) brightness(0.8) saturate(0.9)" : ""; },
+    setFocus(on) {
+      if (!getPerfProfile().useCachedFocusBlur) { stage.style.filter = on ? "blur(2.4px) brightness(0.8) saturate(0.9)" : ""; return; }
+      let veil = stage.querySelector(".safari-bokeh-veil");
+      if (on) {
+        if (!veil) {
+          veil = document.createElement("div");
+          veil.className = "safari-bokeh-veil";
+          // Soft vignette dim veil keeps live 30fps flame/steam/Tucker motion free of frozen-snapshot ghosting or blur readback
+          veil.style.cssText = "position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:8;background:radial-gradient(ellipse at 50% 48%, rgba(10,8,6,0.22) 0%, rgba(10,8,6,0.44) 100%);";
+          stage.appendChild(veil);
+        }
+        requestAnimationFrame(() => { veil.style.opacity = "1"; });
+      } else if (veil) {
+        veil.style.opacity = "0";
+      }
+    },
     logNow() { triggerLog(clockT); },
     dozeNow() { l2Active = { actor: "bearded_man", startT: clockT, gap: 4.2 }; },
     takeNow() {

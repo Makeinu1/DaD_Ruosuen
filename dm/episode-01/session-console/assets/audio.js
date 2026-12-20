@@ -1,3 +1,4 @@
+import { getPerfProfile } from "./perf-profile.js";
 /**
  * スイッチャー自動連動型 動的4ステム BGM エンジン（v3.0）
  * - plaza / underfield / duel は位相同期4ステム（S1:Pad / S2:Pulse / S3:Melody / S4:Tension）で同時再生
@@ -5,7 +6,7 @@
  * - 会話時ダッキング [D]／読み上げ中は、4ステム曲では S3（主旋律）のみ滑らかに抜き（0.35s）、S1+S2 の温かい伴奏を維持
  * - 戦闘曲（duel）は小節グリッド（getNextBarTime）を保持し、巨狼 HP<=50% で次小節頭から S4（緊張）を同期フェードイン
  * - 《不屈の吐き出し》時は全ステムを 60ms で鋭くブレイク（無音化）し、独立 sfxBus の魔石SEを引き立てる
- * - AudioBuffer キャッシュ＋次曲アイドル先読みにより 2 回目以降の切替をゼロ遅延化
+ * - 展開済み4ステムを2曲分保持。外れた曲は圧縮済みの音源から再デコードする
  * - 別曲への切替時は Web Audio ハードウェアランプで 2.0 秒イコールパワークロスフェード（タブ非表示時も完走）
  */
 const NEXT_TRACKS = {
@@ -110,7 +111,13 @@ export class BgmEngine {
     this.stemBufferCache = new Map();
     this._stemBufferUrls = new Map();
     this._stemDecoding = new Map();
+    // 第1話の3曲×4本（約16 MiB）。PCMを解放した後も再取得は不要。
+    this._stemBytes = new Map();
+    this._stereoLru = [];
+    this._stemLru = [];
     this._prefetchTimer = null;
+    this._prefetchAbort = null;
+    this._perf = getPerfProfile();
 
     this.pending = null;
     this.fadingSlot = null;
@@ -138,6 +145,10 @@ export class BgmEngine {
         this.stemBufferCache.delete(key);
         this._stemBufferUrls.delete(key);
       }
+    }
+    const urls = new Set(Object.values(nextStems).flatMap(spec => Object.values(spec.stems || {})));
+    for (const url of this._stemBytes.keys()) {
+      if (!urls.has(url)) this._stemBytes.delete(url);
     }
     this.stemsMeta = nextStems;
     this._emit();
@@ -366,8 +377,49 @@ export class BgmEngine {
     });
   }
 
+  _protectedCues(extraCue = null) {
+    const keep = new Set();
+    if (this.currentTrackId) keep.add(this.currentTrackId);
+    if (this.activeSlot?.trackId) keep.add(this.activeSlot.trackId);
+    // フェード中の音源は再生ノードが保持する。キャッシュから外しても停止しない。
+    if (extraCue) keep.add(extraCue);
+    return keep;
+  }
+
+  _touchStereoLru(cue) {
+    this._stereoLru = this._stereoLru.filter(id => id !== cue);
+    this._stereoLru.push(cue);
+    const limit = Math.max(1, this._perf?.maxCachedStereoCues || 2);
+    const keep = this._protectedCues(cue);
+    while (this._stereoLru.length > limit) {
+      const victimIdx = this._stereoLru.findIndex(id => !keep.has(id));
+      if (victimIdx < 0) break;
+      const [victim] = this._stereoLru.splice(victimIdx, 1);
+      this.bufferCache.delete(victim);
+      this._bufferUrls.delete(victim);
+    }
+  }
+
+  _touchStemLru(cue) {
+    this._stemLru = this._stemLru.filter(id => id !== cue);
+    this._stemLru.push(cue);
+    const limit = Math.max(1, this._perf?.maxCachedStemCues || 2);
+    const keep = this._protectedCues(cue);
+    while (this._stemLru.length > limit) {
+      const victimIdx = this._stemLru.findIndex(id => !keep.has(id));
+      if (victimIdx < 0) break;
+      const [victim] = this._stemLru.splice(victimIdx, 1);
+      for (const stemId of STEM_IDS) {
+        const key = `${victim}:${stemId}`;
+        this.stemBufferCache.delete(key);
+        this._stemBufferUrls.delete(key);
+      }
+    }
+  }
+
   async _loadBuffer(cue, url, signal) {
     if (this.bufferCache.has(cue) && this._bufferUrls.get(cue) === url) {
+      this._touchStereoLru(cue);
       return this.bufferCache.get(cue);
     }
     const ctx = this.context;
@@ -382,6 +434,7 @@ export class BgmEngine {
         const buffer = await ctx.decodeAudioData(arrayBuf);
         this.bufferCache.set(cue, buffer);
         this._bufferUrls.set(cue, url);
+        this._touchStereoLru(cue);
         return buffer;
       })().finally(() => {
         if (this._decoding.get(cue) === task) this._decoding.delete(cue);
@@ -399,54 +452,93 @@ export class BgmEngine {
     const ctx = this.context;
     if (!ctx) throw new Error("AudioContext locked");
 
-    let task = this._stemDecoding.get(key);
+    let task = this._stemDecoding.get(url);
     if (!task) {
       task = (async () => {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`BGM stem ${key} ${response.status}`);
-        const arrayBuf = await response.arrayBuffer();
-        const buffer = await ctx.decodeAudioData(arrayBuf);
-        this.stemBufferCache.set(key, buffer);
-        this._stemBufferUrls.set(key, url);
+        let bytes = this._stemBytes.get(url);
+        if (!bytes) {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`BGM stem ${key} ${response.status}`);
+          bytes = await response.arrayBuffer();
+        }
+        // decodeAudioData は渡した ArrayBuffer を切り離す。原本は成功時のみ保持。
+        const buffer = await ctx.decodeAudioData(bytes.slice(0));
+        if (this.stemsMeta[cue]?.stems?.[stemId] === url) this._stemBytes.set(url, bytes);
         return buffer;
       })().finally(() => {
-        if (this._stemDecoding.get(key) === task) this._stemDecoding.delete(key);
+        if (this._stemDecoding.get(url) === task) this._stemDecoding.delete(url);
       });
-      this._stemDecoding.set(key, task);
+      this._stemDecoding.set(url, task);
     }
     return this._awaitWithAbort(task, signal);
   }
 
-  async _loadAllStems(cue, signal) {
+  async _loadAllStems(cue, signal, { sequential = false } = {}) {
     const spec = this.stemsMeta?.[cue];
     if (!spec?.stems) throw new Error("Missing stem spec");
-    const entries = await Promise.all(
-      STEM_IDS.map(async stemId => [stemId, await this._loadStemBuffer(cue, stemId, spec.stems[stemId], signal)])
-    );
+    const entries = [];
+    if (sequential) {
+      const gapMs = this._perf?.sequentialPrefetchGapMs ?? 120;
+      for (let i = 0; i < STEM_IDS.length; i++) {
+        signal?.throwIfAborted();
+        const stemId = STEM_IDS[i];
+        const buf = await this._loadStemBuffer(cue, stemId, spec.stems[stemId], signal);
+        entries.push([stemId, buf]);
+        if (i + 1 < STEM_IDS.length && gapMs > 0) {
+          await new Promise(resolve => setTimeout(resolve, gapMs));
+        }
+      }
+    } else {
+      const batchSize = Math.max(1, this._perf?.activeStemDecodeConcurrency || 4);
+      for (let i = 0; i < STEM_IDS.length; i += batchSize) {
+        signal?.throwIfAborted();
+        const slice = STEM_IDS.slice(i, i + batchSize);
+        const batch = await Promise.all(
+          slice.map(async stemId => [stemId, await this._loadStemBuffer(cue, stemId, spec.stems[stemId], signal)])
+        );
+        entries.push(...batch);
+      }
+    }
     signal?.throwIfAborted();
+    // 中断した先読みで一部のPCMがLRUの管理外に残らないよう、4本を一括登録する。
+    if (entries.every(([id]) => this.stemsMeta[cue]?.stems?.[id] === spec.stems[id])) {
+      for (const [id, buffer] of entries) {
+        const key = `${cue}:${id}`;
+        this.stemBufferCache.set(key, buffer);
+        this._stemBufferUrls.set(key, spec.stems[id]);
+      }
+      this._touchStemLru(cue);
+    }
     return Object.fromEntries(entries);
   }
 
-  async prefetch(cue) {
+  async prefetch(cue, signal = null) {
     if (!cue || !this.context || this.context.state === "closed") return false;
     if (this._hasStemConfig(cue)) {
       const allCached = STEM_IDS.every(id => {
         const key = `${cue}:${id}`;
         return this.stemBufferCache.has(key) && this._stemBufferUrls.get(key) === this.stemsMeta[cue].stems[id];
       });
-      if (allCached) return true;
-      try {
-        await this._loadAllStems(cue, null);
+      if (allCached) {
+        this._touchStemLru(cue);
         return true;
-      } catch (_) {
+      }
+      try {
+        await this._loadAllStems(cue, signal, { sequential: true });
+        return true;
+      } catch (err) {
+        if (err?.name === "AbortError") return false;
         // Fall through to stereo prefetch
       }
     }
     const url = this.availableUrls[cue];
     if (!url) return false;
-    if (this.bufferCache.has(cue) && this._bufferUrls.get(cue) === url) return true;
+    if (this.bufferCache.has(cue) && this._bufferUrls.get(cue) === url) {
+      this._touchStereoLru(cue);
+      return true;
+    }
     try {
-      await this._loadBuffer(cue, url, null);
+      await this._loadBuffer(cue, url, signal);
       return true;
     } catch (_) {
       return false;
@@ -458,7 +550,7 @@ export class BgmEngine {
     const candidates = (NEXT_TRACKS[cue] || []).filter((id) => {
       if (this._hasStemConfig(id)) {
         return !STEM_IDS.every(s => this.stemBufferCache.has(`${id}:${s}`)) &&
-          !STEM_IDS.some(s => this._stemDecoding.has(`${id}:${s}`));
+          !STEM_IDS.some(s => this._stemDecoding.has(this.stemsMeta[id].stems[s]));
       }
       return this.availableUrls[id] && !this.bufferCache.has(id) && !this._decoding.has(id);
     });
@@ -467,18 +559,24 @@ export class BgmEngine {
     const run = () => {
       this._prefetchTimer = null;
       if (this.currentTrackId !== cue) return;
-      this.prefetch(nextId);
+      this._prefetchAbort = new AbortController();
+      this.prefetch(nextId, this._prefetchAbort.signal);
     };
-    if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
-      const handle = window.requestIdleCallback(run, { timeout: 1500 });
+    const delayMs = this._perf?.prefetchDelayMs ?? 1500;
+    if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function" && !this._perf?.eco) {
+      const handle = window.requestIdleCallback(run, { timeout: delayMs });
       this._prefetchTimer = { idle: true, handle };
     } else {
-      const handle = setTimeout(run, 400);
+      const handle = setTimeout(run, delayMs);
       this._prefetchTimer = { idle: false, handle };
     }
   }
 
   _cancelPrefetch() {
+    if (this._prefetchAbort) {
+      this._prefetchAbort.abort();
+      this._prefetchAbort = null;
+    }
     if (!this._prefetchTimer) return;
     if (this._prefetchTimer.idle && typeof window !== "undefined" && typeof window.cancelIdleCallback === "function") {
       window.cancelIdleCallback(this._prefetchTimer.handle);

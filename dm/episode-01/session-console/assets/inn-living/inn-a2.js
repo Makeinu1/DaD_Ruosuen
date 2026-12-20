@@ -1,6 +1,7 @@
 // Opening and ordinary inn share the approved A2 painting, down to the empty pin.
 import { createLivingBackground } from "../living-bg.js";
 import { setNotice } from "../inn-notice.js";
+import { getPerfProfile } from "../perf-profile.js";
 
 const poses = [0, 1, 3, 5];
 async function actor(n) {
@@ -98,12 +99,19 @@ export async function mountInnLiving(host) {
     stage.append(c);
     return c;
   }
-  const motion = createLivingBackground(host, stage, layer(), layer(), true);
+  const gpuLayer = layer();
+  const fbLayer = layer();
+  gpuLayer.style.zIndex = 2;
+  fbLayer.style.zIndex = 2;
+  gpuLayer.style.transition = "opacity .45s ease";
+  fbLayer.style.transition = "opacity .45s ease";
+  const motion = createLivingBackground(host, stage, gpuLayer, fbLayer, true);
   const canvas = layer();
   canvas.id = "innTucker";
   canvas.width = 1672;
   canvas.height = 941;
-  canvas.style.zIndex = 2;
+  canvas.style.zIndex = 3;
+  canvas.style.transition = "opacity .45s ease";
   const g = canvas.getContext("2d");
   let cue = 0, closed = window.frameElement?.dataset.closed === "true";
   let timer, raf, cut, last, started;
@@ -173,6 +181,52 @@ export async function mountInnLiving(host) {
         timer = setTimeout(settle, 1150);
       }, 150);
     },
-    setFocus(on) { stage.style.filter = on ? "blur(2.4px) brightness(0.8) saturate(0.9)" : ""; }
+    setFocus(on) {
+      if (!getPerfProfile().useCachedFocusBlur) { stage.style.filter = on ? "blur(2.4px) brightness(0.8) saturate(0.9)" : ""; return; }
+      let veil = stage.querySelector(".safari-bokeh-veil");
+      if (on) {
+        const slip = stage.querySelector(".taken-slip");
+        const slipState = slip ? "taken" : "open";
+        if (!veil) {
+          veil = document.createElement("canvas");
+          veil.className = "safari-bokeh-veil";
+          // Sit above the static base painting and .taken-slip (z-index:auto) and below live WebGL2 layers (z-index:2)
+          // so hearth/lantern/window motion stays alive at 30fps without CSS blur GPU readback or sharp .taken-slip bleed-through.
+          veil.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:1;";
+          image.insertAdjacentElement("afterend", veil);
+        }
+        if (veil.dataset.slipState !== slipState) {
+          veil.dataset.slipState = slipState;
+          const natW = image.naturalWidth || 1672;
+          const natH = image.naturalHeight || 941;
+          // Two-step downsample produces a smooth optical-like bokeh and bakes .taken-slip if notice was removed
+          const mid = document.createElement("canvas");
+          mid.width = Math.max(1, Math.round(natW / 2));
+          mid.height = Math.max(1, Math.round(natH / 2));
+          const mg = mid.getContext("2d");
+          mg.imageSmoothingEnabled = true;
+          mg.imageSmoothingQuality = "high";
+          try { mg.drawImage(image, 0, 0, mid.width, mid.height); } catch (_) {}
+          if (slip) {
+            try { mg.drawImage(slip, (280 / 1672) * mid.width, (353 / 941) * mid.height, (57 / 1672) * mid.width, (72 / 941) * mid.height); } catch (_) {}
+          }
+          veil.width = Math.max(1, Math.round(natW / 5));
+          veil.height = Math.max(1, Math.round(natH / 5));
+          const vg = veil.getContext("2d");
+          vg.imageSmoothingEnabled = true;
+          vg.imageSmoothingQuality = "high";
+          vg.drawImage(mid, 0, 0, veil.width, veil.height);
+          vg.fillStyle = "rgba(10, 8, 6, 0.24)";
+          vg.fillRect(0, 0, veil.width, veil.height);
+        }
+        gpuLayer.style.opacity = "0.72";
+        fbLayer.style.opacity = "0.72";
+        requestAnimationFrame(() => { veil.style.opacity = "1"; });
+      } else {
+        gpuLayer.style.opacity = "1";
+        fbLayer.style.opacity = "1";
+        if (veil) veil.style.opacity = "0";
+      }
+    }
   };
 }

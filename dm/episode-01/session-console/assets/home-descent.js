@@ -66,6 +66,24 @@ function rockFace(plate) {
   return rock;
 }
 
+let _beamGlowSprite = null;
+function getBeamGlowSprite() {
+  if (_beamGlowSprite) return _beamGlowSprite;
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 64;
+  const gctx = c.getContext("2d");
+  if (gctx) {
+    const glow = gctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+    glow.addColorStop(0, "#ffab58af");
+    glow.addColorStop(1, "#ee883500");
+    gctx.fillStyle = glow;
+    gctx.fillRect(0, 0, 64, 64);
+  }
+  _beamGlowSprite = c;
+  return c;
+}
+
 function beam(ctx, y) {
   const height = 14;
   ctx.save();
@@ -84,11 +102,7 @@ function beam(ctx, y) {
     ctx.fillRect(x + 2, height - 5, 3, 2);
   }
   ctx.translate(176, 7);
-  const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 32);
-  glow.addColorStop(0, "#ffab58af");
-  glow.addColorStop(1, "#ee883500");
-  ctx.fillStyle = glow;
-  ctx.fillRect(-32, -32, 64, 64);
+  ctx.drawImage(getBeamGlowSprite(), -32, -32, 64, 64);
   ctx.fillStyle = "#e59747";
   ctx.fillRect(-6, -9, 12, 18);
   ctx.fillStyle = "#fff2bc";

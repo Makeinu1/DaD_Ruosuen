@@ -1,3 +1,4 @@
+import { getPerfProfile } from "./perf-profile.js";
 import { innGuests } from "./inn-guests.js";
 // Coordinates follow the r01 paintings on a 1000 × 562.5 drawing surface.
 // Only local patches are shaded. The native-resolution painting remains visible underneath.
@@ -971,10 +972,15 @@ export function createLivingBackground(frame, plane, gpuCanvas, fallbackCanvas, 
     }
   }
 
+  const perf = getPerfProfile();
+  const minFrameMs = perf.livingMinFrameMs ?? (perf.livingFps >= 60 ? 0 : (1000 / Math.max(12, perf.livingFps || 30)) - 2);
+  let lastPaintAt = 0;
+
   function resize() {
     if (!renderer || !scene) return;
-    const maxWidth = renderer === gpu ? scene.image.naturalWidth : WIDTH;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const gpuCap = Math.min(scene.image.naturalWidth, perf.livingMaxWidth || 1600);
+    const maxWidth = renderer === gpu ? gpuCap : WIDTH;
+    const dpr = Math.min(devicePixelRatio || 1, perf.livingMaxDpr || 1.5);
     const width = Math.max(1, Math.min(maxWidth, Math.round(frame.clientWidth * dpr)));
     const height = Math.max(1, Math.round(width * scene.image.naturalHeight / scene.image.naturalWidth));
     if (renderer.canvas.width !== width || renderer.canvas.height !== height) {
@@ -1055,16 +1061,31 @@ export function createLivingBackground(frame, plane, gpuCanvas, fallbackCanvas, 
     field.lake.videoHandoff = lakeRuntime.videoHandoff;
   }
 
+  const e01StageEl = typeof document !== "undefined" ? document.getElementById("e01Stage") : null;
+  if (e01StageEl && typeof MutationObserver !== "undefined") {
+    new MutationObserver(() => {
+      if (e01StageEl.hidden && scene && renderer && !raf && !document.hidden && lakeRuntime.videoHandoffPhase !== "playing") {
+        lastPaintAt = 0;
+        raf = requestAnimationFrame(draw);
+      }
+    }).observe(e01StageEl, { attributes: true, attributeFilter: ["hidden"] });
+  }
+
   function draw(now) {
     if (!scene || !renderer || document.hidden || lakeRuntime.videoHandoffPhase === "playing") {
       raf = 0;
       return;
     }
-    if (document.getElementById("e01Stage")?.hidden === false) {
+    if (e01StageEl && e01StageEl.hidden === false) {
+      raf = 0;
+      return;
+    }
+    if (minFrameMs > 0 && lastPaintAt && (now - lastPaintAt) < minFrameMs) {
       raf = requestAnimationFrame(draw);
       return;
     }
-    const dt = lastFrameAt ? Math.min(0.1, Math.max(0.001, (now - lastFrameAt) * 0.001)) : 1 / 60;
+    lastPaintAt = now;
+    const dt = lastFrameAt ? Math.min(0.1, Math.max(0.001, (now - lastFrameAt) * 0.001)) : 1 / (perf.livingFps || 60);
     lastFrameAt = now;
     frameCount++;
     const instFps = 1 / dt;

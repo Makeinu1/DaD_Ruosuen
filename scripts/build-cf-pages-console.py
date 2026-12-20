@@ -32,15 +32,36 @@ HEADERS = """/*
 
 /media/bgm/*
   Content-Type: audio/mpeg
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /media/bgm-stems/*
   Content-Type: audio/mpeg
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /media/voice/*
   Content-Type: audio/mpeg
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/media/stills/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/assets/*
+  Cache-Control: no-cache
+
+/assets/thumbs/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/assets/portraits/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/assets/k2d-stills/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/assets/op-sprites/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/assets/fonts/*
+  Cache-Control: public, max-age=604800, immutable
 
 /*.html
   Cache-Control: no-cache

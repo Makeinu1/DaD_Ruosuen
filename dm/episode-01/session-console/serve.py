@@ -316,6 +316,12 @@ def a10_film_path() -> Path | None:
 
 def scan_assets() -> dict:
     stills = {name: f"/media/stills/{name}" for name in sorted(stills_library())}
+    thumbs_dir = CONSOLE_DIR / "assets" / "thumbs"
+    thumbs = {
+        name: f"/assets/thumbs/{name}"
+        for name in stills
+        if (thumbs_dir / name).is_file()
+    }
     bgm = {k: f"/media/bgm/{k}" for k, v in BGM_FILES.items() if v.exists()}
     op3d_ready = (LOCAL_OP3D_DIR / "index.html").exists()
     def pick_opening(stem: str, fallback: str) -> str:
@@ -341,7 +347,10 @@ def scan_assets() -> dict:
     film = a10_film_path()
     return {
         "stills": stills,
+        "thumbs": thumbs,
         "townMapUrl": "/media/maps/west-plaza.webp" if TOWN_MAP.is_file() else None,
+        "townMapThumbUrl": "/assets/thumbs/town-map.webp" if (thumbs_dir / "town-map.webp").is_file() else None,
+        "regionalThumbUrl": "/assets/thumbs/regional.webp" if (thumbs_dir / "regional.webp").is_file() else None,
         "bgm": bgm,
         "bgmLoops": BGM_LOOPS,
         "bgmStems": BGM_STEMS,
@@ -467,14 +476,33 @@ def check_health() -> dict:
     }
 
 
+CACHEABLE_ASSET_SUFFIXES = frozenset({
+    ".webp", ".png", ".jpg", ".jpeg", ".gif", ".svg",
+    ".mp3", ".flac", ".wav", ".m4a", ".ogg", ".mp4", ".webm",
+    ".woff2", ".woff", ".ttf", ".js", ".css",
+})
+
+
 class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
+    _cache_control_sent: bool = False
+
     def log_message(self, format: str, *args) -> None:
         # Keep terminal clean unless error
         if args and str(args[1]).startswith(("4", "5")):
             super().log_message(format, *args)
 
+    def send_response(self, code: int, message: str | None = None) -> None:
+        self._cache_control_sent = False
+        super().send_response(code, message)
+
+    def send_header(self, keyword: str, value: str) -> None:
+        if keyword.lower() == "cache-control":
+            self._cache_control_sent = True
+        super().send_header(keyword, value)
+
     def end_headers(self) -> None:
-        self.send_header("Cache-Control", "no-store")
+        if not self._cache_control_sent:
+            self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
     def _serve_file(self, file_path: Path, head_only: bool = False) -> None:
@@ -499,8 +527,20 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
         elif not ctype:
             ctype = "application/octet-stream"
 
-        size = file_path.stat().st_size
+        st = file_path.stat()
+        size = st.st_size
+        suffix = file_path.suffix.lower()
+        cacheable = suffix in CACHEABLE_ASSET_SUFFIXES
+        etag = f'"{st.st_mtime_ns:x}-{size:x}"' if cacheable else None
         range_hdr = self.headers.get("Range")
+        if cacheable and not range_hdr:
+            inm = (self.headers.get("If-None-Match") or "").strip()
+            if inm and (inm == etag or inm == "*"):
+                self.send_response(304)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                return
         start = 0
         end = size - 1
         status = 200
@@ -540,6 +580,9 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Accept-Ranges", "bytes")
         if status == 206:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        if etag:
+            self.send_header("ETag", etag)
+            self.send_header("Cache-Control", "no-cache")
         self.send_header("Content-Length", str(length))
         self.end_headers()
         if head_only or length == 0:
