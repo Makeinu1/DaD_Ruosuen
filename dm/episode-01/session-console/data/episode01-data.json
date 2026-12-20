@@ -313,6 +313,34 @@
         "cave_traces": "痕跡"
       },
       "extended": true
+    },
+    "pc_oliver": {
+      "name": "オリバ",
+      "faces": {
+        "pc_oliver": "通常"
+      },
+      "extended": true
+    },
+    "pc_rolan": {
+      "name": "ロラン（仮）",
+      "faces": {
+        "pc_rolan": "通常"
+      },
+      "extended": true
+    },
+    "pc_farseek": {
+      "name": "ファルシーク",
+      "faces": {
+        "pc_farseek": "通常"
+      },
+      "extended": true
+    },
+    "pc_04": {
+      "name": "オーク司祭",
+      "faces": {
+        "pc_04": "通常"
+      },
+      "extended": true
     }
   },
   "mediaItems": [
