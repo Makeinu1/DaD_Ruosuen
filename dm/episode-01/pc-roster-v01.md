@@ -14,12 +14,12 @@
   - ChatGPT（GPT-Image）で **1 キャラ 1 枚・全身立ち絵・純白 `#FFFFFF` 無地背景（床影・文字・枠なし）** で生成。
   - 採用後、透過処理（白フチ除去）＋ `800×1024` sRGBA WebP 軽量化（`cwebp -q 85 -alpha_q 100 -m 6`）を実施し、本 PR ブランチ（`docs/e01-pc-roster-and-portraits`）へ登録する。
 
-| 枠 | キャラクター名 | 種族 / クラス / 背景 | パラメータ | 立ち絵状態 | 配置予定パス |
-|---|---|---|---|---|---|
-| **PC #1** | **オリバ・グレイロック**（"四つ目のオリバ"） | ロックノーム / モンク Lv2 / 職人 | 整理済み | ChatGPT 作画待ち（プロンプト作成済） | `dm/episode-01/session-console/assets/portraits/pc_oliver.webp` |
-| **PC #2** | **ロラン** | 人間 / バーバリアン Lv2 | 整理待ち | 未着手 | `dm/episode-01/session-console/assets/portraits/pc_rolan.webp` |
-| **PC #3** | **ファルシーク（Farseek）** | プラズモイド / アーティフィサー Lv2 / 賢者（地図屋） | 整理済み（要確認点あり） | ChatGPT 作画待ち（プロンプト作成済） | `dm/episode-01/session-console/assets/portraits/pc_farseek.webp` |
-| **PC #4** | **オーククレリックさん**（仮名：`OrcCleric-San`） | オーク / クレリック Lv2 / 侍祭 | 整理済み（準備呪文待ち） | 本名・外見確定待ち（仮プロンプト雛形済） | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
+| 枠 | キャラクター名 | 種族 / クラス / 背景 | 身長目安（種族平均基準） | パラメータ | 立ち絵状態 | 配置予定パス |
+|---|---|---|---|---|---|---|
+| **PC #1** | **オリバ・グレイロック**（"四つ目のオリバ"） | ロックノーム（小型） / モンク Lv2 / 職人 | **約 102 cm**（平均 90〜120） | 整理済み | ChatGPT 作画待ち（プロンプト済） | `dm/episode-01/session-console/assets/portraits/pc_oliver.webp` |
+| **PC #2** | **ロラン（Rolan）** | 人間（中型） / バーバリアン Lv2 | **約 176〜180 cm**（青年標準〜やや高め） | シート待ち（設定整理済） | ChatGPT 作画待ち（仮プロンプト済） | `dm/episode-01/session-console/assets/portraits/pc_rolan.webp` |
+| **PC #3** | **ファルシーク（Farseek）** | プラズモイド（小型選択） / アーティフィサー Lv2 / 賢者 | **約 85 cm**（荷込み約 105） | 整理済み（要確認点あり） | ChatGPT 作画待ち（プロンプト済） | `dm/episode-01/session-console/assets/portraits/pc_farseek.webp` |
+| **PC #4** | **オーククレリックさん**（仮名：`OrcCleric-San`） | オーク（中型） / クレリック Lv2 / 侍祭 | **約 188 cm**（平均 180〜210） | 整理済み（準備呪文待ち） | 本名・外見確定待ち（仮プロンプト済） | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
 
 ---
 
@@ -88,9 +88,47 @@ Keep his exact face, expression, tousled silver-grey hair, dark brown eyes, bras
 
 ---
 
-## 2. PC #2：ロラン `[整理待ち]`
+## 2. PC #2：ロラン（Rolan） `[設定整理済・シート待ち]`
 
-- キャラシート・立ち絵アイコン受領後にパラメータ・DM メモ・ChatGPT プロンプトを追記。
+### 基本プロフィール
+- **名前**：ロラン（Rolan）
+- **年齢 / 性別 / 種族**：青年（20 代前半目安） / 男性 / 人間（中型）
+- **クラス / レベル**：バーバリアン（Lv2 想定・キャラシート提出待ち）
+- **出身・経歴**：
+  - ルオスエンへ荷を運ぶ川船が最後に寄る小さな川沿いの町 **「ヴェルダの渡し」** 出身。街の外からやって来たばかり。
+  - 荷役人と船頭が集まる町で、船頭たちに剣を教える道場に拾われて育つ。荷を守り、酔漢を叩き出し、気に入らぬ者には口より先に刃を向ける気質。
+  - 町で剣を交えて唯一敵わなかった相手が、寡黙で誰よりも重い剣を振るう **兄弟子・ガルド**。
+  - ガルドがルオスエンの地下へ潜る前に残した手紙を届けたのが兎人の配達員 **ベル**（時計をちらちら見ながら世話を焼いて去っていった）。その後、ガルドの便りは途絶えた。
+  - 「あいつより自分が強いと分からせに行くだけだ。見つけたらまず一発殴る。心配などしていない」と強がりながら川船に乗ってルオスエンへ来た。
+
+### DM 確認・裁定メモ（#119 連携）
+- **既存シナリオとの整合（済）**：ヴェルダの渡し・ベルの配達圏・船大工ドルガン改名（PR #277）、およびロラン向け「語りかけ」（PR #278）と完全整合済み。ガルドの生死は第一話では未確定のまま維持する。
+- **パーティ構成上の役割（4 人バランス完璧）**：前衛物理タンク＆火力（バーバリアン）として、遊撃（オリバ）・知識＆補助タンク（ファルシーク）・回復＆支援タンク（オーククレリックさん）と役割が綺麗に噛み合う。シート受領後に HP・AC・武器マスタリー（大剣 Graze 等）・暗視の有無（人間は標準で暗視なしのため松明／*Light* 連携）を確認して `#119` の巨狼戦を最終検証する。
+
+### 立ち絵方針＆ChatGPT（GPT-Image）仮プロンプト（シート・外見詳細前の暫定案）
+- **配色差別化**：オリバ（灰紫）・ファルシーク（空色＋茶）・オーククレリックさん（アイボリー＋深緑）と被らない **川スレート（くすんだ藍鼠）＋錆赤の厚手巻きマフラー＋生成りシャツ＆焦茶革装備**。
+- **シルエットの核**：引き締まった青年戦士の肩幅、右肩に担いだ無骨で重い両手剣（大剣）、無造作に巻いた錆赤のマフラー。
+
+```text
+[TASK]
+Create a full-body standing character portrait (立ち絵) of a young male Human Barbarian swordsman ("Rolan") from a riverboat ferry town, in a classic Japanese dungeon-crawler fantasy RPG character illustration style (Etrian Odyssey / Yuji Himukai inspired aesthetic), matching the exact art style of a party alongside a stylized Rock Gnome Monk, a cute Plasmoid Artificer, and a sturdy Orc Cleric.
+
+[CHARACTER DESIGN & POSE]
+- Species & Proportions: Lean, broad-shouldered young Human man in his early 20s (~5.2 heads tall, expressive stylized RPG proportions—athletic and slightly shorter than a tall Orc, clearly taller than Gnome/Plasmoid teammates). Messy dark brown-black short hair, determined sharp eyes with a hint of stubborn warmth, slight confident smirk or fierce focused brow.
+- Outfit & Gear: Practical river-traveler and dockside-dojo swordsman attire—rolled-sleeve off-white coarse linen shirt under a worn muted river-slate blue-grey sleeveless vest/tunic, a thick weathered rust-red wool scarf loosely wrapped around his neck with tails fluttering slightly, sturdy dark brown leather belt with brass buckle, leather bracers/hand wraps on his forearms from sword training, durable earth-grey travel trousers, a small travel pouch and waterskin at his hip, and scuffed heavy brown leather traveler's boots.
+- Weapon & Pose: Full-body standing three-quarter view facing slightly left in a grounded, ready stance, resting a heavy, unadorned, battle-worn steel greatsword casually over his right shoulder with one hand gripping the leather-wrapped hilt, while his other hand rests loosely near his belt.
+
+[ART STYLE & RENDERING]
+- Delicate, clean warm-brown / sepia hand-drawn ink outlines.
+- Soft, airy watercolor and matte gouache coloring with subtle cold-press watercolor paper grain texture across the illustration.
+- Gentle warm top-left lighting with soft slate-cool shadows (no harsh pitch-black shadows).
+- Crisp, readable silhouette and charming storybook-fantasy RPG clarity.
+
+[BACKGROUND & CONSTRAINTS]
+- 100% flat pure solid white background (#FFFFFF) for clean cutout.
+- Full body from the top of his head and greatsword tip to the bottom of his boots completely inside the frame with comfortable white margins on all sides.
+- No cast shadow on the floor, no background scenery, no text, no borders, no watermark, no glossy 3D/CGI rendering, no heavy oil paint, no dramatic lens flare or particle bursts.
+```
 
 ---
 
