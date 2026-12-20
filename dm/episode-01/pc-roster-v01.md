@@ -14,12 +14,12 @@
   - ChatGPT（GPT-Image）で **1 キャラ 1 枚・全身立ち絵・純白 `#FFFFFF` 無地背景（床影・文字・枠なし）** で生成。
   - 採用後、透過処理（白フチ除去）＋ `800×1024` sRGBA WebP 軽量化（`cwebp -q 85 -alpha_q 100 -m 6`）を実施し、本 PR ブランチ（`docs/e01-pc-roster-and-portraits`）へ登録する。
 
-| 枠 | キャラクター名 | 種族 / クラス / 背景 | 身長目安（種族平均基準） | パラメータ | 立ち絵状態 | 配置予定パス |
+| 枠 | キャラクター名 | 種族 / クラス / 背景 | 設定身長 / 投影高さ | パラメータ | 立ち絵状態 | 登録パス（800×1024 透過 WebP） |
 |---|---|---|---|---|---|---|
-| **PC #1** | **オリバ・グレイロック**（"四つ目のオリバ"） | ロックノーム（小型） / モンク Lv2 / 職人 | **約 102 cm**（平均 90〜120） | 整理済み | ChatGPT 作画待ち（プロンプト済） | `dm/episode-01/session-console/assets/portraits/pc_oliver.webp` |
-| **PC #2** | **ロラン（Rolan）** | 人間（中型） / バーバリアン Lv2 | **約 176〜180 cm**（青年標準〜やや高め） | シート待ち（設定整理済） | ChatGPT 作画待ち（仮プロンプト済） | `dm/episode-01/session-console/assets/portraits/pc_rolan.webp` |
-| **PC #3** | **ファルシーク（Farseek）** | プラズモイド（小型選択） / アーティフィサー Lv2 / 賢者 | **約 85 cm**（荷込み約 105） | 整理済み（要確認点あり） | ChatGPT 作画待ち（プロンプト済） | `dm/episode-01/session-console/assets/portraits/pc_farseek.webp` |
-| **PC #4** | **オーククレリックさん**（仮名：`OrcCleric-San`） | オーク（中型） / クレリック Lv2 / 侍祭 | **約 188 cm**（平均 180〜210） | 整理済み（準備呪文待ち） | 本名・外見確定待ち（仮プロンプト済） | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
+| **PC #1** | **オリバ・グレイロック**（"四つ目のオリバ"） | ロックノーム（小型） / モンク Lv2 / 職人 | **102 cm / 58%**（フード込 112） | 整理済み | **仮採用・登録済**（白黒線画・77.0 KB (78,838 B)） | `dm/episode-01/session-console/assets/portraits/pc_oliver.webp` |
+| **PC #2** | **ロラン（Rolan）** | 人間（中型） / バーバリアン Lv2 | **165 cm / 69%** | シート待ち（設定整理済） | **仮採用・登録済**（白黒線画・100.0 KB (102,396 B)） | `dm/episode-01/session-console/assets/portraits/pc_rolan.webp` |
+| **PC #3** | **ファルシーク（Farseek）** | プラズモイド（小型選択） / アーティフィサー Lv2 / 賢者 | **85 cm / 52%**（荷・棒込 108） | 整理済み（要確認点あり） | **仮採用・登録済**（白黒線画・76.9 KB (78,744 B)） | `dm/episode-01/session-console/assets/portraits/pc_farseek.webp` |
+| **PC #4** | **オーククレリックさん**（仮名：`OrcCleric-San`） | オーク（中型） / クレリック Lv2 / 侍祭 | **198 cm / 82%** | 整理済み（準備呪文待ち） | **仮採用・登録済**（白黒線画・117.2 KB (120,000 B)） | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
 
 ---
 
