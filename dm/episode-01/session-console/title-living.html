@@ -20,10 +20,10 @@
 </div>
 <script type="module">
   import { mountTitleLiving } from "./assets/title-living/title-living.js";
-  const live = await mountTitleLiving(document.getElementById("host"));
+  const audio = new Audio("/media/bgm/waltz");
+  const live = await mountTitleLiving(document.getElementById("host"), "/assets/title-living", () => audio.paused ? null : audio.currentTime);
   document.getElementById("fly").onclick = () => live.flyNow();
   document.getElementById("gust").onclick = () => live.gustNow();
-  const audio = new Audio("/media/bgm/main_theme");
   audio.loop = true;
   document.getElementById("bgm").onclick = () => (audio.paused ? audio.play() : audio.pause());
 </script>

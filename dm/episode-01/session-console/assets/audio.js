@@ -6,7 +6,7 @@ import { getPerfProfile } from "./perf-profile.js";
  * - 会話時ダッキング [D]／読み上げ中は、4ステム曲では S3（主旋律）のみ滑らかに抜き（0.35s）、S1+S2 の温かい伴奏を維持
  * - 戦闘曲（duel）は小節グリッド（getNextBarTime）を保持し、巨狼 HP<=50% で次小節頭から S4（緊張）を同期フェードイン
  * - 《不屈の吐き出し》時は全ステムを 60ms で鋭くブレイク（無音化）し、独立 sfxBus の魔石SEを引き立てる
- * - AudioBuffer キャッシュ＋次曲アイドル先読みにより 2 回目以降の切替をゼロ遅延化
+ * - 展開済み4ステムを2曲分保持。外れた曲は圧縮済みの音源から再デコードする
  * - 別曲への切替時は Web Audio ハードウェアランプで 2.0 秒イコールパワークロスフェード（タブ非表示時も完走）
  */
 const NEXT_TRACKS = {
@@ -111,6 +111,8 @@ export class BgmEngine {
     this.stemBufferCache = new Map();
     this._stemBufferUrls = new Map();
     this._stemDecoding = new Map();
+    // 第1話の3曲×4本（約16 MiB）。PCMを解放した後も再取得は不要。
+    this._stemBytes = new Map();
     this._stereoLru = [];
     this._stemLru = [];
     this._prefetchTimer = null;
@@ -143,6 +145,10 @@ export class BgmEngine {
         this.stemBufferCache.delete(key);
         this._stemBufferUrls.delete(key);
       }
+    }
+    const urls = new Set(Object.values(nextStems).flatMap(spec => Object.values(spec.stems || {})));
+    for (const url of this._stemBytes.keys()) {
+      if (!urls.has(url)) this._stemBytes.delete(url);
     }
     this.stemsMeta = nextStems;
     this._emit();
@@ -375,8 +381,7 @@ export class BgmEngine {
     const keep = new Set();
     if (this.currentTrackId) keep.add(this.currentTrackId);
     if (this.activeSlot?.trackId) keep.add(this.activeSlot.trackId);
-    if (this.fadingSlot?.trackId) keep.add(this.fadingSlot.trackId);
-    if (this.pending?.cue) keep.add(this.pending.cue);
+    // フェード中の音源は再生ノードが保持する。キャッシュから外しても停止しない。
     if (extraCue) keep.add(extraCue);
     return keep;
   }
@@ -447,20 +452,23 @@ export class BgmEngine {
     const ctx = this.context;
     if (!ctx) throw new Error("AudioContext locked");
 
-    let task = this._stemDecoding.get(key);
+    let task = this._stemDecoding.get(url);
     if (!task) {
       task = (async () => {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`BGM stem ${key} ${response.status}`);
-        const arrayBuf = await response.arrayBuffer();
-        const buffer = await ctx.decodeAudioData(arrayBuf);
-        this.stemBufferCache.set(key, buffer);
-        this._stemBufferUrls.set(key, url);
+        let bytes = this._stemBytes.get(url);
+        if (!bytes) {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`BGM stem ${key} ${response.status}`);
+          bytes = await response.arrayBuffer();
+        }
+        // decodeAudioData は渡した ArrayBuffer を切り離す。原本は成功時のみ保持。
+        const buffer = await ctx.decodeAudioData(bytes.slice(0));
+        if (this.stemsMeta[cue]?.stems?.[stemId] === url) this._stemBytes.set(url, bytes);
         return buffer;
       })().finally(() => {
-        if (this._stemDecoding.get(key) === task) this._stemDecoding.delete(key);
+        if (this._stemDecoding.get(url) === task) this._stemDecoding.delete(url);
       });
-      this._stemDecoding.set(key, task);
+      this._stemDecoding.set(url, task);
     }
     return this._awaitWithAbort(task, signal);
   }
@@ -492,7 +500,15 @@ export class BgmEngine {
       }
     }
     signal?.throwIfAborted();
-    this._touchStemLru(cue);
+    // 中断した先読みで一部のPCMがLRUの管理外に残らないよう、4本を一括登録する。
+    if (entries.every(([id]) => this.stemsMeta[cue]?.stems?.[id] === spec.stems[id])) {
+      for (const [id, buffer] of entries) {
+        const key = `${cue}:${id}`;
+        this.stemBufferCache.set(key, buffer);
+        this._stemBufferUrls.set(key, spec.stems[id]);
+      }
+      this._touchStemLru(cue);
+    }
     return Object.fromEntries(entries);
   }
 
@@ -534,7 +550,7 @@ export class BgmEngine {
     const candidates = (NEXT_TRACKS[cue] || []).filter((id) => {
       if (this._hasStemConfig(id)) {
         return !STEM_IDS.every(s => this.stemBufferCache.has(`${id}:${s}`)) &&
-          !STEM_IDS.some(s => this._stemDecoding.has(`${id}:${s}`));
+          !STEM_IDS.some(s => this._stemDecoding.has(this.stemsMeta[id].stems[s]));
       }
       return this.availableUrls[id] && !this.bufferCache.has(id) && !this._decoding.has(id);
     });

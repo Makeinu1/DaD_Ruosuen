@@ -65,6 +65,42 @@ test("audio.js enforces LRU eviction on stereo and 4-stem PCM caches", async () 
   assert.equal(engine.bufferCache.has("dungeon"), true);
 });
 
+test("evicted stems reuse compressed bytes, cancelled prefetch never publishes a partial PCM set", async () => {
+  const { BgmEngine, STEM_IDS } = await import(`file://${path.join(CONSOLE_DIR, "assets/audio.js")}`);
+  const engine = new BgmEngine();
+  const tracks = Object.fromEntries(["a", "b", "c"].map(cue => [cue, {
+    stems: Object.fromEntries(STEM_IDS.map(id => [id, `/${cue}/${id}`]))
+  }]));
+  engine.configure({}, {}, {}, tracks);
+  const orig = global.fetch;
+  let requests = 0;
+  global.fetch = async () => {
+    requests++;
+    return { ok: true, arrayBuffer: async () => new ArrayBuffer(32) };
+  };
+  try {
+    const stop = new AbortController();
+    engine.context = { decodeAudioData: async bytes => {
+      assert.equal(bytes.byteLength, 32);
+      structuredClone(bytes, { transfer: [bytes] });
+      if (!stop.signal.aborted) stop.abort();
+      return { duration: 60 };
+    }};
+    await assert.rejects(engine._loadAllStems("a", stop.signal, { sequential: true }), { name: "AbortError" });
+    assert.equal(engine.stemBufferCache.size, 0);
+    for (const cue of ["a","b","c","a"]) {
+      await engine._loadAllStems(cue);
+      assert.ok(engine.stemBufferCache.size <= 8);
+    }
+    assert.equal(requests, 12);
+    assert.equal(engine.stemBufferCache.size, 8);
+    engine.configure({}, {}, {}, {});
+    assert.equal(engine._stemBytes.size, 0);
+  } finally {
+    global.fetch = orig;
+  }
+});
+
 test("dm.js, projector.js, and CSS enforce zero-downgrade Safari optimizations", () => {
   const dmSrc = fs.readFileSync(path.join(CONSOLE_DIR, "assets/dm.js"), "utf8");
   const projSrc = fs.readFileSync(path.join(CONSOLE_DIR, "assets/projector.js"), "utf8");
@@ -96,6 +132,12 @@ test("living canvas render loops avoid per-frame createRadialGradient allocation
   const titleFrame = titleSrc.slice(titleSrc.indexOf("function frame("));
   assert.equal(titleFrame.includes("createRadialGradient"), false, "title-living frame() must not allocate radial gradients per frame");
   assert.ok(titleFrame.includes("ctx.drawImage(mossDotSprite,"), "title-living frame() must draw independent moss dots with pre-baked mossDotSprite");
+
+  assert.ok(titleSrc.includes('img("camp-4pc-v01.webp"'));
+  assert.ok(titleSrc.includes("ceiling(plate)"));
+  assert.equal(titleSrc.includes("moss_pts.txt"), false);
+  assert.equal(titleSrc.match(/createRadialGradient\(/g)?.length, 1, "only the sprite factory builds gradients");
+  assert.ok(titleFrame.includes("now - last < livingMinFrameMs"));
 
   const innA2Src = fs.readFileSync(path.join(CONSOLE_DIR, "assets/inn-living/inn-a2.js"), "utf8");
   assert.ok(innA2Src.includes('z-index:1;'), "inn-a2 Safari bokeh veil must sit above .taken-slip (auto) and below WebGL2 layers (z-index:2)");
