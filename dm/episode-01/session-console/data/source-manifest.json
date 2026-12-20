@@ -195,6 +195,20 @@
     "OP-T7": "e6af9fa5240c1bc6f13ce60bbd1fb009945c44f4c5e32f17a273c8c79d83e5b9",
     "OP-T8": "46703e147c7bfffc94712bcf7f6926bcc6b9c5113d7eacff27de674ea2281b0b"
   },
+  "bgmStems": {
+    "duel/s1_pad.mp3": "4504eff88a4ef9d27e871fb4f5f93f1d73387db8044d266946d6bbba87cac81c",
+    "duel/s2_pulse.mp3": "3286a53c7e14574c44778fa2a12dc928a12920c05b189358c057a6b89c3b5467",
+    "duel/s3_melody.mp3": "6d5a1256f88edb6220de3fbf04bf00d90d6a632b514f9ceadc24714e21128c82",
+    "duel/s4_tension.mp3": "04b088ee6807e7817ce9f2077e3ef16d63efe91e4ec414b4d865e3c9cf62e977",
+    "plaza/s1_pad.mp3": "458c66a8ce4f3666fff1bbdc7bf2d2af2438b054c334cf3ed58efac5f2d02b21",
+    "plaza/s2_pulse.mp3": "bac96ec39ab41395b7e39ef64739d3576ba58fb9790b167ee52b26b3bdef1039",
+    "plaza/s3_melody.mp3": "0ed99e1a4942e3e7f47fb08b118538f2d1aed6b0e5290d43d48efa5555343b6c",
+    "plaza/s4_tension.mp3": "e508c737891aa596c876313d6a9e116dbf53aaaab78b44f76ed1fe6ffbd39c49",
+    "underfield/s1_pad.mp3": "7f218a073114d3948430691ae17159c5484914ee1f89fe233de4c3196b196ce3",
+    "underfield/s2_pulse.mp3": "bd560ad09cd33394784c31ec0bfdc9b0d8bf3da8e31142b7ce7e6af68be8b96e",
+    "underfield/s3_melody.mp3": "a34b340a42621bfcb6c7cdd19797d83a6f5ebacfc69bfe698695d12298958b08",
+    "underfield/s4_tension.mp3": "286578d5615a2ea95e73166c0f762e3dd780df56b09eed120aa33a7722a0e10c"
+  },
   "regionalView": "d96330897bb2e3412bf1d1ab5b2bbaf91b289984320083d1404de25fa424cd8b",
   "towerSpecimen": "e199dfb2e1d7a75a5c88b4e206b390437ac3ae8cbe6feaa8c31d2981a8c3fda0"
 }

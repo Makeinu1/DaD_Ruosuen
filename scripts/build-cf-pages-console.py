@@ -34,6 +34,10 @@ HEADERS = """/*
   Content-Type: audio/mpeg
   Cache-Control: public, max-age=0, must-revalidate
 
+/media/bgm-stems/*
+  Content-Type: audio/mpeg
+  Cache-Control: public, max-age=0, must-revalidate
+
 /media/voice/*
   Content-Type: audio/mpeg
   Cache-Control: public, max-age=0, must-revalidate
@@ -128,6 +132,8 @@ def build(dist: Path) -> None:
             put("media/voice/" + key, path)
         for key, path in serve.BGM_FILES.items():
             put("media/bgm/" + key, path)
+        for key, path in serve.BGM_STEM_FILES.items():
+            put("media/bgm-stems/" + key, path)
 
         copy_tree(serve.REPO_KESHIN2D_DIR, "k2d", web | {".txt", ".md"})
         for name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):

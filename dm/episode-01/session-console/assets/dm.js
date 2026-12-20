@@ -213,6 +213,29 @@ function unlockAudio() {
   ambience.attach(bgm.context);
 }
 
+// 巨狼戦の既存HPトラッカー／《不屈の吐き出し》へ動的4ステム音響を自動連動（DM専用ミキサーUIゼロ）
+function syncWolfAudio({ spitOutTriggered = false, restored = false } = {}) {
+  const halfHp = Math.floor((state.wolfMaxHp || 52) / 2);
+  const bloodied = state.wolfHp > 0 && state.wolfHp <= halfHp && !state.wolfRelentlessUsed && !state.wolfResult;
+  if (spitOutTriggered) {
+    bgm.setTension(0, { trackId: "duel", quantize: false, fadeSec: 0.06 });
+    bgm.triggerBreak({ dropSec: 0.06 });
+    if (!state.blackout && !bgm.muted) {
+      unlockAudio();
+      ambience.playEffect("manastone");
+    }
+    return;
+  }
+  if (restored && bgm.broken && state.wolfResult !== "吐き出し") {
+    bgm.clearBreak({ restoreSec: 0.45 });
+  }
+  bgm.setTension(bloodied ? 1 : 0, {
+    trackId: "duel",
+    quantize: bloodied,
+    fadeSec: bloodied ? 1.5 : 0.85
+  });
+}
+
 function saveState() {
   try { localStorage.setItem(DM_STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
 }
@@ -2434,6 +2457,9 @@ function wolfStep(kind) {
 
 function saveWolfEdit(ws, before) {
   // A no-op (e.g. healing at maximum HP) must not bury the last reversible action.
+  const spitOutTriggered = Boolean(
+    before && !before.relentless && state.wolfRelentlessUsed && state.wolfResult === "吐き出し"
+  );
   if (before) {
     const after = wolfStep(before.kind);
     if (Object.keys(before).some(key => before[key] !== after[key])) {
@@ -2446,6 +2472,7 @@ function saveWolfEdit(ws, before) {
     : active?.hasAttribute("data-dmg") ? '[data-dmg="' + active.dataset.dmg + '"]'
     : active?.hasAttribute("data-result") ? '[data-result="' + CSS.escape(active.dataset.result) + '"]' : null;
   saveAndKeepPosition(ws, ".journal,.beat-script-details,.qa-item");
+  syncWolfAudio({ spitOutTriggered, restored: !before });
   if (state.guided && before?.result !== state.wolfResult && !state.blackout && !state.pinnedMediaId) {
     const cur = TIMELINE[state.cueIndex];
     broadcastProjector(projectionFor(cur));
@@ -3215,6 +3242,7 @@ function bindWorkspaceEvents(ws, sc) {
     state.wolfRound = 1;
     state.wolfHistory = [];state.wolfResult="";
     state.rescue = rescue.freshRescue();
+    syncWolfAudio({ restored: true });
     saveState();
     renderAll();
   });
@@ -3785,7 +3813,14 @@ async function init() {
   state.portraits = !state.blackout && supportsPortraits(cue) ? restorePortraits(state.portraits, DATA.portraits) : [];
   saveState();
   broadcastProjector(projectionFor(cue));
-  bgm.configure(DATA.bgmTracks, ASSETS.bgm, ASSETS.bgmLoops);
+  bgm.configure(DATA.bgmTracks, ASSETS.bgm, ASSETS.bgmLoops, ASSETS.bgmStems);
+  syncWolfAudio();
+  if (typeof window !== "undefined") {
+    Object.defineProperty(window, "__ruosuenAudio", {
+      value: Object.freeze({ bgm, ambience }),
+      configurable: true
+    });
+  }
   if(state.projectionHold)bgm.setMute(true);
   applyBgmVolume();
   document.getElementById("bgmVolume").value = String(state.bgmVolume ?? 0.65);

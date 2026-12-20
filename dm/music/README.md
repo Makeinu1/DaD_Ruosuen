@@ -8,10 +8,14 @@
 
 | 場面 | 選択した編曲 | 反復 | 意図 |
 |---|---|---|---|
-|街|Lanterns at the Plaza B|115.37秒|相談する声に余白を作る|
-|地下街道|Ruosen UnderField C1b|98.57秒|冒頭の旋律と低いラ・ミの余韻を毎周残す|
-|洞窟|dungeon_1 D2g|161.835秒|伴奏が消え、3打が冒頭へつながる|
-|戦闘|Baroque Duel 主題回帰A|115.5秒|開始の合図は初回のみ。強い2区間を省き主題へ戻る|
+|街|Lanterns at the Plaza B|115.37秒|相談する声に余白を作る（4ステム対応）|
+|地下街道|Ruosen UnderField C1b|98.57秒|冒頭の旋律と低いラ・ミの余韻を毎周残す（4ステム対応）|
+|洞窟|dungeon_1 D2g|161.835秒|伴奏が消え、3打が冒頭へつながる（ステレオ維持）|
+|戦闘|Baroque Duel 主題回帰A|115.5秒|開始の合図は初回のみ。強い2区間を省き主題へ戻る（4ステム・HP50%以下S4同期・吐き出しブレイク対応）|
+
+### 動的4ステム拡張（2026-12-20・Issue #281）
+- 作者承認済みの卓用ステレオ原本6曲（`table-mix/*.mp3` および `episode-01/audio/*.part*`）は**一切無改変**で保全しつつ、`plaza` / `underfield` / `duel` の3曲に位相同期4ステム（`s1_pad`, `s2_pulse`, `s3_melody`, `s4_tension`）を追加。
+- 生成・検証手順、圧縮前後バイト数・削減率・LUFS/True Peak・SHA-256・来歴は [table-mix/README.md](table-mix/README.md) と [stems-manifest.json](table-mix/stems-manifest.json)、再生成スクリプトは [build_stems.py](table-mix/build_stems.py) を参照。実卓スピーカーでの最終聴感確認は別途実施。
 
 ## 以前の制作記録（2026-11-29）
 | キュー | 用途 | 現在の版 | 状態 |
