@@ -83,9 +83,9 @@ const WHALE_ABCD_LINKS = [
 ];
 
 const DEFAULT_PARTY = () => ([
-  { name: "オリバ・グレイロック", role: "ロックノーム／魔石鑑定士", pp: "12", darkvision: "60ft", light: "拡大鏡・ランタン等" },
+  { name: "オリバ・グレイロック", role: "ロックノーム／モンク・魔石鑑定士", pp: "12", darkvision: "60ft", light: "拡大鏡・ランタン等" },
   { name: "地図屋（プラズモイド）", role: "アーティフィサー", pp: "12", darkvision: "60ft", light: "測量道具・光源確認" },
-  { name: "冒険者 3", role: "旅人", pp: "—", darkvision: "未確認", light: "未確認" },
+  { name: "ロラン", role: "人間／バーバリアン（ヴェルダの渡し出身）", pp: "—", darkvision: "なし（光源確認）", light: "未確認" },
   { name: "冒険者 4", role: "旅人", pp: "—", darkvision: "未確認", light: "未確認" }
 ]);
 
@@ -332,10 +332,10 @@ function buildTimeline() {
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
-      title: "相席4人：PC 3 [未確定PC枠]", kind: "op", opCue: 4, bgm: "m06", thumb: "E01-ST-002",
+      title: "相席4人：PC 3（ロラン）", kind: "op", opCue: 4, bgm: "m06", thumb: "E01-ST-002",
       seNote: "",
-      guide: "PLへ「なぜこの宿へ立ち寄ったか？」を20〜30秒ヒアリング。",
-      speeches: [{ speaker: "ヒアリング（PC 3 ※仮枠）", lines: ["初めてルオスエンに来た旅人（PC確定後に差し替え）。温かい煮込みと街の情報を求めて相席に着いた。"] }]
+      guide: "ロランのPLへ「今この宿で何をしているか？」を20〜30秒ヒアリング。",
+      speeches: [{ speaker: "ヒアリング（ロラン）", lines: ["ヴェルダの渡し出身の人間バーバリアン。大河を川船で上ってルオスエンへ着き、温かい煮込みと兄弟子ガルドの消息の手掛かりを求めて相席に着いた。"] }]
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
