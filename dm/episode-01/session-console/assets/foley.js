@@ -15,7 +15,7 @@ export const FOLEY = {
   lantern:    { body: .60, layers: [["links", 0, .09, 1.03]] },
   whale:      { body: .08, layers: [["whaleCall", 0, .58, 1.0]] },
   growl:      { body: .06, layers: [["wolfGrowl", 0, .62, 1.0]] },
-  manastone:  { body: .14, layers: [["stoneDrop", 0, .54, .98], ["crystalRing", .015, .30, 1.0], ["stoneRoll", .18, .48, 1.0]] }
+  manastone:  { body: .22, layers: [["stoneDrop", 0, .95, .98], ["crystalRing", .015, .55, 1.0], ["stoneRoll", .18, .85, 1.0]] }
 };
 
 export async function loadFoley(ctx) {
