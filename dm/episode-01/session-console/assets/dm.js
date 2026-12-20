@@ -1783,7 +1783,7 @@ function buildSceneHeadHtml(cur, sc) {
 
   return `
     <div class="scene-head ${state.blackout ? "blackout" : ""}">
-      ${src?`<img class="head-landscape" alt="" loading="lazy" decoding="async" src="${esc(src)}">`:""}
+      ${src?`<img class="head-landscape" alt="" decoding="async" src="${esc(src)}">`:""}
       <div class="stamp-thumb">
         ${src
           ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`

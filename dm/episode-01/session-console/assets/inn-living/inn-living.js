@@ -188,7 +188,7 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
 
   let raf = 0, alive = true;
   const isSafari = /AppleWebKit/i.test(navigator.userAgent) && /Safari/i.test(navigator.userAgent) && !/(Chrome|Chromium|Edg|Firefox|OPR)/i.test(navigator.userAgent);
-  const minFrameMs = 1000 / (isSafari ? 24 : 30);
+  const minFrameMs = 1000 / 30;
   let lastPaint = 0;
   function frame(now) {
     if (document.hidden) { raf = requestAnimationFrame(frame); return; }
@@ -446,7 +446,30 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
       door = clockT;
       onCut = cut || null;
     },
-    setFocus(on) { stage.style.filter = on ? (isSafari ? "brightness(0.76) saturate(0.88)" : "blur(2.4px) brightness(0.8) saturate(0.9)") : ""; },
+    setFocus(on) {
+      if (!isSafari) { stage.style.filter = on ? "blur(2.4px) brightness(0.8) saturate(0.9)" : ""; return; }
+      let veil = stage.querySelector(".safari-bokeh-veil");
+      if (on) {
+        if (!veil) {
+          veil = document.createElement("canvas");
+          veil.className = "safari-bokeh-veil";
+          veil.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:8;";
+          stage.appendChild(veil);
+        }
+        // Snapshot at 1/4 resolution once for smooth GPU-bilinear bokeh without per-frame CSS blur readback
+        veil.width = Math.max(1, Math.round(canvas.width / 4));
+        veil.height = Math.max(1, Math.round(canvas.height / 4));
+        const vg = veil.getContext("2d");
+        vg.imageSmoothingEnabled = true;
+        vg.imageSmoothingQuality = "high";
+        vg.drawImage(canvas, 0, 0, veil.width, veil.height);
+        vg.fillStyle = "rgba(10, 8, 6, 0.22)";
+        vg.fillRect(0, 0, veil.width, veil.height);
+        requestAnimationFrame(() => { veil.style.opacity = "1"; });
+      } else if (veil) {
+        veil.style.opacity = "0";
+      }
+    },
     logNow() { triggerLog(clockT); },
     dozeNow() { l2Active = { actor: "bearded_man", startT: clockT, gap: 4.2 }; },
     takeNow() {

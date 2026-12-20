@@ -18,12 +18,13 @@ test("perf-profile.js detects Safari vs Chrome accurately and caps budgets", asy
 
   const safariProfile = mod.getPerfProfile(safariUA);
   assert.equal(safariProfile.eco, true);
-  assert.ok(safariProfile.livingFps <= 24);
+  assert.equal(safariProfile.livingFps, 30);
+  assert.equal(safariProfile.livingMaxWidth, 1920);
   assert.ok(safariProfile.livingMaxDpr <= 1);
   assert.ok(safariProfile.maxCachedStemCues <= 2);
   assert.ok(safariProfile.prefetchDelayMs >= 2000);
-  assert.equal(safariProfile.allowBlurFilters, false);
-  assert.equal(safariProfile.allowIframeDropShadow, false);
+  assert.equal(safariProfile.avoidIframeDropShadow, true);
+  assert.equal(safariProfile.useCachedFocusBlur, true);
 
   const chromeProfile = mod.getPerfProfile(chromeUA);
   assert.equal(chromeProfile.eco, false);
@@ -114,7 +115,7 @@ test("serve.py returns ETag + 304 + max-age for static assets while keeping no-s
     const assetRes = await req("/assets/console.css");
     assert.equal(assetRes.status, 200);
     assert.ok(assetRes.headers.etag, "Expected ETag on static asset");
-    assert.match(assetRes.headers["cache-control"], /max-age=3600/);
+    assert.equal(assetRes.headers["cache-control"], "no-cache");
 
     const cachedRes = await req("/assets/console.css", { "If-None-Match": assetRes.headers.etag });
     assert.equal(cachedRes.status, 304);

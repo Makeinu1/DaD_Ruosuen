@@ -419,16 +419,16 @@
     background: #f0b44c; color: #111; border-color: #f0b44c;
   }
 
-  /* Safari/WebKit compositor safety: avoid GPU readback from drop-shadow on WebGL iframes & backdrop-filter over WebGL */
+  /* Safari/WebKit zero-downgrade compositor: keep full warm color grade, replace iframe drop-shadow readback with GPU radial shadow */
   html.perf-eco #advTucker iframe,
-  html.perf-eco #advBell iframe { filter: none !important; }
+  html.perf-eco #advBell iframe { filter: sepia(0.14) saturate(0.94) brightness(0.97) contrast(1.03) !important; }
   html.perf-eco #advTucker.listen iframe,
-  html.perf-eco #advBell.listen iframe { filter: brightness(0.76) !important; }
-  html.perf-eco .adv-speaker,
-  html.perf-eco .adv-box,
-  html.perf-eco .op-hud,
-  html.perf-eco .op-skip,
-  html.perf-eco [style*="backdrop-filter"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  html.perf-eco #advBell.listen iframe { filter: sepia(0.2) saturate(0.85) brightness(0.74) contrast(1.0) !important; }
+  html.perf-eco #advTucker::before,
+  html.perf-eco #advBell::before {
+    content: ""; position: absolute; inset: 12% 10% 0 10%; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 65%, rgba(12, 8, 5, 0.45) 0%, rgba(12, 8, 5, 0) 70%);
+  }
 </style>
 </head>
 <body>
@@ -576,7 +576,7 @@ import { setPortrait } from "./assets/portraits.js";
   const isEco = perfMode === "eco" || (perfMode === "auto" && isSafari);
   if (isEco) document.documentElement.classList.add("perf-eco");
   if (isSafari) document.documentElement.classList.add("perf-safari");
-  const gl = canvas.getContext("webgl2", { antialias: !isEco, alpha: false, powerPreference: isEco ? "low-power" : "default" });
+  const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
   const textures = { title: null, inn: null };
   let glProg = null;
   let glLocs = {};
@@ -696,8 +696,8 @@ import { setPortrait } from "./assets/portraits.js";
   }
 
   function resizeCanvas() {
-    const maxDpr = isEco ? 1 : 1.25;
-    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr, (isEco ? 1280 : 1920) / Math.max(1,window.innerWidth));
+    const maxDpr = isEco ? 1 : 1.5;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr, 1920 / Math.max(1,window.innerWidth));
     const rect = canvas.getBoundingClientRect();
     canvas.width = Math.max(2, Math.floor(rect.width * dpr));
     canvas.height = Math.max(2, Math.floor(rect.height * dpr));

@@ -529,7 +529,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             if inm and (inm == etag or inm == "*"):
                 self.send_response(304)
                 self.send_header("ETag", etag)
-                self.send_header("Cache-Control", "private, max-age=3600")
+                self.send_header("Cache-Control", "no-cache")
                 self.end_headers()
                 return
         start = 0
@@ -573,7 +573,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         if etag:
             self.send_header("ETag", etag)
-            self.send_header("Cache-Control", "private, max-age=3600")
+            self.send_header("Cache-Control", "no-cache")
         self.send_header("Content-Length", str(length))
         self.end_headers()
         if head_only or length == 0:

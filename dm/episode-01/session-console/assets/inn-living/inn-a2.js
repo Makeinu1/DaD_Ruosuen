@@ -173,6 +173,30 @@ export async function mountInnLiving(host) {
         timer = setTimeout(settle, 1150);
       }, 150);
     },
-    setFocus(on) { const isSafari = /AppleWebKit/i.test(navigator.userAgent) && /Safari/i.test(navigator.userAgent) && !/(Chrome|Chromium|Edg|Firefox|OPR)/i.test(navigator.userAgent); stage.style.filter = on ? (isSafari ? "brightness(0.76) saturate(0.88)" : "blur(2.4px) brightness(0.8) saturate(0.9)") : ""; }
+    setFocus(on) {
+      const isSafari = /AppleWebKit/i.test(navigator.userAgent) && /Safari/i.test(navigator.userAgent) && !/(Chrome|Chromium|Edg|Firefox|OPR)/i.test(navigator.userAgent);
+      if (!isSafari) { stage.style.filter = on ? "blur(2.4px) brightness(0.8) saturate(0.9)" : ""; return; }
+      let veil = stage.querySelector(".safari-bokeh-veil");
+      if (on) {
+        if (!veil) {
+          veil = document.createElement("canvas");
+          veil.className = "safari-bokeh-veil";
+          veil.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:8;";
+          stage.appendChild(veil);
+        }
+        veil.width = Math.max(1, Math.round((canvas.width || 960) / 4));
+        veil.height = Math.max(1, Math.round((canvas.height || 540) / 4));
+        const vg = veil.getContext("2d");
+        vg.imageSmoothingEnabled = true;
+        vg.imageSmoothingQuality = "high";
+        try { vg.drawImage(image, 0, 0, veil.width, veil.height); } catch (_) {}
+        vg.drawImage(canvas, 0, 0, veil.width, veil.height);
+        vg.fillStyle = "rgba(10, 8, 6, 0.22)";
+        vg.fillRect(0, 0, veil.width, veil.height);
+        requestAnimationFrame(() => { veil.style.opacity = "1"; });
+      } else if (veil) {
+        veil.style.opacity = "0";
+      }
+    }
   };
 }
