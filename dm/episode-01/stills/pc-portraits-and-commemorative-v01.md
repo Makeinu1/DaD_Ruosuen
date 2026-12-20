@@ -68,7 +68,7 @@ ChatGPT で 4 PC 全員分を生成する際、以下の既存採用アセット
 | ラウル（既存） | 人間・58歳 | 白髪＋丸眼鏡＋胸に抱えた厚い古書 | 焦茶エプロン＋臙脂巻物 | 右斜め上 |
 | ニルス（既存） | ノーム・初老 | 広がった白髪＋大口髭＋巻図 3 本＋ディバイダ | 淡青灰＋苔緑 | やや右 |
 | **PC #1：オリバ** | **ロックノーム・約130歳・がっしり小柄** | **額上の二重ルーペ“四つ目”＋丸みある肩＋革エプロン＋両手で抱える原石** | **藍鼠 `#3E464D`＋栗革 `#655344`＋生成り布巻き `#C8BCA6`** | **正面〜わずかに右** |
-| **PC #2：ロラン** | **人間・20代前半・肩幅広め** | **左肩越しに斜めへ突き出す無骨な大剣の柄＋厚手巻マフラー＋細身の鞘先** | **川スレート `#4F616A`＋錆茶マフラー `#8B4D3B`＋生成り `#CFC4AE`** | **正面〜わずかに左** |
+| **PC #2：ロラン** | **人間・20代前半・肩幅広め** | **右肩越し（画面向かって左）に斜めへ突き出す無骨な大剣の柄＋厚手巻マフラー＋細身の鞘先** | **川スレート `#4F616A`＋錆茶マフラー `#8B4D3B`＋生成り `#CFC4AE`** | **正面〜わずかに左** |
 | **PC #3（提出待ち）** | *未確定* | *オリバ（額上機器）／ロラン（背負い長柄）と重複しない頭頂・携行シルエットを選ぶ* | *推奨空き色相：深緑・琥珀・藍紫・黄土系など* | *PC #1/#2 と交互配置可* |
 | **PC #4（提出待ち）** | *未確定* | *PC #1〜#3 と重複しない輪郭（杖・帽子・角・尾・外套形状などで差別化）* | *4 人並んだ時に色面が分離する配色* | *PC #1/#2 と交互配置可* |
 
@@ -126,14 +126,14 @@ Value Plan: Reserve brightest highlights strictly for the brass double-loupe rim
 [3. FRAMING, LIGHTING & BACKGROUND]
 Camera & Framing: Neutral eye-level standing portrait centered cleanly inside a 3:4 vertical frame, bottom edge of the apron and tunic cleanly anchored to the lower border with modest breathing margins at top, left, and right—matching Image 3's crop balance without copying Image 3's character.
 Lighting: Soft warm amber practical key light from upper-left with gentle cool slate shadows on the right edges and readable midtones.
-Background: 100% pure solid flat white (#FFFFFF) studio backdrop with zero cast shadow, zero floor, zero vignette, zero decorative border, and zero props floating outside the figure.
+Background: 100% pure solid flat white (#FFFFFF) seamless studio backdrop, completely clean and unshaded around the entire silhouette.
 
 [4. MEDIUM, BRUSHWORK & STYLE LOCK (VERBATIM)]
 Classical hand-painted fantasy character illustration inspired by nostalgic storybook gouache and restrained ink brushwork, designed so 2D portraits and stylized 3D/CG elements blend seamlessly. Matte opaque gouache on heavy textured paper, warm weathered wool, leather, brass, and linen; soft warm-brown ink contours limited to focal edges; muted earth and slate tones with warm amber key lighting and readable midtones, no crushed blacks.
 
 [5. CONSTRAINTS (HARD LOCKS)]
 MEDIUM: Matte hand-painted gouache only; zero glossy CGI, zero plastic AI sheen, zero photorealism, zero oil impasto, zero cel-shading, zero HDR bloom, zero glowing aura or floating magic sparkles around the stone.
-ABSENT: Zero scrolls, zero drafting dividers, zero light-blue scholar robes (must look completely distinct from Image 3), zero background scenery, zero cast shadow on the white backdrop, zero readable text/logos/frames, zero snow on clothes, zero modern cybernetic goggles, zero unapproved crests or religious symbols.
+ABSENT: Zero scrolls, zero drafting dividers, zero light-blue scholar robes (must look completely distinct from Image 3), zero background scenery, zero cast shadow on the white backdrop, zero floor plane, zero vignette, zero floating elements outside the figure, zero readable text/logos/frames, zero snow on clothes, zero modern cybernetic goggles, zero unapproved crests or religious symbols.
 CONTINUITY: Copy ONLY the matte gouache paint texture, restrained brown ink line weight, and muted warm color harmony of Image 1 (bell_normal) and Image 2 (tucker_normal).
 ```
 
@@ -146,7 +146,7 @@ CONTINUITY: Copy ONLY the matte gouache paint texture, restrained brown ink line
 
 #### 構図・姿勢・シルエット設計
 - **視点・距離**：目線高（等身大の正面やや斜め）、35–50mm 相当の自然な距離、太もも上部まで収める 3/4 立ち絵。
-- **姿勢と視線誘導**：肩幅の広さを素直に見せる自然体な立ち姿（わずかに左向き）。胸を斜めに横切る大剣の革帯と左肩越しにのぞく無骨な鉄柄がダイナミックな斜線を作り、**まっすぐな目元と素朴な微笑 → 錆茶のマフラーと革帯の斜線 → 背後の大剣の柄と頼もしい手元**へと視線が抜ける。
+- **姿勢と視線誘導**：肩幅の広さを素直に見せる自然体な立ち姿（わずかに左向き）。胸を斜めに横切る大剣の革帯と右肩越し（画面向かって左）にのぞく無骨な鉄柄がダイナミックな斜線を作り、**まっすぐな目元と素朴な微笑 → 錆茶のマフラーと革帯の斜線 → 背後の大剣の柄と頼もしい手元**へと視線が抜ける。
 - **5 段階明暗計画（Value 1 最暗〜Value 5 最明）**：
   - `Value 5（最明・画面 5% 以下）`：大剣の鍛鉄柄頭・鍔縁の鈍い金属反射、粗織り生成りシャツの肩ハイライト。
   - `Value 4（明部）`：日焼けした健康的な頬と首筋、生成りシャツの胸元・袖の明部。
@@ -182,14 +182,14 @@ Value Plan: Reserve brightest highlights for the dull iron sword pommel/crossgua
 [3. FRAMING, LIGHTING & BACKGROUND]
 Camera & Framing: Neutral human eye-level standing portrait centered cleanly inside a 3:4 vertical frame, bottom edge of trousers cleanly anchored to the lower border, leaving clean headroom above both his hair and the greatsword pommel—matching Image 3's crop scale while showing his full uncovered face clearly.
 Lighting: Soft warm amber practical key light from upper-left with gentle cool slate shadows along the right side and readable midtones.
-Background: 100% pure solid flat white (#FFFFFF) studio backdrop with zero cast shadow, zero floor, zero vignette, zero decorative border, and zero floating elements.
+Background: 100% pure solid flat white (#FFFFFF) seamless studio backdrop, completely clean and unshaded around the entire silhouette.
 
 [4. MEDIUM, BRUSHWORK & STYLE LOCK (VERBATIM)]
 Classical hand-painted fantasy character illustration inspired by nostalgic storybook gouache and restrained ink brushwork, designed so 2D portraits and stylized 3D/CG elements blend seamlessly. Matte opaque gouache on heavy textured paper, warm weathered wool, leather, brass, and linen; soft warm-brown ink contours limited to focal edges; muted earth and slate tones with warm amber key lighting and readable midtones, no crushed blacks.
 
 [5. CONSTRAINTS (HARD LOCKS)]
 MEDIUM: Matte hand-painted gouache only; zero glossy CGI, zero plastic AI sheen, zero photorealism, zero oil impasto, zero cel-shading, zero HDR bloom, zero glowing runes or radiant sword effects.
-ABSENT: Zero bare chest or stereotypical horned/fur-loincloth savage tropes, zero ornate knight plate armor or jeweled sword filigree, zero hood hiding the eyes, zero snow on clothes, zero background scenery, zero cast shadow on the white backdrop, zero readable text/logos/frames, zero unapproved crests or religious symbols.
+ABSENT: Zero bare chest or stereotypical horned/fur-loincloth savage tropes, zero ornate knight plate armor or jeweled sword filigree, zero hood hiding the eyes, zero snow on clothes, zero background scenery, zero cast shadow on the white backdrop, zero floor plane, zero vignette, zero floating elements, zero readable text/logos/frames, zero unapproved crests or religious symbols.
 CONTINUITY: Copy ONLY the matte gouache brushwork, restrained brown ink contours, and muted warm color harmony of Image 1 (bell_normal) and Image 2 (tucker_normal), matching the exact portrait density of Oliver Greylock.
 ```
 
@@ -243,14 +243,14 @@ Value Plan: Concentrate highest contrast and brightest highlight (Value 5, <=5% 
 [3. FRAMING, LIGHTING & BACKGROUND]
 Camera & Framing: Neutral eye-level standing portrait centered cleanly inside a 3:4 vertical frame, bottom edge cleanly anchored to the lower border with modest headroom matching Image 3's crop balance.
 Lighting: Soft warm amber practical key light from upper-left with gentle cool slate shadows and readable midtones.
-Background: 100% pure solid flat white (#FFFFFF) studio backdrop with zero cast shadow, zero floor, zero vignette, zero decorative border, and zero floating elements.
+Background: 100% pure solid flat white (#FFFFFF) seamless studio backdrop, completely clean and unshaded around the entire silhouette.
 
 [4. MEDIUM, BRUSHWORK & STYLE LOCK (VERBATIM)]
 Classical hand-painted fantasy character illustration inspired by nostalgic storybook gouache and restrained ink brushwork, designed so 2D portraits and stylized 3D/CG elements blend seamlessly. Matte opaque gouache on heavy textured paper, warm weathered wool, leather, brass, and linen; soft warm-brown ink contours limited to focal edges; muted earth and slate tones with warm amber key lighting and readable midtones, no crushed blacks.
 
 [5. CONSTRAINTS (HARD LOCKS)]
 MEDIUM: Matte hand-painted gouache only; zero glossy CGI, zero plastic AI sheen, zero photorealism, zero oil impasto, zero cel-shading, zero HDR bloom, zero glowing aura or floating magic particles.
-ABSENT: Zero background scenery, zero cast shadow on the white backdrop, zero readable text/logos/frames, zero snow on clothes, zero unapproved crests or religious symbols, zero real-world names.
+ABSENT: Zero background scenery, zero cast shadow on the white backdrop, zero floor plane, zero vignette, zero floating elements, zero readable text/logos/frames, zero snow on clothes, zero unapproved crests or religious symbols, zero real-world names.
 CONTINUITY: Match the exact matte gouache brushwork, restrained brown ink line weight, and muted warmth of Image 1 (bell_normal), Image 2 (tucker_normal), and Image 3 without copying their species, clothes, or props.
 ```
 
@@ -328,7 +328,7 @@ CONTINUITY: Match the exact matte gouache brushwork, restrained brown ink line w
 
 全 4 PC の立ち絵が ChatGPT で完成したら、以下の固定順で画像を添付し、**新しいチャット**で生成する：
 
-1. **Image 1（Style & Interior Anchor）**：`dm/episode-01/stills/projection/E01-ST-002-r01.webp`（モグラの寝床の木梁・石壁・暖炉の空気とマットガッシュ筆致のみ参照。既存の客配置は無視）
+1. **Image 1（Style & Interior Anchor）**：`dm/episode-01/stills/hd-pixel-a2/002.webp`（コンソール配信名 `E01-ST-002-r01.webp`。モグラの寝床の木梁・石壁・暖炉の空気とマットガッシュ筆致のみ参照。既存の客配置は無視）
 2. **Image 2（PC #1 Identity Lock）**：確定した `pc_oliver`（オリバの顔・二重ルーペ・作務衣＆革エプロンを厳守）
 3. **Image 3（PC #2 Identity Lock）**：確定した `pc_rolan`（ロランの顔・体格・旅装・無骨な大剣柄を厳守）
 4. **Image 4（PC #3 Identity Lock）**：確定した `pc_03`（PC #3 容姿を厳守）
@@ -348,7 +348,7 @@ Midground focus (the 4 companions seated in a gentle arc facing across the table
 - Center-left: <PC #3 NAME & BRIEF STRICTLY MATCHING IMAGE 4—natural seated posture, leaning in warmly or resting a hand near the map/mug>.
 - Center-right: <PC #4 NAME & BRIEF STRICTLY MATCHING IMAGE 5—warm relaxed smile, raising a wooden mug or admiring tonight's keepsakes>.
 - Far right: Rolan (strictly matching Image 3—broad-shouldered young human river-town barbarian in oatmeal tunic, slate-blue wool vest, rust-earth scarf, and leather forearm wraps, with his plain iron-and-leather greatsword leaning safely against the wooden bench behind him), smiling earnestly with a wooden mug in hand.
-Background crowd: Sparse, unhurried year-end tavern life—2 to 3 tiny faceless silhouettes of bundled winter patrons near the distant stone hearth painted as simplified flat color masses; an understated glimpse of the wooden job board on the far wall with zero readable text.
+Background crowd: Sparse, unhurried year-end tavern life—2 to 3 tiny faceless silhouettes of bundled winter patrons near the distant stone hearth painted as simplified flat color masses; an understated glimpse of the wooden job board covered in tiny unintelligible paper slips on the far wall.
 
 [3. SPATIAL LAYOUT, CAMERA & LIGHTING]
 Camera: Seated eye-level perspective (1.25m height, natural 35-40mm lens) from across the near edge of the oak table so all four companions' faces, relative heights (compact rock gnome Oliver clearly scaled beside broad-shouldered human Rolan), grounded chairs, and tabletop trophies read coherently as a real 3D room.
