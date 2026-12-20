@@ -991,7 +991,7 @@ function projectionFor(cue) {
     const clueCaptions = {
       1: "濃い獣の臭い。噛み砕かれた骨に、太い灰色の毛が絡んでいる。",
       2: "湿った岩壁に残る深い擦れ痕のそばに、千切れた革紐が引っかかっている。",
-      3: "南の窪みに、引き裂かれた革袋と干し肉の破片、そして深い爪痕が残されている。"
+      3: "南の窪みに、引き裂かれた革袋と干し肉の破片、ちぎれた星路教会の組み紐飾り、そして深い爪痕が残されている。"
     };
     const clueCaption = (!state.pinnedMediaId && mediaId === "E01-ST-008" && clueCaptions[clues]) ? clueCaptions[clues] : "";
     const keepLoop = descentStartedAt !== null && motionAllowed() && cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId;
@@ -2098,7 +2098,7 @@ function buildCaveStageHtml(cur) {
   return `
     ${state.picture==="E01-ST-008"&&state.art.clues?
        `<div class="sense">${state.art.clues===3
-         ? `<strong>Z2 伏線窪み（罠なし）</strong>：引き裂かれた革袋・干し肉・古い骨・爪痕。奥に何かがいる予感を作る（C15–26被害者の落とし物の痕跡）。`
+         ? `<strong>Z2 伏線窪み（罠なし）</strong>：引き裂かれた革袋・干し肉・古い骨・爪痕・ちぎれた星路教会の組み紐飾り（小さな留め具）。C15–26未遭遇でも星路信徒の落とし物へ繋がるバックアップ伏線。`
          : state.art.clues===2
            ? `<strong>壁の痕跡・革紐</strong>：肩の高さほどの擦れ痕と千切れた革紐。奥の巨狼の気配を匂わせる。`
            : `受動〈知覚〉12以上　${state.party.filter(pc=>Number(pc.pp)>=12).map(pc=>esc(pc.name)).join('、')||'該当者なし・未入力'}<br>苦しそうに咽せる。〈自然〉か〈生存〉DC12 なら、体長3m級の巨狼が一頭。`}</div>`:''}
