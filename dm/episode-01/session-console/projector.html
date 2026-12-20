@@ -64,6 +64,7 @@
     transition: opacity 0.45s ease;
     pointer-events: none;
   }
+  .img-layer.instant { transition: none; }
   .img-layer.visible { opacity: 1; }
   .light-react {
     position: absolute; inset: 0; pointer-events: none; opacity: 0;
@@ -207,6 +208,7 @@
   .stage[data-mode="portraits"] :is(.still-frame, .webapp-layer) { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) {
     .portrait-layer :is(img,.live-actor) { transition: none; }
+    .handoff-video { transition: none; }
   }
   /* A2 (1672 × 941). One detail per plate, below the portrait plane.
      No new animation clock: blackout, switching plates or motion OFF removes the pseudo-element. */

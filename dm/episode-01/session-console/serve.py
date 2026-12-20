@@ -87,6 +87,7 @@ VER4_EXPECTED_AUDIO = len([k for k in VER4_ORDER if k != "T3"])
 VER4_FILES: dict[str, Path] = {}
 VER4_ISSUES: list[str] = []
 TOWER_SPECIMEN = EP01_DIR / "ending/production/flower/v09/FL01_v09_bloom.png"
+LAKE_BLOOM_MASK = EP01_DIR / "stills/approved-lake/E01-ST-013-change-mask.png"
 
 
 def inspect_ver4() -> tuple[list[dict], dict[str, Path], list[str]]:
@@ -642,6 +643,13 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
                 self._serve_file(specimen, head_only=head_only)
             else:
                 self.send_error(404, "Specimen not found")
+            return
+
+        if req_path == "/media/lake-mask/013.png":
+            if LAKE_BLOOM_MASK.is_file():
+                self._serve_file(LAKE_BLOOM_MASK)
+            else:
+                self.send_error(404, "Lake mask not found")
             return
 
         if req_path.startswith("/media/voice/"):
