@@ -43,3 +43,37 @@ node tests/session-console.browser.cjs
 ```
 
 最後に実機で各曲を2周聴き、声の明瞭さ、戻りの拍、選曲中の暗転、タイトルと帰還への音量差を確認する。圧縮後の聴感や卓での聞き取りやすさは自動検査と分けて記録する。
+
+## 動的4ステム資産（`plaza` / `underfield` / `duel`・Issue #281）
+
+既存の承認済みステレオ6曲（`table-mix/*.mp3` および `mix.json`）は**無改変で維持**したまま、`plaza`・`underfield`・`duel` の3曲に対して位相同期4ステム（`stems/<id>/{s1_pad,s2_pulse,s3_melody,s4_tension}.mp3`）と小節グリッド台帳（[stems-manifest.json](stems-manifest.json)）を提供する。`waltz`・`theme`・`dungeon` およびステム欠損・復号失敗時は既存ステレオ MP3＋`gainTrim` へ自動フォールバックする。
+
+### 設計と来歴・権利
+- **原本保全**：既存ステレオ原本6曲および `dm/music/episode-01/audio/*.part*` は一切上書き・再圧縮しない。4ステムは承認済み卓用マスター（`plaza.mp3` / `underfield.mp3` / `duel.mp3`）のみを入力とする決定論的 DSP（ゼロ位相 COLA STFT 厳密単位分割 `M1+M2+M3=1`＋小節同期低弦/打楽器緊張レイヤー合成）で生成し、外部の無許諾サンプルは一切混入していない。
+- **権利**：第一話プロジェクト内部の作者承認済みオリジナル音源派生資産。
+- **形式・圧縮**：48 kHz ステレオ、24-bit PCM WAV 中間原本から `libmp3lame` VBR `-q:a 5`（同一設定で全4ステムを符号化し Chromium 等での復号サンプル長を完全一致）。総計 WAV 447,888,456 B → MP3 17,164,560 B（**−96.17%**）。
+- **再生連動（DM専用ミキサーUIゼロ）**：
+  - `[D]` 小声／語り再生時：全音量を一律28%へ潰さず、`s3_melody` を 0.35 秒で 0.05 へ抜き、会話帯域（500 Hz–4 kHz）を −11.4〜−15.7 dB 開けつつ `s1_pad`（0.62）＋`s2_pulse`（0.56）の温かい伴奏を維持。
+  - `duel` 巨狼 HP 50%以下：既存HPトラッカー連動で `s4_tension` を次小節頭（`getNextBarTime()`）から同期フェードイン（HP復帰時はフェードアウト）。
+  - `duel`《不屈の吐き出し》：既存発動アクション連動で全ステムを 60 ms で即時ブレイクし、独立 `sfxBus` から魔石転がりSE（`manastoneRoll`）を自動再生。
+
+### 実測値・圧縮結果（[stems-manifest.json](stems-manifest.json)）
+
+| 曲ID | BPM / 拍子 / 小節数 | WAV合計 (B) | MP3合計 (B) | 削減率 | S1+S2+S3 LUFS / Peak / Splice | S1+S2+S3+S4 LUFS / Peak | 会話帯域抜き (500–4kHz) | S4低域増分 (55–300Hz) |
+|---|---|---:|---:|---:|---|---|---:|---:|
+| `plaza` | 90.491 / 2/4 / 87小節 (1.326s) | 178,756,248 | 5,903,744 | −96.70% | −23.00 / −10.60 dBTP / 0.00069 | −22.50 (+0.50 LU) / −9.10 dBTP | −14.99 dB | +0.97 dB |
+| `underfield` | 121.741 / 4/4 / 50小節 (1.971s) | 120,753,048 | 4,569,704 | −96.22% | −22.00 / −7.30 dBTP / 0.00040 | −21.40 (+0.60 LU) / −6.30 dBTP | −15.72 dB | +1.32 dB |
+| `duel` | 160.000 / 4/4 / 77小節 (1.500s) | 148,379,160 | 6,691,112 | −95.49% | −20.90 / −6.00 dBTP / 0.00108 | −19.40 (+1.50 LU) / −4.70 dBTP | −11.36 dB | +2.81 dB |
+| **合計 (12本)** | — | **447,888,456** | **17,164,560** | **−96.17%** | 全曲 True Peak ≤ −1.5 dBTP | 全曲 True Peak ≤ −1.5 dBTP | −11.4〜−15.7 dB | +1.0〜+2.8 dB |
+
+### 再生成と検証コマンド
+
+```sh
+python3 dm/music/table-mix/build_stems.py            # 4ステム再生成＆自動実測
+python3 dm/music/table-mix/build_stems.py --verify   # 原盤6曲無改変＋12本SHA-256照合
+python3 dm/episode-01/session-console/check_console.py --build
+python3 dm/episode-01/session-console/check_console.py --check --strict
+node tests/dynamic-4stem-audio.browser.cjs
+```
+
+- 技術検証（STFT完全再構成誤差 `< 8e-8`、FFmpeg ebur128 LUFS/True Peak、Chromium `decodeAudioData` 12本フレーム完全一致、Playwright自動回帰）は通過済み。実卓スピーカー・実会話環境での最終聴感確認は別途実施。

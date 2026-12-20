@@ -158,11 +158,14 @@ A10_FILM = EP01_DIR / "ending" / "current" / "Ruosuen-E01-A10-1080p-screening.mp
 REPO_KESHIN2D_DIR = DM_DIR.parent / "tools" / "portrait-motion-lab" / "keshin2d"
 
 MIX_DIR = MUSIC_DIR / "table-mix"
+STEMS_MANIFEST = MIX_DIR / "stems-manifest.json"
+STEM_NAMES = ("s1_pad", "s2_pulse", "s3_melody", "s4_tension")
 LIVING = EP01_DIR / "stills/living"
 SCREENING = LIVING / "screening"
 BGM_FILES: dict[str, Path] = {}
-
 BGM_LOOPS = {}
+BGM_STEM_FILES: dict[str, Path] = {}
+BGM_STEMS: dict[str, dict] = {}
 
 
 def loop_points(info):
@@ -173,17 +176,94 @@ def loop_points(info):
     return {"start": a / rate, "end": b / rate}
 
 
+def inspect_stems(mix_data: dict | None = None) -> tuple[dict[str, Path], dict[str, dict], list[str], int]:
+    files: dict[str, Path] = {}
+    meta: dict[str, dict] = {}
+    issues: list[str] = []
+    if not STEMS_MANIFEST.is_file():
+        return files, meta, [], 0
+    try:
+        if mix_data is None:
+            mix_data = json.loads((MIX_DIR / "mix.json").read_text(encoding="utf-8"))
+        manifest = json.loads(STEMS_MANIFEST.read_text(encoding="utf-8"))
+        tracks = manifest.get("tracks", {})
+    except (OSError, ValueError, TypeError) as exc:
+        return files, meta, [f"4ステム台帳を読めません (stems-manifest.json): {exc}"], 0
+
+    expected = len(tracks) * len(STEM_NAMES)
+    for track_id, tinfo in tracks.items():
+        track_issues: list[str] = []
+        mix_info = mix_data.get(track_id)
+        if not mix_info or tinfo.get("sourceMasterSha256") != mix_info.get("sha256"):
+            track_issues.append(f"BGMステム {track_id}: mix.json のマスター SHA-256 と不一致")
+        try:
+            rate = int(tinfo["sampleRate"])
+            ls = int(tinfo["loopStartFrame"])
+            le = int(tinfo["loopEndFrame"])
+            bar_dur = float(tinfo["barDurationSec"])
+            if rate != 48000 or not (0 <= ls < le) or bar_dur <= 0:
+                raise ValueError("invalid stem timing")
+        except (KeyError, ValueError, TypeError):
+            track_issues.append(f"BGMステム {track_id}: ループ・小節メタデータ不正")
+            issues.extend(track_issues)
+            continue
+
+        track_files: dict[str, Path] = {}
+        stems_spec = tinfo.get("stems", {})
+        for sname in STEM_NAMES:
+            sinfo = stems_spec.get(sname)
+            if not sinfo or "file" not in sinfo or "sha256" not in sinfo:
+                track_issues.append(f"BGMステム {track_id}/{sname}: 台帳エントリ欠損")
+                continue
+            fp = (MIX_DIR / sinfo["file"]).resolve()
+            if not fp.is_relative_to(MIX_DIR.resolve()) or not fp.is_file():
+                track_issues.append(f"BGMステム {track_id}/{sname}: 未配置 ({sinfo['file']})")
+                continue
+            if hashlib.sha256(fp.read_bytes()).hexdigest() != sinfo["sha256"]:
+                track_issues.append(f"BGMステム {track_id}/{sname}: SHA-256不一致")
+                continue
+            track_files[f"{track_id}/{sname}.mp3"] = fp
+
+        if track_issues:
+            issues.extend(track_issues)
+            continue
+        files.update(track_files)
+        meta[track_id] = {
+            "sampleRate": tinfo["sampleRate"],
+            "loopStartFrame": tinfo["loopStartFrame"],
+            "loopEndFrame": tinfo["loopEndFrame"],
+            "bpm": tinfo["bpm"],
+            "beatsPerBar": tinfo["beatsPerBar"],
+            "barsInLoop": tinfo["barsInLoop"],
+            "barDurationSec": tinfo["barDurationSec"],
+            "barOffsetSec": tinfo.get("barOffsetSec", 0),
+            "stems": {
+                sname: f"/media/bgm-stems/{track_id}/{sname}.mp3"
+                for sname in STEM_NAMES
+            },
+        }
+    return files, meta, issues, expected
+
+
 def load_music() -> None:
     BGM_FILES.clear()
     BGM_LOOPS.clear()
-    for name, info in json.loads((MIX_DIR/"mix.json").read_text()).items():
-        path = MIX_DIR/(name+".mp3")
+    BGM_STEM_FILES.clear()
+    BGM_STEMS.clear()
+    mix_data = json.loads((MIX_DIR / "mix.json").read_text(encoding="utf-8"))
+    for name, info in mix_data.items():
+        path = MIX_DIR / (name + ".mp3")
         if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == info["sha256"]:
             if "loopStartFrame" in info:
                 BGM_LOOPS[name] = loop_points(info)
             BGM_FILES[name] = path
         else:
             print("音源が未配置または破損", name)
+    stem_files, stem_meta, stem_issues, _ = inspect_stems(mix_data)
+    BGM_STEM_FILES.update(stem_files)
+    BGM_STEMS.update(stem_meta)
+    for msg in stem_issues:
+        print(f"[WARN] {msg}", file=sys.stderr)
 
 
 def stills_library() -> dict[str, Path]:
@@ -263,6 +343,7 @@ def scan_assets() -> dict:
         "townMapUrl": "/media/maps/west-plaza.webp" if TOWN_MAP.is_file() else None,
         "bgm": bgm,
         "bgmLoops": BGM_LOOPS,
+        "bgmStems": BGM_STEMS,
         "op3dLocalAvailable": op3d_ready,
         "op3dUrl": "/media/op-3d/index.html" if op3d_ready else "/threejs-op-demo.html",
         "openingStageUrl": "/opening-stage.html",
@@ -313,6 +394,11 @@ def check_health() -> dict:
         bgm_issues.append(f"BGM 台帳を読めません (mix.json): {exc}")
     bgm_ok = bgm_expected > 0 and bgm_ready == bgm_expected and not bgm_issues
 
+    # 2b) Dynamic 4-stem assets SHA-256 check
+    stem_files, _, stem_issues, stem_expected = inspect_stems()
+    stem_ready = len(stem_files)
+    stems_ok = (stem_expected == 0) or (stem_ready == stem_expected and not stem_issues)
+
     # 3) Projection stills check
     stills_issues: list[str] = []
     available_stills = stills_library()
@@ -339,9 +425,9 @@ def check_health() -> dict:
     # 5) Optional local A10 screening film (informational; VLC fallback handles absence)
     film = a10_film_path()
 
-    all_issues = [*ver4_issues, *bgm_issues, *stills_issues, *specimen_issues]
+    all_issues = [*ver4_issues, *bgm_issues, *stem_issues, *stills_issues, *specimen_issues]
     return {
-        "ok": ver4_ok and bgm_ok and stills_ok and specimen_ok,
+        "ok": ver4_ok and bgm_ok and stems_ok and stills_ok and specimen_ok,
         "ver4": {
             "ok": ver4_ok,
             "ready": ver4_ready,
@@ -353,6 +439,12 @@ def check_health() -> dict:
             "ready": bgm_ready,
             "expected": bgm_expected,
             "issues": bgm_issues,
+        },
+        "bgmStems": {
+            "ok": stems_ok,
+            "ready": stem_ready,
+            "expected": stem_expected,
+            "issues": stem_issues,
         },
         "stills": {
             "ok": stills_ok,
@@ -559,6 +651,15 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
                 self._serve_file(fp, head_only=head_only)
             else:
                 self.send_error(404, "Voice not found")
+            return
+
+        if req_path.startswith("/media/bgm-stems/"):
+            stem_key = req_path.removeprefix("/media/bgm-stems/").strip("/")
+            fp = BGM_STEM_FILES.get(stem_key)
+            if fp:
+                self._serve_file(fp)
+            else:
+                self.send_error(404, "BGM stem not found")
             return
 
         if req_path.startswith("/media/bgm/"):

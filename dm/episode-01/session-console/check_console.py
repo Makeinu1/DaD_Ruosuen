@@ -218,6 +218,8 @@ def collect_current_manifest() -> dict:
         for key, path in sorted(serve.VER4_FILES.items())
         if path.is_file()
     }
+    stem_files, _, _, _ = serve.inspect_stems()
+    bgm_stems = {key: sha256_file(path) for key, path in sorted(stem_files.items()) if path.is_file()}
     return {
         "schemaVersion": "1.0",
         "trackedSources": sources,
@@ -229,6 +231,7 @@ def collect_current_manifest() -> dict:
         "workshop": {rel: sha256_file(CONSOLE_DIR / rel) for rel in WORKSHOP_ASSETS if (CONSOLE_DIR / rel).is_file()},
         "k2dStills": {p.name: sha256_file(p) for p in sorted((CONSOLE_DIR / "assets/k2d-stills").glob("*.webp"))},
         "ver4Voices": ver4_voices,
+        "bgmStems": bgm_stems,
         "regionalView": sha256_file(serve.REGIONAL_VIEW) if serve.REGIONAL_VIEW.is_file() else None,
         "towerSpecimen": sha256_file(TOWER_SPECIMEN) if TOWER_SPECIMEN.is_file() else None,
     }
@@ -305,6 +308,19 @@ def cmd_check(strict: bool = False) -> int:
         for name,item in mix.items():
             if sha256_file(serve.MIX_DIR/(name+".mp3")) != item["sha256"]:
                 errors.append(f"BGMのハッシュ不一致 {name}")
+        if not serve.STEMS_MANIFEST.is_file():
+            errors.append(f"4ステム台帳が見つかりません: {serve.STEMS_MANIFEST}")
+        else:
+            stem_files, stem_meta, stem_issues, stem_expected = serve.inspect_stems(mix)
+            errors.extend(stem_issues)
+            if set(stem_meta) != {"plaza", "underfield", "duel"} or len(stem_files) != 12 or stem_expected != 12:
+                errors.append(f"4ステム資産の登録数を確認（期待: 3曲12本, 実際: {len(stem_meta)}曲{len(stem_files)}本）")
+            stems_root = serve.MIX_DIR / "stems"
+            if stems_root.is_dir():
+                registered_stem_paths = {p.resolve() for p in stem_files.values()}
+                for p in sorted(stems_root.rglob("*")):
+                    if p.is_file() and p.resolve() not in registered_stem_paths:
+                        errors.append(f"未登録の孤立ステムファイルを検出: {p.relative_to(REPO_ROOT)}")
         ver4_ledger = serve.VOICE_DIR / "ver4" / "ver4_tts_inputs.json"
         if not ver4_ledger.is_file():
             errors.append(f"Ver.4 音声台帳が見つかりません: {ver4_ledger}")
@@ -373,6 +389,8 @@ def cmd_check(strict: bool = False) -> int:
                 errors.append("効果音が source-manifest.json と一致しません（--build で同期してください）")
             if saved.get("workshop") != current["workshop"]:
                 errors.append("工房C素材が source-manifest.json と一致しません（--build で同期してください）")
+            if saved.get("bgmStems") != current["bgmStems"]:
+                errors.append("4ステムBGM資産が source-manifest.json と一致しません（--build で同期してください）")
             for section in ("stills", "opSprites", "k2dStills", "ver4Voices", "regionalView", "towerSpecimen"):
                 if saved.get(section) != current[section]:
                     warnings.append(f"{section} のファイル一覧またはハッシュが source-manifest.json と異なります")
