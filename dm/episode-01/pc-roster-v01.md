@@ -223,20 +223,18 @@ Synthesize the exact character design from Image 1 (front cloak and colors) and 
 - **Lv1 準備呪文の確定**：D&D Beyond 上で準備チェック（`P`）がまだ未選択（Lv2 クレリックは 5 種準備）。なお、リストにパートナー出典呪文も混ざっているため PHB 2024 範囲で選ぶかも併せて確認推奨。
 - **巨狼戦バランス（#119 朗報）**：AC 17・HP 17・**Relentless Endurance（HP 1 踏みとどまり）**・**Divine Spark ×2（`1d8+3` 回復）**・**Cure Wounds（無料1回＋Lv1枠3）**・*Spare the Dying* と、パーティの生存力が一気に安定する強力なヒーラー兼タンク支援です。さらに **暗視 120 ft.** により洞窟・地底湖の視界確保でも大活躍します。
 
-### 立ち絵方針＆ChatGPT（GPT-Image）仮プロンプト（強面・不敵系アレンジ暫定案）
-- 仮アイコンの雰囲気（強面・不敵な笑み・かき上げた淡い金髪・仕立ての良いコート感）をオリジナルの世界樹の迷宮系オーク・クレリックへ落とし込んだ暫定プロンプト（著作権配慮のためプロンプト本文に既存作品名・キャラ名は入れない）。
-- **配色差別化**：オリバ（灰紫）・ロラン（川スレート＋錆赤）・ファルシーク（空色＋茶）と被らない **アイボリーの仕立て良い聖職ロングコート＋深緑（セージ）の襟／裏地＋鈍い鉄のチェイン・シャツ＋落ち着いたオリーブ灰緑のオーク肌**。
-- **ギャップ演出**：「見た目は完全に危険なフィクサー／強面兄貴なのに、聖印と祈祷書を携えて味方を癒やすクレリック」というコントラストを前面に出す。
+### 立ち絵方針＆ChatGPT（GPT-Image）仮プロンプト（顔つき・体格を強面不敵系へ寄せた暫定案）
+- **服装は変更せず**（初版のアイボリー＋深緑の侍祭ローブ＆フード付きマント＋チェイン・シャツ＋盾・メイス・聖印・祈祷書を維持）、**顔つきと体つきのみ**仮アイコン（強面・上目遣いの鋭い眼光・不敵な笑み・かき上げたウェーブ髪・太い首と厚みある筋骨隆々な体格）へ寄せた暫定プロンプト。
 
 ```text
 [TASK]
-Create a full-body standing character portrait (立ち絵) of an intimidating yet sharply dressed male Orc Cleric & Acolyte (Thaumaturge) in a classic Japanese dungeon-crawler fantasy RPG character illustration style (Etrian Odyssey / Yuji Himukai inspired aesthetic), matching the exact art style of a party alongside a stylized Rock Gnome Monk, a Human Barbarian, and a cute Plasmoid Artificer.
+Create a full-body standing character portrait (立ち絵) of a male Orc Cleric & Acolyte (Thaumaturge) in a classic Japanese dungeon-crawler fantasy RPG character illustration style (Etrian Odyssey / Yuji Himukai inspired aesthetic), matching the exact art style of a party alongside a stylized Rock Gnome Monk, a Human Barbarian, and a cute Plasmoid Artificer.
 
 [CHARACTER DESIGN & POSE]
-- Species & Proportions: Tall, broad-shouldered, imposing Medium-sized Orc (~5.5 heads tall, expressive stylized RPG proportions—towering and reliable next to smaller teammates). Muted sage-olive skin, subtle sharp lower tusks, and wavy pale-blond / champagne-ash hair swept back cleanly from his forehead.
-- Face & Expression: Chin tilted slightly downward, peering up with sharp, piercing, intense eyes beneath deeply furrowed brows and a confident, fearless, slightly menacing crooked smirk—looking like a dangerous, charismatic enforcer at first glance, creating an intriguing contrast with his holy vestments.
-- Outfit & Gear: A sharp, structured, tailored long clerical coat in warm ivory-cream with wide deep forest-sage lapels, subtle muted gold-olive trim, and a high collar, worn smartly over a practical linked-steel chain shirt and dark vest. A warm brass pendant holy symbol (neutral geometric starburst/lantern emblem) hangs prominently on his chest. A sturdy iron-rimmed wooden heater shield is strapped to his left forearm, a simple flanged steel mace hangs ready at his dark leather belt alongside a thick leather-bound prayer book, a scroll tube for parchment, and a small calligraphy ink pouch. Scuffed dark-brown leather boots.
-- Pose: Full-body standing three-quarter view facing slightly right in a relaxed, commanding stance—his right hand casually gripping the lapel of his tailored clerical coat or holding the thick prayer book against his side, while his left arm holds the shield steady with effortless poise.
+- Species & Physique: Tall, massive, heavily built Medium-sized Orc (~5.5 heads tall, expressive stylized RPG proportions—broad powerful shoulders, thick muscular neck, heavy chest and sturdy forearms giving an overwhelming, intimidating physical presence even beneath his robes). Muted sage-olive skin and subtle sharp lower tusks.
+- Face & Hair: Sharp angular jawline and pronounced cheekbones, thick wavy pale-blond / light-ash hair swept back from a broad forehead with wild curled strands along the hairline. Chin tucked slightly downward as he peers upward from beneath deeply furrowed, heavy brows with piercing, intense, narrow sanpaku-like eyes and a fearless, slightly menacing crooked grin—looking unmistakably like a dangerous powerhouse at first glance despite wearing holy vestments.
+- Outfit & Gear: Layered worn ivory-cream and deep forest-sage acolyte robes and hooded mantle with subtle muted gold-olive trim worn over a practical linked-steel chain shirt. A warm brass pendant holy symbol (neutral geometric starburst/lantern emblem) hangs on his chest. A sturdy iron-rimmed wooden heater/round shield is strapped to his left forearm, a simple flanged steel mace hangs at his leather belt alongside a thick leather-bound prayer book, a scroll tube for parchment, and a small calligraphy ink pouch. Worn dark-brown leather boots.
+- Pose: Full-body standing three-quarter view facing slightly right, standing grounded and commanding. His right hand rests near the brass holy symbol or holds the thick leather-bound prayer book against his chest, while his left arm holds the shield steady at his side.
 
 [ART STYLE & RENDERING]
 - Delicate, clean warm-brown / sepia hand-drawn ink outlines.
