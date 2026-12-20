@@ -18,7 +18,7 @@
 |---|---|---|---|---|---|
 | **PC #1** | **オリバ・グレイロック**（"四つ目のオリバ"） | ロックノーム / モンク Lv2 / 職人 | 整理済み | ChatGPT 作画待ち（プロンプト作成済） | `dm/episode-01/session-console/assets/portraits/pc_oliver.webp` |
 | **PC #2** | **ロラン** | 人間 / バーバリアン Lv2 | 整理待ち | 未着手 | `dm/episode-01/session-console/assets/portraits/pc_rolan.webp` |
-| **PC #3** | *（未整理）* | *（提出待ち）* | 未整理 | 未着手 | `dm/episode-01/session-console/assets/portraits/pc_03.webp` |
+| **PC #3** | **ファルシーク**（仮確認） | プラズモイド / アーティフィサー Lv2（地図屋） | シート待ち | ChatGPT 作画待ち（プロンプト作成済） | `dm/episode-01/session-console/assets/portraits/pc_farceek.webp` |
 | **PC #4** | *（未整理）* | *（提出待ち）* | 未整理 | 未着手 | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
 
 ---
@@ -94,9 +94,47 @@ Keep his exact face, expression, tousled silver-grey hair, dark brown eyes, bras
 
 ---
 
-## 3. PC #3 `[提出・整理待ち]`
+## 3. PC #3：ファルシーク（仮確認） `[立ち絵設計済・シート待ち]`
 
-- キャラシート・立ち絵アイコン受領後に追記。
+### 基本プロフィール（確認中）
+- **名前**：ファルシーク（詳細設定は今後確認）
+- **種族 / クラス**：プラズモイド / アーティフィサー Lv2
+- **生業**：地図屋（独立した地図屋を営む想定）
+- **パラメータ**：*（D&D Beyond キャラシート受領後に追記）*
+
+### DM 確認・裁定メモ（#119 連携）
+- **世界観・第一話フック**：独立した地図屋という立場は、王立地図院（ニルス）や AREA 1 携行地図、タッカーの地図買付（+40 GP）と非常に相性が良い。王立地図院との関係性（加入有無・距離感）を事前確認すると導入が滑らか。
+- **プラズモイド特性の事前確認**：不定形（Amorphous：1 インチ隙間通過・装備は通らない）、暗視 60 ft.、自然の頑健（酸・毒抵抗）など、洞窟探索や岩棚ギミックで活きる特性が多いためシート確定後に詳細反映。
+
+### 立ち絵仕様＆ChatGPT（GPT-Image）投入プロンプト
+
+- **参照画像**：ラフスケッチ 2 枚を添付（Image 1：正面図・茶マント＆裏地サーモン色・肩越しの巻物＆道具／Image 2：斜め向き・丸い単眼仮面＋巨大な地図入りバックパック＋片手上げポーズ）。
+- **固定モチーフ**：半透明の空色〜水色のゼリー状プラズモイド体（内部に淡い黄色・水色の気泡が浮遊）、丸くぽってりした二足立ちシルエット、頭部を覆う丸い単眼レンズ付き仮面（淡い灰白の殻＋中央に温かく光る黄金色の丸い単眼）、地図の巻物・測量用三叉ロッド・小型金属ベル／計測器が詰まった大きなカーキ色の旅リュック、茶色のマント（裏地サーモンピンク）。
+
+```text
+[TASK]
+Create a full-body standing character portrait (立ち絵) of this cute, whimsical Plasmoid Artificer & Mapmaker ("Farceek") in a classic Japanese dungeon-crawler fantasy RPG character illustration style (Etrian Odyssey / Yuji Himukai inspired aesthetic), matching the exact art style of a party alongside a stylized Rock Gnome Monk.
+
+[REFERENCE LOCK — IMAGES 1 & 2]
+Synthesize the exact character design from Image 1 (front cloak and colors) and Image 2 (lively three-quarter pose, round single-eye faceplate, and overflowing mapmaker backpack):
+- Body: Translucent sky-blue / cornflower-blue gelatinous slime-like Plasmoid body with soft glowing pale-yellow and cyan bubbles suspended inside, compact chubby two-legged blob silhouette (~2.5 to 3 heads tall, charming and friendly).
+- Head/Mask: Round pale-ivory / weathered off-white domed mask or shell covering the upper head, featuring one large, softly glowing warm golden-yellow circular central eye/lens with a subtle warm amber-orange rim.
+- Cloak & Gear: Worn earthy-brown traveler's cloak with a muted salmon-terracotta inner lining draped around the shoulders and back (from Image 1). Strapped securely across the body is a large, bulging tan-khaki canvas mapmaker's backpack (from Image 2) overflowing with rolled parchment and colored map scrolls (cream, muted yellow, sage green, dusty lavender), a dark-iron three-pronged surveying/artificer rod poking up behind the head, small alchemical/ink vials peeking out, and a compact pewter/brass domed bell or surveying compass case strapped to the pack's side.
+
+[FULL-BODY POSE]
+- Full-body three-quarter standing pose facing slightly left (similar to Image 2), cheerfully raising its translucent blue left pseudopod arm in a friendly wave while the other stubby blue arm holds onto the leather backpack strap.
+
+[ART STYLE & RENDERING]
+- Delicate, clean warm-brown / sepia hand-drawn ink outlines.
+- Soft, airy watercolor and matte gouache coloring with subtle cold-press watercolor paper grain texture across the illustration, showing gentle translucency and inner bubbles in the blue gelatinous body.
+- Gentle warm top-left lighting with soft slate-cool shadows (no harsh pitch-black shadows).
+- Crisp, readable silhouette and charming storybook-fantasy RPG clarity.
+
+[BACKGROUND & CONSTRAINTS]
+- 100% flat pure solid white background (#FFFFFF) for clean cutout.
+- Full body from the top of the surveying rod to the bottom of the two stubby blue feet completely inside the frame with comfortable white margins on all sides.
+- No cast shadow on the floor, no background scenery, no text, no borders, no watermark, no glossy 3D/CGI rendering, no heavy oil paint, no dramatic lens flare or particle bursts.
+```
 
 ---
 
