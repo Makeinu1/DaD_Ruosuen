@@ -12,6 +12,7 @@
 | 【旧版・参考】洞窟の探索（分離試作） | [案Cの既存A2 PDF](https://github.com/Makeinu1/DaD_Ruosuen/blob/13b369963e415d6a6b5465ab2ec345e424c7514b/dm/episode-01/maps/cave-plan-c-a2-print.pdf) | 上記1枚統合版 `r01` へ更新済み。履歴・比較用の参照として保持（当日は統合版を印刷）。 |
 | 【旧版・印刷不要】狼の広間の戦闘（分離試作） | [A2 PDF（archive隔離済）](archive/cave-hall-a2.pdf)／[HTML生成元（旧版バナー付）](../e01-01-cave-hall-a2-print.html) | **当日印刷不要**。上記1枚統合版 `r01` へ更新済み（旧 `80×70ft` 分離図）。誤印刷防止のため `archive/` へ隔離。 |
 | **【現行採用】** 地底湖＋鯨 DMチートシート（A4縦 1枚） | [A4 HTML原稿](../e01-06-lake-whale-dm-cheatsheet-print.html)／[接近図SVG](../e01-06-whale-approach-v01.svg) | **DM専用（配布不可）**。南岸概略図（E/V/A/B/C/S1＋ft距離、旧P0・方位北除去）＋確定9枚投影順＋20秒前確認＋鯨3行データ＆A〜D分岐を1枚に集約。 |
+| **【開演72時間前・任意】** 4PC非対称「到着便」カード（#282） | [配布ガイド＆文面](arrival-letters/README.md)／[4枚カードHTML](arrival-letters/cards-preview.html)／[データJSON](arrival-letters/letters-data.json) | **DM専用（本人宛1通のみ個別配布）**。PC #1オリバ・PC #2ロラン確定済、PC #3・#4は提出待ち（未占有5組織テンプレート完備）。直前提出時は安全スキップ可。第一話ネタバレ完全ゼロ。 |
 | 終幕 | [既存A4原稿](../e01-07-card-print.html) | 1ページ目は実物の花を添える台紙、2ページ目は花の絵入り。実際の採集・譲渡に合わせて使い分ける。 |
 
 ## 当日の紙を分ける（DM専用）

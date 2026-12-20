@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0",
+  "session_id": "e01-template-dryrun",
+  "session_date": "2026-12-31",
+  "in_world_date": "年の瀬、自由迷宮都市ルオスエン",
+  "party_name": "（仮）第一話パーティー名",
+  "pc_names": [
+    "オリバー",
+    "ロラン",
+    "（PC3・架空名のみ）",
+    "（PC4・架空名のみ）"
+  ],
+  "pl_publish_consent": false,
+  "atlas_commit_ref": "38c70ef",
+  "explored_zones": [
+    {
+      "atlas_id": "FACILITY:HOME",
+      "discovery_status": "visited_known",
+      "report_status": "reported",
+      "registration_status": "existing_registered",
+      "observed_summary": "大昇降機HOMEで地下ターミナルへ降下し、同日最終便までに地上へ帰還した。"
+    },
+    {
+      "atlas_id": "AREA:1",
+      "discovery_status": "visited_known",
+      "report_status": "reported",
+      "registration_status": "existing_registered",
+      "observed_summary": "ファーストライト大空洞（AREA 1）の既知街道を探索。"
+    },
+    {
+      "atlas_id": "NODE:GATE",
+      "discovery_status": "visited_known",
+      "report_status": "reported",
+      "registration_status": "existing_registered",
+      "observed_summary": "GATE 1より徒歩探索へ出発。"
+    },
+    {
+      "atlas_id": "ROUTE:3",
+      "discovery_status": "visited_known",
+      "report_status": "reported",
+      "registration_status": "existing_registered",
+      "observed_summary": "アルデン大街道（SEGMENT:2逆方向）を経て分岐NODE:103へ到達。"
+    },
+    {
+      "atlas_id": "SEGMENT:2",
+      "discovery_status": "visited_known",
+      "report_status": "reported",
+      "registration_status": "existing_registered",
+      "observed_summary": "NODE:GATEからNODE:103まで徒歩通行を確認。"
+    },
+    {
+      "atlas_id": "NODE:103",
+      "discovery_status": "visited_known",
+      "report_status": "reported",
+      "registration_status": "existing_registered",
+      "observed_summary": "ROUTE:3からROUTE:65への分岐を通過。"
+    },
+    {
+      "atlas_id": "ROUTE:65",
+      "discovery_status": "visited_known",
+      "report_status": "reported",
+      "registration_status": "existing_registered",
+      "observed_summary": "SEGMENT:11・SEGMENT:12をたどり、レムナ谷の先まで通行確認。"
+    },
+    {
+      "atlas_id": "SEGMENT:11",
+      "discovery_status": "visited_known",
+      "report_status": "reported",
+      "registration_status": "existing_registered",
+      "observed_summary": "NODE:103からNODE:104まで通行確認。"
+    },
+    {
+      "atlas_id": "NODE:104",
+      "discovery_status": "visited_known",
+      "report_status": "reported",
+      "registration_status": "existing_registered",
+      "observed_summary": "ROUTE:65上の分岐を通過。"
+    },
+    {
+      "atlas_id": "SEGMENT:12",
+      "discovery_status": "visited_known",
+      "report_status": "reported",
+      "registration_status": "existing_registered",
+      "observed_summary": "NODE:104からNODE:108まで通行確認。"
+    },
+    {
+      "atlas_id": "NODE:108",
+      "discovery_status": "visited_known",
+      "report_status": "reported",
+      "registration_status": "existing_registered",
+      "observed_summary": "ROUTE:65上の分岐を確認。"
+    },
+    {
+      "atlas_id": "SEGMENT:34",
+      "discovery_status": "not_visited",
+      "report_status": "not_visited",
+      "registration_status": "unregistered_dm_only",
+      "observed_summary": "",
+      "secret_keywords": []
+    }
+  ],
+  "unregistered_observations": [
+    {
+      "temp_key": "tmp:e01:s34-cave",
+      "anchor_atlas_id": "SEGMENT:34",
+      "label": "奥棚口先の洞窟",
+      "visited": false,
+      "report_status": "not_visited",
+      "reported_to": [],
+      "summary": "",
+      "secret_keywords": []
+    },
+    {
+      "temp_key": "tmp:e01:s34-lake",
+      "anchor_atlas_id": "SEGMENT:34",
+      "label": "奥棚口先の地底湖",
+      "visited": false,
+      "report_status": "not_visited",
+      "reported_to": [],
+      "summary": "",
+      "secret_keywords": []
+    }
+  ],
+  "faction_reports": {
+    "tucker": "not_visited",
+    "cartographers": "not_visited",
+    "garan": "not_visited",
+    "seiro": "not_visited",
+    "quentha": "not_visited"
+  },
+  "whale_seen": false,
+  "whale_disclosed": "not_applicable",
+  "flower_delivered": "none",
+  "flower_location_status": "not_visited",
+  "wolf_outcome": "not_encountered",
+  "wolf_report_status": "not_visited",
+  "optional_commemorative_art_path": null,
+  "kawaraban_issue_label": "新春号外",
+  "public_notes": {
+    "highlights": [],
+    "extra_secret_terms": []
+  }
+}

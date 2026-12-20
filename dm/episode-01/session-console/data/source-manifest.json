@@ -6,8 +6,8 @@
       "size": 27544
     },
     "dm/episode-01/stills/VISUAL_BIBLE.md": {
-      "sha256": "3b2a2d8ffb33d4edcc194ede0df41a2c2eb57f7009e87dc82302e5de2e2c85d9",
-      "size": 41364
+      "sha256": "799d070872daacaa3a6cde7cf8a913b547ef3bd677c330a9b49d97f9aafe4d94",
+      "size": 41367
     },
     "dm/episode-01/e01-03-rewards-economy-v01.md": {
       "sha256": "b5b28c66781cc79408523ce449a668b3583ac5fee83c82e25c015e5899faf273",
@@ -26,16 +26,16 @@
       "size": 40172
     },
     "dm/episode-01/session-playback.md": {
-      "sha256": "f4602c2de9aa5a47ef324bf3a60d521bbaa0bef2cce164a9e98761000ab1f43c",
-      "size": 68436
+      "sha256": "26b23238276972562ca2a2d7922ba47bb1139dcb27afbb2220526f436ce715e4",
+      "size": 72926
     },
     "dm/episode-01/portrait-cast.md": {
       "sha256": "7922f593447d5fee7f293eb9ad51aa70ccd4e6f5b35bf22bf554f8488bf9e859",
       "size": 3802
     },
     "dm/episode-01/cave-dungeon-v01.md": {
-      "sha256": "d114e2f46397b1211bf4aae88ce3ffc262b9378dd9640389a09fc5858b28aff2",
-      "size": 22886
+      "sha256": "e15c5ef1ffe79eab20f668d02407e4e6c7398145abd656873db222ff3e00b0ab",
+      "size": 24048
     },
     "dm/episode-01/contingencies/README.md": {
       "sha256": "23078812c921f8be097a9eb84fbb51d6ba7882c81141ef605ac9843573a12307",
@@ -58,16 +58,16 @@
       "size": 9013
     },
     "dm/episode-01/epilogue-v01.md": {
-      "sha256": "03cbb65c53aec526d7759cb8228170d7b8af376c1737f06ac48706e3a99bff25",
-      "size": 13795
+      "sha256": "458a56931e0ce6aadac41ca2d8d88f278331c6802344777771e189f5629eff69",
+      "size": 15629
     },
     "dm/episode-01/npc-hooks.md": {
       "sha256": "07fcda1caed2683ce6947726396923019cff8c305e59c9e55253f3592cce0c2e",
       "size": 28431
     },
     "dm/episode-01/npc-information-matrix-v01.md": {
-      "sha256": "f04e4acff7eb82e9bf66f4e89070411f17148e098d7cfd23b8cc88d2876e8c5b",
-      "size": 15445
+      "sha256": "7834efc361fc01ce0dcbb5bc0f1e05effc705df9bce1073d7970aecf41aec7fd",
+      "size": 15448
     },
     "dm/npcs/bell-tucker-roleplay.md": {
       "sha256": "32537e02cabf0a3180291b2918fd3eba4def23d93b4af344ffd53e87fae88ed4",
@@ -158,8 +158,8 @@
     "tucker_talk.webp": "deb4eecd54c1ae39b96caae30b60b7b55e3380b9d310530af5363fdcfd201273"
   },
   "foley": {
-    "sources.json": "28bb12470d455c72e6eaa27d918bc64b8796b994697582e2aacae7862416f9c0",
-    "contacts.flac": "ce581c8d75459f26df59d6a11197241092eb0f24abbe6bb5ed01123b9ec24eb9"
+    "sources.json": "4e0ccaf5865eb7413d394df20bcd64102b066e4e1a6ab2776734cb7c51bdc95f",
+    "contacts.flac": "27ec7daaaf9ee106dfdbf76d8dcfa0b032b84a2ad545ed3d5132a8ac44fa49fe"
   },
   "workshop": {
     "assets/workshop/E01-ST-017-C.webp": "1c98178f1181cf22681995c7f078dcc099233b8f1f9704d2296314b3b6eb3bda",

@@ -74,7 +74,7 @@ async function checkRenderer(page, base) {
 
     const levels = {};
     for (const [id, recipe] of Object.entries(FOLEY)) {
-      const out = new OfflineAudioContext(2, 4 * 48000, 48000);
+      const out = new OfflineAudioContext(2, Math.round(6.5 * 48000), 48000);
       const playing = new Set();
       const end = playSound({ ctx: out, buffer: room.buffer, playing, mix, pickSample }, out.destination, id);
       expect(samples(playing) === (recipe.steps ? 3 : recipe.layers.length), "sample count " + id);
@@ -85,7 +85,7 @@ async function checkRenderer(page, base) {
         expect(!data.subarray(-4800).some(v => v), "tail " + id);
         for (const v of data) peak = Math.max(peak, Math.abs(v));
       }
-      expect(end > 0 && end < 3.9 && peak > .002 && peak < .6, "level " + id);
+      expect(end > 0 && end < 6.3 && peak > .002 && peak < .6, "level " + id);
       levels[id] = peak;
     }
     return levels;
@@ -138,7 +138,8 @@ async function checkPreview(page, base, ids) {
     ["石畳を歩く", "hallSteps"], ["砂利の足音", "gravelSteps"], ["木の床がきしむ", "floorboard"],
     ["ジョッキを置く", "mug"], ["紙をめくる音", "page"], ["紙を折る", "fold"],
     ["折り目をつける", "crease"], ["布ずれ", "cloth"], ["昇降機の鎖", "chain"],
-    ["鉄の扉を閉める", "grate"], ["滑車が回る", "pulley"], ["lantern", "lantern"]
+    ["鉄の扉を閉める", "grate"], ["滑車が回る", "pulley"], ["lantern", "lantern"],
+    ["鯨の遠鳴り", "whale"], ["巨狼の唸り", "growl"], ["魔石が転がる", "manastone"]
   ]) assert.equal(search(prompt)[0].id, expected, prompt);
   assert.deepEqual(search("雨と雷"), []);
   const url = base + "/sfx-test.html";
