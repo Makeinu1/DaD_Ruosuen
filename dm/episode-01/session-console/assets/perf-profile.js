@@ -42,7 +42,7 @@ export function getPerfProfile(ua) {
     openingMaxDpr: eco ? 1 : 1.5,
     // Web Audio PCM buffer LRU limits (4-stem cue ≈ 150–230 MB float32 PCM; zero audio downgrade)
     maxCachedStemCues: 2,
-    maxCachedStereoCues: eco ? 2 : 3,
+    maxCachedStereoCues: eco ? 2 : 6,
     // Background prefetch pacing (avoid stalling Safari audio/main thread)
     prefetchDelayMs: eco ? 2500 : 1200,
     sequentialPrefetchGapMs: eco ? 140 : 60,
