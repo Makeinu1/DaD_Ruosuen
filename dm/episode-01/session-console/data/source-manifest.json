@@ -10,8 +10,8 @@
       "size": 41364
     },
     "dm/episode-01/e01-03-rewards-economy-v01.md": {
-      "sha256": "58ee09e4816dc00ab2c78d999c1b5a41e15e16eee1dc6f68ad465b3b04bf30c2",
-      "size": 24435
+      "sha256": "b5b28c66781cc79408523ce449a668b3583ac5fee83c82e25c015e5899faf273",
+      "size": 24904
     },
     "dm/episode-01/e01-04-town-preparation-v01.md": {
       "sha256": "fc0945b68ed88156b59f16a3a86fc78810682e41fb07afa798a7dbd5eb8c0ccc",
@@ -22,20 +22,20 @@
       "size": 26929
     },
     "dm/episode-01/road-encounters.md": {
-      "sha256": "b433640cac29ed475b809d302c89c3fa23138ee8fcaa949073cb5282b2736665",
-      "size": 39932
+      "sha256": "ed1b19d3ffe709e3fbb306eaf63046388524c9f508222f55c0686d0e43140265",
+      "size": 40172
     },
     "dm/episode-01/session-playback.md": {
-      "sha256": "1b79bc4058009ae3835c3528fa2da8a4f7516ae89849a100139ea925f27d282d",
-      "size": 62767
+      "sha256": "f4602c2de9aa5a47ef324bf3a60d521bbaa0bef2cce164a9e98761000ab1f43c",
+      "size": 68436
     },
     "dm/episode-01/portrait-cast.md": {
       "sha256": "7922f593447d5fee7f293eb9ad51aa70ccd4e6f5b35bf22bf554f8488bf9e859",
       "size": 3802
     },
     "dm/episode-01/cave-dungeon-v01.md": {
-      "sha256": "75f5ded0b63d4a16520cd880ce1b7c234bac6c79862df410aae14600fc0203f2",
-      "size": 20723
+      "sha256": "d114e2f46397b1211bf4aae88ce3ffc262b9378dd9640389a09fc5858b28aff2",
+      "size": 22886
     },
     "dm/episode-01/contingencies/README.md": {
       "sha256": "23078812c921f8be097a9eb84fbb51d6ba7882c81141ef605ac9843573a12307",
@@ -46,16 +46,16 @@
       "size": 5718
     },
     "dm/episode-01/lake-exploration-v01.md": {
-      "sha256": "6917c15bb64a261d991cc78c1f714257430c73dfb439345a1f1ec52492673b1d",
-      "size": 24082
+      "sha256": "27752a5924cdc9f8c7d656eb15a5fae11ded5244dcce49bff651ef12fc5c86cd",
+      "size": 27180
     },
     "dm/episode-01/whale-encounter-v01.md": {
       "sha256": "0bdc694cb85f7880fc51545e96fcee727553e4fc453ee5e7cc870bc4143e850c",
       "size": 34198
     },
     "dm/episode-01/return-journey-v01.md": {
-      "sha256": "d309a83c1b8b3bc2194102fdaea99db4bdc071aa19e2212b69b289f024e435d2",
-      "size": 8052
+      "sha256": "6852738cccc3ce752847d5d3a5374300c6696ccc4c4839537ef89608ff06fc2a",
+      "size": 9013
     },
     "dm/episode-01/epilogue-v01.md": {
       "sha256": "03cbb65c53aec526d7759cb8228170d7b8af376c1737f06ac48706e3a99bff25",
@@ -66,8 +66,8 @@
       "size": 28431
     },
     "dm/episode-01/npc-information-matrix-v01.md": {
-      "sha256": "025b3ad1c04128a97a314c95afc358a3262fed625b2e925aaf12eb68bddb9f02",
-      "size": 15277
+      "sha256": "f04e4acff7eb82e9bf66f4e89070411f17148e098d7cfd23b8cc88d2876e8c5b",
+      "size": 15445
     },
     "dm/npcs/bell-tucker-roleplay.md": {
       "sha256": "32537e02cabf0a3180291b2918fd3eba4def23d93b4af344ffd53e87fae88ed4",
