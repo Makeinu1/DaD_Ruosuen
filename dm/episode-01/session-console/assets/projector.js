@@ -1,3 +1,5 @@
+import { applyDocumentPerfClasses } from "./perf-profile.js";
+applyDocumentPerfClasses();
 import { setPortrait } from "./portraits.js";
 import { syncActor, stopActor } from "./cast-motion.js";
 import { portTraffic } from "./port-traffic.js";
@@ -63,7 +65,7 @@ import { createLivingBackground } from "./living-bg.js";
   function ensureFilmPreload(url) {
     if (!filmVideo || !url || preloadedFilmUrl === url) return;
     preloadedFilmUrl = url;
-    filmVideo.preload = "auto";
+    filmVideo.preload = "metadata";
     filmVideo.muted = true;
     filmVideo.src = url;
     try { filmVideo.load(); } catch (_) {}

@@ -187,7 +187,13 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
   }
 
   let raf = 0, alive = true;
+  const isSafari = /AppleWebKit/i.test(navigator.userAgent) && /Safari/i.test(navigator.userAgent) && !/(Chrome|Chromium|Edg|Firefox|OPR)/i.test(navigator.userAgent);
+  const minFrameMs = 1000 / (isSafari ? 24 : 30);
+  let lastPaint = 0;
   function frame(now) {
+    if (document.hidden) { raf = requestAnimationFrame(frame); return; }
+    if (lastPaint && (now - lastPaint) < minFrameMs) { raf = requestAnimationFrame(frame); return; }
+    lastPaint = now;
     if (!alive) return;
     const real = (now - t0) / 1000;
     const dt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000));
@@ -440,7 +446,7 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
       door = clockT;
       onCut = cut || null;
     },
-    setFocus(on) { stage.style.filter = on ? "blur(2.4px) brightness(0.8) saturate(0.9)" : ""; },
+    setFocus(on) { stage.style.filter = on ? (isSafari ? "brightness(0.76) saturate(0.88)" : "blur(2.4px) brightness(0.8) saturate(0.9)") : ""; },
     logNow() { triggerLog(clockT); },
     dozeNow() { l2Active = { actor: "bearded_man", startT: clockT, gap: 4.2 }; },
     takeNow() {

@@ -418,6 +418,17 @@
   #standaloneHud button.primary {
     background: #f0b44c; color: #111; border-color: #f0b44c;
   }
+
+  /* Safari/WebKit compositor safety: avoid GPU readback from drop-shadow on WebGL iframes & backdrop-filter over WebGL */
+  html.perf-eco #advTucker iframe,
+  html.perf-eco #advBell iframe { filter: none !important; }
+  html.perf-eco #advTucker.listen iframe,
+  html.perf-eco #advBell.listen iframe { filter: brightness(0.76) !important; }
+  html.perf-eco .adv-speaker,
+  html.perf-eco .adv-box,
+  html.perf-eco .op-hud,
+  html.perf-eco .op-skip,
+  html.perf-eco [style*="backdrop-filter"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 </style>
 </head>
 <body>
@@ -560,7 +571,12 @@ import { setPortrait } from "./assets/portraits.js";
   }
 
   const canvas = document.getElementById("bgCanvas");
-  const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
+  const isSafari = /AppleWebKit/i.test(navigator.userAgent) && /Safari/i.test(navigator.userAgent) && !/(Chrome|Chromium|Edg|Firefox|OPR)/i.test(navigator.userAgent);
+  const perfMode = (() => { try { return localStorage.getItem("e01_perf_mode") || "auto"; } catch (_) { return "auto"; } })();
+  const isEco = perfMode === "eco" || (perfMode === "auto" && isSafari);
+  if (isEco) document.documentElement.classList.add("perf-eco");
+  if (isSafari) document.documentElement.classList.add("perf-safari");
+  const gl = canvas.getContext("webgl2", { antialias: !isEco, alpha: false, powerPreference: isEco ? "low-power" : "default" });
   const textures = { title: null, inn: null };
   let glProg = null;
   let glLocs = {};
@@ -680,7 +696,8 @@ import { setPortrait } from "./assets/portraits.js";
   }
 
   function resizeCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1920 / Math.max(1,window.innerWidth));
+    const maxDpr = isEco ? 1 : 1.25;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr, (isEco ? 1280 : 1920) / Math.max(1,window.innerWidth));
     const rect = canvas.getBoundingClientRect();
     canvas.width = Math.max(2, Math.floor(rect.width * dpr));
     canvas.height = Math.max(2, Math.floor(rect.height * dpr));
@@ -691,6 +708,7 @@ import { setPortrait } from "./assets/portraits.js";
   let t0 = performance.now();
   let lastBackground=-Infinity;
   function renderLoop(now) {
+    if (document.hidden) { requestAnimationFrame(renderLoop); return; }
     if(inn)return;
     if(now-lastBackground<40){requestAnimationFrame(renderLoop);return}
     lastBackground=now;
@@ -1173,6 +1191,7 @@ import { setPortrait } from "./assets/portraits.js";
     const probe=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true});
     const detail=probe?.getExtension('WEBGL_debug_renderer_info');
     const slow=!probe || (detail && /swiftshader|llvmpipe/i.test(probe.getParameter(detail.UNMASKED_RENDERER_WEBGL)));
+    probe?.getExtension('WEBGL_lose_context')?.loseContext();
     probe?.getExtension('WEBGL_lose_context')?.loseContext();
     // Keep a matching frame in front until every model part is available.
     for (const el of [advTucker, advBell]) {

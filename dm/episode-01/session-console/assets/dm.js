@@ -1,3 +1,5 @@
+import { applyDocumentPerfClasses } from "./perf-profile.js";
+applyDocumentPerfClasses();
 import { changeLine, stopLine, voiceButton } from "./opening-voice.js";
 import { openingVer4 } from "./opening-ver4.js";
 import * as session from "./session.js";
@@ -734,7 +736,7 @@ function startDirectFilm(origin = "lake") {
   };
   if (!dmFilmAudio) {
     dmFilmAudio = document.createElement("audio");
-    dmFilmAudio.preload = "auto";
+    dmFilmAudio.preload = "metadata";
   }
   if (dmFilmAudio.getAttribute("src") !== directFilm.src) dmFilmAudio.src = directFilm.src;
   directFilm.silenceTimer = setTimeout(() => {
@@ -1514,11 +1516,11 @@ function openDestinations(cur){
   dialog.innerHTML=`<div class="way-head"><div><small>${cur.cueId==='inn'?'西広場の街地図を卓へ。宿と「→ 地下へ」を指す。':'場面を選ぶまで投影はそのまま'}</small>
     <h2>${town?'次はどこへ向かいますか？':'ラウルに会いに行きますか？'}</h2></div>
     <button id="cancelRoute">閉じる　Esc</button></div><div class="way-choices">`+
-    (town && ASSETS.townMapUrl ? `<button id="toggleTownMap"><img src="${esc(ASSETS.townMapUrl)}" alt=""><strong>${state.pinnedMediaId === "town-map" ? "街の地図をしまう" : "街の地図を映す"}</strong><small>現在地・訪問記録は変わりません</small></button>` : "") +
+    (town && ASSETS.townMapUrl ? `<button id="toggleTownMap"><img src="${esc(ASSETS.townMapUrl)}" alt="" loading="lazy" decoding="async"><strong>${state.pinnedMediaId === "town-map" ? "街の地図をしまう" : "街の地図を映す"}</strong><small>現在地・訪問記録は変わりません</small></button>` : "") +
     choices.map(({targetCueId:key,label})=>{
       const dest=TIMELINE.find(c=>c.cueId===key);
       const src=key === "workshop" ? workshopRoomC : dest?.mediaId&&getStillUrl(dest.mediaId);
-      return `<button data-route="${key}">${src?`<img src="${src}" alt="">`:'<span>暗転</span>'}
+      return `<button data-route="${key}">${src?`<img src="${src}" alt="" loading="lazy" decoding="async">`:'<span>暗転</span>'}
         <strong>${esc(label)}</strong><small>${state.visitedCues.includes(key)?'訪問済み':'→'}</small></button>`;
     }).join('')+'</div>';
   dialog.querySelector('#cancelRoute').onclick=()=>dialog.close();
@@ -1781,10 +1783,10 @@ function buildSceneHeadHtml(cur, sc) {
 
   return `
     <div class="scene-head ${state.blackout ? "blackout" : ""}">
-      ${src?`<img class="head-landscape" alt="" src="${esc(src)}">`:""}
+      ${src?`<img class="head-landscape" alt="" loading="lazy" decoding="async" src="${esc(src)}">`:""}
       <div class="stamp-thumb">
         ${src
-          ? `<img src="${esc(src)}" alt="">`
+          ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`
           : `<div class="stamp-fb">${state.blackout ? "黒画面" : (cur.opCue === 1 ? "都市名" : cur.kind === "op" ? "暗転" : "口頭")}</div>`
         }
       </div>

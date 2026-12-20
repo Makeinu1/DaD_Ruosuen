@@ -131,7 +131,13 @@ export async function mountTitleLiving(host, base = "/assets/title-living") {
   };
 
   let raf = 0, alive = true, legAmp = 1;
+  const isSafari = /AppleWebKit/i.test(navigator.userAgent) && /Safari/i.test(navigator.userAgent) && !/(Chrome|Chromium|Edg|Firefox|OPR)/i.test(navigator.userAgent);
+  const minFrameMs = 1000 / (isSafari ? 24 : 30);
+  let lastPaint = 0;
   function frame(now) {
+    if (document.hidden) { raf = requestAnimationFrame(frame); return; }
+    if (lastPaint && (now - lastPaint) < minFrameMs) { raf = requestAnimationFrame(frame); return; }
+    lastPaint = now;
     if (!alive) return;
     const t = (now - t0) / 1000;
     const mt = musicTime(t);

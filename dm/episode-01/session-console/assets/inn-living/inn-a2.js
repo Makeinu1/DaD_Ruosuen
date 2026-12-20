@@ -173,6 +173,6 @@ export async function mountInnLiving(host) {
         timer = setTimeout(settle, 1150);
       }, 150);
     },
-    setFocus(on) { stage.style.filter = on ? "blur(2.4px) brightness(0.8) saturate(0.9)" : ""; }
+    setFocus(on) { const isSafari = /AppleWebKit/i.test(navigator.userAgent) && /Safari/i.test(navigator.userAgent) && !/(Chrome|Chromium|Edg|Firefox|OPR)/i.test(navigator.userAgent); stage.style.filter = on ? (isSafari ? "brightness(0.76) saturate(0.88)" : "blur(2.4px) brightness(0.8) saturate(0.9)") : ""; }
   };
 }

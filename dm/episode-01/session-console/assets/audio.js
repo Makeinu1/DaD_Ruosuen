@@ -1,3 +1,4 @@
+import { getPerfProfile } from "./perf-profile.js";
 /**
  * スイッチャー自動連動型 動的4ステム BGM エンジン（v3.0）
  * - plaza / underfield / duel は位相同期4ステム（S1:Pad / S2:Pulse / S3:Melody / S4:Tension）で同時再生
@@ -110,7 +111,11 @@ export class BgmEngine {
     this.stemBufferCache = new Map();
     this._stemBufferUrls = new Map();
     this._stemDecoding = new Map();
+    this._stereoLru = [];
+    this._stemLru = [];
     this._prefetchTimer = null;
+    this._prefetchAbort = null;
+    this._perf = getPerfProfile();
 
     this.pending = null;
     this.fadingSlot = null;
@@ -366,8 +371,50 @@ export class BgmEngine {
     });
   }
 
+  _protectedCues(extraCue = null) {
+    const keep = new Set();
+    if (this.currentTrackId) keep.add(this.currentTrackId);
+    if (this.activeSlot?.trackId) keep.add(this.activeSlot.trackId);
+    if (this.fadingSlot?.trackId) keep.add(this.fadingSlot.trackId);
+    if (this.pending?.cue) keep.add(this.pending.cue);
+    if (extraCue) keep.add(extraCue);
+    return keep;
+  }
+
+  _touchStereoLru(cue) {
+    this._stereoLru = this._stereoLru.filter(id => id !== cue);
+    this._stereoLru.push(cue);
+    const limit = Math.max(1, this._perf?.maxCachedStereoCues || 2);
+    const keep = this._protectedCues(cue);
+    while (this._stereoLru.length > limit) {
+      const victimIdx = this._stereoLru.findIndex(id => !keep.has(id));
+      if (victimIdx < 0) break;
+      const [victim] = this._stereoLru.splice(victimIdx, 1);
+      this.bufferCache.delete(victim);
+      this._bufferUrls.delete(victim);
+    }
+  }
+
+  _touchStemLru(cue) {
+    this._stemLru = this._stemLru.filter(id => id !== cue);
+    this._stemLru.push(cue);
+    const limit = Math.max(1, this._perf?.maxCachedStemCues || 2);
+    const keep = this._protectedCues(cue);
+    while (this._stemLru.length > limit) {
+      const victimIdx = this._stemLru.findIndex(id => !keep.has(id));
+      if (victimIdx < 0) break;
+      const [victim] = this._stemLru.splice(victimIdx, 1);
+      for (const stemId of STEM_IDS) {
+        const key = `${victim}:${stemId}`;
+        this.stemBufferCache.delete(key);
+        this._stemBufferUrls.delete(key);
+      }
+    }
+  }
+
   async _loadBuffer(cue, url, signal) {
     if (this.bufferCache.has(cue) && this._bufferUrls.get(cue) === url) {
+      this._touchStereoLru(cue);
       return this.bufferCache.get(cue);
     }
     const ctx = this.context;
@@ -382,6 +429,7 @@ export class BgmEngine {
         const buffer = await ctx.decodeAudioData(arrayBuf);
         this.bufferCache.set(cue, buffer);
         this._bufferUrls.set(cue, url);
+        this._touchStereoLru(cue);
         return buffer;
       })().finally(() => {
         if (this._decoding.get(cue) === task) this._decoding.delete(cue);
@@ -417,36 +465,64 @@ export class BgmEngine {
     return this._awaitWithAbort(task, signal);
   }
 
-  async _loadAllStems(cue, signal) {
+  async _loadAllStems(cue, signal, { sequential = false } = {}) {
     const spec = this.stemsMeta?.[cue];
     if (!spec?.stems) throw new Error("Missing stem spec");
-    const entries = await Promise.all(
-      STEM_IDS.map(async stemId => [stemId, await this._loadStemBuffer(cue, stemId, spec.stems[stemId], signal)])
-    );
+    const entries = [];
+    if (sequential) {
+      const gapMs = this._perf?.sequentialPrefetchGapMs ?? 120;
+      for (let i = 0; i < STEM_IDS.length; i++) {
+        signal?.throwIfAborted();
+        const stemId = STEM_IDS[i];
+        const buf = await this._loadStemBuffer(cue, stemId, spec.stems[stemId], signal);
+        entries.push([stemId, buf]);
+        if (i + 1 < STEM_IDS.length && gapMs > 0) {
+          await new Promise(resolve => setTimeout(resolve, gapMs));
+        }
+      }
+    } else {
+      const batchSize = Math.max(1, this._perf?.activeStemDecodeConcurrency || 4);
+      for (let i = 0; i < STEM_IDS.length; i += batchSize) {
+        signal?.throwIfAborted();
+        const slice = STEM_IDS.slice(i, i + batchSize);
+        const batch = await Promise.all(
+          slice.map(async stemId => [stemId, await this._loadStemBuffer(cue, stemId, spec.stems[stemId], signal)])
+        );
+        entries.push(...batch);
+      }
+    }
     signal?.throwIfAborted();
+    this._touchStemLru(cue);
     return Object.fromEntries(entries);
   }
 
-  async prefetch(cue) {
+  async prefetch(cue, signal = null) {
     if (!cue || !this.context || this.context.state === "closed") return false;
     if (this._hasStemConfig(cue)) {
       const allCached = STEM_IDS.every(id => {
         const key = `${cue}:${id}`;
         return this.stemBufferCache.has(key) && this._stemBufferUrls.get(key) === this.stemsMeta[cue].stems[id];
       });
-      if (allCached) return true;
-      try {
-        await this._loadAllStems(cue, null);
+      if (allCached) {
+        this._touchStemLru(cue);
         return true;
-      } catch (_) {
+      }
+      try {
+        await this._loadAllStems(cue, signal, { sequential: true });
+        return true;
+      } catch (err) {
+        if (err?.name === "AbortError") return false;
         // Fall through to stereo prefetch
       }
     }
     const url = this.availableUrls[cue];
     if (!url) return false;
-    if (this.bufferCache.has(cue) && this._bufferUrls.get(cue) === url) return true;
+    if (this.bufferCache.has(cue) && this._bufferUrls.get(cue) === url) {
+      this._touchStereoLru(cue);
+      return true;
+    }
     try {
-      await this._loadBuffer(cue, url, null);
+      await this._loadBuffer(cue, url, signal);
       return true;
     } catch (_) {
       return false;
@@ -467,18 +543,24 @@ export class BgmEngine {
     const run = () => {
       this._prefetchTimer = null;
       if (this.currentTrackId !== cue) return;
-      this.prefetch(nextId);
+      this._prefetchAbort = new AbortController();
+      this.prefetch(nextId, this._prefetchAbort.signal);
     };
-    if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function") {
-      const handle = window.requestIdleCallback(run, { timeout: 1500 });
+    const delayMs = this._perf?.prefetchDelayMs ?? 1500;
+    if (typeof window !== "undefined" && typeof window.requestIdleCallback === "function" && !this._perf?.eco) {
+      const handle = window.requestIdleCallback(run, { timeout: delayMs });
       this._prefetchTimer = { idle: true, handle };
     } else {
-      const handle = setTimeout(run, 400);
+      const handle = setTimeout(run, delayMs);
       this._prefetchTimer = { idle: false, handle };
     }
   }
 
   _cancelPrefetch() {
+    if (this._prefetchAbort) {
+      this._prefetchAbort.abort();
+      this._prefetchAbort = null;
+    }
     if (!this._prefetchTimer) return;
     if (this._prefetchTimer.idle && typeof window !== "undefined" && typeof window.cancelIdleCallback === "function") {
       window.cancelIdleCallback(this._prefetchTimer.handle);

@@ -467,14 +467,33 @@ def check_health() -> dict:
     }
 
 
+CACHEABLE_ASSET_SUFFIXES = frozenset({
+    ".webp", ".png", ".jpg", ".jpeg", ".gif", ".svg",
+    ".mp3", ".flac", ".wav", ".m4a", ".ogg", ".mp4", ".webm",
+    ".woff2", ".woff", ".ttf", ".js", ".css",
+})
+
+
 class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
+    _cache_control_sent: bool = False
+
     def log_message(self, format: str, *args) -> None:
         # Keep terminal clean unless error
         if args and str(args[1]).startswith(("4", "5")):
             super().log_message(format, *args)
 
+    def send_response(self, code: int, message: str | None = None) -> None:
+        self._cache_control_sent = False
+        super().send_response(code, message)
+
+    def send_header(self, keyword: str, value: str) -> None:
+        if keyword.lower() == "cache-control":
+            self._cache_control_sent = True
+        super().send_header(keyword, value)
+
     def end_headers(self) -> None:
-        self.send_header("Cache-Control", "no-store")
+        if not self._cache_control_sent:
+            self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
     def _serve_file(self, file_path: Path, head_only: bool = False) -> None:
@@ -499,8 +518,20 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
         elif not ctype:
             ctype = "application/octet-stream"
 
-        size = file_path.stat().st_size
+        st = file_path.stat()
+        size = st.st_size
+        suffix = file_path.suffix.lower()
+        cacheable = suffix in CACHEABLE_ASSET_SUFFIXES
+        etag = f'"{st.st_mtime_ns:x}-{size:x}"' if cacheable else None
         range_hdr = self.headers.get("Range")
+        if cacheable and not range_hdr:
+            inm = (self.headers.get("If-None-Match") or "").strip()
+            if inm and (inm == etag or inm == "*"):
+                self.send_response(304)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", "private, max-age=3600")
+                self.end_headers()
+                return
         start = 0
         end = size - 1
         status = 200
@@ -540,6 +571,9 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Accept-Ranges", "bytes")
         if status == 206:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        if etag:
+            self.send_header("ETag", etag)
+            self.send_header("Cache-Control", "private, max-age=3600")
         self.send_header("Content-Length", str(length))
         self.end_headers()
         if head_only or length == 0:

@@ -59,6 +59,7 @@ JS_FILES = (
     "assets/ambience.js",
     "assets/foley.js",
     "assets/audio.js",
+    "assets/perf-profile.js",
     "assets/cave-light.js",
     "assets/cast-motion.js",
     "assets/dm.js",
