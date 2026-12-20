@@ -18,7 +18,7 @@
 |---|---|---|---|---|---|
 | **PC #1** | **オリバ・グレイロック**（"四つ目のオリバ"） | ロックノーム / モンク Lv2 / 職人 | 整理済み | ChatGPT 作画待ち（プロンプト作成済） | `dm/episode-01/session-console/assets/portraits/pc_oliver.webp` |
 | **PC #2** | **ロラン** | 人間 / バーバリアン Lv2 | 整理待ち | 未着手 | `dm/episode-01/session-console/assets/portraits/pc_rolan.webp` |
-| **PC #3** | **ファルシーク**（仮確認） | プラズモイド / アーティフィサー Lv2（地図屋） | シート待ち | ChatGPT 作画待ち（プロンプト作成済） | `dm/episode-01/session-console/assets/portraits/pc_farceek.webp` |
+| **PC #3** | **ファルシーク（Farseek）** | プラズモイド / アーティフィサー Lv2 / 賢者（地図屋） | 整理済み（要確認点あり） | ChatGPT 作画待ち（プロンプト作成済） | `dm/episode-01/session-console/assets/portraits/pc_farseek.webp` |
 | **PC #4** | *（未整理）* | *（提出待ち）* | 未整理 | 未着手 | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
 
 ---
@@ -94,17 +94,35 @@ Keep his exact face, expression, tousled silver-grey hair, dark brown eyes, bras
 
 ---
 
-## 3. PC #3：ファルシーク（仮確認） `[立ち絵設計済・シート待ち]`
+## 3. PC #3：ファルシーク（Farseek） `[シート整理済・立ち絵設計済]`
 
-### 基本プロフィール（確認中）
-- **名前**：ファルシーク（詳細設定は今後確認）
-- **種族 / クラス**：プラズモイド / アーティフィサー Lv2
-- **生業**：地図屋（独立した地図屋を営む想定）
-- **パラメータ**：*（D&D Beyond キャラシート受領後に追記）*
+### 基本プロフィール
+- **名前**：ファルシーク（Farseek）
+- **種族 / サイズ / 種別**：プラズモイド / 小型（Small） / ウーズ（Ooze）
+- **クラス / レベル / 背景**：アーティフィサー Lv2（EFotA 2024 版） / 賢者（Sage）
+- **生業**：地図屋（独立した地図屋を営む想定／詳細背景は今後確認）
+
+### D&D 2024 パラメータ（Lv2）
+
+| 項目 | 数値 | 備考 |
+|---|---|---|
+| **能力値** | STR `8 (-1)` / DEX `14 (+2)` / CON `14 (+2)` / INT `17 (+3)` / WIS `10 (+0)` / CHA `12 (+1)` | — |
+| **AC / HP / HD** | **AC 17**（鋲付き革鎧 `12+2` ＋ `Shield, +1`） / **Max HP 17** / HD `2d8` | 習熟ボーナス `+2` |
+| **イニシアチブ / 移動** | **+2** / **30 ft.**（歩行） | — |
+| **セーヴ** | CON `+4`（習熟）, INT `+5`（習熟）, STR `-1`, DEX `+2`, WIS `+0`, CHA `+1` | **耐性**：酸・毒 ／ 毒状態セーヴ**有利** |
+| **感覚 / 受動値** | 暗視 60 ft. ／ 受動知覚 `10`・受動看破 `10`・受動捜査 `15` | — |
+| **呪文発動** | 発動能力 INT ／ **呪文セーヴ DC 13** ／ **呪文攻撃 +5** ／ Lv1 枠 **2** | 触媒：細工師道具・盗賊道具・複製ワンド等 |
+| **主なクラス特徴** | **Tinker's Magic**（3/大休憩：細工師道具で日用品を1アクション生成＋《メンディング》常時準備）、**Replicate Magic Item**（設計図 4 種習得・同時維持 2 個：`Shield, +1`、`Wand of Magic Detection`、`Bag of Holding`、`Goggles of Night`） | 現在装備：`Shield, +1`・`Wand of Magic Detection` |
+| **種族特徴・特技** | **不定形**（装備なしなら 1 インチ隙間通過・組み付き判定有利）、**息止め 1 時間**、**Shape Self**（BA で 10 ft. 偽足伸縮・10 lb. までの小物操作）、**Magic Initiate (Wizard)**（INT） | — |
+| **習熟技能** | 魔法学 `+5`、歴史 `+5`、捜査 `+5`、自然 `+5` | 知識系 4 技能すべて `+5` |
+| **工具・言語** | 書道道具・地図作成道具・盗賊道具・細工師道具 ／ 共通語・地下共通語 | 所持金：**66 GP** ／ 重量：`86 / 120 lb.`（適正） |
+| **初級呪文** | *Mending*（常時準備）、*Mind Sliver*（INT 13・60 ft.）、*Aundair's Silent Sanctum*（ExEb）、*Orien Step*（FoEQ）、*Arcane Pulse*（WoW） | ※一部パートナー／サードパーティ出典あり（下記確認） |
+| **Lv1 呪文** | *Frost Nova*（WoW・Magic Initiate 1/大休憩無料）＋ アーティフィサー Lv1 呪文（※シート上は未チェックのため準備呪文の確定待ち） | 候補に *Cure Wounds*・*Faerie Fire*・*Grease*・*Detect Magic* 等 |
 
 ### DM 確認・裁定メモ（#119 連携）
-- **世界観・第一話フック**：独立した地図屋という立場は、王立地図院（ニルス）や AREA 1 携行地図、タッカーの地図買付（+40 GP）と非常に相性が良い。王立地図院との関係性（加入有無・距離感）を事前確認すると導入が滑らか。
-- **プラズモイド特性の事前確認**：不定形（Amorphous：1 インチ隙間通過・装備は通らない）、暗視 60 ft.、自然の頑健（酸・毒抵抗）など、洞窟探索や岩棚ギミックで活きる特性が多いためシート確定後に詳細反映。
+- **要確認 1（パートナー／サードパーティ呪文の許可範囲）**：シート上に D&D 2024 コア外のパートナー出典呪文が含まれています（`ExEb`: *Aundair's Silent Sanctum*、`FoEQ`: *Orien Step* / *Absorb Elements (FoEQ)*、`WoW`: *Arcane Pulse* / *Frost Nova*）。卓として許可するか、PHB 2024 準拠へ差し替えるか事前に一言確認しておくと当日スムーズです。
+- **要確認 2（Lv1 準備呪文の選択）**：アーティフィサー Lv1 呪文欄に準備チェック（`P`）がまだ入っていません。特に *Cure Wounds*（回復）・*Faerie Fire*（巨狼への有利付与）・*Grease*（足止め）のどれを準備するかで巨狼戦（`#119`）の生存性が大きく変わります。
+- **探索・シナリオ適性**：知識系 4 技能 `+5`・受動捜査 `15`・地図作成道具・地下共通語・`Wand of Magic Detection`・**息止め 1 時間**・10 ft. 偽足と、第一話の洞窟＆地底湖パートで強烈に光る構成。AC 17 で前衛寄りにも立てます。王立地図院（ニルス）との距離感を確認すると導入がより滑らか。
 
 ### 立ち絵仕様＆ChatGPT（GPT-Image）投入プロンプト
 
@@ -113,7 +131,7 @@ Keep his exact face, expression, tousled silver-grey hair, dark brown eyes, bras
 
 ```text
 [TASK]
-Create a full-body standing character portrait (立ち絵) of this cute, whimsical Plasmoid Artificer & Mapmaker ("Farceek") in a classic Japanese dungeon-crawler fantasy RPG character illustration style (Etrian Odyssey / Yuji Himukai inspired aesthetic), matching the exact art style of a party alongside a stylized Rock Gnome Monk.
+Create a full-body standing character portrait (立ち絵) of this cute, whimsical Plasmoid Artificer & Mapmaker ("Farseek") in a classic Japanese dungeon-crawler fantasy RPG character illustration style (Etrian Odyssey / Yuji Himukai inspired aesthetic), matching the exact art style of a party alongside a stylized Rock Gnome Monk.
 
 [REFERENCE LOCK — IMAGES 1 & 2]
 Synthesize the exact character design from Image 1 (front cloak and colors) and Image 2 (lively three-quarter pose, round single-eye faceplate, and overflowing mapmaker backpack):
