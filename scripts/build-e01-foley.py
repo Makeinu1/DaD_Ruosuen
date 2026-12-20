@@ -1,4 +1,4 @@
-"""Rebuild the CC0 one-shots from the three unmodified packs. Offline, Python 3 + FFmpeg."""
+"""Rebuild the CC0 one-shots from unmodified packs. Offline, Python 3 + FFmpeg."""
 
 import argparse
 from array import array
@@ -39,9 +39,25 @@ def pcm(clip, source):
     if not fingerprint(path.read_bytes()).items() <= clip.items():
         raise ValueError(f"Source did not match the ledger: {path}")
     start, end = clip["trimMs"]
+    speed = clip.get("speed")
+    hp = clip.get("hpHz", 55)
+    lp = clip.get("lpHz")
+    if speed is not None or lp is not None or "hpHz" in clip:
+        filters = ["aformat=channel_layouts=mono"]
+        if speed is not None:
+            if not 0.15 <= speed <= 4.0:
+                raise ValueError(f"Invalid speed: {speed}")
+            # Resample to 96 kHz before asetrate so 96 kHz field recordings retain ultrasonic detail when pitched down.
+            filters.append(f"aresample=96000,asetrate={round(96000 * speed)},aresample={RATE}")
+        filters.append(f"highpass=f={hp}")
+        if lp is not None:
+            filters.append(f"lowpass=f={lp}")
+        af = ",".join(filters)
+    else:
+        af = "pan=mono|c0=0.5*c0+0.5*c1,highpass=f=55"
     raw = subprocess.check_output([
         "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", str(path),
-        "-af", "pan=mono|c0=0.5*c0+0.5*c1,highpass=f=55",
+        "-af", af,
         "-ar", str(RATE), "-f", "f32le", "-"
     ])
     samples = array("f", raw)
@@ -50,8 +66,11 @@ def pcm(clip, source):
     data = samples[start * RATE // 1000:end * RATE // 1000]
     if len(data) != (end - start) * RATE // 1000 or not any(data):
         raise ValueError(f"Invalid trim: {path}")
+    fade_in_ms, fade_out_ms = clip.get("fadeMs", [1, 12])
+    fade_in = max(1, RATE * fade_in_ms / 1000)
+    fade_out = max(1, RATE * fade_out_ms / 1000)
     for i in range(len(data)):
-        data[i] *= min(1, i / (RATE * .001), (len(data) - 1 - i) / (RATE * .012))
+        data[i] *= min(1, i / fade_in, (len(data) - 1 - i) / fade_out)
     rms = (sum(x * x for x in data) / len(data)) ** .5
     gain = min(.76 / max(map(abs, data)), .10 / rms)
     samples = array("h", (round(32767 * gain * x) for x in data))
@@ -87,9 +106,10 @@ def check(ledger, data):
         if pack["license"] != "CC0-1.0" or not all(pack.get(k) for k in ("author", "url", "page")):
             raise ValueError(f"Missing permission or credit: {clip['pack']}")
         start, end = clip["trimMs"]
-        if not 0 <= start < end or not clip["group"] or clip["sha256"] in seen:
+        key = (clip["sha256"], start, end, clip.get("speed"))
+        if not 0 <= start < end or not clip["group"] or key in seen:
             raise ValueError(f"Invalid or duplicate sound: {clip['source']}")
-        seen.add(clip["sha256"])
+        seen.add(key)
         length += end - start + GAP_MS
     info = int.from_bytes(data[18:26], "big")
     fields = (info >> 44, ((info >> 41) & 7) + 1, ((info >> 36) & 31) + 1, info & ((1 << 36) - 1))

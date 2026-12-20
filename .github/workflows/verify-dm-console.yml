@@ -37,6 +37,7 @@ on:
       - 'tests/duplicate-dm.browser.cjs'
       - 'tests/raul-workshop.browser.cjs'
       - 'tests/ambient-silence.browser.cjs'
+      - 'tests/a10-film-playback.browser.cjs'
       - 'tests/opening-ver4.browser.cjs'
       - 'tests/inn-a2.browser.cjs'
       - 'tests/session-bgm.browser.cjs'
@@ -106,6 +107,7 @@ jobs:
           node tests/session-bgm.browser.cjs
           node tests/session-console.browser.cjs
           node tests/projector-blackout.browser.cjs
+          node tests/a10-film-playback.browser.cjs
           node tests/projection-stills.browser.cjs
           node tests/home-descent.browser.cjs
           node tests/tower-study.browser.cjs

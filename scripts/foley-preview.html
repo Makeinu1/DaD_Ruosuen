@@ -154,7 +154,7 @@ const Math = Object.create(globalThis.Math);
 Math.random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 
 async function render(id, foley) {
-  const ctx = new OfflineAudioContext(2, rate * 4, rate);
+  const ctx = new OfflineAudioContext(2, Math.round(rate * 6.5), rate);
   seed = take * 7907;
   const duration = playSound({ ctx, buffer: noise, playing: new Set(), mix: { foley }, pickSample },
     ctx.destination, id);

@@ -611,6 +611,218 @@ function buildTimeline() {
 // Never put transition progress in the saved table or its history.
 let descentStartedAt = null;
 let departureBus = null;
+let directFilm = null;
+let filmRequestSeq = 0;
+let dmFilmAudio = null;
+
+function hasLocalA10() {
+  return Boolean(ASSETS?.a10Film?.available && ASSETS?.a10Film?.url);
+}
+
+function formatFilmClock(sec) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function stopDmFilmAudio() {
+  if (!dmFilmAudio) return;
+  try { dmFilmAudio.pause(); dmFilmAudio.currentTime = 0; } catch (_) {}
+}
+
+function clearDirectFilmTimers() {
+  if (!directFilm) return;
+  clearTimeout(directFilm.startTimer);
+  clearTimeout(directFilm.silenceTimer);
+  directFilm.startTimer = null;
+  directFilm.silenceTimer = null;
+}
+
+function sendFilmCommand(command, extra = {}) {
+  const payload = { command, request: directFilm?.requestId, ...extra };
+  if (bc) bc.postMessage({ type: "film-command", payload });
+  else {
+    try { localStorage.setItem("e01_film_command", JSON.stringify({ ...payload, at: Date.now() })); } catch (_) {}
+  }
+}
+
+function enterVlcFallback(reasonToast = "黒画面＆全ミュート完了 → 外部VLCで『空に降る雪』を上映") {
+  const wasFilm = Boolean(directFilm?.active);
+  const wasBlackout = wasFilm ? directFilm.wasBlackout : state.blackout;
+  const wasMuted = wasFilm ? directFilm.wasMuted : bgm.muted;
+  if (wasFilm) {
+    sendFilmCommand("stop");
+    clearDirectFilmTimers();
+    stopDmFilmAudio();
+    directFilm = null;
+  }
+  finale = false;
+  stopCountdown();
+  state.wasBlackout = wasBlackout;
+  state.projectionHold = true;
+  state.wasMuted = wasMuted;
+  state.blackout = true;
+  bgm.setMute(true);
+  bgm.stopAll();
+  ambience.stopAll();
+  pendingBgmCue = null;
+  sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
+  showToast(reasonToast);
+}
+
+function startDirectFilm(origin = "lake") {
+  if (navigationBlocked() || state.screened) return;
+  if (!hasLocalA10()) {
+    enterVlcFallback("A10動画が未配置のため外部VLCモードへ切替ました");
+    return;
+  }
+  if (!projectorConnected) {
+    enterVlcFallback("投影窓が未接続のため外部VLCモードへ切替ました");
+    return;
+  }
+  finale = false;
+  towerStudy = false;
+  stopCountdown();
+  pendingBgmCue = null;
+  renderBgmPromptBar();
+  const cur = TIMELINE[state.cueIndex];
+  const wasBlackout = state.blackout;
+  const wasMuted = bgm.muted;
+  state.blackout = false;
+  state.manualBlackout = false;
+  // Smooth fade-out of BGM and ambience instead of an abrupt cut.
+  bgm.transitionTo("silent");
+  ambience.update({ ...ambience.mix, enabled: false });
+  const reqId = ++filmRequestSeq;
+  directFilm = {
+    active: true,
+    requestId: reqId,
+    status: "starting",
+    origin,
+    src: ASSETS.a10Film.url,
+    stillMediaId: state.picture || cur?.mediaId || "E01-ST-010",
+    currentTime: 0,
+    duration: ASSETS.a10Film.durationSec || 81.25,
+    mutedInProjector: false,
+    wasBlackout,
+    wasMuted,
+    startTimer: null,
+    silenceTimer: null
+  };
+  if (!dmFilmAudio) {
+    dmFilmAudio = document.createElement("audio");
+    dmFilmAudio.preload = "auto";
+  }
+  if (dmFilmAudio.getAttribute("src") !== directFilm.src) dmFilmAudio.src = directFilm.src;
+  directFilm.silenceTimer = setTimeout(() => {
+    if (directFilm?.active && directFilm.requestId === reqId) {
+      bgm.stopAll();
+    }
+  }, 1800);
+  directFilm.startTimer = setTimeout(() => {
+    if (directFilm?.active && directFilm.requestId === reqId && directFilm.status === "starting") {
+      enterVlcFallback("A10の再生開始が応答しないため外部VLCモードへ自動切替しました");
+    }
+  }, 5000);
+  broadcastProjector(projectionFor(cur));
+  renderTopBar();
+  renderWorkspace();
+  showToast("『空に降る雪』A10 を直接上映中（[B]で即停止・暗転）");
+}
+
+function finishDirectFilm({ markScreened = true, returnPicture } = {}) {
+  if (!directFilm?.active) return;
+  const { origin, wasBlackout, wasMuted } = directFilm;
+  sendFilmCommand("stop");
+  clearDirectFilmTimers();
+  stopDmFilmAudio();
+  directFilm = null;
+  bgm.setMute(!!wasMuted);
+  if (markScreened) {
+    state.screened = state.whaleLink;
+    if (origin === "lake") {
+      const targetPic = returnPicture !== undefined ? returnPicture : "E01-ST-015";
+      if (targetPic === "E01-ST-015") state.scattered = true;
+      state.blackout = !!wasBlackout;
+      jumpToChapter("return", { returnPicture: targetPic });
+      showToast(targetPic === "E01-ST-015"
+        ? "『空に降る雪』上映終了 → 静かな湖（015）へ自動復帰"
+        : "『空に降る雪』上映終了 → 湖畔へ戻りました");
+      return;
+    }
+    state.blackout = !!wasBlackout;
+    sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
+    showToast("『空に降る雪』上映終了 → 工房へ戻りました");
+    return;
+  }
+  state.blackout = !!wasBlackout;
+  sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
+  showToast("A10 直接上映を中断しました");
+}
+
+function abortDirectFilmToBlackout() {
+  if (!directFilm?.active) return;
+  const wasMuted = directFilm.wasMuted;
+  sendFilmCommand("stop");
+  clearDirectFilmTimers();
+  stopDmFilmAudio();
+  directFilm = null;
+  state.blackout = true;
+  state.manualBlackout = true;
+  bgm.stopAll();
+  ambience.stopAll();
+  bgm.setMute(!!wasMuted);
+  sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
+  showToast("A10 即停止 → 黒画面・無音 [B]");
+}
+
+function handleFilmEvent(ev) {
+  if (!directFilm?.active || ev?.request !== directFilm.requestId) return;
+  if (ev.event === "playing" || ev.event === "autoplay-muted") {
+    clearTimeout(directFilm.startTimer);
+    directFilm.startTimer = null;
+    const changed = directFilm.status !== "playing" || directFilm.mutedInProjector !== (ev.event === "autoplay-muted" || !!ev.muted);
+    directFilm.status = "playing";
+    directFilm.currentTime = Number(ev.currentTime) || 0;
+    if (Number.isFinite(ev.duration) && ev.duration > 0) directFilm.duration = ev.duration;
+    directFilm.mutedInProjector = ev.event === "autoplay-muted" || !!ev.muted;
+    if (directFilm.mutedInProjector && dmFilmAudio) {
+      dmFilmAudio.muted = bgm.muted;
+      try { dmFilmAudio.currentTime = directFilm.currentTime; } catch (_) {}
+      dmFilmAudio.play().catch(() => {});
+    }
+    if (changed) renderWorkspace();
+    else {
+      const clock = document.getElementById("filmClock");
+      if (clock) clock.textContent = `${formatFilmClock(directFilm.currentTime)} / ${formatFilmClock(directFilm.duration)}`;
+    }
+    return;
+  }
+  if (ev.event === "paused") {
+    directFilm.status = "paused";
+    directFilm.currentTime = Number(ev.currentTime) || directFilm.currentTime;
+    if (dmFilmAudio) { try { dmFilmAudio.pause(); } catch (_) {} }
+    renderWorkspace();
+    return;
+  }
+  if (ev.event === "progress") {
+    directFilm.currentTime = Number(ev.currentTime) || 0;
+    if (Number.isFinite(ev.duration) && ev.duration > 0) directFilm.duration = ev.duration;
+    const clock = document.getElementById("filmClock");
+    if (clock) clock.textContent = `${formatFilmClock(directFilm.currentTime)} / ${formatFilmClock(directFilm.duration)}`;
+    if (directFilm.mutedInProjector && dmFilmAudio && !dmFilmAudio.paused &&
+        Math.abs((dmFilmAudio.currentTime || 0) - directFilm.currentTime) > 0.45) {
+      try { dmFilmAudio.currentTime = directFilm.currentTime; } catch (_) {}
+    }
+    return;
+  }
+  if (ev.event === "ended") {
+    finishDirectFilm({ markScreened: true });
+    return;
+  }
+  if (ev.event === "error") {
+    enterVlcFallback("A10再生エラーのため外部VLCモードへ自動切替しました");
+  }
+}
 // Projection feedback is transient. Never replay a saved error or a previous shot's reply.
 let imageRequest = Date.now();
 let sentMediaId = null;
@@ -743,6 +955,7 @@ function projectionFor(cue) {
     return { mode: "image", mediaId: "E01-FIN", src: "/assets/title-living/plate.webp", motion: false, finale: true };
   }
   if (state.blackout || ascending) return { mode: "blackout" };
+  if (directFilm?.active) return { mode: "film", src: directFilm.src, filmRequest: directFilm.requestId, mediaId: directFilm.stillMediaId || "" };
   if (towerStudy && cue.cueId === "garland_tower") return { mode: "tower-study" };
   if (cue.kind === "op" && !state.pinnedMediaId) {
     const frame = ver4.snapshot();
@@ -782,8 +995,11 @@ function projectionFor(cue) {
     };
     const clueCaption = (!state.pinnedMediaId && mediaId === "E01-ST-008" && clueCaptions[clues]) ? clueCaptions[clues] : "";
     const keepLoop = descentStartedAt !== null && motionAllowed() && cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId;
+    const preloadFilm = (hasLocalA10() && !state.screened && ["lake", "whale", "epilogue"].includes(cue.chapter))
+      ? ASSETS.a10Film.url : undefined;
     if (src) return { mode: "image", src, mediaId, homeFrame,
       ...(keepLoop ? { descentAt: descentStartedAt, descending: true } : {}),
+      ...(preloadFilm ? { preloadFilm } : {}),
       // The bone-and-fur cut-in fills the lower centre. Keep its descriptive text above it.
       ...(clueCaption ? { caption: clueCaption, captionAtTop: portraits.some(p => p.id === "cave_traces") } : {}),
       ...(inWorkshopC ? { workshopVariant: "ensemble" } : {}), art:state.pinnedMediaId?{}:{...visual,mossOff:!!state.mossOff}, motion: motionAllowed(), portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
@@ -821,7 +1037,7 @@ function publishCue(cue, silent, descend = false) {
 }
 
 function ambienceFor(cue) {
-  if (!cue || state.blackout) return null;
+  if (!cue || state.blackout || directFilm?.active) return null;
   if (ascending) return "E01-ST-024";
   if (cue.kind === "op" && cue.opCue === 0) return null;
   const output = projectionFor(cue);
@@ -847,7 +1063,7 @@ function renderFoleyStatus() {
     !state.foleyEnabled ? "合成音のみ" : {
       idle: "音声解禁後に読み込みます",
       loading: "読込中は合成音のみ",
-      ready: "紙・布・木・金属・足音に使用",
+      ready: "紙・布・木・金属・足音・鯨・狼・魔石に使用",
       failed: "素材を読めないため合成音で再生。オフ→オンで再試行"
     }[ambience.foleyState];
   if (status.textContent !== text) status.textContent = text;
@@ -856,13 +1072,15 @@ function renderFoleyStatus() {
 function syncAmbience() {
   const presetId = ambienceFor(TIMELINE[state.cueIndex]);
   ambience.update({
-    presetId, enabled: state.ambienceEnabled, volume: state.ambienceVolume,
+    presetId, enabled: state.ambienceEnabled && !directFilm?.active, volume: state.ambienceVolume,
     muted: bgm.muted, ducked: bgm.ducked || bgm.speaking, blackout: state.blackout,
     duckingGain: bgm.duckingGain, foley: state.foleyEnabled
   });
   renderFoleyStatus();
   const button = document.getElementById("btnManualSe");
   if (button) button.disabled = bgm.muted || state.blackout;
+  const stoneBtn = document.getElementById("btnManastoneSe");
+  if (stoneBtn) stoneBtn.disabled = bgm.muted || state.blackout;
 }
 
 function sceneBgm(cue) {
@@ -967,6 +1185,10 @@ function stopCountdown(){
 }
 function navigationBlocked() {
   if (state.projectionHold) return true;
+  if (directFilm?.active) {
+    showToast("A10 上映中です。一時停止・中断または [B] 黒画面で操作してください");
+    return true;
+  }
   if (rescue.active(state.rescue)) {
     showToast("救援中です。手当てと返事を確認するか、救援を一手戻してください");
     return true;
@@ -1302,6 +1524,7 @@ function isStandby() {
 
 function toggleBlackout() {
   document.querySelector('#destination[open]')?.close();
+  if (directFilm?.active) { abortDirectFilmToBlackout(); return; }
   if (state.projectionHold) return;
   if (finale && state.skippedVisit) { setFinale(false); return; }
   if(state.skippedVisit){showToast("面会なしで精算中。工房を映すには「終幕」を選択");return}
@@ -1377,6 +1600,7 @@ function viewerEvent(type, viewer = "legacy") {
     stopLine();
     ver4.pause("投影窓が閉じました");
     setConnBadge(false);
+    if (directFilm?.active) enterVlcFallback("投影窓が閉じたため外部VLCモードへ切替ました");
     return;
   }
   viewers.set(viewer, poll);
@@ -1438,12 +1662,16 @@ if (bc) {
     const d = ev.data;
     if (!d) return;
     if (["home-vista-error", "home-motion-stop", "image-error", "image-ready"].includes(d.type)) return handleImageReport(d);
+    if (d.type === "film-event") { handleFilmEvent(d); return; }
     if(d.type==="lift-sound"){liftSound(d.name);return}
     if (["pong", "projector-ready", "projector-closed"].includes(d.type)) viewerEvent(d.type, d.viewer);
   };
 }
 
 window.addEventListener('storage',ev=>{
+  if (!bc && ev.key === "e01_film_event" && ev.newValue) {
+    try { handleFilmEvent(JSON.parse(ev.newValue)); } catch {}
+  }
   if (!bc && ev.key === "e01_image_report" && ev.newValue) {
     try { handleImageReport(JSON.parse(ev.newValue)); } catch {}
   }
@@ -1480,9 +1708,9 @@ function renderTopBar() {
 
   const curtain=document.getElementById("btnBlackout");
   curtain.classList.toggle("active",state.blackout&&!finale);
-  curtain.textContent=state.projectionHold?"上映中":finale?"黒画面":state.skippedVisit?"暗転中":state.blackout?(isStandby()?"待機中":"投影復帰"):"黒画面";
+  curtain.textContent=directFilm?.active?"即停止・黒画面":state.projectionHold?"上映中":finale?"黒画面":state.skippedVisit?"暗転中":state.blackout?(isStandby()?"待機中":"投影復帰"):"黒画面";
   curtain.disabled=state.projectionHold||(state.skippedVisit&&!finale);
-  document.getElementById("bgmSelect").disabled = state.manualBlackout || !!state.projectionHold;
+  document.getElementById("bgmSelect").disabled = state.manualBlackout || !!state.projectionHold || !!directFilm?.active;
 
   const curChapIdx = CHAPTERS.findIndex(c => c.id === cur.chapter);
   const track = document.getElementById("chapterTrack");
@@ -1909,10 +2137,11 @@ function buildCaveStageHtml(cur) {
           </div>
         </div>
 
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <span class="pill pill-muted">AC ${state.wolfAc}${fleeing ? "（逃走↑16）" : ""}</span>
           <span class="pill pill-muted">移動 60ft</span>
           <span class="pill ${hasSpat ? "pill-safe" : "pill-muted"}">魔石（買付${session.wolfStonePrice}GP）：${state.gem ? "取得済" : hasSpat ? "吐き出し済・未取得" : "未取得"}</span>
+          ${hasSpat ? `<button id="btnManastoneSe" class="btn-sub" type="button" ${bgm.muted || state.blackout ? "disabled" : ""}>💎 魔石の転がる音</button>` : ""}
         </div>
 
         <div class="hp-bar">
@@ -2044,13 +2273,15 @@ function buildWhaleStageHtml() {
       <section class="beat-card ${activeIdx === 2 ? "active" : ""}">
         <button class="beat-head" type="button" data-beat-select="2" ${pending?"disabled":""}>
           <span class="beat-num">3</span>
-          <span class="beat-title">${deferred?"後で上映する場合":"外部VLC上映・省略"}</span>
+          <span class="beat-title">${deferred?"後で上映する場合":hasLocalA10()?"A10 直接上映・予備VLC・省略":"外部VLC上映・省略"}</span>
         </button>
         ${activeIdx === 2 ? `
           <div class="beat-body">
-            <p>${deferred ? (picked.id === "C" ? "工房で昔の話になったら回想として上映できます。" : "Fin. 後、希望があれば卓外で上映します。") : "宣言と継続中の行動を解決してから、外部VLCで『空に降る雪』を上映します。"}</p>
+            <p>${deferred ? (picked.id === "C" ? "工房で昔の話になったら回想として上映できます。" : "Fin. 後、希望があれば卓外で上映します。") : hasLocalA10() ? "宣言と継続中の行動を解決してから、プロジェクター内で『空に降る雪』A10（81秒）を直接上映します。終了後は自動で静かな湖（015）へ戻ります。" : "宣言と継続中の行動を解決してから、外部VLCで『空に降る雪』を上映します。"}</p>
             <div class="beat-actions">
-              ${state.screened ? '<b>上映済み。同じ映像は繰り返しません。</b>' : deferred ? "" : '<button class="danger" id="btnVlcBlack" type="button">黒画面・全消音でVLCへ</button>'}
+              ${state.screened ? '<b>上映済み。同じ映像は繰り返しません。</b>' : deferred ? "" : hasLocalA10()
+                ? '<button class="primary" id="btnPlayA10" type="button">🎬 A10『空に降る雪』を直接上映（81秒）</button><button class="btn-sub" id="btnVlcBlack" type="button">予備：黒画面で外部VLCへ</button>'
+                : '<button class="danger" id="btnVlcBlack" type="button">黒画面・全消音でVLCへ</button>'}
               <button id="skipFilm" type="button">${state.screened?"湖畔の自由行動に戻る":"上映せずに湖畔の自由行動へ"}</button>
             </div>
           </div>
@@ -2237,6 +2468,7 @@ function applyWolfDamage(ws, dmg) {
     state.wolfHp = 1;
     state.wolfAc = DATA.wolfDefaults.fleeAc;
     state.wolfRelentlessUsed = true;
+    ambience.playEffect("manastone");
     showToast("《不屈の吐き出し》発動！ HP1・AC16・魔石ドロップ");
   } else {
     state.wolfHp = Math.max(0, Math.min(state.wolfMaxHp, nxt));
@@ -2245,14 +2477,53 @@ function applyWolfDamage(ws, dmg) {
   saveWolfEdit(ws, before);
 }
 
-function movie(line){return `<div class="take">${line}<button data-movie>暗転・消音して上映</button></div>`}
+function movie(line){
+  const direct = hasLocalA10();
+  return `<div class="take">${line}${direct ? '<button class="primary" data-play-a10 type="button">🎬 A10を直接上映（81秒）</button>' : ''}<button data-movie type="button">${direct ? '予備：外部VLCへ' : '暗転・消音して上映'}</button></div>`;
+}
 function renderWorkspace() {
   const ws = document.getElementById("workspace");
   const seatsOpen = ws.querySelector(".rescue-seats [data-condition]")?.closest("details").open;
   const cur = TIMELINE[state.cueIndex];
   const sc = getScene(cur.chapter==="return" && state.picture==="E01-ST-016"?"epilogue":cur.sceneId);
 
-  if (state.projectionHold || isStandby()) reader.mount(null, null);
+  if (state.projectionHold || directFilm?.active || isStandby()) reader.mount(null, null);
+  if (directFilm?.active) {
+    ws.className = "workspace mode-sequence";
+    const lake = directFilm.origin === "lake";
+    const paused = directFilm.status === "paused";
+    const statusText = directFilm.status === "starting" ? "再生準備中…" : paused ? "一時停止中" : "上映中";
+    const audioNote = directFilm.mutedInProjector ? "音声：DM側同期再生" : "音声：プロジェクター再生";
+    ws.innerHTML = `<div class="launch-card" id="directFilmCard">
+      <h1>🎬 A10『空に降る雪』直接上映（${esc(statusText)}）</h1>
+      <p><strong id="filmClock">${esc(formatFilmClock(directFilm.currentTime))} / ${esc(formatFilmClock(directFilm.duration))}</strong>　·　${esc(audioNote)}</p>
+      <p>終了（81秒）で自動的に${lake ? "静かな湖（015）" : "工房"}へ滑らかに戻ります。緊急時は <b>[B]</b> で即座に黒画面・無音へ停止できます。</p>
+      <div class="beat-actions" style="flex-wrap:wrap;gap:8px;justify-content:center;">
+        <button class="primary" id="btnFilmPause" type="button">${paused ? "▶ 再開" : "⏸ 一時停止"}</button>
+        <button id="btnFilmFinishNow" type="button">${lake ? "今すぐ静かな湖（015）へ進む" : "今すぐ工房へ戻る"}</button>
+        <button id="btnFilmStop" type="button">⏹ 上映を中断・元の操作へ</button>
+        <button class="btn-sub" id="btnFilmToVlc" type="button">予備：黒画面で外部VLCへ切替</button>
+      </div>
+    </div>`;
+    ws.querySelector("#btnFilmPause")?.addEventListener("click", () => {
+      if (!directFilm?.active) return;
+      if (directFilm.status === "paused") {
+        sendFilmCommand("resume");
+      } else {
+        sendFilmCommand("pause");
+      }
+    });
+    ws.querySelector("#btnFilmFinishNow")?.addEventListener("click", () => {
+      finishDirectFilm({ markScreened: true });
+    });
+    ws.querySelector("#btnFilmStop")?.addEventListener("click", () => {
+      finishDirectFilm({ markScreened: false });
+    });
+    ws.querySelector("#btnFilmToVlc")?.addEventListener("click", () => {
+      enterVlcFallback("外部VLCモードへ切替ました（黒画面＆全ミュート）");
+    });
+    return;
+  }
   if(state.projectionHold){
     ws.className="workspace mode-sequence";
     const lake = cur.chapter === "whale" && ["A", "B"].includes(state.whaleLink);
@@ -2948,21 +3219,20 @@ function bindWorkspaceEvents(ws, sc) {
     renderAll();
   });
 
-  // Whale timer & VLC
+  ws.querySelector("#btnManastoneSe")?.addEventListener("click", () => {
+    unlockAudio();
+    ambience.playEffect("manastone");
+  });
+
+  // Whale timer, A10 direct screening & VLC fallback
   ws.querySelector("#skipFilm")?.addEventListener("click", () => jumpToChapter("return"));
-  ws.querySelectorAll("#btnVlcBlack,[data-movie]").forEach(btn=>btn.addEventListener("click", () => {
+  ws.querySelectorAll("#btnPlayA10,[data-play-a10]").forEach(btn => btn.addEventListener("click", () => {
+    const origin = cur.chapter === "whale" && ["A", "B"].includes(state.whaleLink) ? "lake" : "workshop";
+    startDirectFilm(origin);
+  }));
+  ws.querySelectorAll("#btnVlcBlack,[data-movie]").forEach(btn => btn.addEventListener("click", () => {
     if (navigationBlocked() || state.screened) return;
-    finale = false;
-    stopCountdown();
-    state.wasBlackout=state.blackout;state.projectionHold=true;
-    state.wasMuted=bgm.muted;
-    state.blackout = true;
-    bgm.setMute(true);
-    bgm.stopAll();
-    ambience.stopAll();
-    pendingBgmCue = null;
-    sendCurrentCueToProjector({ silent: true, checkBgmProposal: false });
-    showToast("黒画面＆全ミュート完了 → 外部VLCで『空に降る雪』を上映");
+    enterVlcFallback();
   }));
   ws.querySelector("#btnTimerGo")?.addEventListener("click", () => {
     if (timerRunning) {
@@ -3389,6 +3659,7 @@ async function runPreflight() {
       { label: "BGM 準備 (6曲SHA)", ok: bgmOk, val: bgmOk ? `OK (${bgmLabel})` : `異常 (${bgmLabel})` },
       { label: "静止画・標本", ok: stillsOk && specimenOk, val: (stillsOk && specimenOk) ? "OK" : "欠損あり" },
       { label: "投影窓接続", ok: projOk, val: projOk ? "接続中" : "未接続（投影窓を開く）" },
+      { label: "A10 本編映像", ok: true, val: health?.a10Film?.available ? "直接再生OK（81秒）" : "未配置（外部VLC予備）" },
       { label: "1秒テスト音", ok: tone.ok, val: tone.ok ? "鳴動OK" : tone.detail }
     ];
     const details = [
@@ -3982,7 +4253,8 @@ function bindSession(ws,cur){
     if(['即死','討伐'].includes(state.wolfResult)){
       state.wolfHp=0;
     }
-    if(state.wolfResult==='吐き出し'){state.wolfHp=1;state.wolfAc=DATA.wolfDefaults.fleeAc;state.wolfRelentlessUsed=true}
+    if(state.wolfResult==='吐き出し'){state.wolfHp=1;state.wolfAc=DATA.wolfDefaults.fleeAc;state.wolfRelentlessUsed=true;ambience.playEffect("manastone");}
+    else if(state.wolfResult==='異物除去'){ambience.playEffect("manastone");}
     saveWolfEdit(ws, before);
   });
   ws.querySelector('[data-finish]')?.addEventListener('click',finishWithoutVisit);
