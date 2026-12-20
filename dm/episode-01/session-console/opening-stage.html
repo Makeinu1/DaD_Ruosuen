@@ -230,12 +230,25 @@
     display: grid; place-items: center;
     background: #060505; color: #f4ebd9;
     font-size: clamp(20px, 3vw, 48px); letter-spacing: 0.12em;
+    overflow: hidden;
     opacity: 0; pointer-events: none;
     transition: opacity 0.6s ease;
   }
   #regionalOverlay.on { opacity: 1; }
   #regionalOverlay img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-  #regionalView { background: #060505; }
+  #regionalView {
+    background: #060505;
+    transform-origin: 59% 34%;
+    transform: scale(1);
+    transition: transform 15.5s cubic-bezier(0.22, 0.08, 0.18, 1);
+    will-change: transform;
+  }
+  #regionalView.zoom { transform: scale(1.55); }
+  #regionalView.instant { transition: none; }
+  @media (prefers-reduced-motion: reduce) {
+    #regionalView { transition: none; }
+    #regionalView.zoom { transform: none; }
+  }
 
   /* Party Intro Overlay (Cues 2-5) */
   #partyOverlay {
@@ -830,6 +843,18 @@ import { setPortrait } from "./assets/portraits.js";
     // タイトルと地上の遠景の間は、下の背景（宿・旧タイトル絵）を描かない。重なりの途中で一瞬見えるのを防ぐ。
     document.getElementById("viewport").style.visibility = currentCue <= 1 ? "hidden" : "visible";
     regionalOverlay.classList.toggle("on", currentCue === 1);
+    const rvEl = document.getElementById("regionalView");
+    if (rvEl) {
+      const wantZoom = currentCue === 1 && (frame ? Boolean(frame.regionalZoom) : true);
+      if (currentCue !== 1 || !wantZoom) {
+        rvEl.classList.add("instant");
+        rvEl.classList.remove("zoom");
+        void rvEl.offsetWidth;
+        rvEl.classList.remove("instant");
+      } else {
+        rvEl.classList.add("zoom");
+      }
+    }
     partyOverlay.classList.toggle("on", !frame && currentCue >= 2 && currentCue <= 5);
 
     bgMode = currentCue === 0 ? "title" : "inn";
@@ -1139,15 +1164,8 @@ import { setPortrait } from "./assets/portraits.js";
 
     if (opening.regionalBg) {
       const view = document.getElementById("regionalView");
-      // Show the landscape and its tiny label repair together, never a flash of type.
-      const meadow = document.getElementById("regionalMeadow");
-      view.onload = async () => {
-        try {
-          await meadow.decode();
-          meadow.hidden = false;
-        } catch { /* Older offline bundles still have the original landscape. */ }
-        view.hidden = false;
-      };
+      // v3-clean は地名・コンパスなしのクリーン原画のため、旧 v2 用の regionalMeadow は重ねない。
+      view.onload = () => { view.hidden = false; };
       view.src = opening.regionalBg;
     }
     loadBgImage("title", opening.titleBg);
