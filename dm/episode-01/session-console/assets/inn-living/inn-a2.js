@@ -98,7 +98,13 @@ export async function mountInnLiving(host) {
     stage.append(c);
     return c;
   }
-  const motion = createLivingBackground(host, stage, layer(), layer(), true);
+  const gpuLayer = layer();
+  const fbLayer = layer();
+  gpuLayer.style.zIndex = 1;
+  fbLayer.style.zIndex = 1;
+  gpuLayer.style.transition = "opacity .45s ease";
+  fbLayer.style.transition = "opacity .45s ease";
+  const motion = createLivingBackground(host, stage, gpuLayer, fbLayer, true);
   const canvas = layer();
   canvas.id = "innTucker";
   canvas.width = 1672;
@@ -181,21 +187,26 @@ export async function mountInnLiving(host) {
         if (!veil) {
           veil = document.createElement("canvas");
           veil.className = "safari-bokeh-veil";
-          veil.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:8;";
-          stage.appendChild(veil);
+          // Sit above the static base painting (image) and below live WebGL2/guest layers (z-index:1)
+          // so hearth/lantern/window motion stays alive at 30fps without CSS blur GPU readback.
+          veil.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:0;";
+          image.insertAdjacentElement("afterend", veil);
+          veil.width = Math.max(1, Math.round((image.naturalWidth || 1672) / 4));
+          veil.height = Math.max(1, Math.round((image.naturalHeight || 941) / 4));
+          const vg = veil.getContext("2d");
+          vg.imageSmoothingEnabled = true;
+          vg.imageSmoothingQuality = "high";
+          try { vg.drawImage(image, 0, 0, veil.width, veil.height); } catch (_) {}
+          vg.fillStyle = "rgba(10, 8, 6, 0.22)";
+          vg.fillRect(0, 0, veil.width, veil.height);
         }
-        veil.width = Math.max(1, Math.round((canvas.width || 960) / 4));
-        veil.height = Math.max(1, Math.round((canvas.height || 540) / 4));
-        const vg = veil.getContext("2d");
-        vg.imageSmoothingEnabled = true;
-        vg.imageSmoothingQuality = "high";
-        try { vg.drawImage(image, 0, 0, veil.width, veil.height); } catch (_) {}
-        vg.drawImage(canvas, 0, 0, veil.width, veil.height);
-        vg.fillStyle = "rgba(10, 8, 6, 0.22)";
-        vg.fillRect(0, 0, veil.width, veil.height);
+        gpuLayer.style.opacity = "0.78";
+        fbLayer.style.opacity = "0.78";
         requestAnimationFrame(() => { veil.style.opacity = "1"; });
-      } else if (veil) {
-        veil.style.opacity = "0";
+      } else {
+        gpuLayer.style.opacity = "1";
+        fbLayer.style.opacity = "1";
+        if (veil) veil.style.opacity = "0";
       }
     }
   };

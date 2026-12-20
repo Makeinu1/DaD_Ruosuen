@@ -462,9 +462,9 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
         vg.imageSmoothingEnabled = true;
         vg.imageSmoothingQuality = "high";
         vg.drawImage(canvas, 0, 0, veil.width, veil.height);
-        vg.fillStyle = "rgba(10, 8, 6, 0.22)";
+        vg.fillStyle = "rgba(10, 8, 6, 0.26)";
         vg.fillRect(0, 0, veil.width, veil.height);
-        requestAnimationFrame(() => { veil.style.opacity = "1"; });
+        requestAnimationFrame(() => { veil.style.opacity = "0.74"; });
       } else if (veil) {
         veil.style.opacity = "0";
       }

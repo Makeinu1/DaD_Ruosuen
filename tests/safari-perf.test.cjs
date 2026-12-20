@@ -89,11 +89,16 @@ test("living canvas render loops avoid per-frame createRadialGradient allocation
   const innSrc = fs.readFileSync(path.join(CONSOLE_DIR, "assets/inn-living/inn-living.js"), "utf8");
   const homeSrc = fs.readFileSync(path.join(CONSOLE_DIR, "assets/home-descent.js"), "utf8");
 
-  const titleRender = titleSrc.slice(titleSrc.indexOf("function render("));
-  assert.equal(titleRender.includes("createRadialGradient"), false, "title-living render() must not allocate radial gradients per frame");
+  const titleFrame = titleSrc.slice(titleSrc.indexOf("function frame("));
+  assert.equal(titleFrame.includes("createRadialGradient"), false, "title-living frame() must not allocate radial gradients per frame");
+  assert.ok(titleFrame.includes('mossSwellCtx.globalCompositeOperation = "source-in"'), "title-living moss swell must mask to moss dots only");
 
-  const innRender = innSrc.slice(innSrc.indexOf("function render("));
-  assert.equal(innRender.includes("createRadialGradient"), false, "inn-living render() must not allocate radial gradients per frame");
+  const innA2Src = fs.readFileSync(path.join(CONSOLE_DIR, "assets/inn-living/inn-a2.js"), "utf8");
+  assert.ok(innA2Src.includes('z-index:0;'), "inn-a2 Safari bokeh veil must sit below live WebGL2 layers");
+  assert.ok(innA2Src.includes('image.insertAdjacentElement("afterend", veil)'), "inn-a2 Safari bokeh veil must layer right above static base image");
+
+  const innFrame = innSrc.slice(innSrc.indexOf("function frame("));
+  assert.equal(innFrame.includes("createRadialGradient"), false, "inn-living frame() must not allocate radial gradients per frame");
 
   const homeBeam = homeSrc.slice(homeSrc.indexOf("function beam("), homeSrc.indexOf("function opening("));
   assert.equal(homeBeam.includes("createRadialGradient"), false, "home-descent beam() must use pre-baked glow sprite");
@@ -140,6 +145,12 @@ test("serve.py exposes 31+ lightweight DM thumbnails in /api/assets while keepin
     const thumbUrl = Object.values(assets.thumbs)[0];
     const thumbRes = await req(thumbUrl);
     assert.equal(thumbRes.status, 200);
+    assert.equal(thumbRes.headers["cache-control"], "no-cache");
+    assert.ok(thumbRes.headers["etag"], "static assets must emit ETag");
+
+    const thumb304 = await req(thumbUrl, { "If-None-Match": thumbRes.headers["etag"] });
+    assert.equal(thumb304.status, 304);
+    assert.equal(thumb304.headers["cache-control"], "no-cache");
   } finally {
     child.kill("SIGTERM");
   }

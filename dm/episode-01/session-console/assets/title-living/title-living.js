@@ -117,26 +117,39 @@ export async function mountTitleLiving(host, base = "/assets/title-living") {
   const MOSS_BUCKETS = 8;
   const MOSS_H = 340;
   let mossLayers = [];
+  let mossAllCanvas = null;
+  let mossSwellCanvas = null;
+  let mossSwellCtx = null;
   try {
     const txt = await (await fetch(`${base}/moss_pts.txt`)).text();
     const pts = txt.trim().split("\n").map((l, i) => {
       const [x, y, a] = l.split(",").map(Number);
       return { x, y, r: 1.4 + Math.min(3, Math.sqrt(a)) * 0.9, seed: i * 7919 + 13, rate: 0.08 + (i * 0.6180339 % 1) * 0.22, bucket: i % MOSS_BUCKETS };
     }).filter(p => p.y < 300);
-    // Pre-bake all 1,182 moss dots once into 8 phase-bucketed offscreen canvases (1672x340):
-    // replaces 1,182 per-frame createRadialGradient() calls with 8 fast drawImage() calls (zero visual downgrade).
+    // Pre-bake all 1,182 moss dots once into 8 phase-bucketed offscreen canvases (1672x340)
+    // plus 1 combined mask canvas for localized ceiling swell (zero visual downgrade, 0 per-frame gradients).
     const layers = Array.from({ length: MOSS_BUCKETS }, (_, b) => {
       const lc = document.createElement("canvas");
       lc.width = W;
       lc.height = MOSS_H;
       return { canvas: lc, ctx: lc.getContext("2d"), seed: b * 7919 + 13, rate: 0.08 + ((b * 0.6180339) % 1) * 0.22 };
     });
+    const allC = document.createElement("canvas");
+    allC.width = W;
+    allC.height = MOSS_H;
+    const allCtx = allC.getContext("2d");
     for (const p of pts) {
-      const lctx = layers[p.bucket].ctx;
       const rad = p.r * 2.6;
-      lctx.drawImage(mossDotSprite, p.x - rad, p.y - rad, rad * 2, rad * 2);
+      layers[p.bucket].ctx.drawImage(mossDotSprite, p.x - rad, p.y - rad, rad * 2, rad * 2);
+      allCtx.drawImage(mossDotSprite, p.x - rad, p.y - rad, rad * 2, rad * 2);
     }
+    const swC = document.createElement("canvas");
+    swC.width = W;
+    swC.height = MOSS_H;
     mossLayers = layers;
+    mossAllCanvas = allC;
+    mossSwellCanvas = swC;
+    mossSwellCtx = swC.getContext("2d");
   } catch { /* 苔の点がなくても他の層は動かす */ }
 
   function fit() {
@@ -221,9 +234,13 @@ export async function mountTitleLiving(host, base = "/assets/title-living") {
       ctx.globalAlpha = Math.min(1, a);
       ctx.drawImage(layerObj.canvas, 0, 0);
     }
-    if (swell > 0.06 && mossLayers.length) {
-      ctx.globalAlpha = Math.min(0.28, swell * 0.24);
-      ctx.drawImage(mossDotSprite, swellX - 280, -60, 560, 360);
+    if (swell > 0.06 && mossAllCanvas && mossSwellCtx) {
+      mossSwellCtx.globalCompositeOperation = "copy";
+      mossSwellCtx.drawImage(mossAllCanvas, 0, 0);
+      mossSwellCtx.globalCompositeOperation = "source-in";
+      mossSwellCtx.drawImage(mossDotSprite, swellX - 280, -60, 560, 360);
+      ctx.globalAlpha = Math.min(0.32, swell * 0.30);
+      ctx.drawImage(mossSwellCanvas, 0, 0);
     }
 
     // ── 鍋の湯気：蓋の隙間から立ち、広がりながら消える（スプライト9回）。
