@@ -36,11 +36,16 @@ import { createLivingBackground } from "./living-bg.js";
   const showMotion = createLivingBackground(frame, document.getElementById("stillPlane"),
     document.getElementById("livingCanvas"), document.getElementById("livingFallback"));
   let activeImage = imgA;
+  let activeMediaId = null;
   let pendingImage = null;
   let currentWebappUrl = "";
   let cast = [];
   const leaving = new Map();
   let currentVideoMediaId = null;
+  let loopVideoTimer = 0;
+  let handoffActiveSrc = "";
+  let handoffTimer = 0;
+  let handoffFadeOutTimer = 0;
   const missingVideoIds = new Set();
   let activeFilmRequest = null;
   let preloadedFilmUrl = "";
@@ -278,6 +283,8 @@ import { createLivingBackground } from "./living-bg.js";
 
   function stopLoopVideo() {
     currentVideoMediaId = null;
+    clearTimeout(loopVideoTimer);
+    loopVideoTimer = 0;
     if (!loopVideo) return;
     loopVideo.classList.remove("visible");
     loopVideo.pause();
@@ -296,15 +303,114 @@ import { createLivingBackground } from "./living-bg.js";
     const url = `/assets/v3-living/video/${mediaId}.mp4`;
     loopVideo.oncanplay = () => {
       if (currentVideoMediaId !== mediaId) return;
-      showMotion(null, false);
       loopVideo.classList.add("visible");
       loopVideo.play().catch(() => {});
+      clearTimeout(loopVideoTimer);
+      loopVideoTimer = setTimeout(() => {
+        if (currentVideoMediaId === mediaId && loopVideo.classList.contains("visible")) {
+          showMotion(null, false);
+        }
+      }, reducedMotion.matches ? 0 : 560);
     };
     loopVideo.onerror = () => {
       missingVideoIds.add(mediaId);
       if (currentVideoMediaId === mediaId) stopLoopVideo();
     };
     loopVideo.src = url;
+  }
+
+  function postVideoEvent(type, extra = {}) {
+    const message = { type, ...extra };
+    if (bc) bc.postMessage(message);
+    else localStorage.setItem("e01_video_event", JSON.stringify({ ...message, at: Date.now() }));
+  }
+
+  function stopHandoffVideo({ smooth = false, restoreLake = false } = {}) {
+    clearTimeout(handoffTimer);
+    clearTimeout(handoffFadeOutTimer);
+    handoffTimer = handoffFadeOutTimer = 0;
+    const wasActive = Boolean(handoffActiveSrc);
+    handoffActiveSrc = "";
+    if (!filmVideo) {
+      if (restoreLake) showMotion.cancelVideoHandoff();
+      return;
+    }
+    filmVideo.onloadeddata = filmVideo.oncanplay = filmVideo.onended = filmVideo.onerror = null;
+    filmVideo.classList.remove("visible");
+    const finalize = () => {
+      if (handoffActiveSrc) return;
+      filmVideo.pause();
+      filmVideo.removeAttribute("src");
+      filmVideo.load();
+    };
+    if (smooth && wasActive && !reducedMotion.matches) {
+      handoffFadeOutTimer = setTimeout(finalize, 860);
+    } else {
+      finalize();
+    }
+    if (restoreLake) showMotion.cancelVideoHandoff();
+  }
+
+  // Seamless A10 <video> dissolve handoff (zero black flash, zero OS chrome).
+  // Gracefully preserves the living lake if no local video is attached or decoding fails.
+  function startHandoffVideo(src, opts = {}) {
+    if (!filmVideo || !src || typeof src !== "string") {
+      showMotion.cancelVideoHandoff();
+      return false;
+    }
+    if (handoffActiveSrc === src && filmVideo.classList.contains("visible")) return true;
+    stopHandoffVideo({ smooth: false, restoreLake: false });
+    handoffActiveSrc = src;
+    const fadeMs = reducedMotion.matches ? 0 : Math.max(120, Number(opts.fadeMs) || 850);
+    filmVideo.controls = false;
+    filmVideo.loop = Boolean(opts.loop);
+    filmVideo.muted = Boolean(opts.muted);
+    filmVideo.style.transitionDuration = `${fadeMs}ms`;
+    showMotion.beginVideoHandoff(fadeMs);
+
+    let revealed = false;
+    const revealVideo = () => {
+      if (revealed || handoffActiveSrc !== src) return;
+      revealed = true;
+      const playPromise = filmVideo.play();
+      const finishReveal = () => {
+        if (handoffActiveSrc !== src) return;
+        filmVideo.classList.add("visible");
+        postVideoEvent("a10-started", { src });
+        clearTimeout(handoffTimer);
+        handoffTimer = setTimeout(() => {
+          if (handoffActiveSrc === src && filmVideo.classList.contains("visible")) {
+            showMotion.completeVideoHandoff();
+          }
+        }, fadeMs + 30);
+      };
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise.then(finishReveal).catch(() => {
+          if (handoffActiveSrc !== src) return;
+          stopHandoffVideo({ smooth: false, restoreLake: true });
+          postVideoEvent("a10-error", { src, reason: "play-rejected" });
+        });
+      } else {
+        finishReveal();
+      }
+    };
+    filmVideo.onloadeddata = revealVideo;
+    filmVideo.oncanplay = revealVideo;
+    filmVideo.onended = () => {
+      if (handoffActiveSrc !== src) return;
+      stopHandoffVideo({ smooth: true, restoreLake: true });
+      if (activeMediaId === "E01-ST-015" && opts.triggerAfterglow !== false) {
+        showMotion.triggerAfterglow();
+      }
+      postVideoEvent("a10-ended", { src });
+    };
+    filmVideo.onerror = () => {
+      if (handoffActiveSrc !== src) return;
+      stopHandoffVideo({ smooth: false, restoreLake: true });
+      postVideoEvent("a10-error", { src, reason: "load-failed" });
+    };
+    filmVideo.src = src;
+    return true;
   }
 
   function setCameraTransform(transformCss) {
@@ -337,10 +443,12 @@ import { createLivingBackground } from "./living-bg.js";
     descent.stop();
     cancelPendingImage();
     stopLoopVideo();
+    stopHandoffVideo({ smooth: false, restoreLake: false });
     setCameraTransform("");
     setNotice(document.getElementById("stillPlane"), null);
     caveLight(null);
     showMotion(null, false);
+    activeMediaId = null;
     imgA.classList.remove("visible");
     imgB.classList.remove("visible");
   }
@@ -435,6 +543,13 @@ import { createLivingBackground } from "./living-bg.js";
       return;
     }
 
+    if (payload.mode === "video" && payload.src) {
+      unloadWebapp();
+      clearPortraits();
+      startHandoffVideo(payload.src, payload);
+      return;
+    }
+
     if (payload.mode === "image" && payload.src) {
       unloadWebapp();
       if (!payload.finale) finMark.hidden = true;
@@ -444,11 +559,19 @@ import { createLivingBackground } from "./living-bg.js";
       }
       cancelPendingImage();
       if (activeImage.getAttribute("src") === payload.src && activeImage.classList.contains("visible")) {
+        activeMediaId = payload.mediaId;
         setNotice(document.getElementById("stillPlane"), payload.innClosed ? activeImage : null);
         caveLight(activeImage, payload);
         setCameraTransform(payload.cameraTransform);
-        if (!loopVideo.classList.contains("visible")) showMotion(payload.mediaId, payload.motion, activeImage);
-        tryAttachLoopVideo(payload.mediaId, payload.motion && payload.video);
+        if (payload.a10Video?.src) {
+          startHandoffVideo(payload.a10Video.src, payload.a10Video);
+        } else {
+          if (handoffActiveSrc) stopHandoffVideo({ smooth: payload.mediaId === "E01-ST-015", restoreLake: true });
+          if (!loopVideo.classList.contains("visible")) {
+            showMotion(payload.mediaId, payload.motion, activeImage, false, { art: payload.art, lake: payload.lake });
+          }
+          tryAttachLoopVideo(payload.mediaId, payload.motion && payload.video);
+        }
         finMark.hidden = !payload.finale;
         reportImage("image-ready", payload);
         return;
@@ -459,10 +582,27 @@ import { createLivingBackground } from "./living-bg.js";
       const reveal = () => {
         if (pendingImage !== request || !nextEl.complete || !nextEl.naturalWidth) return;
         cancelPendingImage();
+        const prevImage = activeImage;
+        const prevMediaId = activeMediaId;
+        const instantBloomSwap = Boolean(
+          request.payload.motion &&
+          request.payload.mediaId === "E01-ST-013" &&
+          (prevMediaId === "E01-ST-012" || prevMediaId === "E01-ST-012b")
+        );
         stage.style.setProperty("--ratio", nextEl.naturalWidth / nextEl.naturalHeight);
+        if (instantBloomSwap) {
+          activeImage.classList.add("instant");
+          nextEl.classList.add("instant");
+        }
         activeImage.classList.remove("visible");
         nextEl.classList.add("visible");
+        if (instantBloomSwap) {
+          nextEl.getBoundingClientRect();
+          activeImage.classList.remove("instant");
+          nextEl.classList.remove("instant");
+        }
         activeImage = nextEl;
+        activeMediaId = request.payload.mediaId;
         portraitLayer.style.visibility = "";
         syncCrystal(request.payload, nextEl);
         if (stage.dataset.workshop === "ensemble-pending") stage.dataset.workshop = "ensemble";
@@ -470,8 +610,21 @@ import { createLivingBackground } from "./living-bg.js";
         ships.update(request.payload, nextEl);
         caveLight(nextEl, request.payload);
         setCameraTransform(request.payload.cameraTransform || "");
-        showMotion(request.payload.mediaId, request.payload.motion, nextEl, !request.payload.homeFrame);
-        tryAttachLoopVideo(request.payload.mediaId, request.payload.motion && request.payload.video);
+        const fromVideo = Boolean(handoffActiveSrc);
+        if (fromVideo && !request.payload.a10Video?.src) {
+          stopHandoffVideo({ smooth: request.payload.mediaId === "E01-ST-015", restoreLake: false });
+        }
+        showMotion(request.payload.mediaId, request.payload.motion, nextEl, !request.payload.homeFrame, {
+          art: request.payload.art,
+          lake: request.payload.lake,
+          previousMediaId: prevMediaId,
+          previousImage: prevImage
+        });
+        if (request.payload.a10Video?.src) {
+          startHandoffVideo(request.payload.a10Video.src, request.payload.a10Video);
+        } else {
+          tryAttachLoopVideo(request.payload.mediaId, request.payload.motion && request.payload.video);
+        }
         finMark.hidden = !request.payload.finale;
         reportImage("image-ready", request.payload);
       };
@@ -573,9 +726,22 @@ import { createLivingBackground } from "./living-bg.js";
     }
   });
 
+  // Non-interactive coordination hook for A10 handoff (#276 S5) and diagnostic verification.
+  window.RuosuenLivingLake = Object.freeze({
+    getState: () => ({ ...showMotion.getState(), filmVideoActive: Boolean(handoffActiveSrc) }),
+    beginHandoff: durationMs => showMotion.beginVideoHandoff(durationMs),
+    completeHandoff: () => showMotion.completeVideoHandoff(),
+    cancelHandoff: () => showMotion.cancelVideoHandoff(),
+    playHandoffVideo: (src, opts) => startHandoffVideo(src, opts),
+    stopHandoffVideo: opts => stopHandoffVideo(opts),
+    triggerAfterglow: () => showMotion.triggerAfterglow(),
+    _setClockOffsetForTest: opts => showMotion._setClockOffsetForTest(opts)
+  });
+
   // Start black until the current DM replies. Do not replay an abandoned table.
   presence('projector-ready');
   addEventListener('pagehide',()=>{
+    stopHandoffVideo({ smooth: false, restoreLake: false });
     stopFilmVideo();
     ships.stop();
     descent.stop();

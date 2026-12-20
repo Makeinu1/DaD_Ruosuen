@@ -123,6 +123,7 @@ def build(dist: Path) -> None:
         put("media/opening/regional.webp", serve.REGIONAL_VIEW)
         put("media/maps/west-plaza.webp", serve.TOWN_MAP)
         put("media/tower-specimen/bloom.png", serve.EP01_DIR / "ending/production/flower/v09/FL01_v09_bloom.png")
+        put("media/lake-mask/013.png", serve.LAKE_BLOOM_MASK)
 
         for key, path in {**serve.VOICES, **serve.VER4_FILES}.items():
             put("media/voice/" + key, path)

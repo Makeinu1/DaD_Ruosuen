@@ -148,6 +148,7 @@ let lastAdvanceMs = -ADVANCE_DEBOUNCE_MS; // Guard repeats, not the first click 
 let wolfDamageDraft = ""; // Not applied or saved as damage until the DM confirms it.
 let arrivalTimer = null; // One short pause on the plaza painting. Never persisted or replayed.
 let ascending = false;
+let lakeAfterglowAt = 0; // Runtime trigger token for 015 afterglow; never persisted.
 
 const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
 const ambience = new AmbienceEngine(renderFoleyStatus);
@@ -995,6 +996,14 @@ function projectionFor(cue) {
     };
     const clueCaption = (!state.pinnedMediaId && mediaId === "E01-ST-008" && clueCaptions[clues]) ? clueCaptions[clues] : "";
     const keepLoop = descentStartedAt !== null && motionAllowed() && cue.chapter === "home" && mediaId === "E01-ST-023" && !state.pinnedMediaId;
+    const lake = (!state.pinnedMediaId && /^E01-ST-(?:010b?|012b?|013|015)$/.test(mediaId)) ? {
+      anomaly: cue.chapter === "whale" ? "approach" : (cue.chapter === "lake" && state.beatIndex === 4 ? "ripple" : null),
+      anomalyProgress: cue.chapter === "whale" ? Math.max(0, Math.min(1, (20 - state.timerSec) / 20))
+        : (cue.chapter === "lake" && state.beatIndex === 4 ? 0.08 : 0),
+      anomalyRunning: Boolean(cue.chapter === "whale" && timerRunning),
+      anomalyPaused: Boolean(cue.chapter === "whale" && !timerRunning && state.timerSec > 0 && state.timerSec < 20),
+      ...(mediaId === "E01-ST-015" ? { afterglow: true, afterglowAt: lakeAfterglowAt } : {})
+    } : undefined;
     const preloadFilm = (hasLocalA10() && !state.screened && ["lake", "whale", "epilogue"].includes(cue.chapter))
       ? ASSETS.a10Film.url : undefined;
     if (src) return { mode: "image", src, mediaId, homeFrame,
@@ -1002,7 +1011,8 @@ function projectionFor(cue) {
       ...(preloadFilm ? { preloadFilm } : {}),
       // The bone-and-fur cut-in fills the lower centre. Keep its descriptive text above it.
       ...(clueCaption ? { caption: clueCaption, captionAtTop: portraits.some(p => p.id === "cave_traces") } : {}),
-      ...(inWorkshopC ? { workshopVariant: "ensemble" } : {}), art:state.pinnedMediaId?{}:{...visual,mossOff:!!state.mossOff}, motion: motionAllowed(), portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
+      ...(inWorkshopC ? { workshopVariant: "ensemble" } : {}),
+      ...(lake ? { lake } : {}), art:state.pinnedMediaId?{}:{...visual,mossOff:!!state.mossOff}, motion: motionAllowed(), portraits, cameraTransform: cam?.transform || "", video: Boolean(DATA.livingWorld?.videos?.includes(mediaId)) };
   }
   if (mediaId && (state.pinnedMediaId === "town-map" || portraits.length)) return { mode: "blackout" };
   return supportsPortraits(cue) ? { mode: "portraits", portraits } : { mode: "blackout" };
@@ -1228,6 +1238,7 @@ function goToCue(idx, { silent = false, descend = false, returnPicture, section,
       state.returnOrigin = returnPicture !== undefined || (from?.chapter === "whale" && !pendingWhaleChoice(state)) ? "whale"
         : from?.chapter === "lake" || observedLake ? "lake" : "away";
       state.picture = (rescueRoute === "return" || viaRoad) ? "E01-ST-006" : returnPicture ?? (keepLake ? lakeView : "");
+      if (state.picture === "E01-ST-015") lakeAfterglowAt = Date.now();
       if (state.returnOrigin === "away") state.beatIndex = 1;
     }
     if(nextCue.chapter==="cave")state.caveTab="avoid";
@@ -2818,6 +2829,7 @@ function selectBeat(cur, index, cast = true) {
   setTowerStudy(false, {render:false});
   if (finale) setFinale(false);
   stopCountdown();
+  const prevBeat = state.beatIndex;
   state.beatIndex = index;
   if (state.guided && cur.chapter === "lake" && !state.blackout && !state.pinnedMediaId) {
     if (index === 4) {
@@ -2832,6 +2844,7 @@ function selectBeat(cur, index, cast = true) {
   }
   const actor = cur.beats[index].cast;
   if (cast && actor && !state.blackout && cur.chapter !== "return") placePortraitOnStage(actor);
+  else if (cur.chapter === "lake" && (index === 4 || prevBeat === 4) && !state.blackout && !state.pinnedMediaId) broadcastProjector(projectionFor(cur));
   else if (state.guided && (cur.cueId === "inn" || cur.chapter === "epilogue")) broadcastProjector(projectionFor(cur));
   saveState();
   renderAll();
@@ -2903,6 +2916,10 @@ function bindReferenceContents(contents, sc) {
         const btn = document.getElementById("btnTimerGo");
         if (btn) btn.textContent = "▶ 再開";
         showToast("質問のため残り" + state.timerSec + "秒で停止。「再開」で続けます");
+        const activeCue = TIMELINE[state.cueIndex];
+        if (activeCue?.chapter === "whale" && !state.blackout && !state.pinnedMediaId && !state.projectionHold) {
+          broadcastProjector(projectionFor(activeCue));
+        }
       }
       if (!e.isComposing) commitQuery();
     });
@@ -3234,6 +3251,12 @@ function bindWorkspaceEvents(ws, sc) {
     if (navigationBlocked() || state.screened) return;
     enterVlcFallback();
   }));
+  const syncWhaleProjection = () => {
+    const activeCue = TIMELINE[state.cueIndex];
+    if (activeCue?.chapter === "whale" && !state.blackout && !state.pinnedMediaId && !state.projectionHold) {
+      broadcastProjector(projectionFor(activeCue));
+    }
+  };
   ws.querySelector("#btnTimerGo")?.addEventListener("click", () => {
     if (timerRunning) {
       stopCountdown();
@@ -3255,15 +3278,18 @@ function bindWorkspaceEvents(ws, sc) {
           // Keep the DM in the same beat and leave any in-progress note focused.
         }
         saveState(); // Save the remaining seconds only. Reload never starts a timer.
+        syncWhaleProjection();
       }, 1000);
     }
     saveState();
+    syncWhaleProjection();
     renderWorkspace();
   });
   ws.querySelector("#btnTimerRst")?.addEventListener("click", () => {
     stopCountdown();
     state.timerSec = 20;
     saveState();
+    syncWhaleProjection();
     renderWorkspace();
   });
 }
@@ -4186,7 +4212,10 @@ function bindSession(ws,cur){
     rememberView();
     const board = cur.chapter === "return" && state.guided && state.picture === "E01-ST-024" && b.dataset.shot === "016";
     if (cur.chapter === "return" && b.dataset.shot !== "016") state.latePickup = false;
-    if (cur.chapter === "return" && b.dataset.shot === "015") state.scattered = true;
+    if (cur.chapter === "return" && b.dataset.shot === "015") {
+      state.scattered = true;
+      lakeAfterglowAt = Date.now();
+    }
     towerStudy = false;
     state.picture="E01-ST-"+b.dataset.shot;
     const steps={lake:{'010':0,'011a':1,'011b':1,'011':2,'010b':2,'011c':3,'012':3,'012b':3,'013':3},return:{'015':0,'010':0,'006':1,'004':1,'024':1,'029':1,'016':2}};
