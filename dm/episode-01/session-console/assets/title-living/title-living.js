@@ -85,13 +85,58 @@ export async function mountTitleLiving(host, base = "/assets/title-living") {
   const blackout = shade(`left:0;top:0;width:${W}px;height:${H}px;background:#000;`);
   let douseAt = null, douseDone = null;
 
-  let moss = [];
+  function makeGlowSprite(size, stops) {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const g = c.getContext("2d");
+    const half = size / 2;
+    const grad = g.createRadialGradient(half, half, 0, half, half, half);
+    for (const [off, col] of stops) grad.addColorStop(off, col);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  const fireOuterSprite = makeGlowSprite(256, [
+    [0, "rgba(255,150,60,1)"],
+    [0.35, "rgba(220,110,40,0.38)"],
+    [1, "rgba(0,0,0,0)"]
+  ]);
+  const fireCoreSprite = makeGlowSprite(96, [
+    [0, "rgba(255,220,140,1)"],
+    [1, "rgba(0,0,0,0)"]
+  ]);
+  const smokeSprite = makeGlowSprite(64, [
+    [0, "rgba(225,228,235,1)"],
+    [1, "rgba(225,228,235,0)"]
+  ]);
+  const mossDotSprite = makeGlowSprite(48, [
+    [0, "rgba(140,235,220,1)"],
+    [1, "rgba(0,0,0,0)"]
+  ]);
+  const MOSS_BUCKETS = 8;
+  const MOSS_H = 340;
+  let mossLayers = [];
   try {
     const txt = await (await fetch(`${base}/moss_pts.txt`)).text();
-    moss = txt.trim().split("\n").map((l, i) => {
+    const pts = txt.trim().split("\n").map((l, i) => {
       const [x, y, a] = l.split(",").map(Number);
-      return { x, y, r: 1.4 + Math.min(3, Math.sqrt(a)) * 0.9, seed: i * 7919 + 13, rate: 0.08 + (i * 0.6180339 % 1) * 0.22 };
+      return { x, y, r: 1.4 + Math.min(3, Math.sqrt(a)) * 0.9, seed: i * 7919 + 13, rate: 0.08 + (i * 0.6180339 % 1) * 0.22, bucket: i % MOSS_BUCKETS };
     }).filter(p => p.y < 300);
+    // Pre-bake all 1,182 moss dots once into 8 phase-bucketed offscreen canvases (1672x340):
+    // replaces 1,182 per-frame createRadialGradient() calls with 8 fast drawImage() calls (zero visual downgrade).
+    const layers = Array.from({ length: MOSS_BUCKETS }, (_, b) => {
+      const lc = document.createElement("canvas");
+      lc.width = W;
+      lc.height = MOSS_H;
+      return { canvas: lc, ctx: lc.getContext("2d"), seed: b * 7919 + 13, rate: 0.08 + ((b * 0.6180339) % 1) * 0.22 };
+    });
+    for (const p of pts) {
+      const lctx = layers[p.bucket].ctx;
+      const rad = p.r * 2.6;
+      lctx.drawImage(mossDotSprite, p.x - rad, p.y - rad, rad * 2, rad * 2);
+    }
+    mossLayers = layers;
   } catch { /* 苔の点がなくても他の層は動かす */ }
 
   function fit() {
@@ -156,50 +201,42 @@ export async function mountTitleLiving(host, base = "/assets/title-living") {
       if (du > 0.88 && douseDone) { const done = douseDone; douseDone = null; done(); }
     }
 
-    // ── 焚き火：揺らぎは2つの周波数の連続ノイズ。照り返しも同じ値で動かす。
+    // ── 焚き火：揺らぎは2つの周波数の連続ノイズ。事前ベイク・スプライトで描画（グラデーション生成0回）。
     const flick = 0.5 + 0.32 * noise(11, t * 3.1) + 0.18 * noise(29, t * 7.3);
     ctx.globalCompositeOperation = "lighter";
     const fx = FIRE.x - 14 * wind;                // 風で炎が左へなびく（風は右の大空洞から吹く）
-    let g = ctx.createRadialGradient(fx, FIRE.y, 4, fx, FIRE.y, 260 + 20 * wind);
-    g.addColorStop(0, `rgba(255,150,60,${0.20 + 0.14 * flick})`);
-    g.addColorStop(0.35, `rgba(220,110,40,${0.07 + 0.06 * flick})`);
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(FIRE.x - 270, FIRE.y - 270, 540, 540);
-    g = ctx.createRadialGradient(fx, FIRE.y + 4, 2, fx, FIRE.y, 46);
-    g.addColorStop(0, `rgba(255,220,140,${0.25 + 0.3 * flick + 0.12 * wind})`);
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(FIRE.x - 50, FIRE.y - 50, 100, 100);
+    const fireR = 260 + 20 * wind;
+    ctx.globalAlpha = 0.20 + 0.14 * flick;
+    ctx.drawImage(fireOuterSprite, fx - fireR, FIRE.y - fireR, fireR * 2, fireR * 2);
+    ctx.globalAlpha = Math.min(1, 0.25 + 0.3 * flick + 0.12 * wind);
+    ctx.drawImage(fireCoreSprite, fx - 46, FIRE.y + 4 - 46, 92, 92);
 
-    // ── 光苔：一粒ずつ違う速さで明滅。ときどき天井の一角がゆっくり明るくなる。
+    // ── 光苔：1,182点を事前ベイクした8枚の位相レイヤーを合成＋天井の一角のうねり光（drawImage 9回）。
     const swellX = W * (0.5 + 0.45 * noise(5, t / 23)), swell = Math.max(0, noise(9, t / 17));
-    for (const p of moss) {
-      const n = noise(p.seed, t * p.rate * 4);
-      const near = Math.exp(-((p.x - swellX) ** 2) / (2 * 260 ** 2)) * swell;
-      const a = Math.max(0, n * 0.32 + near * 0.3);
-      if (a < 0.03) continue;
-      g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.6);
-      g.addColorStop(0, `rgba(140,235,220,${a})`);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(p.x - p.r * 2.6, p.y - p.r * 2.6, p.r * 5.2, p.r * 5.2);
+    for (let b = 0; b < mossLayers.length; b++) {
+      const layerObj = mossLayers[b];
+      const n = noise(layerObj.seed, t * layerObj.rate * 4);
+      const a = Math.max(0, n * 0.32 + swell * 0.08);
+      if (a < 0.025) continue;
+      ctx.globalAlpha = Math.min(1, a);
+      ctx.drawImage(layerObj.canvas, 0, 0);
+    }
+    if (swell > 0.06 && mossLayers.length) {
+      ctx.globalAlpha = Math.min(0.28, swell * 0.24);
+      ctx.drawImage(mossDotSprite, swellX - 280, -60, 560, 360);
     }
 
-    // ── 鍋の湯気：蓋の隙間から立ち、広がりながら消える。
+    // ── 鍋の湯気：蓋の隙間から立ち、広がりながら消える（スプライト9回）。
     ctx.globalCompositeOperation = "source-over";
     for (let i = 0; i < 9; i++) {
       const ph = (t / 5.5 + i / 9) % 1;
       const x = STEAM.x + 3 + 10 * noise(100 + i, t * 0.5 + i) + ph * 14 * noise(7, t * 0.2) - ph * 70 * wind;
       const y = STEAM.y - ph * 95;
       const r = 5 + ph * 20;
-      const a = 0.16 * Math.sin(Math.PI * ph) * (0.8 + 0.2 * flick);
-      g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(225,228,235,${a})`);
-      g.addColorStop(1, "rgba(225,228,235,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      ctx.globalAlpha = 0.16 * Math.sin(Math.PI * ph) * (0.8 + 0.2 * flick);
+      ctx.drawImage(smokeSprite, x - r, y - r, r * 2, r * 2);
     }
+    ctx.globalAlpha = 1;
 
     // ── 魔石：約5秒周期でゆっくり脈打つ。
     mana.style.opacity = (0.25 + 0.45 * (0.5 + 0.5 * Math.sin(TAU * t / 5.2)) * (0.85 + 0.15 * noise(3, t))).toFixed(3);

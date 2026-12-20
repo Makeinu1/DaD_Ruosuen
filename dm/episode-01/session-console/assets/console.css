@@ -393,7 +393,7 @@ button.on { background: #334155; color: #fff; border-color: #94a3b8; }
 }
 .search-input:focus { outline: none; border-color: #64748b; }
 .qa-list { display: flex; flex-direction: column; gap: 0; }
-.qa-item { border-bottom: 1px solid var(--border-subtle); }
+.qa-item { border-bottom: 1px solid var(--border-subtle); content-visibility: auto; contain-intrinsic-size: auto 44px; contain: layout style paint; }
 .qa-item:last-child { border-bottom: none; }
 .qa-item > summary {
   list-style: none; cursor: pointer;
@@ -613,6 +613,7 @@ button.on { background: #334155; color: #fff; border-color: #94a3b8; }
 .ov-group-title { font-size: 12px; font-weight: 900; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 6px; }
 .ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .ov-card {
+  content-visibility: auto; contain-intrinsic-size: auto 96px; contain: layout style paint;
   text-align: left; padding: 9px 11px; border-radius: 9px;
   background: var(--card); border: 1px solid var(--border);
   display: flex; flex-direction: column; gap: 5px;

@@ -179,6 +179,7 @@ ALLOWED_CONSOLE_FILES = {
     "assets/op-sprites/tucker_stand.webp",
     "assets/portraits/*.webp",
     "assets/k2d-stills/*.webp",
+    "assets/thumbs/*.webp",
     "data/episode01-data.json",
     "data/source-manifest.json",
 }

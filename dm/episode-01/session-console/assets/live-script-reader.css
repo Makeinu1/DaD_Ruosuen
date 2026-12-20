@@ -52,7 +52,7 @@
   scrollbar-width: thin; scrollbar-color: #85b6b0 #14262b;
 }
 .lsr-page { max-width: 40rem; margin-inline: auto; }
-.lsr-part { margin: 0 0 12px; }
+.lsr-part { margin: 0 0 12px; contain: layout style; }
 .lsr-speaker { font-weight: 700; font-size: 14px; color: #9de1d0; }
 .lsr-speaker small {
   display: inline-block; margin-left: .6em;

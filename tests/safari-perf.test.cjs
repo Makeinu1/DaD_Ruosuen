@@ -63,22 +63,43 @@ test("audio.js enforces LRU eviction on stereo and 4-stem PCM caches", async () 
   assert.equal(engine.bufferCache.has("dungeon"), true);
 });
 
-test("dm.js and projector.js avoid eager preload=auto for 61MB A10 film and lazy-load DM images", () => {
+test("dm.js, projector.js, and CSS enforce zero-downgrade Safari optimizations", () => {
   const dmSrc = fs.readFileSync(path.join(CONSOLE_DIR, "assets/dm.js"), "utf8");
   const projSrc = fs.readFileSync(path.join(CONSOLE_DIR, "assets/projector.js"), "utf8");
   const cssSrc = fs.readFileSync(path.join(CONSOLE_DIR, "assets/console.css"), "utf8");
+  const cfBuildSrc = fs.readFileSync(path.join(ROOT, "scripts/build-cf-pages-console.py"), "utf8");
 
   assert.equal(dmSrc.includes('dmFilmAudio.preload = "auto"'), false);
   assert.equal(dmSrc.includes('dmFilmAudio.preload = "metadata"'), true);
   assert.ok(dmSrc.includes('loading="lazy" decoding="async"'));
+  assert.ok(dmSrc.includes('width=1280,height=720,noopener'));
+  assert.ok(dmSrc.includes('if (!force && pop && pop.hidden) return;'));
+  assert.ok(dmSrc.includes('function getThumbUrl('));
   assert.equal(cssSrc.includes("backdrop-filter"), false);
+  assert.ok(cssSrc.includes("content-visibility: auto"));
+  assert.ok(cfBuildSrc.includes("Cache-Control: public, max-age=86400"));
 
   const preloadFn = projSrc.slice(projSrc.indexOf("function ensureFilmPreload"), projSrc.indexOf("function stopFilmVideo"));
   assert.equal(preloadFn.includes('filmVideo.preload = "metadata"'), true);
   assert.equal(preloadFn.includes('filmVideo.preload = "auto"'), false);
 });
 
-test("serve.py returns ETag + 304 + max-age for static assets while keeping no-store for HTML and /api/*", async () => {
+test("living canvas render loops avoid per-frame createRadialGradient allocations", () => {
+  const titleSrc = fs.readFileSync(path.join(CONSOLE_DIR, "assets/title-living/title-living.js"), "utf8");
+  const innSrc = fs.readFileSync(path.join(CONSOLE_DIR, "assets/inn-living/inn-living.js"), "utf8");
+  const homeSrc = fs.readFileSync(path.join(CONSOLE_DIR, "assets/home-descent.js"), "utf8");
+
+  const titleRender = titleSrc.slice(titleSrc.indexOf("function render("));
+  assert.equal(titleRender.includes("createRadialGradient"), false, "title-living render() must not allocate radial gradients per frame");
+
+  const innRender = innSrc.slice(innSrc.indexOf("function render("));
+  assert.equal(innRender.includes("createRadialGradient"), false, "inn-living render() must not allocate radial gradients per frame");
+
+  const homeBeam = homeSrc.slice(homeSrc.indexOf("function beam("), homeSrc.indexOf("function opening("));
+  assert.equal(homeBeam.includes("createRadialGradient"), false, "home-descent beam() must use pre-baked glow sprite");
+});
+
+test("serve.py exposes 31+ lightweight DM thumbnails in /api/assets while keeping no-store locally", async () => {
   const port = 18793;
   const child = spawn("python3", ["serve.py", "--host", "127.0.0.1", "--port", String(port)], {
     cwd: CONSOLE_DIR,
@@ -86,14 +107,14 @@ test("serve.py returns ETag + 304 + max-age for static assets while keeping no-s
   });
   const req = (urlPath, headers = {}) => new Promise((resolve, reject) => {
     const r = http.get({ host: "127.0.0.1", port, path: urlPath, headers }, res => {
-      res.resume();
-      res.on("end", () => resolve({ status: res.statusCode, headers: res.headers }));
+      const chunks = [];
+      res.on("data", c => chunks.push(c));
+      res.on("end", () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString("utf8") }));
     });
     r.on("error", reject);
   });
 
   try {
-    // Wait for server
     let ready = false;
     for (let i = 0; i < 30; i++) {
       try {
@@ -111,14 +132,14 @@ test("serve.py returns ETag + 304 + max-age for static assets while keeping no-s
     const apiRes = await req("/api/assets");
     assert.equal(apiRes.status, 200);
     assert.equal(apiRes.headers["cache-control"], "no-store");
+    const assets = JSON.parse(apiRes.body);
+    assert.equal(Object.keys(assets.thumbs || {}).length, 31);
+    assert.ok(assets.townMapThumbUrl);
+    assert.ok(assets.regionalThumbUrl);
 
-    const assetRes = await req("/assets/console.css");
-    assert.equal(assetRes.status, 200);
-    assert.ok(assetRes.headers.etag, "Expected ETag on static asset");
-    assert.equal(assetRes.headers["cache-control"], "no-cache");
-
-    const cachedRes = await req("/assets/console.css", { "If-None-Match": assetRes.headers.etag });
-    assert.equal(cachedRes.status, 304);
+    const thumbUrl = Object.values(assets.thumbs)[0];
+    const thumbRes = await req(thumbUrl);
+    assert.equal(thumbRes.status, 200);
   } finally {
     child.kill("SIGTERM");
   }

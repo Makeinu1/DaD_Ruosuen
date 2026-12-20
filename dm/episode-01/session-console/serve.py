@@ -316,6 +316,12 @@ def a10_film_path() -> Path | None:
 
 def scan_assets() -> dict:
     stills = {name: f"/media/stills/{name}" for name in sorted(stills_library())}
+    thumbs_dir = CONSOLE_DIR / "assets" / "thumbs"
+    thumbs = {
+        name: f"/assets/thumbs/{name}"
+        for name in stills
+        if (thumbs_dir / name).is_file()
+    }
     bgm = {k: f"/media/bgm/{k}" for k, v in BGM_FILES.items() if v.exists()}
     op3d_ready = (LOCAL_OP3D_DIR / "index.html").exists()
     def pick_opening(stem: str, fallback: str) -> str:
@@ -341,7 +347,10 @@ def scan_assets() -> dict:
     film = a10_film_path()
     return {
         "stills": stills,
+        "thumbs": thumbs,
         "townMapUrl": "/media/maps/west-plaza.webp" if TOWN_MAP.is_file() else None,
+        "townMapThumbUrl": "/assets/thumbs/town-map.webp" if (thumbs_dir / "town-map.webp").is_file() else None,
+        "regionalThumbUrl": "/assets/thumbs/regional.webp" if (thumbs_dir / "regional.webp").is_file() else None,
         "bgm": bgm,
         "bgmLoops": BGM_LOOPS,
         "bgmStems": BGM_STEMS,
@@ -529,7 +538,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             if inm and (inm == etag or inm == "*"):
                 self.send_response(304)
                 self.send_header("ETag", etag)
-                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 return
         start = 0
@@ -573,7 +582,7 @@ class ConsoleHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         if etag:
             self.send_header("ETag", etag)
-            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(length))
         self.end_headers()
         if head_only or length == 0:
