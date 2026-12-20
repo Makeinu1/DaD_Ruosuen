@@ -1,0 +1,105 @@
+# 第一話 プレイヤーキャラクター一覧・パラメータ＆立ち絵台帳 v0.1
+
+> **DM専用・SPOILER WARNING**（Public GitHub リポジトリのためアクセス制御ではない。公式 Pages の `SECTIONS` / `llms.txt` / プレイヤー向け AI 導線には一切登録しない。[WORLD_POLICY.md](../../WORLD_POLICY.md) §6 に従い、創作キャラクターとしての設定・D&D データ・立ち絵仕様のみを記録し、プレイヤーの実名やアカウント ID 等の実生活情報は一切記載しない）。
+>
+> **関連 Issue / PR**：#119（全 4 PC 確定後の最終調整）／ #283（4 PC 立ち絵・終幕記念画）／ PR #289（`stills/pc-portraits-and-commemorative-v01.md`）
+
+---
+
+## 0. パーティ概要・立ち絵登録台帳
+
+### 立ち絵テイスト統一ルール（2026-12-20 更新）
+- **画風ベース**：**世界樹の迷宮系**（繊細で柔らかな茶〜セピアの手描きインク主線、紙目テクスチャを残した淡く透明感のある水彩・マットガッシュ彩色、クラシックな国産ダンジョン RPG 立ち絵風の愛嬌と構造美を両立したデフォルメ頭身）。
+- **出力・登録仕様**：
+  - ChatGPT（GPT-Image）で **1 キャラ 1 枚・全身立ち絵・純白 `#FFFFFF` 無地背景（床影・文字・枠なし）** で生成。
+  - 採用後、透過処理（白フチ除去）＋ `800×1024` sRGBA WebP 軽量化（`cwebp -q 85 -alpha_q 100 -m 6`）を実施し、本 PR ブランチ（`docs/e01-pc-roster-and-portraits`）へ登録する。
+
+| 枠 | キャラクター名 | 種族 / クラス / 背景 | パラメータ | 立ち絵状態 | 配置予定パス |
+|---|---|---|---|---|---|
+| **PC #1** | **オリバ・グレイロック**（"四つ目のオリバ"） | ロックノーム / モンク Lv2 / 職人 | 整理済み | ChatGPT 作画待ち（プロンプト作成済） | `dm/episode-01/session-console/assets/portraits/pc_oliver.webp` |
+| **PC #2** | **ロラン** | 人間 / バーバリアン Lv2 | 整理待ち | 未着手 | `dm/episode-01/session-console/assets/portraits/pc_rolan.webp` |
+| **PC #3** | *（未整理）* | *（提出待ち）* | 未整理 | 未着手 | `dm/episode-01/session-console/assets/portraits/pc_03.webp` |
+| **PC #4** | *（未整理）* | *（提出待ち）* | 未整理 | 未着手 | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
+
+---
+
+## 1. PC #1：オリバ・グレイロック（"四つ目のオリバ"）
+
+### 基本プロフィール
+- **名前**：オリバ・グレイロック（あだ名："四つ目のオリバ"）
+- **年齢 / 性別 / 種族**：130 歳前後 / 男性 / ロックノーム（小型）
+- **クラス / レベル / 背景**：モンク Lv2 / 職人（Artisan）
+- **生業**：ルオスエンで個人店を営む魔石鑑定士（Magemologist／メイジェモロジスト）。クズ魔石や出所不明の魔石・魔導具を鑑定し、闇ブローカーへの仲介や魔導具加工を行う。
+- **経歴・背景要点**：
+  - 100 年ほど前、迷宮に挑む武術家の父親に連れられてルオスエンへ来訪。父は技師のもとへオリバを預けたまま迷宮へ潜り帰らぬ人となった。オリバ自身はこれまで一度も迷宮に潜ったことがないが、深部産魔石から父の痕跡（声）を探している。
+  - 半世紀以上前、摩天楼の魔石加工技師時代に「魔石には死者の魂が封じられている（波長の合うマナを送ると微かな声のようなものが返る）」と主張し異端扱いで追放。以後は独立して鑑定・研究を継続。
+  - **タッカー**：70〜80 年来の仕事上の付き合い。出所不明品の鑑定・加工を暗黙の了解で請け負う。
+  - **ベル**：配達をよく依頼する相手。いつも急いでいるのを不思議がりつつ、明るく良い人と思っている。
+
+### D&D 2024 パラメータ（Lv2）
+
+| 項目 | 数値 | 備考 |
+|---|---|---|
+| **能力値** | STR `8 (-1)` / DEX `17 (+3)` / CON `12 (+1)` / INT `14 (+2)` / WIS `14 (+2)` / CHA `10 (+0)` | — |
+| **AC / HP / HD** | **AC 15**（鎧なし防御） / **Max HP 15** / HD `2d8` | 習熟ボーナス `+2` |
+| **イニシアチブ / 移動** | **+3** / **40 ft.**（歩行） | 装甲なし移動 +10 ft. 込 |
+| **セーヴ** | STR `+1`（習熟）, DEX `+5`（習熟）, CON `+1`, INT `+2`, WIS `+2`, CHA `+0` | **ノームの狡知**：INT / WIS / CHA セーヴ有利 |
+| **感覚 / 受動値** | 暗視 60 ft. ／ 受動知覚 `12`・受動看破 `14`・受動捜査 `14` | — |
+| **主攻撃** | 素手攻撃（DEX）：**命中 +5 ／ `1d6+3` 殴打**（間合い 5 ft.） | 組み付き・突き飛ばし DC `13`（DEX） |
+| **気（Focus）** | **2 点**（小休憩・大休憩回復）／ 気セーヴ DC `12` | 疾風連打・堅忍防御・風歩 |
+| **主な特徴・特技** | 武術、超常の新陳代謝（1/大休憩：イニシアチブ時に気全回復＋`1d6+2` HP）、小型ぜんまい仕掛け（最大 3 個・8 時間）、**Crafter**（非魔法購入 20% 割引・Fast Crafting） | 呪文（INT）：《メンディング》《プレスティディジテイション》 |
+| **習熟技能** | 歴史 `+4`、看破 `+4`、捜査 `+4`、説得 `+2` | 未習熟主要：軽業・手先の早業・隠密 `+3` |
+| **工具・言語** | 工具 5 種（錬金術師・大工・宝石細工・革細工・細工師）／ 共通語・共通手話・ノーム語 | 所持金：**43 GP** |
+
+### DM 確認・裁定メモ（#119 連携）
+- **戦闘フレーバー武器**：父譲りの武術ベース＋自作ガラクタ魔導具（ジェットハンマー、爆竹箱、催涙ガス噴射器など）を織り交ぜる演出は、データ上 **「素手攻撃（`1d6+3` 殴打・追加状態異常や範囲効果なし）」の純フレーバー** として許可。
+- **装備重複・積載量**：STR 8（積載上限 `120 lb.`）に対しシート上 `137.5 lb.`（Rations×10・Torch×10・Rope・Tinderbox・Waterskin が 2 セット重複登録）。セッション前に重複パックを整理推奨。
+- **巨狼戦の注意点**：手数（毎 R 2〜3 発）と機動力（40 ft.＋BA 離脱/早足）は優秀だが HP 15 のため巨狼の噛みつき（通常最大 15・クリティカル 27）の直撃に注意。
+
+### 立ち絵仕様＆ChatGPT（GPT-Image）投入プロンプト
+
+- **参照画像**：プレイヤー提供のバストアップアイコンを Image 1 として添付。
+- **固定モチーフ**：織り柄入りダスティパープルの深めフードマント（ベージュゴールド縁取り・真鍮留め具）、銀灰の無造作な短髪、落ち着いたダークブラウンの瞳、左目のチェーン付き真鍮モノクル、右手の真鍮ルーペ、左手の淡く紫に光る多面体魔石。
+- **全身拡張要素**：マントの下に濃いスレート色の職人チュニック＋革ベルト・工具ポーチ、腰回りに小型ジェットハンマーや真鍮シリンダー／爆竹箱などの自作ガラクタ魔導具、動きやすい裾折り返しズボンと使い込んだ革ブーツ。
+
+```text
+[TASK]
+Create a full-body standing character portrait (立ち絵) of this male Rock Gnome Monk & Magic-Stone Appraiser ("Four-Eyed Oliva") in a classic Japanese dungeon-crawler fantasy RPG character illustration style (Etrian Odyssey / Yuji Himukai inspired aesthetic).
+
+[REFERENCE LOCK — IMAGE 1]
+Keep his exact face, expression, tousled silver-grey hair, dark brown eyes, brass monocle with hanging chain on his left eye, brass magnifying loupe held in his right hand, softly glowing faceted purple magic stone held in his left hand, and his deep dusty-purple hooded cloak with subtle woven damask pattern, warm beige-gold trim, and round brass clasp exactly faithful to Image 1.
+
+[FULL-BODY DESIGN & POSE]
+- Proportions: Compact, sturdy Rock Gnome (~3.5 heads tall, charming stylized RPG proportions, small stature clearly readable).
+- Pose: Full-body standing three-quarter view facing slightly right, knees relaxed in an agile stance, leaning slightly forward as he closely examines the glowing violet stone in his left hand through the brass loupe in his right hand, with a focused, slightly wry artisan expression.
+- Lower outfit under the cloak: Practical dark-slate cloth craftsman tunic cinched with a worn brown leather utility belt, stitched tool pouches, and compact handmade brass-and-wood mechanical gadgets tucked neatly at his hip (a miniature spring-loaded brass jet-hammer head and a small brass canister/firecracker box, subtle and believable without cluttering the silhouette). Sturdy rolled-cuff earth-toned trousers and worn brown leather artisan boots.
+
+[ART STYLE & RENDERING]
+- Delicate, clean warm-brown / sepia hand-drawn ink outlines.
+- Soft, airy watercolor and matte gouache coloring with subtle cold-press watercolor paper grain texture across the illustration.
+- Gentle warm top-left lighting with soft slate-cool shadows (no harsh pitch-black shadows).
+- Crisp, readable silhouette and charming storybook-fantasy RPG clarity.
+
+[BACKGROUND & CONSTRAINTS]
+- 100% flat pure solid white background (#FFFFFF) for clean cutout.
+- Full body from top of hood to bottom of boots completely inside the frame with comfortable white margins on all sides.
+- No cast shadow on the floor, no background scenery, no text, no borders, no watermark, no glossy 3D/CGI rendering, no heavy oil paint, no dramatic lens flare or particle bursts.
+```
+
+---
+
+## 2. PC #2：ロラン `[整理待ち]`
+
+- キャラシート・立ち絵アイコン受領後にパラメータ・DM メモ・ChatGPT プロンプトを追記。
+
+---
+
+## 3. PC #3 `[提出・整理待ち]`
+
+- キャラシート・立ち絵アイコン受領後に追記。
+
+---
+
+## 4. PC #4 `[提出・整理待ち]`
+
+- キャラシート・立ち絵アイコン受領後に追記。
