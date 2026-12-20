@@ -450,21 +450,13 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
       let veil = stage.querySelector(".safari-bokeh-veil");
       if (on) {
         if (!veil) {
-          veil = document.createElement("canvas");
+          veil = document.createElement("div");
           veil.className = "safari-bokeh-veil";
-          veil.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:8;";
+          // Soft vignette dim veil keeps live 30fps flame/steam/Tucker motion free of frozen-snapshot ghosting or blur readback
+          veil.style.cssText = "position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:8;background:radial-gradient(ellipse at 50% 48%, rgba(10,8,6,0.22) 0%, rgba(10,8,6,0.44) 100%);";
           stage.appendChild(veil);
         }
-        // Snapshot at 1/4 resolution once for smooth GPU-bilinear bokeh without per-frame CSS blur readback
-        veil.width = Math.max(1, Math.round(canvas.width / 4));
-        veil.height = Math.max(1, Math.round(canvas.height / 4));
-        const vg = veil.getContext("2d");
-        vg.imageSmoothingEnabled = true;
-        vg.imageSmoothingQuality = "high";
-        vg.drawImage(canvas, 0, 0, veil.width, veil.height);
-        vg.fillStyle = "rgba(10, 8, 6, 0.26)";
-        vg.fillRect(0, 0, veil.width, veil.height);
-        requestAnimationFrame(() => { veil.style.opacity = "0.74"; });
+        requestAnimationFrame(() => { veil.style.opacity = "1"; });
       } else if (veil) {
         veil.style.opacity = "0";
       }

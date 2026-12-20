@@ -166,9 +166,13 @@ async function exercise(browser, storageOnly) {
       const el = document.querySelector('#portraitLayer [data-face="bell_smile"]');
       return el?.src.endsWith("/k2d-stills/bell_normal.webp") && el.naturalWidth > 0;
     });
+    const cdp = await ctx.newCDPSession(proj);
+    await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
     await proj.route("**/k2d-stills/bell_*.webp", route => route.abort());
     await action("face", "bell_rush");
     await proj.waitForFunction(() => document.querySelector('#portraitLayer [data-face="bell_rush"]')?.style.visibility === "hidden");
+    await cdp.send("Network.setCacheDisabled", { cacheDisabled: false });
+    await cdp.detach();
     await action("clear");
     await empty();
     assert.deepEqual(errors, []);

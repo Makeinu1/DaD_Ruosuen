@@ -110,6 +110,7 @@ export async function mountInnLiving(host) {
   canvas.width = 1672;
   canvas.height = 941;
   canvas.style.zIndex = 2;
+  canvas.style.transition = "opacity .45s ease";
   const g = canvas.getContext("2d");
   let cue = 0, closed = window.frameElement?.dataset.closed === "true";
   let timer, raf, cut, last, started;
@@ -184,6 +185,8 @@ export async function mountInnLiving(host) {
       if (!isSafari) { stage.style.filter = on ? "blur(2.4px) brightness(0.8) saturate(0.9)" : ""; return; }
       let veil = stage.querySelector(".safari-bokeh-veil");
       if (on) {
+        const slip = stage.querySelector(".taken-slip");
+        const slipState = slip ? "taken" : "open";
         if (!veil) {
           veil = document.createElement("canvas");
           veil.className = "safari-bokeh-veil";
@@ -191,21 +194,39 @@ export async function mountInnLiving(host) {
           // so hearth/lantern/window motion stays alive at 30fps without CSS blur GPU readback.
           veil.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:0;";
           image.insertAdjacentElement("afterend", veil);
-          veil.width = Math.max(1, Math.round((image.naturalWidth || 1672) / 4));
-          veil.height = Math.max(1, Math.round((image.naturalHeight || 941) / 4));
+        }
+        if (veil.dataset.slipState !== slipState) {
+          veil.dataset.slipState = slipState;
+          const natW = image.naturalWidth || 1672;
+          const natH = image.naturalHeight || 941;
+          // Two-step downsample produces a smooth optical-like bokeh and bakes .taken-slip if notice was removed
+          const mid = document.createElement("canvas");
+          mid.width = Math.max(1, Math.round(natW / 2));
+          mid.height = Math.max(1, Math.round(natH / 2));
+          const mg = mid.getContext("2d");
+          mg.imageSmoothingEnabled = true;
+          mg.imageSmoothingQuality = "high";
+          try { mg.drawImage(image, 0, 0, mid.width, mid.height); } catch (_) {}
+          if (slip) {
+            try { mg.drawImage(slip, (280 / 1672) * mid.width, (353 / 941) * mid.height, (57 / 1672) * mid.width, (72 / 941) * mid.height); } catch (_) {}
+          }
+          veil.width = Math.max(1, Math.round(natW / 5));
+          veil.height = Math.max(1, Math.round(natH / 5));
           const vg = veil.getContext("2d");
           vg.imageSmoothingEnabled = true;
           vg.imageSmoothingQuality = "high";
-          try { vg.drawImage(image, 0, 0, veil.width, veil.height); } catch (_) {}
-          vg.fillStyle = "rgba(10, 8, 6, 0.22)";
+          vg.drawImage(mid, 0, 0, veil.width, veil.height);
+          vg.fillStyle = "rgba(10, 8, 6, 0.24)";
           vg.fillRect(0, 0, veil.width, veil.height);
         }
-        gpuLayer.style.opacity = "0.78";
-        fbLayer.style.opacity = "0.78";
+        gpuLayer.style.opacity = "0.72";
+        fbLayer.style.opacity = "0.72";
+        canvas.style.opacity = "0.84";
         requestAnimationFrame(() => { veil.style.opacity = "1"; });
       } else {
         gpuLayer.style.opacity = "1";
         fbLayer.style.opacity = "1";
+        canvas.style.opacity = "1";
         if (veil) veil.style.opacity = "0";
       }
     }

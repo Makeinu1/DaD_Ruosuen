@@ -114,42 +114,14 @@ export async function mountTitleLiving(host, base = "/assets/title-living") {
     [0, "rgba(140,235,220,1)"],
     [1, "rgba(0,0,0,0)"]
   ]);
-  const MOSS_BUCKETS = 8;
-  const MOSS_H = 340;
-  let mossLayers = [];
-  let mossAllCanvas = null;
-  let mossSwellCanvas = null;
-  let mossSwellCtx = null;
+  let moss = [];
   try {
     const txt = await (await fetch(`${base}/moss_pts.txt`)).text();
-    const pts = txt.trim().split("\n").map((l, i) => {
+    moss = txt.trim().split("\n").map((l, i) => {
       const [x, y, a] = l.split(",").map(Number);
-      return { x, y, r: 1.4 + Math.min(3, Math.sqrt(a)) * 0.9, seed: i * 7919 + 13, rate: 0.08 + (i * 0.6180339 % 1) * 0.22, bucket: i % MOSS_BUCKETS };
+      const rad = (1.4 + Math.min(3, Math.sqrt(a)) * 0.9) * 2.6;
+      return { x, y, rad, dx: x - rad, dy: y - rad, size: rad * 2, seed: i * 7919 + 13, rate: 0.08 + (i * 0.6180339 % 1) * 0.22 };
     }).filter(p => p.y < 300);
-    // Pre-bake all 1,182 moss dots once into 8 phase-bucketed offscreen canvases (1672x340)
-    // plus 1 combined mask canvas for localized ceiling swell (zero visual downgrade, 0 per-frame gradients).
-    const layers = Array.from({ length: MOSS_BUCKETS }, (_, b) => {
-      const lc = document.createElement("canvas");
-      lc.width = W;
-      lc.height = MOSS_H;
-      return { canvas: lc, ctx: lc.getContext("2d"), seed: b * 7919 + 13, rate: 0.08 + ((b * 0.6180339) % 1) * 0.22 };
-    });
-    const allC = document.createElement("canvas");
-    allC.width = W;
-    allC.height = MOSS_H;
-    const allCtx = allC.getContext("2d");
-    for (const p of pts) {
-      const rad = p.r * 2.6;
-      layers[p.bucket].ctx.drawImage(mossDotSprite, p.x - rad, p.y - rad, rad * 2, rad * 2);
-      allCtx.drawImage(mossDotSprite, p.x - rad, p.y - rad, rad * 2, rad * 2);
-    }
-    const swC = document.createElement("canvas");
-    swC.width = W;
-    swC.height = MOSS_H;
-    mossLayers = layers;
-    mossAllCanvas = allC;
-    mossSwellCanvas = swC;
-    mossSwellCtx = swC.getContext("2d");
   } catch { /* 苔の点がなくても他の層は動かす */ }
 
   function fit() {
@@ -224,23 +196,18 @@ export async function mountTitleLiving(host, base = "/assets/title-living") {
     ctx.globalAlpha = Math.min(1, 0.25 + 0.3 * flick + 0.12 * wind);
     ctx.drawImage(fireCoreSprite, fx - 46, FIRE.y + 4 - 46, 92, 92);
 
-    // ── 光苔：1,182点を事前ベイクした8枚の位相レイヤーを合成＋天井の一角のうねり光（drawImage 9回）。
+    // ── 光苔：一粒ずつ独立した位相・速度で明滅（事前ベイク mossDotSprite を直接描画し、グラデーション生成0回・同期感ゼロ）。
     const swellX = W * (0.5 + 0.45 * noise(5, t / 23)), swell = Math.max(0, noise(9, t / 17));
-    for (let b = 0; b < mossLayers.length; b++) {
-      const layerObj = mossLayers[b];
-      const n = noise(layerObj.seed, t * layerObj.rate * 4);
-      const a = Math.max(0, n * 0.32 + swell * 0.08);
-      if (a < 0.025) continue;
-      ctx.globalAlpha = Math.min(1, a);
-      ctx.drawImage(layerObj.canvas, 0, 0);
-    }
-    if (swell > 0.06 && mossAllCanvas && mossSwellCtx) {
-      mossSwellCtx.globalCompositeOperation = "copy";
-      mossSwellCtx.drawImage(mossAllCanvas, 0, 0);
-      mossSwellCtx.globalCompositeOperation = "source-in";
-      mossSwellCtx.drawImage(mossDotSprite, swellX - 280, -60, 560, 360);
-      ctx.globalAlpha = Math.min(0.32, swell * 0.30);
-      ctx.drawImage(mossSwellCanvas, 0, 0);
+    const invTwoSigmaSq = 1 / (2 * 260 * 260);
+    for (let i = 0; i < moss.length; i++) {
+      const p = moss[i];
+      const n = noise(p.seed, t * p.rate * 4);
+      const dx = p.x - swellX;
+      const near = swell > 0.005 ? Math.exp(-(dx * dx) * invTwoSigmaSq) * swell : 0;
+      const a = n * 0.32 + near * 0.3;
+      if (a < 0.03) continue;
+      ctx.globalAlpha = a > 1 ? 1 : a;
+      ctx.drawImage(mossDotSprite, p.dx, p.dy, p.size, p.size);
     }
 
     // ── 鍋の湯気：蓋の隙間から立ち、広がりながら消える（スプライト9回）。

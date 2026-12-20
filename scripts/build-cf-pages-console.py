@@ -46,7 +46,22 @@ HEADERS = """/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /assets/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: no-cache
+
+/assets/thumbs/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/assets/portraits/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/assets/k2d-stills/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/assets/op-sprites/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/assets/fonts/*
+  Cache-Control: public, max-age=604800, immutable
 
 /*.html
   Cache-Control: no-cache

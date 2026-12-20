@@ -78,6 +78,7 @@ test("dm.js, projector.js, and CSS enforce zero-downgrade Safari optimizations",
   assert.equal(cssSrc.includes("backdrop-filter"), false);
   assert.ok(cssSrc.includes("content-visibility: auto"));
   assert.ok(cfBuildSrc.includes("Cache-Control: public, max-age=86400"));
+  assert.ok(cfBuildSrc.includes("/assets/*\n  Cache-Control: no-cache"));
 
   const preloadFn = projSrc.slice(projSrc.indexOf("function ensureFilmPreload"), projSrc.indexOf("function stopFilmVideo"));
   assert.equal(preloadFn.includes('filmVideo.preload = "metadata"'), true);
@@ -91,11 +92,15 @@ test("living canvas render loops avoid per-frame createRadialGradient allocation
 
   const titleFrame = titleSrc.slice(titleSrc.indexOf("function frame("));
   assert.equal(titleFrame.includes("createRadialGradient"), false, "title-living frame() must not allocate radial gradients per frame");
-  assert.ok(titleFrame.includes('mossSwellCtx.globalCompositeOperation = "source-in"'), "title-living moss swell must mask to moss dots only");
+  assert.ok(titleFrame.includes("ctx.drawImage(mossDotSprite,"), "title-living frame() must draw independent moss dots with pre-baked mossDotSprite");
 
   const innA2Src = fs.readFileSync(path.join(CONSOLE_DIR, "assets/inn-living/inn-a2.js"), "utf8");
   assert.ok(innA2Src.includes('z-index:0;'), "inn-a2 Safari bokeh veil must sit below live WebGL2 layers");
   assert.ok(innA2Src.includes('image.insertAdjacentElement("afterend", veil)'), "inn-a2 Safari bokeh veil must layer right above static base image");
+  assert.ok(innA2Src.includes('stage.querySelector(".taken-slip")'), "inn-a2 Safari bokeh veil must preserve removed notice (.taken-slip)");
+
+  const openingSrc = fs.readFileSync(path.join(CONSOLE_DIR, "opening-stage.html"), "utf8");
+  assert.ok(openingSrc.includes("isolation: isolate;"), "opening-stage Safari ADV containers must isolate stacking context for ::before shadow");
 
   const innFrame = innSrc.slice(innSrc.indexOf("function frame("));
   assert.equal(innFrame.includes("createRadialGradient"), false, "inn-living frame() must not allocate radial gradients per frame");
