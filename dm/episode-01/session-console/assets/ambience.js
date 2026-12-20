@@ -148,9 +148,9 @@ const sounds = {
     v.tone(0.08, 2.86, 148, 0.093, { end: 144, attack: 0.26 });
     v.tone(0.53, 3.12, 98, 0.046, { end: 96, attack: 0.68 });
     // Subtle 250Hz-1.2kHz harmonic presence and steam onset for small tabletop speakers.
-    v.tone(0, 2.6, 297, 0.095, { end: 288, wave: "triangle", attack: 0.14 });
-    v.tone(0.02, 2.1, 495, 0.052, { end: 480, attack: 0.12 });
-    v.noise(0, 0.38, 760, 0.075, { end: 520, attack: 0.035, q: 2.2 });
+    v.tone(0, 2.6, 297, 0.125, { end: 288, wave: "triangle", attack: 0.14 });
+    v.tone(0.02, 2.1, 495, 0.068, { end: 480, attack: 0.12 });
+    v.noise(0, 0.38, 760, 0.095, { end: 520, attack: 0.035, q: 2.2 });
   },
   lantern(v) {
     v.noise(0, 0.06, 1970, 0.19);
@@ -197,11 +197,11 @@ const sounds = {
   },
   manastone(v) {
     // Egg-sized dense crystalline stone hitting cave rock and rolling to a stop (fallback synthesis).
-    v.tone(0, 0.22, 240, 0.36, { end: 115, wave: "triangle", attack: 0.005 });
-    v.noise(0, 0.14, 880, 0.42, { end: 460, attack: 0.004, q: 1.2 });
-    v.tone(0.01, 0.85, 1140, 0.14, { end: 1110, attack: 0.006 });
-    v.tone(0.015, 0.55, 680, 0.10, { end: 660, attack: 0.006 });
-    for (const [at, hz, level] of [[0.18, 620, 0.28], [0.32, 740, 0.24], [0.47, 680, 0.20], [0.64, 590, 0.15]]) {
+    v.tone(0, 0.22, 240, 0.65, { end: 115, wave: "triangle", attack: 0.005 });
+    v.noise(0, 0.14, 880, 0.72, { end: 460, attack: 0.004, q: 1.2 });
+    v.tone(0.01, 0.85, 1140, 0.26, { end: 1110, attack: 0.006 });
+    v.tone(0.015, 0.55, 680, 0.19, { end: 660, attack: 0.006 });
+    for (const [at, hz, level] of [[0.18, 620, 0.50], [0.32, 740, 0.44], [0.47, 680, 0.36], [0.64, 590, 0.28]]) {
       v.noise(at, 0.075, hz * 1.45, level, { q: 1.5 });
       v.tone(at, 0.10, hz, level * 0.72, { end: hz * 0.78, wave: "triangle", attack: 0.004 });
     }
