@@ -6,6 +6,7 @@
 //   ②生活：BGMの拍に乗る3人（少女＝肩で左右に軽く／ドワーフ＝前後にどっしり、小節の頭でうなずく／エルフ＝耳がぴくっと跳ねる）
 //   ③しぐさ：ときどき風が吹く（地図がはためき、炎と湯気がなびき、尾が流れる）。ケンクが首をかしげる。少女が足を止めて眺める
 //   ④事件：BGMの静かな区間（ループの継ぎ目の前後）に、遠くを竜が羽ばたいて横切る。ケンクが先に気配に気づき、見上げて目で追う
+import { getPerfProfile } from "../perf-profile.js";
 const W = 1672, H = 941, TAU = Math.PI * 2;
 
 // メインテーマ（The Cobblestone Waltz, Seamless Loop）：150.997秒 = 408拍 = 136小節（3/4）
@@ -161,12 +162,12 @@ export async function mountTitleLiving(host, base = "/assets/title-living") {
   };
 
   let raf = 0, alive = true, legAmp = 1;
-  const isSafari = /AppleWebKit/i.test(navigator.userAgent) && /Safari/i.test(navigator.userAgent) && !/(Chrome|Chromium|Edg|Firefox|OPR)/i.test(navigator.userAgent);
-  const minFrameMs = 1000 / 30;
+  const perf = getPerfProfile();
+  const minFrameMs = perf.livingMinFrameMs ?? (perf.livingFps >= 60 ? 0 : (1000 / Math.max(12, perf.livingFps || 30)) - 2);
   let lastPaint = 0;
   function frame(now) {
     if (document.hidden) { raf = requestAnimationFrame(frame); return; }
-    if (lastPaint && (now - lastPaint) < minFrameMs) { raf = requestAnimationFrame(frame); return; }
+    if (minFrameMs > 0 && lastPaint && (now - lastPaint) < minFrameMs) { raf = requestAnimationFrame(frame); return; }
     lastPaint = now;
     if (!alive) return;
     const t = (now - t0) / 1000;

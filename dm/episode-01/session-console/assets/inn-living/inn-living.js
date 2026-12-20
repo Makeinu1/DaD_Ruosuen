@@ -1,3 +1,4 @@
+import { getPerfProfile } from "../perf-profile.js";
 // 宿「モグラの寝床」の生きた絵（オープニングのキュー2〜10）— HDピクセル版 002 統合
 // 正本アセット: dm/episode-01/stills/hd-pixel-b/002.webp および 002/ 配下（/hd-pixel/ 経由で配信）
 //   - 暖炉: 実コマ4状態（4.5fps不規則ゆらぎ）＋薪崩れの火の粉・照り返し
@@ -210,12 +211,12 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
   }
 
   let raf = 0, alive = true;
-  const isSafari = /AppleWebKit/i.test(navigator.userAgent) && /Safari/i.test(navigator.userAgent) && !/(Chrome|Chromium|Edg|Firefox|OPR)/i.test(navigator.userAgent);
-  const minFrameMs = 1000 / 30;
+  const perf = getPerfProfile();
+  const minFrameMs = perf.livingMinFrameMs ?? (perf.livingFps >= 60 ? 0 : (1000 / Math.max(12, perf.livingFps || 30)) - 2);
   let lastPaint = 0;
   function frame(now) {
     if (document.hidden) { raf = requestAnimationFrame(frame); return; }
-    if (lastPaint && (now - lastPaint) < minFrameMs) { raf = requestAnimationFrame(frame); return; }
+    if (minFrameMs > 0 && lastPaint && (now - lastPaint) < minFrameMs) { raf = requestAnimationFrame(frame); return; }
     lastPaint = now;
     if (!alive) return;
     const real = (now - t0) / 1000;
@@ -446,7 +447,7 @@ export async function mountInnLiving(host, base = "/hd-pixel") {
       onCut = cut || null;
     },
     setFocus(on) {
-      if (!isSafari) { stage.style.filter = on ? "blur(2.4px) brightness(0.8) saturate(0.9)" : ""; return; }
+      if (!getPerfProfile().useCachedFocusBlur) { stage.style.filter = on ? "blur(2.4px) brightness(0.8) saturate(0.9)" : ""; return; }
       let veil = stage.querySelector(".safari-bokeh-veil");
       if (on) {
         if (!veil) {

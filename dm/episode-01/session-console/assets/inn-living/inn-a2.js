@@ -1,6 +1,7 @@
 // Opening and ordinary inn share the approved A2 painting, down to the empty pin.
 import { createLivingBackground } from "../living-bg.js";
 import { setNotice } from "../inn-notice.js";
+import { getPerfProfile } from "../perf-profile.js";
 
 const poses = [0, 1, 3, 5];
 async function actor(n) {
@@ -100,8 +101,8 @@ export async function mountInnLiving(host) {
   }
   const gpuLayer = layer();
   const fbLayer = layer();
-  gpuLayer.style.zIndex = 1;
-  fbLayer.style.zIndex = 1;
+  gpuLayer.style.zIndex = 2;
+  fbLayer.style.zIndex = 2;
   gpuLayer.style.transition = "opacity .45s ease";
   fbLayer.style.transition = "opacity .45s ease";
   const motion = createLivingBackground(host, stage, gpuLayer, fbLayer, true);
@@ -109,7 +110,7 @@ export async function mountInnLiving(host) {
   canvas.id = "innTucker";
   canvas.width = 1672;
   canvas.height = 941;
-  canvas.style.zIndex = 2;
+  canvas.style.zIndex = 3;
   canvas.style.transition = "opacity .45s ease";
   const g = canvas.getContext("2d");
   let cue = 0, closed = window.frameElement?.dataset.closed === "true";
@@ -181,8 +182,7 @@ export async function mountInnLiving(host) {
       }, 150);
     },
     setFocus(on) {
-      const isSafari = /AppleWebKit/i.test(navigator.userAgent) && /Safari/i.test(navigator.userAgent) && !/(Chrome|Chromium|Edg|Firefox|OPR)/i.test(navigator.userAgent);
-      if (!isSafari) { stage.style.filter = on ? "blur(2.4px) brightness(0.8) saturate(0.9)" : ""; return; }
+      if (!getPerfProfile().useCachedFocusBlur) { stage.style.filter = on ? "blur(2.4px) brightness(0.8) saturate(0.9)" : ""; return; }
       let veil = stage.querySelector(".safari-bokeh-veil");
       if (on) {
         const slip = stage.querySelector(".taken-slip");
@@ -190,9 +190,9 @@ export async function mountInnLiving(host) {
         if (!veil) {
           veil = document.createElement("canvas");
           veil.className = "safari-bokeh-veil";
-          // Sit above the static base painting (image) and below live WebGL2/guest layers (z-index:1)
-          // so hearth/lantern/window motion stays alive at 30fps without CSS blur GPU readback.
-          veil.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:0;";
+          // Sit above the static base painting and .taken-slip (z-index:auto) and below live WebGL2 layers (z-index:2)
+          // so hearth/lantern/window motion stays alive at 30fps without CSS blur GPU readback or sharp .taken-slip bleed-through.
+          veil.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:1;";
           image.insertAdjacentElement("afterend", veil);
         }
         if (veil.dataset.slipState !== slipState) {
@@ -221,12 +221,10 @@ export async function mountInnLiving(host) {
         }
         gpuLayer.style.opacity = "0.72";
         fbLayer.style.opacity = "0.72";
-        canvas.style.opacity = "0.84";
         requestAnimationFrame(() => { veil.style.opacity = "1"; });
       } else {
         gpuLayer.style.opacity = "1";
         fbLayer.style.opacity = "1";
-        canvas.style.opacity = "1";
         if (veil) veil.style.opacity = "0";
       }
     }

@@ -51,6 +51,7 @@ import { createLivingBackground } from "./living-bg.js";
   const missingVideoIds = new Set();
   let activeFilmRequest = null;
   let preloadedFilmUrl = "";
+  let preloadedFilmMode = "";
   let lastFilmProgressAt = 0;
 
   function emitFilmEvent(event, extra = {}) {
@@ -62,12 +63,15 @@ import { createLivingBackground } from "./living-bg.js";
     }
   }
 
-  function ensureFilmPreload(url) {
-    if (!filmVideo || !url || preloadedFilmUrl === url) return;
+  function ensureFilmPreload(url, mode = "metadata") {
+    const nextMode = mode === "auto" ? "auto" : "metadata";
+    if (!filmVideo || !url) return;
+    if (preloadedFilmUrl === url && (preloadedFilmMode === nextMode || preloadedFilmMode === "auto")) return;
     preloadedFilmUrl = url;
-    filmVideo.preload = "metadata";
+    preloadedFilmMode = nextMode;
+    filmVideo.preload = nextMode;
     filmVideo.muted = true;
-    filmVideo.src = url;
+    if (filmVideo.getAttribute("src") !== url) filmVideo.src = url;
     try { filmVideo.load(); } catch (_) {}
   }
 
@@ -80,6 +84,7 @@ import { createLivingBackground } from "./living-bg.js";
     try { if (filmVideo.readyState > 0) filmVideo.currentTime = 0; } catch (_) {}
     if (dropSrc) {
       preloadedFilmUrl = "";
+      preloadedFilmMode = "";
       filmVideo.removeAttribute("src");
       try { filmVideo.load(); } catch (_) {}
     }
@@ -483,7 +488,7 @@ import { createLivingBackground } from "./living-bg.js";
       return;
     }
     if (activeFilmRequest !== null) stopFilmVideo();
-    if (payload.preloadFilm) ensureFilmPreload(payload.preloadFilm);
+    if (payload.preloadFilm) ensureFilmPreload(payload.preloadFilm, payload.preloadFilmMode);
     if (projCaption) {
       const text = typeof payload.caption === "string" ? payload.caption.trim() : "";
       if (projCaption.textContent !== text) projCaption.textContent = text;

@@ -19,6 +19,7 @@ test("perf-profile.js detects Safari vs Chrome accurately and caps budgets", asy
   const safariProfile = mod.getPerfProfile(safariUA);
   assert.equal(safariProfile.eco, true);
   assert.equal(safariProfile.livingFps, 30);
+  assert.ok(safariProfile.livingMinFrameMs > 30 && safariProfile.livingMinFrameMs < 33, "30fps cap must include 60Hz jitter margin");
   assert.equal(safariProfile.livingMaxWidth, 1920);
   assert.ok(safariProfile.livingMaxDpr <= 1);
   assert.ok(safariProfile.maxCachedStemCues <= 2);
@@ -28,7 +29,8 @@ test("perf-profile.js detects Safari vs Chrome accurately and caps budgets", asy
 
   const chromeProfile = mod.getPerfProfile(chromeUA);
   assert.equal(chromeProfile.eco, false);
-  assert.ok(chromeProfile.livingFps <= 30);
+  assert.equal(chromeProfile.livingFps, 60);
+  assert.equal(chromeProfile.livingMinFrameMs, 0);
   assert.ok(chromeProfile.maxCachedStemCues <= 2);
 });
 
@@ -81,8 +83,9 @@ test("dm.js, projector.js, and CSS enforce zero-downgrade Safari optimizations",
   assert.ok(cfBuildSrc.includes("/assets/*\n  Cache-Control: no-cache"));
 
   const preloadFn = projSrc.slice(projSrc.indexOf("function ensureFilmPreload"), projSrc.indexOf("function stopFilmVideo"));
-  assert.equal(preloadFn.includes('filmVideo.preload = "metadata"'), true);
-  assert.equal(preloadFn.includes('filmVideo.preload = "auto"'), false);
+  assert.equal(preloadFn.includes('mode = "metadata"'), true);
+  assert.equal(preloadFn.includes('filmVideo.preload = nextMode'), true);
+  assert.ok(dmSrc.includes('cue.chapter === "whale" ? "auto" : "metadata"'));
 });
 
 test("living canvas render loops avoid per-frame createRadialGradient allocations", () => {
@@ -95,9 +98,11 @@ test("living canvas render loops avoid per-frame createRadialGradient allocation
   assert.ok(titleFrame.includes("ctx.drawImage(mossDotSprite,"), "title-living frame() must draw independent moss dots with pre-baked mossDotSprite");
 
   const innA2Src = fs.readFileSync(path.join(CONSOLE_DIR, "assets/inn-living/inn-a2.js"), "utf8");
-  assert.ok(innA2Src.includes('z-index:0;'), "inn-a2 Safari bokeh veil must sit below live WebGL2 layers");
+  assert.ok(innA2Src.includes('z-index:1;'), "inn-a2 Safari bokeh veil must sit above .taken-slip (auto) and below WebGL2 layers (z-index:2)");
+  assert.ok(innA2Src.includes('gpuLayer.style.zIndex = 2;'), "inn-a2 WebGL2 layer must sit above Safari bokeh veil");
   assert.ok(innA2Src.includes('image.insertAdjacentElement("afterend", veil)'), "inn-a2 Safari bokeh veil must layer right above static base image");
   assert.ok(innA2Src.includes('stage.querySelector(".taken-slip")'), "inn-a2 Safari bokeh veil must preserve removed notice (.taken-slip)");
+  assert.ok(innA2Src.includes('getPerfProfile().useCachedFocusBlur'), "inn-a2 focus blur must honor perf-profile mode");
 
   const openingSrc = fs.readFileSync(path.join(CONSOLE_DIR, "opening-stage.html"), "utf8");
   assert.ok(openingSrc.includes("isolation: isolate;"), "opening-stage Safari ADV containers must isolate stacking context for ::before shadow");

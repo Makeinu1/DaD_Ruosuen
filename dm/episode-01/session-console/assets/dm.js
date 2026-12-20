@@ -1043,9 +1043,10 @@ function projectionFor(cue) {
     } : undefined;
     const preloadFilm = (hasLocalA10() && !state.screened && ["lake", "whale", "epilogue"].includes(cue.chapter))
       ? ASSETS.a10Film.url : undefined;
+    const preloadFilmMode = preloadFilm ? (cue.chapter === "whale" ? "auto" : "metadata") : undefined;
     if (src) return { mode: "image", src, mediaId, homeFrame,
       ...(keepLoop ? { descentAt: descentStartedAt, descending: true } : {}),
-      ...(preloadFilm ? { preloadFilm } : {}),
+      ...(preloadFilm ? { preloadFilm, preloadFilmMode } : {}),
       // The bone-and-fur cut-in fills the lower centre. Keep its descriptive text above it.
       ...(clueCaption ? { caption: clueCaption, captionAtTop: portraits.some(p => p.id === "cave_traces") } : {}),
       ...(inWorkshopC ? { workshopVariant: "ensemble" } : {}),

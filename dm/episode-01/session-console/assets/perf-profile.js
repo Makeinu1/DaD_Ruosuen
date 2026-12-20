@@ -35,8 +35,9 @@ export function getPerfProfile(ua) {
     isSafari,
     mode,
     eco,
-    // Keep full 1080p projector sharpness & smooth 30fps (cuts 60/120Hz ProMotion waste without quality loss)
-    livingFps: 30,
+    // Keep full 1080p projector sharpness; 30fps with 2ms 60Hz jitter margin on Safari/eco, full 60fps on Chrome/full
+    livingFps: eco ? 30 : 60,
+    livingMinFrameMs: eco ? (1000 / 30 - 2) : 0,
     livingMaxDpr: eco ? 1 : 1.5,
     livingMaxWidth: 1920,
     openingMaxDpr: eco ? 1 : 1.5,

@@ -973,7 +973,7 @@ export function createLivingBackground(frame, plane, gpuCanvas, fallbackCanvas, 
   }
 
   const perf = getPerfProfile();
-  const minFrameMs = 1000 / Math.max(12, perf.livingFps || 30);
+  const minFrameMs = perf.livingMinFrameMs ?? (perf.livingFps >= 60 ? 0 : (1000 / Math.max(12, perf.livingFps || 30)) - 2);
   let lastPaintAt = 0;
 
   function resize() {
@@ -1080,12 +1080,12 @@ export function createLivingBackground(frame, plane, gpuCanvas, fallbackCanvas, 
       raf = 0;
       return;
     }
-    if (lastPaintAt && (now - lastPaintAt) < minFrameMs) {
+    if (minFrameMs > 0 && lastPaintAt && (now - lastPaintAt) < minFrameMs) {
       raf = requestAnimationFrame(draw);
       return;
     }
     lastPaintAt = now;
-    const dt = lastFrameAt ? Math.min(0.1, Math.max(0.001, (now - lastFrameAt) * 0.001)) : 1 / 30;
+    const dt = lastFrameAt ? Math.min(0.1, Math.max(0.001, (now - lastFrameAt) * 0.001)) : 1 / (perf.livingFps || 60);
     lastFrameAt = now;
     frameCount++;
     const instFps = 1 / dt;
