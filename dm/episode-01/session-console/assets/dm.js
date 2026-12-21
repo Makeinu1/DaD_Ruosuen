@@ -399,7 +399,7 @@ function buildTimeline() {
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
-      title: "相席4人：グロム・ペイファースト", kind: "op", opCue: 5, bgm: "m06", thumb: "E01-ST-002",
+      title: "相席4人：PC 4（グロム）", kind: "op", opCue: 5, bgm: "m06", thumb: "E01-ST-002",
       seNote: "",
       guide: "グロムのPLへ「今この宿で何をしていますか？」と20〜30秒ヒアリング。語り終えたらタッカーの掲示板作業へ進みます。",
       speeches: [{ speaker: "ヒアリング（グロム）", lines: ["交易の女神ワウキーンに仕える、礼儀正しいオークの聖職者。街に着いたばかりで、治療や支援を必要とする人の紹介をタッカーに頼んでいる。"] }]
