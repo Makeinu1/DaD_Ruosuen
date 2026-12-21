@@ -191,7 +191,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
       await dm.keyboard.down('Enter');
       await dm.keyboard.down('Enter'); // held key is not a second command
       await dm.keyboard.up('Enter');
-      await checkCombat(2, false, 47);
+      await checkCombat(2, false, 80);
       assert.equal(await focus(), 'btnWolfNextR');
       assert.match(await undo.innerText(), /R1/);
       assert.equal(await script.evaluate(el => el.open), true);
@@ -210,7 +210,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
       await ime.detach();
       await query.press('Escape');
       await undo.click();
-      await checkCombat(1, true, 47);
+      await checkCombat(1, true, 80);
       assert.equal(await focus(), 'btnWolfUndo');
       assert.match(await undo.innerText(), /反応/);
       await undo.press('Space');
