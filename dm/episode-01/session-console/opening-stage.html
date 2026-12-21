@@ -537,8 +537,8 @@ import { setPortrait } from "./assets/portraits.js";
     "2/11 ルオスエンの街と迷宮",
     "3/11 相席4人：オリバ",
     "4/11 相席4人：地図屋",
-    "5/11 相席4人：旅人1",
-    "6/11 相席4人：旅人2",
+    "5/11 相席4人：ロラン",
+    "6/11 相席4人：グロム",
     "7/11 掲示板を締めるタッカー",
     "8/11 ベル乱入！",
     "9/11 掛け合い：タッカー",
@@ -778,7 +778,12 @@ import { setPortrait } from "./assets/portraits.js";
       partyBar.appendChild(card);
     });
   }
-  refreshParty(JSON.parse(localStorage.getItem("e01_cast")||"null")||PARTY);
+  const cast = JSON.parse(localStorage.getItem("e01_cast")||"null") || PARTY;
+  if (cast[3]?.name === "冒険者 4" && (cast === PARTY || cast[3].role === "旅人")) {
+    cast[3].name = "グロム・ペイファースト";
+    cast[3].role = "オーク／クレリック（ワウキーン）";
+  }
+  refreshParty(cast);
   addEventListener("message",e=>{
     if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="party")return;
     castMotion = e.data.motion !== false;

@@ -2,26 +2,26 @@
 
 > **DM専用・SPOILER WARNING**（Public GitHub リポジトリのためアクセス制御ではない。公式 Pages の `SECTIONS` / `llms.txt` / プレイヤー向け AI 導線には一切登録しない。[WORLD_POLICY.md](../../../WORLD_POLICY.md) §6 および `DECISIONS.md`（S6・2026-12-20 作者承認）に従い、創作上の PC 設定・呼称のみを扱い、実生活の個人情報・認証情報は一切記載しない）。
 >
-> **対象タスク**：Issue #283（L6-b・2026-12-20 作者承認／ユーザー指示により**本稿は構図設計・明暗計画・ChatGPT［GPT-Image］用プロンプト設計にとどめ、完成画は全 4 PC 確定後に ChatGPT で一括生成する**。本稿時点で画像は未生成であり、生成済みとは扱わない）。
+> **対象タスク**：Issue #283。立ち絵の初期案は制作記録として残す。作画時は[現行の名簿・三面図と集合絵の構図](../pc-roster-v01.md)を優先する。記念画は構図案の段階。
 > **準拠正本**：[VISUAL_BIBLE.md](VISUAL_BIBLE.md)（v1.2・FF9風単一ライン）、[epilogue-v01.md](../epilogue-v01.md)、[portrait-cast.md](../portrait-cast.md)、[DM_UX_PRINCIPLES.md](../session-console/DM_UX_PRINCIPLES.md)、[A10 上映版方針](../ending/current/v31-canonical-2026-12-11.md)、[OPENING_ART_BRIEF.md](../session-console/OPENING_ART_BRIEF.md)、[ruosuen-chatgpt-still-art](../../../.agents/skills/ruosuen-chatgpt-still-art/SKILL.md)、[illustration-composition](../../../.agents/skills/illustration-composition/SKILL.md)。
 
 ---
 
 ## 0. 現在地・スコープ・厳守境界
 
-| 対象 | 現在の状態 | ChatGPT 生成タイミング | 将来の配置先（画像採用後・別PR） |
+| 対象 | 現在の状態 | 次の作業 | 配置先 |
 |---|---|---|---|
-| **PC #1：オリバ・グレイロック** | **設定確定・構図／明暗／プロンプト設計完了** | 全 4 PC 確定後に ChatGPT で一括生成 | `dm/episode-01/session-console/assets/portraits/pc_oliver.webp` |
-| **PC #2：ロラン** | **設定確定・構図／明暗／プロンプト設計完了** | 全 4 PC 確定後に ChatGPT で一括生成 | `dm/episode-01/session-console/assets/portraits/pc_rolan.webp` |
-| **PC #3：未確定 PC 枠** | **キャラシート提出待ち**（対称記入枠・雛形完備） | PC #3 確定後に記入・生成 | `dm/episode-01/session-console/assets/portraits/pc_03.webp` |
-| **PC #4：未確定 PC 枠** | **キャラシート提出待ち**（対称記入枠・雛形完備） | PC #4 確定後に記入・生成 | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
+| **PC #1：オリバ・グレイロック** | カラー立ち絵登録済み | [三面図](pc-reference-v01/pc_oliver-turnaround.webp)と照合 | [pc_oliver.webp](../session-console/assets/portraits/pc_oliver.webp) |
+| **PC #2：ロラン** | カラー立ち絵登録済み | [三面図](pc-reference-v01/pc_rolan-turnaround.webp)と照合 | [pc_rolan.webp](../session-console/assets/portraits/pc_rolan.webp) |
+| **PC #3：ファルシーク** | カラー立ち絵登録済み | [三面図](pc-reference-v01/pc_farseek-turnaround.webp)と照合 | [pc_farseek.webp](../session-console/assets/portraits/pc_farseek.webp) |
+| **PC #4：グロム・ペイファースト** | カラー立ち絵登録済み | [三面図](pc-reference-v01/pc_04-turnaround.webp)と照合 | [pc_04.webp](../session-console/assets/portraits/pc_04.webp) |
 | **終幕記念画（`E01-ST-COMMEMORATIVE`）** | **3構図比較・5段階明暗・可変戦利品表・プロンプト設計完了** | 4 PC 立ち絵確定後（実卓結果の戦利品を反映） | ローカル卓上 `local-assets/commemorative/E01-ST-COMMEMORATIVE.webp` または承認後 `dm/episode-01/stills/commemorative/` |
 
 ### 絶対に越えない境界（Non-Goals）
-1. **A10 上映映像（『空に降る雪』）は一切改変しない**：`v31-canonical-2026-12-11.md` の方針どおり、エンディング映像内に固定 PC 容姿や立ち絵を焼き込まない。PC たちの姿は「卓上の会話立ち絵」と「終幕後の記念画」に限定する。
+1. **A10 上映映像（『空に降る雪』）は一切改変しない**：`v31-canonical-2026-12-11.md` の方針どおり、エンディング映像内に固定 PC 容姿や立ち絵を焼き込まない。
 2. **公開 Pages に一切出さない**：`docs/`、`players/`、`adventures/`、`llms.txt`、`assets/site.js`、`index.html` には登録・リンクしない。
-3. **本ブランチに画像バイナリや未完成 UI を入れない**：`DM_UX_PRINCIPLES.md` §4.2（使わない UI・動かないボタンを置かない）および `illustration-composition`（合意前に完成画を急がない）に従い、コンソール配線・透過 WebP 追加は全 4 PC の ChatGPT 作画完了後の後続 PR で行う。
-4. **未決設定・実在個人情報を持ち込まない**：PC #3・#4 の種族・職能・関係性を勝手に占有せず、ロランの兄弟子ガルドの生死・決着やラウルの三通の封筒の裏事情、プレイヤー実名などは一切描かない。
+3. **記念画は構図確認後に制作**。未完成の画像や操作ボタンはコンソールに追加しない。
+4. **未決設定・実在個人情報を持ち込まない**：ロランの兄弟子ガルドの生死・決着やラウルの三通の封筒の裏事情、プレイヤー実名などは一切描かない。
 
 ---
 
@@ -57,7 +57,7 @@ ChatGPT で 4 PC 全員分を生成する際、以下の既存採用アセット
    - 生成時は **1 キャラ 1 枚（分割シート禁止）**、縦長 `3:4` または `4:5`、**100% 無地の純白 `#FFFFFF` 背景（床影・ビネット・額縁・背景小物・文字ゼロ）**。
    - 切り抜き位置は**腰下〜太もも上部で画面下端にぴったり接地**させ、上端に 12〜24px、左右にゆとりを残す。
    - 後日コンソールへ取り込む際は、**色汚染除去（un-premultiply / 白フチ除去）＋腕と胴の間隙や脚間隙の孤立白抜け除去**を経て、`800×1024` 透過 RGBA WebP（`cwebp -q 85 -alpha_q 100 -m 6`、`AGENTS.md` メディア規則準拠、原本 PNG はリポジトリ外に無改変保全して SHA-256・削減率を台帳記録）へ変換する。
-   - 導入後のプロジェクター表示高さ目安：`pc_oliver` = `63%`（小柄なロックノーム）、`pc_rolan` = `75%`（大剣の柄込みで頭高がラウル `70%`・タッカー `79%` と調和）、PC #3/#4 は種族体格に準じて設定。いずれも彩度 `--color: 1`（モブ `0.86` より明瞭に前に出す）、`episode01-data.json` には `extended: true` で登録し本番初期ロード負荷と主役 NPC 欄への割り込みをゼロに保つ。
+   - 投影高さは名簿に合わせ、オリバ 58%、ロラン 69%、ファルシーク 52%、グロム 82% を目安にする。
 
 ### 2.3 全 4 PC＋既存 NPC のシルエット・色相 非重複マトリクス
 
@@ -69,8 +69,8 @@ ChatGPT で 4 PC 全員分を生成する際、以下の既存採用アセット
 | ニルス（既存） | ノーム・初老 | 広がった白髪＋大口髭＋巻図 3 本＋ディバイダ | 淡青灰＋苔緑 | やや右 |
 | **PC #1：オリバ** | **ロックノーム・約130歳・がっしり小柄** | **額上の二重ルーペ“四つ目”＋丸みある肩＋革エプロン＋両手で抱える原石** | **藍鼠 `#3E464D`＋栗革 `#655344`＋生成り布巻き `#C8BCA6`** | **正面〜わずかに右** |
 | **PC #2：ロラン** | **人間・20代前半・肩幅広め** | **右肩越し（画面向かって左）に斜めへ突き出す無骨な大剣の柄＋厚手巻マフラー＋細身の鞘先** | **川スレート `#4F616A`＋錆茶マフラー `#8B4D3B`＋生成り `#CFC4AE`** | **正面〜わずかに左** |
-| **PC #3（提出待ち）** | *未確定* | *オリバ（額上機器）／ロラン（背負い長柄）と重複しない頭頂・携行シルエットを選ぶ* | *推奨空き色相：深緑・琥珀・藍紫・黄土系など* | *PC #1/#2 と交互配置可* |
-| **PC #4（提出待ち）** | *未確定* | *PC #1〜#3 と重複しない輪郭（杖・帽子・角・尾・外套形状などで差別化）* | *4 人並んだ時に色面が分離する配色* | *PC #1/#2 と交互配置可* |
+| **PC #3：ファルシーク** | プラズモイド、85 cm | 単眼仮面と地図リュック、細い偽足 | 空色＋革茶 | 乾杯では左へ |
+| **PC #4：グロム** | オーク、198 cm | 禿頭、太いもみあげと顎ひげ、牙、厚い肩、天秤の聖印 | 赤褐色＋深緑＋象牙色＋古金 | 乾杯では右へ |
 
 ---
 
@@ -195,31 +195,12 @@ CONTINUITY: Copy ONLY the matte gouache brushwork, restrained brown ink contours
 
 ---
 
-### 3.3 PC #3・PC #4 提出待ち 対称設計スロット（キャラシート受領後に 5 分で確定） `[提出待ち]`
+### 3.3 ファルシークとグロムの作画参照
 
-> PC #3・PC #4 のキャラクターシート受領後、下の対称チェック表を埋めてから共通 5 スロット雛形へ差し込み、オリバ・ロランと同じ ChatGPT ラインで生成する。**実生活の個人情報（プレイヤー実名・連絡先等）は一切記入しない。**
+- **ファルシーク**　[立ち絵](../session-console/assets/portraits/pc_farseek.webp)と[三面図](pc-reference-v01/pc_farseek-turnaround.webp)を参照。野営中は[完全スライム形態](pc-reference-v01/pc_farseek-rest.webp)で荷を下ろす。乾杯では仮面をつけ、小杯を両方の偽足で支える。
+- **グロム・ペイファースト**　[立ち絵](../session-console/assets/portraits/pc_04.webp)と[三面図](pc-reference-v01/pc_04-turnaround.webp)を参照。ワウキーンの聖職者。強面のまま相手に敬意を示す。野営では帳簿を膝に開き、乾杯では手を空けて木のジョッキを高く掲げる。
 
-#### PC #3 構図設計ワークシート（未確定）
-| 項目 | 記入内容（提出後に確定） | 設計チェック基準 |
-|---|---|---|
-| **キャラ名・種族・性別・年齢感** | `（提出待ち ※既存仮枠のプラズモイド地図屋を採用する場合は添付ラフと整合）` | 頭身・体格をオリバ（ノーム）／ロラン（人間）と相対比較で決める |
-| **感情と物語の一文** | `（例：「○○な人物が、△△する一瞬の表情」）` | 1 枚 1 主題。ポーズと表情の軸にする |
-| **固有シルエットの核（1点）** | `（オリバの額上ルーペ／ロランの背負い大剣柄と被らない輪郭）` | 黒塗り 25% 縮小で 1 秒判別できるか（桜井 `#241`） |
-| **主色相（2〜3色 HEX）** | `（推奨空き域：深緑・黄土・藍紫・暖灰など）` | オリバ（藍鼠×栗茶）・ロラン（川スレート×錆茶）と並べて分離するか |
-| **5 段階明暗の主焦点** | `Value 5＝（顔周りの象徴小道具）／ Value 1-2＝（下衣・外套影）` | 顔と手元に明暗境界を集める |
-| **非発光・無雪・個人情報ゼロ** | `[ ] 確認済` | `VISUAL_BIBLE.md` §1.6 / `WORLD_POLICY.md` §6 |
-
-#### PC #4 構図設計ワークシート（未確定）
-| 項目 | 記入内容（提出後に確定） | 設計チェック基準 |
-|---|---|---|
-| **キャラ名・種族・性別・年齢感** | `（提出待ち）` | 4 人並んだ時の体格差・年齢差のバランス確認 |
-| **感情と物語の一文** | `（例：「○○な人物が、△△する一瞬の表情」）` | 1 枚 1 主題 |
-| **固有シルエットの核（1点）** | `（PC #1〜#3 と重複しない輪郭）` | 黒塗り 25% 縮小で 1 秒判別できるか（桜井 `#241`） |
-| **主色相（2〜3色 HEX）** | `（PC #1〜#3 と主色相をずらした 2〜3 色）` | 記念画で 4 人が重なっても色面が混ざらないか |
-| **5 段階明暗の主焦点** | `Value 5＝（顔周りの象徴小道具）／ Value 1-2＝（下衣・外套影）` | 顔と手元に明暗境界を集める |
-| **非発光・無雪・個人情報ゼロ** | `[ ] 確認済` | `VISUAL_BIBLE.md` §1.6 / `WORLD_POLICY.md` §6 |
-
-#### PC #3 / PC #4 共通 コピペ用 ChatGPT（GPT-Image）プロンプト雛形
+#### 再作画用の共通雛形（各人の設定と装備は名簿を優先）
 
 添付参照順序：
 - **Image 1（Style Anchor）**：`dm/episode-01/session-console/assets/portraits/bell_normal.webp`
@@ -270,7 +251,7 @@ CONTINUITY: Match the exact matte gouache brushwork, restrained brown ink line w
 
 | 案 | 視点・画角・距離 | 大きな形と配置（前／中／遠景） | 最明部・視線誘導 | 強み | 欠点・リスク |
 |---|---|---|---|---|---|
-| **案 A（推奨・本命）**：<br>「向かい席の目線・暖卓の円環」 | **座り目線高（1.25m）・35–40mm・中距離**。長卓の反対側からわずかに斜めに 4 人を囲む | **前景**：手前縁の厚板木卓＋真鍮ランタン＋煮込み＋**今夜の戦利品**を中央手前に集約。<br>**中景**：左からオリバ・PC #3・PC #4・ロランの 4 人が弧を描いて座り、体格差（小柄なノームと広い肩の人間）が自然に並ぶ。<br>**遠景（35%余白）**：暗く落ち着いた木梁・石アーチ・遠い暖炉の霞と 2–3 人の無名客シルエット | **最明部**：卓中央の真鍮ランタン（画面 3–4%）が 4 人の顔と戦利品を下から暖かく照らす。<br>**視線**：ランタン → 卓上の戦利品（花・地図・魔石）→ 4 人の笑顔の円環 → 暗い右下の静かな余白（`Fin.` 配置域） | **4 人の表情と戦利品が 1 枚で同時に主役になる**。3D 空間として椅子・接地・体格比が破綻しにくく、プロジェクター遠見でも誰が誰か即読できる | 4 人が横並びになりすぎると記念写真っぽく硬くなりやすい → 前後・傾きのリズム（身を乗り出す／杯を挙げる）で崩す |
+| **案 A（推奨・本命）**：<br>「向かい席の目線・暖卓の円環」 | **座り目線高（1.25m）・35–40mm・中距離**。長卓の反対側からわずかに斜めに 4 人を囲む | **前景**：手前縁の厚板木卓＋真鍮ランタン＋煮込み＋**今夜の戦利品**を中央手前に集約。<br>**中景**：左からグロム・オリバ・ロラン・ファルシークの 4 人が弧を描いて座り、体格差（小柄なノームと広い肩の人間）が自然に並ぶ。<br>**遠景（35%余白）**：暗く落ち着いた木梁・石アーチ・遠い暖炉の霞と 2–3 人の無名客シルエット | **最明部**：卓中央の真鍮ランタン（画面 3–4%）が 4 人の顔と戦利品を下から暖かく照らす。<br>**視線**：ランタン → 卓上の戦利品（花・地図・魔石）→ 4 人の笑顔の円環 → 暗い右下の静かな余白（`Fin.` 配置域） | **4 人の表情と戦利品が 1 枚で同時に主役になる**。3D 空間として椅子・接地・体格比が破綻しにくく、プロジェクター遠見でも誰が誰か即読できる | 4 人が横並びになりすぎると記念写真っぽく硬くなりやすい → 前後・傾きのリズム（身を乗り出す／杯を挙げる）で崩す |
 | **案 B（対案）**：<br>「暖炉越しの斜め引き・宿の情景寄り」 | **立ち目線高（1.6m）・50mm・やや引き**。店の通路側から斜め 45 度で長卓全体と店の奥行きを捉える | **前景**：右端に木柱とぼかしたジョッキの縁。<br>**中景**：斜め奥へ並ぶ長卓に 4 人が両側へ分かれて座り、遠景の壁にチクタク掲示板と小さなベル／タッカーの気配。<br>**遠景（40%余白）**：高い木梁と石造暖炉 | **最明部**：左奥の暖炉と卓上ランタンの二点光。<br>**視線**：前景柱の枠抜け → 斜めの卓上戦利品 → 4 人の掛け合い → 遠景暖炉 | 「ルオスエンの街の一部として暮らす 4 人」の生活感と奥行きが最も豊か | 卓を挟んで座るため手前側の 2 人が背中／横顔になり、**4 人全員の顔と戦利品を均等に見せにくい**（ご褒美の公平性で案 A に劣る） |
 | **案 C（対案）**：<br>「卓上戦利品クローズアップ・斜め俯瞰」 | **高い斜め俯瞰（約 35 度）・35mm・近距離**。長卓の中央を見下ろす | **前景〜中景**：卓上の地図・空雪花カード・魔石・4 人の手と木ジョッキが画面の 65% を占有。<br>**奥縁**：4 人の上半身と笑顔を画面上辺に収める | **最明部**：地図の生成り紙面とランタンの円光。<br>**視線**：卓上の戦利品群 → 周囲を取り囲む 4 人の手 → 上辺の笑顔 | 実卓の戦利品（地図・花・石）のディテール描写力が最大。PC 容姿の破綻リスクが低い | 俯瞰はミニチュア感が出やすく（桜井 `#172`）、4 人の顔が小さく周辺に追いやられるため「4 人の冒険の記念画」としての愛着インパクトが弱い |
 
@@ -283,10 +264,10 @@ CONTINUITY: Match the exact matte gouache brushwork, restrained brown ink line w
 ```text
 +-------------------------------------------------------------------+
 | [Value 1-2: 35%以上の休ませる区画 — 暗い木梁・石壁・遠い暖炉霞]    |
-|    (遠景：顔を描かない冬服の客2-3名、右奥に文字なしの掲示板気配)   |
+|    (遠景：顔を描かない冬服の客2-3名、左奥に掲示板、右奥に暖炉)   |
 |                                                                   |
-|   [オリバ]       [PC #3]          [PC #4]          [ロラン]       |
-|  (左・椅子)     (中左・前傾)     (中右・笑い)     (右・大剣脇立)  |
+|   [グロム]       [オリバ]         [ロラン]       [ファルシーク]   |
+|  (高く乾杯)     (小さなマグ)    (前にジョッキ)    (木箱で小杯)    |
 |   Value 3-4      Value 3-4        Value 3-4        Value 3-4      |
 |  ================== 厚板の木卓 (前景・Value 2-3) ================ |
 |    煮込み鉢   [★ランタン Value 5]  [戦利品：花/地図/魔石]  木杯   |
@@ -302,7 +283,7 @@ CONTINUITY: Match the exact matte gouache brushwork, restrained brown ink line w
 - **明暗境界の集中（`illustration-composition` §3）**：
   - 最も強いコントラストとシャープな茶インク線を**「卓上の戦利品＋ 4 人の顔・手元」**に集中させる。
   - 背景の木梁・石壁・奥の客は輪郭線を省き、柔らかい色面に統合する（均一な AI 描き込みノイズを防止）。
-  - **右下隅（幅 18% × 高さ 16% 程度）**は落ち着いた暗い木卓の影として空け、後日 DM コンソールが重ねる `Fin.` マークの可読性を損なわない。
+  - **右下隅（幅 20% × 高さ 16% 程度）**は落ち着いた暗い木卓の影として空け、後日 DM コンソールが重ねる `Fin.` マークの可読性を損なわない。
 
 ---
 
@@ -326,13 +307,13 @@ CONTINUITY: Match the exact matte gouache brushwork, restrained brown ink line w
 
 ### 4.5 参照画像チェーン ＆ コピペ用 ChatGPT（GPT-Image）プロンプト雛形（案 A）
 
-全 4 PC の立ち絵が ChatGPT で完成したら、以下の固定順で画像を添付し、**新しいチャット**で生成する：
+[名簿 §6.2](../pc-roster-v01.md) の構図と当日の戦利品を確認後、以下の順で画像を添付する。
 
 1. **Image 1（Style & Interior Anchor）**：`dm/episode-01/stills/hd-pixel-a2/002.webp`（コンソール配信名 `E01-ST-002-r01.webp`。モグラの寝床の木梁・石壁・暖炉の空気とマットガッシュ筆致のみ参照。既存の客配置は無視）
 2. **Image 2（PC #1 Identity Lock）**：確定した `pc_oliver`（オリバの顔・二重ルーペ・作務衣＆革エプロンを厳守）
 3. **Image 3（PC #2 Identity Lock）**：確定した `pc_rolan`（ロランの顔・体格・旅装・無骨な大剣柄を厳守）
-4. **Image 4（PC #3 Identity Lock）**：確定した `pc_03`（PC #3 容姿を厳守）
-5. **Image 5（PC #4 Identity Lock）**：確定した `pc_04`（PC #4 容姿を厳守）
+4. **Image 4（PC #3）**：`pc_farseek`（ファルシークの単眼仮面・空色の偽足・地図リュック）
+5. **Image 5（PC #4）**：`pc_04`（グロムの赤褐色の肌・禿頭・ひげ・牙・天秤の聖印）
 6. **Image 6（花付き時のみ・FL-01 v0.9 Lock）**：`dm/episode-01/ending/production/flower/v09/FL01_v09_bloom.png`（尖った二重星形・外萼5＋内花弁5・深緑鋸歯葉の造形のみ参照、自発光させない）
 
 ```text
@@ -344,15 +325,15 @@ Emotional read: Quiet triumph, lived-in warmth, genuine camaraderie, and the coz
 [2. SUBJECT, ACTION & TONIGHT'S TROPHIES]
 Foreground table (focal keepsakes with located hand-painted imperfections, e.g. dry-brush grain wear on the oak edge and faint wax creases on paper): Heavy worn oak tavern table holding <INSERT CHECKED TROPHY_SLOTS FROM SECTION 4.4 HERE>.
 Midground focus (the 4 companions seated in a gentle arc facing across the table, strictly matching Images 2-5 with varied relaxed postures so they feel natural rather than stiffly posed):
-- Far left: Oliver Greylock (strictly matching Image 2—stout ~130-year-old rock gnome monk-artisan with his hinged brass double-loupe visor "Four-Eyes", dark slate-indigo samue tunic, cloth wrist wraps, and weathered brown leather apron), seated comfortably on a sturdy wooden chair scaled to his stature, leaning slightly forward with a warm quiet smile near the table keepsakes.
-- Center-left: <PC #3 NAME & BRIEF STRICTLY MATCHING IMAGE 4—natural seated posture, leaning in warmly or resting a hand near the map/mug>.
-- Center-right: <PC #4 NAME & BRIEF STRICTLY MATCHING IMAGE 5—warm relaxed smile, raising a wooden mug or admiring tonight's keepsakes>.
-- Far right: Rolan (strictly matching Image 3—broad-shouldered young human river-town barbarian in oatmeal tunic, slate-blue wool vest, rust-earth scarf, and leather forearm wraps, with his plain iron-and-leather greatsword leaning safely against the wooden bench behind him), smiling earnestly with a wooden mug in hand.
+- Far left: Grom Payfirst (Image 5), a towering brick-red orc with a bald crown, dark sideburns and goatee, two lower tusks, deep green and ivory coat and gold coin-and-scales pendant. He raises a large wooden tankard high with a courteous, satisfied smile.
+- Center-left: Oliver Greylock (Image 2), a small rock gnome with his hood loosened, raises a small mug while admiring the keepsakes.
+- Center-right: Rolan (Image 3), a beaming young human leaning forward with his rust-red scarf lifted, extends his tankard toward the center.
+- Far right: Farseek (Image 4), a tiny sky-blue plasmoid atop a wooden crate, raises a little cup in two pseudopods. His single eye shines with joy. Leave all four faces and cups clearly visible.
 Background crowd: Sparse, unhurried year-end tavern life—2 to 3 tiny faceless silhouettes of bundled winter patrons near the distant stone hearth painted as simplified flat color masses; an understated glimpse of the wooden job board covered in tiny unintelligible paper slips on the far wall.
 
 [3. SPATIAL LAYOUT, CAMERA & LIGHTING]
 Camera: Seated eye-level perspective (1.25m height, natural 35-40mm lens) from across the near edge of the oak table so all four companions' faces, relative heights (compact rock gnome Oliver clearly scaled beside broad-shouldered human Rolan), grounded chairs, and tabletop trophies read coherently as a real 3D room.
-Resting space: Keep at least 35% of the frame as quiet shadowed timber rafters, weathered stone arch planes, and soft warm hearth haze across the upper frame, and keep the lower-right table shadow calm and uncluttered for an external console "Fin." overlay.
+Resting space: Keep at least 35% of the frame as quiet shadowed timber rafters, weathered stone arch planes, and soft warm hearth haze across the upper frame, and keep the lower-right table shadow (20% width by 16% height) calm and uncluttered for an external console "Fin." overlay.
 Value & Lighting Plan: Warm amber practical light radiating from the single square tabletop brass lantern (<=5% of frame area, Value 5) and distant hearth (#544033, #8C6846, #B68A52, #E7B777), concentrating crisp contrast on the tabletop keepsakes and the four faces while allowing the rafters and distant walls to settle into soft cool-slate shadows (#2D3440) with readable midtones and zero crushed blacks.
 
 [4. MEDIUM, BRUSHWORK & STYLE LOCK (VERBATIM)]

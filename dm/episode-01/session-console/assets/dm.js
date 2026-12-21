@@ -88,7 +88,7 @@ const DEFAULT_PARTY = () => ([
   { name: "オリバ・グレイロック", role: "ロックノーム／モンク・魔石鑑定士", pp: "12", darkvision: "60ft", light: "拡大鏡・ランタン等" },
   { name: "地図屋（プラズモイド）", role: "アーティフィサー", pp: "12", darkvision: "60ft", light: "測量道具・光源確認" },
   { name: "ロラン", role: "人間／バーバリアン（ヴェルダの渡し出身）", pp: "—", darkvision: "なし（光源確認）", light: "未確認" },
-  { name: "冒険者 4", role: "旅人", pp: "—", darkvision: "未確認", light: "未確認" }
+  { name: "グロム・ペイファースト", role: "オーク／クレリック（ワウキーン）", pp: "13", darkvision: "120ft", light: "ライト" }
 ]);
 
 const DEFAULT_STATE = () => ({
@@ -265,6 +265,16 @@ function loadState() {
         state.rescue = rescue.freshRescue();
       if (!Array.isArray(state.visitedCues)) state.visitedCues = [];
       if (!Array.isArray(state.party) || state.party.length !== 4) state.party = DEFAULT_PARTY();
+      // 仮枠のままの卓のみ移行する。紹介文と個別に調整した値はそのまま残す。
+      const pc = state.party[3];
+      if (pc?.name === "冒険者 4" && pc.role === "旅人") {
+        const grom = DEFAULT_PARTY()[3];
+        pc.name = grom.name;
+        pc.role = grom.role;
+        if (pc.pp === "—") pc.pp = grom.pp;
+        if (pc.darkvision === "未確認") pc.darkvision = grom.darkvision;
+        if (pc.light === "未確認") pc.light = grom.light;
+      }
     }
   } catch (_) {}
 }
@@ -377,10 +387,10 @@ function buildTimeline() {
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
-      title: "相席4人：PC 4 [未確定PC枠]", kind: "op", opCue: 5, bgm: "m06", thumb: "E01-ST-002",
+      title: "相席4人：グロム・ペイファースト", kind: "op", opCue: 5, bgm: "m06", thumb: "E01-ST-002",
       seNote: "",
-      guide: "4人目が語り終えたらタッカーの掲示板作業へ進みます。",
-      speeches: [{ speaker: "ヒアリング（PC 4 ※仮枠）", lines: ["温かい飲み物を手に、店内や左壁のチクタク掲示板へ目を向けている（PC確定後に差し替え）。"] }]
+      guide: "グロムのPLへ「今この宿で何をしていますか？」と20〜30秒ヒアリング。語り終えたらタッカーの掲示板作業へ進みます。",
+      speeches: [{ speaker: "ヒアリング（グロム）", lines: ["交易の女神ワウキーンに仕える、礼儀正しいオークの聖職者。街に着いたばかりで、治療や支援を必要とする人の紹介をタッカーに頼んでいる。"] }]
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
