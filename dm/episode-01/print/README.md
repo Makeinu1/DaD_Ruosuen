@@ -13,7 +13,7 @@
 | 【旧版・印刷不要】狼の広間の戦闘（分離試作） | [A2 PDF（archive隔離済）](archive/cave-hall-a2.pdf)／[HTML生成元（旧版バナー付）](../e01-01-cave-hall-a2-print.html) | **当日印刷不要**。上記1枚統合版 `r01` へ更新済み（旧 `80×70ft` 分離図）。誤印刷防止のため `archive/` へ隔離。 |
 | **【現行採用】** 地底湖＋鯨 DMチートシート（A4縦 1枚） | [A4 HTML原稿](../e01-06-lake-whale-dm-cheatsheet-print.html)／[接近図SVG](../e01-06-whale-approach-v01.svg) | **DM専用（配布不可）**。南岸概略図（E/V/A/B/C/S1＋ft距離、旧P0・方位北除去）＋確定9枚投影順＋20秒前確認＋鯨3行データ＆A〜D分岐を1枚に集約。 |
 | **【開演72時間前・任意】** 4PC非対称「到着便」カード（#282） | [配布ガイド＆文面](arrival-letters/README.md)／[4枚カードHTML](arrival-letters/cards-preview.html)／[データJSON](arrival-letters/letters-data.json) | **DM専用（本人宛1通のみ個別配布）**。PC #1オリバ・PC #2ロラン確定済、PC #3・#4は提出待ち（未占有5組織テンプレート完備）。直前提出時は安全スキップ可。第一話ネタバレ完全ゼロ。 |
-| 終幕 | [既存A4原稿](../e01-07-card-print.html) | 1ページ目は実物の花を添える台紙、2ページ目は花の絵入り。実際の採集・譲渡に合わせて使い分ける。 |
+| **【現行採用】** 終幕カード（花便り・ハガキ100×148mm） | [ハガキPDF](ending-card-postcard-100x148.pdf)／[HTML生成元](../e01-07-card-print.html) | **造花台紙のみ・裁断不要**（5〜6枚）。泳ぐ鯨シルエット＋しっぽり明朝「来年も、よい冒険を。」＋共通語添え書き。100%片面カラー。終幕まで伏せる。 |
 
 ## 当日の紙を分ける（DM専用）
 
