@@ -63,7 +63,7 @@ test("a slow paint retains the cue, but seeking or resuming much later skips it"
   }
 });
 
-test("Grom looks up from the ledger, smiles, then returns to reading", async () => {
+test("Grom leads with his eyes and settles back through both intermediate poses", async () => {
   const { campDirector } = await load();
   for (const fps of [24, 30, 60]) {
     const direct = campDirector();
@@ -73,6 +73,6 @@ test("Grom looks up from the ledger, smiles, then returns to reading", async () 
       const cel = pose.id === "priest" ? pose.cel : 1;
       if (poses.at(-1) !== cel) poses.push(cel);
     }
-    assert.deepEqual(poses, [1, 2, 3, 4, 5, 6, 2, 1]);
+    assert.deepEqual(poses, [1, 2, 3, 4, 5, 6, 4, 3, 2, 1]);
   }
 });

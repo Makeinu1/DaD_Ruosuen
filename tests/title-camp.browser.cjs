@@ -136,7 +136,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
     assert.ok(motion.upper > 6 && motion.lower > 6 && motion.lag > 2);
     for (const { id, poses, min, max } of idle) {
       if (id === "priest") {
-        assert.ok(poses.includes("5") && poses.includes("1"), "Grom smiles and returns to the ledger");
+        assert.ok(poses.includes("5") && poses.includes("6") && poses.includes("1"), "Grom looks up and returns to the ledger");
         assert.ok(max - min <= 2.81);
       }
       assert.ok(min >= 0 && max - min > (id === "farseek" ? 7 : 1) && max - min <= (id === "farseek" ? 17 : 7), id + " breath range");
