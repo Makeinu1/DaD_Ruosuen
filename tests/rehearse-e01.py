@@ -69,10 +69,10 @@ with sync_playwright() as pw:
   assert state()['art']['clues']==2
   shot('009v');key('art','night');key('art','floor');shot('012v')
   key('cave-tab','combat')
-  for dmg,outcome,hp in [('52','吐き出し',1),('104','即死',0)]:
+  for dmg,outcome,hp in [('85','吐き出し',1),('170','即死',0)]:
    p.fill('#wolfDmgInput',dmg);click('#btnWolfApplyDmg')
    assert state()['wolfResult']==outcome and state()['wolfHp']==hp
-   click('#btnWolfUndo');assert state()['wolfHp']==52
+   click('#btnWolfUndo');assert state()['wolfHp']==85
   key('result','回避')
   click('.journal > summary');p.fill('#fiction','20:54');key('mins','5')
   assert '20:59' in p.inner_text('.journal > summary')
