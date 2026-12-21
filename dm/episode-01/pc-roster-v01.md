@@ -19,7 +19,7 @@
 | **PC #1** | **オリバ・グレイロック**（"四つ目のオリバ"） | ロックノーム（小型） / モンク Lv2 / 職人 | **102 cm / 58%**（フード込 112） | 整理済み | **カラー採用・登録済**（95.6 KB (97,860 B)） | `dm/episode-01/session-console/assets/portraits/pc_oliver.webp` |
 | **PC #2** | **ロラン（Rolan）** | 人間（中型） / バーバリアン Lv2 | **165 cm / 69%** | シート待ち（設定整理済） | **カラー採用・登録済**（91.0 KB (93,216 B)） | `dm/episode-01/session-console/assets/portraits/pc_rolan.webp` |
 | **PC #3** | **ファルシーク（Farseek）** | プラズモイド（小型選択） / アーティフィサー Lv2 / 賢者 | **85 cm / 52%**（荷・棒込 108） | 整理済み（要確認点あり） | **カラー採用・登録済**（124.2 KB (127,132 B)） | `dm/episode-01/session-console/assets/portraits/pc_farseek.webp` |
-| **PC #4** | **オーククレリックさん**（仮名：`OrcCleric-San`） | オーク（中型） / クレリック Lv2 / 侍祭 | **198 cm / 82%** | 整理済み（準備呪文待ち） | **カラー採用・登録済**（105.3 KB (107,858 B)） | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
+| **PC #4** | **グロム・ペイファースト（Grom Payfirst）** | オーク（中型） / クレリック Lv2 / 侍祭 | **198 cm / 82%** | 整理済み（設定確定・準備呪文待ち） | **カラー採用・登録済**（100.8 KB (103,206 B)） | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
 
 ---
 
@@ -103,10 +103,10 @@ Keep his exact face, expression, tousled silver-grey hair, dark brown eyes, bras
 
 ### DM 確認・裁定メモ（#119 連携）
 - **既存シナリオとの整合（済）**：ヴェルダの渡し・ベルの配達圏・船大工ドルガン改名（PR #277）、およびロラン向け「語りかけ」（PR #278）と完全整合済み。ガルドの生死は第一話では未確定のまま維持する。
-- **パーティ構成上の役割（4 人バランス完璧）**：前衛物理タンク＆火力（バーバリアン）として、遊撃（オリバ）・知識＆補助タンク（ファルシーク）・回復＆支援タンク（オーククレリックさん）と役割が綺麗に噛み合う。シート受領後に HP・AC・武器マスタリー（大剣 Graze 等）・暗視の有無（人間は標準で暗視なしのため松明／*Light* 連携）を確認して `#119` の巨狼戦を最終検証する。
+- **パーティ構成上の役割（4 人バランス完璧）**：前衛物理タンク＆火力（バーバリアン）として、遊撃（オリバ）・知識＆補助タンク（ファルシーク）・回復＆支援タンク（グロム）と役割が綺麗に噛み合う。シート受領後に HP・AC・武器マスタリー（大剣 Graze 等）・暗視の有無（人間は標準で暗視なしのため松明／*Light* 連携）を確認して `#119` の巨狼戦を最終検証する。
 
 ### 立ち絵方針＆ChatGPT（GPT-Image）仮プロンプト（シート・外見詳細前の暫定案）
-- **配色差別化**：オリバ（灰紫）・ファルシーク（空色＋茶）・オーククレリックさん（アイボリー＋深緑）と被らない **川スレート（くすんだ藍鼠）＋錆赤の厚手巻きマフラー＋生成りシャツ＆焦茶革装備**。
+- **配色差別化**：オリバ（灰紫）・ファルシーク（空色＋茶）・グロム（アイボリー＋深緑）と被らない **川スレート（くすんだ藍鼠）＋錆赤の厚手巻きマフラー＋生成りシャツ＆焦茶革装備**。
 - **シルエットの核**：引き締まった青年戦士の肩幅、右肩に担いだ無骨で重い両手剣（大剣）、無造作に巻いた錆赤のマフラー。
 
 ```text
@@ -194,12 +194,22 @@ Synthesize the exact character design from Image 1 (front cloak and colors) and 
 
 ---
 
-## 4. PC #4：オーククレリックさん（仮名：`OrcCleric-San`） `[シート整理済・外見/本名待ち]`
+## 4. PC #4：グロム・ペイファースト（Grom Payfirst） `[設定確定・立ち絵／三面図登録済]`
 
-### 基本プロフィール（確定待ち）
-- **名前**：仮名 `OrcCleric-San`（本名・性別・外見・信仰／背景はプレイヤー確定待ち）
-- **種族 / サイズ**：オーク / 中型（Medium）
+### 基本プロフィール
+- **名前**：グロム・ペイファースト（Grom Payfirst）
+- **種族 / サイズ / 性別**：オーク / 中型（Medium） / 男性
 - **クラス / レベル / 背景**：クレリック Lv2（PHB 2024・神聖階位 **Thaumaturge**） / 侍祭（Acolyte）
+- **属性 / 信仰**：Neutral Good（中立にして善） / **ワウキーン**（富・貨幣・交易の女神）
+- **人物像・信条**：
+  - 大柄で厳つい見た目のオークだが、**言葉遣いは丁寧で相手が誰であっても基本的に礼儀正しい**。聖職者でありながら商売人気質で、取引・契約・対価の取り決めを好む。
+  - 「価値は交換されることで循環し、循環することで世界を豊かにする」という信念を持つ。金銭だけでなく、物品・情報・信用・約束など多様な価値を認める。
+- **奇跡の解釈（交換によって引き出される奇跡）**：
+  - 対価は奇跡を買う代金ではなく、**交換が成立した価値を手掛かりとして神の奇跡を呼び出す「索引」**。
+  - 相手が価値を認めて自発的に差し出すもの（金銭・物品・情報・将来の約束・大切な品など）でなければ成立せず、奪ったものや本人が価値を認めないものでは交換にならない。対価の価値を正しく見極めることも重要な務め。
+- **ルオスエンでの立場・タッカーとの接点**：
+  - ルオスエンに来たばかりで街の事情にはまだ詳しくない。
+  - 仕事の紹介・取引の仲介を行う **タッカー** と接点を持ち、治療・支援を必要とする者の紹介を依頼。紹介料や手数料を交渉する商売人同士として付き合っており、付き合いは浅いながら互いの能力を認めている。
 
 ### D&D 2024 パラメータ（Lv2）
 
@@ -219,22 +229,25 @@ Synthesize the exact character design from Image 1 (front cloak and colors) and 
 | **Lv1 呪文** | *Cure Wounds*（Magic Initiate で 1/大休憩無料）＋ クレリック Lv1 準備呪文 5 種（※シート上は未チェックのため準備呪文の確定待ち） | 候補に *Healing Word*・*Bless*・*Guiding Bolt* 等 |
 
 ### DM 確認・裁定メモ（#119・#264 連携）
-- **世界観との整合（最重要）**：レウナ世界のクレリックは「神の直接の神託」や「長期死後の蘇生」に制限があるため（`DECISIONS.md` / `#264`）、信仰対象や力の由来（祈り・理念・星路や古来の伝承など）をプレイヤーと一言すり合わせておくとロールプレイが映えます（呪文スロットや回復・1 分以内の蘇生は通常どおり制限なし）。
-- **Lv1 準備呪文の確定**：D&D Beyond 上で準備チェック（`P`）がまだ未選択（Lv2 クレリックは 5 種準備）。なお、リストにパートナー出典呪文も混ざっているため PHB 2024 範囲で選ぶかも併せて確認推奨。
-- **巨狼戦バランス（#119 朗報）**：AC 17・HP 17・**Relentless Endurance（HP 1 踏みとどまり）**・**Divine Spark ×2（`1d8+3` 回復）**・**Cure Wounds（無料1回＋Lv1枠3）**・*Spare the Dying* と、パーティの生存力が一気に安定する強力なヒーラー兼タンク支援です。さらに **暗視 120 ft.** により洞窟・地底湖の視界確保でも大活躍します。
+- **世界観との整合（良好）**：「対価＝奇跡を呼び出す索引」という解釈は、レウナ世界の「神の直接の神託はないが祈り・理念・法則で奇跡が動く」設定と非常に好相性。ワウキーンはレウナにも伝わる交易と循環の女神としてそのまま受け入れる。
+- **DM 専用フック「対価の行方」（第二話以降向け温存推奨）**：ある依頼で冒険者を治療した対価として受け取った希少な魔石が、実は別人物へ届けられるはずだった品だと判明。仲介したタッカーは「取引自体は成立している」と主張し、本来の受取人は返却を求める――「本人に差し出す権利はあったのか？交換は本当に成立していたのか？」という信仰ジレンマ。第一話ではタッカーとの会話で 1 行だけ匂わせ、本解決は第二話以降へ温めるのが自然。
+- **Lv1 準備呪文の確定**：D&D Beyond 上で準備チェック（`P`）がまだ未選択（Lv2 クレリックは 5 種準備）。PHB 2024 範囲で選ぶかも併せて確認推奨。
+- **巨狼戦バランス（#119）**：AC 17・HP 17・**Relentless Endurance（HP 1 踏みとどまり）**・**Divine Spark ×2（`1d8+3` 回復）**・**Cure Wounds（無料1回＋Lv1枠3）**・*Spare the Dying*・**暗視 120 ft.** によりパーティ全体の生存力・視界を支える要。
 
-### 立ち絵方針＆ChatGPT（GPT-Image）仮プロンプト（顔つき・体格を強面不敵系へ寄せた暫定案）
-- **服装は変更せず**（初版のアイボリー＋深緑の侍祭ローブ＆フード付きマント＋チェイン・シャツ＋盾・メイス・聖印・祈祷書を維持）、**顔つきと体つきのみ**仮アイコン（強面・上目遣いの鋭い眼光・不敵な笑み・かき上げたウェーブ髪・太い首と厚みある筋骨隆々な体格）へ寄せた暫定プロンプト。
+### 立ち絵方針＆ChatGPT（GPT-Image）再作画プロンプト（グロム・ペイファースト仕様）
+- **変更の狙い**：旧仮版（金髪ウェーブ・冷たい微笑み）から、確定設定 **「厳つい強面巨漢（渋くタフなベテラン顔・太いもみあげ＆顎ひげ）× 礼儀正しく丁寧な商売人聖職者（中立にして善）× 交易と循環の女神ワウキーン（金貨・天秤モチーフ）」** へ刷新。
+- **配色差別化**：パーティ全体の配色分離（オリバ＝灰紫、ロラン＝川スレート＋錆赤、ファルシーク＝空色＋茶）を維持するため、**アイボリー＋深緑（セージ）＋くすんだアンティークゴールド**の衣装基調はそのまま引き継ぐ。
+- **ChatGPT 投入時のコツ**：旧金髪オーク司祭の画像は添付せず、**テキスト単体（またはタッチ統一用にオリバ／ロランの立ち絵をスタイル参照のみとして添付）**で生成すると、前の顔つきが混ざらず綺麗に刷新できる。
 
 ```text
 [TASK]
-Create a full-body standing character portrait (立ち絵) of a male Orc Cleric & Acolyte (Thaumaturge) in a classic Japanese dungeon-crawler fantasy RPG character illustration style (Etrian Odyssey / Yuji Himukai inspired aesthetic), matching the exact art style of a party alongside a stylized Rock Gnome Monk, a Human Barbarian, and a cute Plasmoid Artificer.
+Create a full-body standing character portrait (立ち絵) of a male Orc Cleric of Trade & Commerce ("Grom Payfirst", Neutral Good, Thaumaturge & Acolyte) in a classic Japanese dungeon-crawler fantasy RPG character illustration style (Etrian Odyssey / Yuji Himukai inspired aesthetic), matching the exact art style of a party alongside a stylized Rock Gnome Monk, a Human Barbarian, and a cute Plasmoid Artificer.
 
 [CHARACTER DESIGN & POSE]
-- Species & Physique: Tall, massive, heavily built Medium-sized Orc (~5.5 heads tall, expressive stylized RPG proportions—broad powerful shoulders, thick muscular neck, heavy chest and sturdy forearms giving an overwhelming, intimidating physical presence even beneath his robes). Muted sage-olive skin and subtle sharp lower tusks.
-- Face & Hair: Sharp angular jawline and pronounced cheekbones, thick wavy pale-blond / light-ash hair swept back from a broad forehead with wild curled strands along the hairline. Chin tucked slightly downward as he peers upward from beneath deeply furrowed, heavy brows with piercing, intense, narrow sanpaku-like eyes and a fearless, slightly menacing crooked grin—looking unmistakably like a dangerous powerhouse at first glance despite wearing holy vestments.
-- Outfit & Gear: Layered worn ivory-cream and deep forest-sage acolyte robes and hooded mantle with subtle muted gold-olive trim worn over a practical linked-steel chain shirt. A warm brass pendant holy symbol (neutral geometric starburst/lantern emblem) hangs on his chest. A sturdy iron-rimmed wooden heater/round shield is strapped to his left forearm, a simple flanged steel mace hangs at his leather belt alongside a thick leather-bound prayer book, a scroll tube for parchment, and a small calligraphy ink pouch. Worn dark-brown leather boots.
-- Pose: Full-body standing three-quarter view facing slightly right, standing grounded and commanding. His right hand rests near the brass holy symbol or holds the thick leather-bound prayer book against his chest, while his left arm holds the shield steady at his side.
+- Species & Physique: Tall, massive, heavily built Medium-sized Orc (~5.5 heads tall, expressive stylized RPG proportions—very broad powerful shoulders, thick neck, heavy chest and large weathered hands). Muted sage-olive / earthy olive-grey Orc skin and sturdy, subtle lower tusks.
+- Face & Expression: Rugged, weathered, intimidating veteran face with a heavy prominent brow ridge, square chiseled jaw, broad nose, cropped dark-grey/black hair with a slightly receding hairline, thick rugged dark sideburns, and a neat dark goatee/chin beard. Despite his tough, formidable appearance, his keen warm-amber eyes and calm, composed, slightly wry polite half-smile radiate courtesy, integrity, and quiet mercantile shrewdness (approachable and trustworthy rather than villainous).
+- Outfit & Gear: A heavy, structured, tailored clerical long coat / hooded mantle in deep forest-sage green with muted antique-gold trim and warm ivory-cream lining, worn cleanly over a linked-steel chain shirt and a layered warm ivory acolyte tunic embroidered with subtle golden coin-and-starburst motifs. On his chest hangs a prominent antique-gold holy symbol pendant shaped like a balanced merchant's scale framed by a gold coin. Around his thick brown leather belt hang a compact brass pocket balance scale, a thick leather-bound ledger/prayer book with brass clasps, a heavy stitched coin pouch, a scroll tube with calligraphy ink pouch, and a simple flanged steel mace. A sturdy iron-rimmed wooden round shield (with a subtle embossed brass coin/scale emblem at the boss) is strapped to his left arm. Heavy worn brown leather lace-up boots.
+- Pose: Full-body standing three-quarter view facing slightly right in a grounded, dignified, courteous stance—his large right hand resting politely over his chest near the golden coin-and-scales pendant (or holding the small brass balance/ledger with calm precision), while his left arm holds the round shield steady at his side.
 
 [ART STYLE & RENDERING]
 - Delicate, clean warm-brown / sepia hand-drawn ink outlines.
@@ -263,7 +276,7 @@ Create a full-body standing character portrait (立ち絵) of a male Orc Cleric 
 | [PC #1 オリバ](stills/pc-reference-v01/pc_oliver-turnaround.webp) | 左目に鎖付き単眼鏡。右手にルーペ、左手に紫魔石。右腰に工具。 |
 | [PC #2 ロラン](stills/pc-reference-v01/pc_rolan-turnaround.webp) | 左肩に錆赤の房、右腰に水筒とポーチ。大剣は [元の立ち絵](session-console/assets/portraits/pc_rolan.webp) を参照。 |
 | [PC #3 ファルシーク](stills/pc-reference-v01/pc_farseek-turnaround.webp) | 単眼は仮面の金色レンズ。荷の左脇に赤い瓶、その下に青・紫の瓶。瓶の位置を見せるため、この側面のみ左向き。 |
-| [PC #4 オーク司祭](stills/pc-reference-v01/pc_04-turnaround.webp) | 左腕に丸盾、右腰にメイスと祈祷書。深緑のマントの下に金縁のローブ。 |
+| [PC #4 グロム・ペイファースト](stills/pc-reference-v01/pc_04-turnaround.webp) | 赤肌・もみあげ＆顎ひげの巨漢オーク。右手に帳簿、左腕に天秤紋章入り丸盾、胸に金貨天秤の聖印、腰に懐中天秤・金貨袋・巻物筒・メイス・インク瓶。深緑フードコート＋金縁。 |
 | [PC #3 完全スライム形態で休憩](stills/pc-reference-v01/pc_farseek-rest.webp) | 顔・手足のない空色の体。仮面は畳んだマントの上、荷はその奥。冒頭の集合絵でのみ偽足 1 本を足す。 |
 
 ### 5.1 共通アートスタイル・制約（全 4 キャラ共通）
@@ -274,7 +287,7 @@ Create a full-body standing character portrait (立ち絵) of a male Orc Cleric 
 - **PC #1 オリバ**：背面のダスティパープル深めフードの尖り・金縁マントのドレープ、側面の革ポーチ・小型ジェットハンマー・真鍮シリンダーの吊り位置を正確に描く。
 - **PC #2 ロラン**：服と装備の構造を見せるため三面図では大剣を外した素手立ち（または腰に手を当てた自然立ち）にし、川スレート色ベストの背面・錆赤マフラーの結び目と垂れ・腰の水筒と革ポーチの位置を明確化。
 - **PC #3 ファルシーク**：側面・背面で巨大なカーキ色地図リュック（巻物 4〜5 本・三叉測量ロッド・赤い薬瓶・青/紫インク瓶・パッチワーク）と茶色フードマント（サーモン裏地）のベルト構造・青いゼリー体の丸みを完全に整合させる。
-- **PC #4 オーク司祭**：背面の深緑マント（金縁・ドレープ）、アイボリー侍祭ローブの背面裾、左腕の木製鉄縁盾の裏側ストラップ、腰のメイス・祈祷書・巻物筒・巾着の配置を明確化。
+- **PC #4 グロム・ペイファースト**：登録済み（`pc_04-turnaround.webp`・1536×1024・182.1 KB）。背面の深緑フード付きロングコート（金縁・腰ギャザー）、右脇の帳簿、左腕の木製鉄縁丸盾（天秤紋章）を統一。
 
 ### 5.3 ファルシーク「完全スライム形態で休憩」仕様
 - Image 1（ファルシークカラー立ち絵）を添付。*Shape Self* で手足を引っ込めたぷるんと丸い半透明空色スライム（内部に水色・黄色の気泡）が、外して傍らに置いた丸い黄金単眼仮面・折りたたんだ茶マント・地図リュックの横でのんびり休んでいる 1 枚。
