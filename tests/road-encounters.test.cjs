@@ -7,6 +7,7 @@ const ep01 = join(__dirname, '../dm/episode-01');
 const source = readFileSync(join(ep01, 'road-encounters.md'), 'utf8');
 const { encounters, portraits, scenes } = require(join(ep01, 'session-console/data/episode01-data.json'));
 const counts = { A: 6, B: 6, C: 6 };
+const combatIds = new Set(['A-3', 'B-1', 'B-5', 'C-2']);
 const normalize = text => text.replaceAll('**', '').replaceAll('『', '「').replaceAll('』', '」').trim();
 
 function parseMarkdownCards() {
@@ -35,7 +36,7 @@ function parseMarkdownCards() {
   return rows;
 }
 
-test('v2.1 maps each of the 300 D100 outcomes to exactly one of 18 elite encounters (A6/B6/C6)', () => {
+test('v2.2 maps each of the 300 D100 outcomes to exactly one of 18 elite encounters with full console sync', () => {
   const expected = parseMarkdownCards();
   assert.deepEqual(Object.keys(encounters).sort(), ['A', 'B', 'C']);
 
@@ -52,11 +53,23 @@ test('v2.1 maps each of the 300 D100 outcomes to exactly one of 18 elite encount
       assert.ok(card.hasClock, `${card.id} missing clock`);
       assert.ok(card.hasReturn, `${card.id} missing 15s return answer`);
 
+      assert.equal(item.id, card.id, `${card.id} id`);
       assert.equal(item.range, card.range, `${card.id} range`);
       assert.equal(item.title, card.title, `${card.id} title`);
       assert.equal(normalize(item.read), card.read, `${card.id} read script`);
+      assert.equal(item.readExtra, undefined, `${card.id} should not duplicate read into readExtra`);
+      assert.ok(item.npc && item.npc.length > 15, `${card.id} missing npc summary`);
+      assert.ok(item.clock && item.clock.includes('分'), `${card.id} missing clock summary`);
+      assert.ok(Array.isArray(item.qa) && item.qa.length >= 2, `${card.id} missing Q&A array`);
       assert.ok(item.ruling && item.ruling.length > 20, `${card.id} ruling`);
-      assert.ok(item.resolution && item.resolution.reward && item.resolution.next, `${card.id} resolution`);
+
+      for (const field of ['ask', 'check', 'success', 'failure', 'reward', 'next']) {
+        assert.ok(item.resolution?.[field]?.length > 5, `${card.id} missing resolution.${field}`);
+      }
+
+      if (combatIds.has(card.id)) {
+        assert.ok(Array.isArray(item.combat) && item.combat.length >= 2, `${card.id} missing combat card`);
+      }
 
       const [lo, hi] = item.range.split('–').map(Number);
       assert.equal(item.lo, lo, `${card.id} lo`);
@@ -73,15 +86,20 @@ test('v2.1 maps each of the 300 D100 outcomes to exactly one of 18 elite encount
   }
 });
 
-test('former fixed story anchors are integrated into elite A-1 and C-1 slots without separate fixed slots', () => {
+test('v2.2 enforces Sakurai risk-reward rules, time thresholds, and no fixed slots', () => {
   assert.equal(encounters.A[0].title, '陽気な珍獣ハンター');
   assert.equal(encounters.C[0].title, '腰袋を奪われた星路教会の信徒');
   assert.match(source, /固定枠を廃止/);
+  assert.match(source, /合計 `\+15分` 以上/);
+  assert.match(source, /合計 `\+25分` 以上/);
   assert.match(source, /必ず②鯨の噂を含める/);
   assert.match(source, /星路の旅守り/);
+  assert.doesNotMatch(source, /恐怖状態・動揺・精神ダメージ/);
+  assert.doesNotMatch(encounters.A[2].read, /赤い染み|泥だらけ/);
 
   const road = scenes.find(s => s.id === 'road');
   assert.match(road.branch, /各6枠・全18枠/);
+  assert.match(road.branch, /\+15分/);
   assert.match(road.spoiler, /帰路.*D100再抽選なし/);
   assert.ok(!road.scripts.some(s => s.speaker.includes('固定①')));
   assert.ok(!road.scripts.some(s => s.speaker.includes('固定②')));
