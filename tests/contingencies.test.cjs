@@ -145,8 +145,8 @@ test('SIM-03 • retreat, non-combat and combat resolutions have distinct readin
     assert.equal(rescue.canOffer(out),false);
     assert.equal(session.totals({...out,settleGem:200}).sum,0);
   }
-  assert.equal(cue({...s,wolfHp:26}).id,'wolf-wounded');
-  assert.equal(cue({...s,wolfHp:27}).id,'wolf-combat');
+  assert.equal(cue({...s,wolfHp:42}).id,'wolf-wounded');
+  assert.equal(cue({...s,wolfHp:43}).id,'wolf-combat');
 });
 
 test('SIM-04 • bloom exceptions, actual delivery and the separate optional paper card', () => {
