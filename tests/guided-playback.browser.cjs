@@ -120,10 +120,10 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
 
     await next(); await still('010');
     for (const id of ['011a','011b','010b','011','012','012b','013','011c']) { await next(); await still(id); }
-    await next(); await still('010'); await expectText(/黒い影/); await music('silent');
+    await next(); await still('010'); await expectText(/影が横切る/); await music('silent');
     assert.equal((await state()).whaleSoundPlayed,true);
     await click('#btnPrev'); await expectText(/十輪/);
-    await next(); await expectText(/黒い影/);
+    await next(); await expectText(/影が横切る/);
     assert.equal((await state()).flower,'unknown');
     assert.equal((await state()).witness,false);
     await next(); assert.ok(await dm.locator('#btnNext').isDisabled());
