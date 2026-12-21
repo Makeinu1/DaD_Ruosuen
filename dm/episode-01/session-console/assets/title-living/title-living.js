@@ -5,7 +5,7 @@ import { getPerfProfile } from "../perf-profile.js";
 const W = 1672, H = 941, TAU = Math.PI * 2;
 
 // メインテーマ（The Cobblestone Waltz, Seamless Loop）：142.8953秒 = 384拍 = 128小節（3/4）
-const MUSIC = { track: "waltz", loop: 142.8953, beat: 142.8953 / 384, offset: 0.03 };
+const MUSIC = { track: "waltz", loop: 142.8953 };
 const DRAGON = { at: 140, duration: 22 };   // 140秒〜ループをまたいで約19秒まで（曲の静かな区間）
 const GUST = { min: 22, max: 48, len: 4.5 }; // 風が吹く間隔と長さ（秒）
 const FIRE = { x: 422, y: 712 };
@@ -73,52 +73,76 @@ function patch(stage, plate, x0, y0, width, height, displacement) {
 
 const bell = (x, y) => ease(clamp01(1 - x*x - y*y));
 
-// 1人6枚。各シートは左上から横3×縦2。位置は原画座標、尺はワルツの拍数。
-// 座面・靴底・偽足の接点を合わせ、ポーズの間は前の原画を保持する。
-const CAST = [
-  {
-    id: "priest", x: 366, y: 315, size: 380, offset: [0,0,0,0,0,0],
-    cycle: [8.5, 8.93, 10, 14.5, 16.3, 24], delay: 0,
-    reaction: [4, 8.8, 10.4], shadows: [[547,661,147,26],[561,675,37,10],[683,655,43,10]],
-  },
-  {
-    id: "rolan", x: 895, y: 341, size: 254, offset: [0,0,0,1,1,0],
-    cycle: [3.6, 4.1, 4.7, 5.35, 7.9, 9, 12.75, 13.4, 14.2, 14.75, 16], delay: 1.5,
-    order: [1,2,3,4,5,6,1,2,3,2,1],
-    reaction: [2.3, 5.4, 7], shadows: [[1024,495,62,10]],
-  },
-  {
-    id: "oliver", x: 21, y: 500, size: 361, offset: [0,5,9,-2,1,-4],
-    cycle: [2.8, 3.3, 6.7, 7.1, 8.6, 10, 15.3, 16, 19.8, 20.7, 24], delay: 0,
-    order: [1,2,3,4,5,6,1,2,3,2,1],
-    reaction: [8.7, 11.3, 12.4], shadows: [[197,786,105,24],[298,837,62,12],[99,832,67,13]],
-  },
-  {
-    id: "farseek", x: 507, y: 616, size: 235, offset: [0,9,7,0,8,8],
-    cycle: [3.4, 4.05, 4.48, 4.99, 5.54, 8], delay: 0.85,
-    shadows: [[637,794,113,13]],
-  },
+// 参照する番号は原画シートの左上から 1〜6。原画の保持時間は秒。
+// 1人の動作を最後まで再生し、待機姿勢を経てから次のきっかけを受け取る。
+const GESTURES = {
+  // 膝下が先に動き、マフラーが遅れて落ち着く。腰の浮く深い前傾は使わない。
+  swing: { id: "rolan", keys: [[1,.32],[6,.16],[2,.16],[3,.34],[2,.17],[6,.21],[1,.94]] },
+  watch: { id: "priest", keys: [[3,.18],[4,1.48],[5,1.2],[4,.24],[3,.21],[6,.6]] },
+  glance: { id: "priest", keys: [[3,.23],[6,1.33]] },
+  blink: { id: "oliver", keys: [[6,.15]] },
+  study: { id: "oliver", keys: [[2,.46],[3,1.82],[2,.65]] },
+  ripple: { id: "farseek", keys: [[3,.19],[5,.14],[3,.26]] },
+};
+// 竜の出現からの経過秒。曲頭は飛行中。反応を終えた後に野営の仕草を散らす。
+const CUES = [
+  [3.6,"swing"], [7.4,"watch"], [14,"blink"], [19.5,"ripple"],
+  [26,"study"], [35,"swing"], [43,"blink"], [48,"glance"],
+  [56,"ripple"], [63,"study"], [73,"blink"], [79,"swing"],
+  [89,"glance"], [94,"ripple"], [103,"study"], [112,"blink"],
+  [118,"swing"], [127,"ripple"], [134,"glance"],
 ];
 
-function celIndex(actor, beats, flight) {
-  if (actor.reaction) {
-    const [start, hold, end] = actor.reaction;
-    if (flight >= start && flight < end) {
-      if (actor.id === "priest" && flight < start + 0.14) return 1;
-      if (actor.id === "oliver") return flight < hold ? 4 : 5;
-      if (flight < start + 0.36) return 2;
-      return flight < hold ? 3 : 4;
+export function campDirector() {
+  let previous = null, active = null, started = 0;
+  const pose = { id:null, cel:1, angle:0 };
+  return (now, flight) => {
+    // 音楽の同期補正や途中再開で過去の動作を追いかけない。手動発火時も
+    // 開始済みの動作はローカルの単調時計で最後まで再生する。
+    if (!active && previous !== null && flight > previous && flight - previous < .5) {
+      for (const [cue, name] of CUES) {
+        if (previous < cue && cue <= flight) {
+          active = GESTURES[name];
+          started = now;
+          break;
+        }
+      }
     }
-  }
-  const period = actor.cycle.at(-1);
-  const phase = ((beats + actor.delay) % period + period) % period;
-  const step = actor.cycle.findIndex(stop => phase < stop);
-  return actor.order ? actor.order[step] - 1 : step;
+    previous = flight;
+    pose.id = null;
+    pose.angle = 0;
+    pose.cel = 1;
+    if (!active) return pose;
+    const t = now - started;
+    let end = 0;
+    for (const [cel, hold] of active.keys) {
+      end += hold;
+      if (t >= end) continue;
+      pose.id = active.id;
+      pose.cel = cel;
+      if (active.id === "rolan") {
+        // 膝を軸とする小さな振り子。溜め、前振り、減衰した戻り。
+        const u = clamp01(t / 2.3);
+        pose.angle = .148 * Math.sin(u * Math.PI) ** 2 * Math.sin(u * TAU * 1.55);
+      }
+      return pose;
+    }
+    active = null;
+    return pose;
+  };
 }
 
-// 魔石とルーペの光は手の位置に追随する。
-const GEMS = [[405,156],[405,155],[401,133],[383,86],[382,78],[390,162]];
-const LENSES = [[355,180],[362,161],[364,157],[337,156],[324,162],[348,182]];
+const CAST = [
+  { id:"priest", x:366, y:315, size:380, shadows:[[547,661,147,26],[561,675,37,10],[683,655,43,10]] },
+  { id:"rolan", x:902, y:347, size:254, shadows:[[1039,503,56,7],[1036,503,40,4],[990,502,19,4]] },
+  { id:"oliver", x:21, y:500, size:361, shadows:[[197,786,105,24],[298,837,62,12],[99,832,67,13]] },
+  { id:"farseek", x:515, y:616, size:235, shadows:[[637,794,113,13]] },
+];
+
+// ロランは①の左掌、腰、太腿を固定。奥の脛を岩棚の裏へ回し、手前の膝下だけ別関節で描く。
+// 岩の稜線を原画座標から512角のセル座標へ移したマスク。
+const FAR_SHIN = "M289 316L325 307L345 308L365 312L366 322L373 327L372 338L359 364L346 389L329 403L318 418L311 421L294 450H281Z";
+const NEAR_SHIN = "M370 321Q392 301 418 317L470 502H370Z";
 
 function mountCel(stage, actor, sheet) {
   const {id, x, y, size, shadows} = actor;
@@ -133,23 +157,68 @@ function mountCel(stage, actor, sheet) {
   canvas.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${size}px;height:${size}px`;
   stage.appendChild(canvas);
   const ctx = canvas.getContext("2d");
-  let last = -1;
+  const rest = id === "farseek" ? 6 : 1;
   const light = {};
-  return (beats, flight) => {
-    const i = celIndex(actor, beats, flight);
-    if (last !== i) {
-      last = i;
-      const left = x + actor.offset[i];
-      canvas.style.left = left + "px";
-      canvas.dataset.cel = String(i+1);
-      ctx.clearRect(0,0,512,512);
-      ctx.drawImage(sheet, (i%3)*512, Math.floor(i/3)*512, 512,512, 0,0,512,512);
-      if (id === "oliver") {
-        light.x = left + GEMS[i][0]*size/512;
-        light.y = y + GEMS[i][1]*size/512;
-        light.lx = left + LENSES[i][0]*size/512;
-        light.ly = y + LENSES[i][1]*size/512;
+  let last = 0, lastAngle = 0;
+  const leg = id === "rolan" && new Path2D(NEAR_SHIN);
+  const body = id === "rolan" && new Path2D("M0 0H512V512H0Z" + FAR_SHIN + "M374 328H472V502H369L369 353Z");
+  const draw = (cel, dx=0, dy=0) => {
+    const i = cel - 1;
+    ctx.drawImage(sheet,(i%3)*512,Math.floor(i/3)*512,512,512,dx,dy,512,512);
+  };
+  // 動かない部分の描線を残し、必要な範囲だけ原画から差し替える。
+  const replace = (clip, cel, dx=0, dy=0) => {
+    ctx.save();
+    ctx.clip(new Path2D(clip));
+    ctx.clearRect(0,0,512,512);
+    draw(cel,dx,dy);
+    ctx.restore();
+  };
+  return pose => {
+    const cel = pose.id === id ? pose.cel : rest;
+    const angle = pose.id === id ? pose.angle : 0;
+    if (last === cel && angle === lastAngle) return light;
+    const first = last === 0, changed = cel !== last;
+    last = cel;
+    lastAngle = angle;
+    canvas.dataset.cel = String(cel);
+    if (id === "rolan") {
+      // 支点は初回に焼き込む。以降は上部のセルと膝下の小矩形しか更新しない。
+      ctx.save();
+      if (!first) {
+        ctx.beginPath();
+        ctx.rect(365,300,111,209);
+        ctx.clip();
+        ctx.clearRect(365,300,111,209);
       }
+      ctx.clip(body,"evenodd");
+      draw(1);
+      ctx.restore();
+      if (changed && !first) replace("M0 0H512V169H216L161 252H0Z",cel);
+      ctx.save();
+      ctx.translate(394,316);
+      ctx.rotate(angle);
+      ctx.translate(-394,-316);
+      ctx.clip(leg);
+      draw(1);
+      ctx.restore();
+    } else {
+      ctx.clearRect(0,0,512,512);
+      const inspecting = id === "oliver" && (cel === 2 || cel === 3);
+      // 肩から肘まで動くため、靴底を合わせて上着ごと切り替える。
+      if (inspecting) draw(cel,cel === 2 ? 7 : 13);
+      else draw(rest);
+      if (id === "priest" && cel !== rest) replace("M0 0H512V129H0Z",cel);
+      if (id === "oliver") {
+        if (cel === 6) replace("M271 124L300 121L303 141L274 144Z",6,2,-2);
+        const [gx,gy,lx,ly] = cel === 2 ? [412,155,369,161]
+          : cel === 3 ? [414,133,377,157] : [405,156,355,180];
+        light.x = x + gx*size/512;
+        light.y = y + gy*size/512;
+        light.lx = x + lx*size/512;
+        light.ly = y + ly*size/512;
+      }
+      if (id === "farseek" && cel !== rest) replace("M0 0H512V319H0Z",cel);
     }
     return light;
   };
@@ -221,6 +290,14 @@ function motes(ctx, t, breeze, flick, glow, gem) {
     glow(x,y,4+4*near,"#29ccff",a*0.5);
     glow(x,y,1+1.9*near,"#abffff",a);
   }
+  // ファルシークの内側だけを静かに上がる小さな泡。底の輪郭は動かさない。
+  for (let i=0; i<3; i++) {
+    const u = (t/(6.4+i*.65) + i*.37) % 1;
+    const x = 605 + 23*i + 3*Math.sin(7*u+i), y = 782 - 90*u;
+    const a = Math.sin(Math.PI*u)**2;
+    glow(x,y,3+i,"#72c9fb",.36*a);
+    glow(x-1,y-1,1.6,"#f1fdff",.65*a);
+  }
   // 魔石の縁から指先とルーペへ。
   const pulse = (0.5 + 0.5*Math.sin(TAU*t/5.2))**2;
   glow(gem.x,gem.y,35,"#ac52ff",0.14 + 0.38*pulse);
@@ -253,6 +330,7 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
   // 全員をデコードしてから一度に表示。転送不良なら採用静止画で開幕できる。
   const sheets = CAST.map(actor => img("cels-" + actor.id + ".webp", "display:none", null));
   let plate = img("camp-empty.webp", "left:0;top:0;visibility:hidden");
+  const direct = campDirector();
   const actors = {};
   try {
     await Promise.all([plate, ...sheets].map(el => el.decode()));
@@ -261,7 +339,7 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
     }
     CAST.forEach((actor,i) => {
       actors[actor.id] = mountCel(stage, actor, sheets[i]);
-      actors[actor.id](0, -1);
+      actors[actor.id]({id:null});
     });
     foreground(stage, plate);
     plate.style.visibility = "visible";
@@ -378,7 +456,6 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
     last = now;
     const t = (now - t0) / 1000;
     const mt = musicTime(t);
-    const beats = (mt - MUSIC.offset) / MUSIC.beat;
     const flight = forceDragonAt === null ? (mt - DRAGON.at + MUSIC.loop) % MUSIC.loop : t - forceDragonAt;
     ctx.clearRect(0, 0, W, H);
 
@@ -432,12 +509,13 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
     }
     ctx.globalAlpha = 1;
 
-    // 風景は連続描画。各人は原画が変わったときだけ再描画する。
+    // 風景は連続描画。キャラクターは原画や膝の角度が変わったときのみ再描画。
     flame({t, breeze, flick});
-    actors.priest?.(beats, flight);
-    actors.rolan?.(beats, flight);
-    actors.farseek?.(beats, flight);
-    const gem = actors.oliver?.(beats, flight) || { x:314, y:612, lx:286, ly:610 };
+    const pose = direct(t, flight);
+    actors.priest?.(pose);
+    actors.rolan?.(pose);
+    actors.farseek?.(pose);
+    const gem = actors.oliver?.(pose) || { x:314, y:612, lx:286, ly:610 };
     motes(ctx, t, breeze, flick, glow, gem);
 
     // ── 竜。曲の静かな区間に、右から左へ。数回羽ばたいて滑空、を繰り返す。
