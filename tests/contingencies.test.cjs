@@ -12,7 +12,7 @@ test.before(async () => {
 });
 const battle = seats => ({
   ...session.fresh(), art:{wolf:true,torch:true}, picture:'E01-ST-009v', activeCamId:'wide',
-  wolfHp:32, wolfMaxHp:52, wolfRound:5, wolfAc:13, caveTab:'combat', guided:true,
+  wolfHp:55, wolfMaxHp:85, wolfRound:5, wolfAc:14, caveTab:'combat', guided:true,
   portraits:[{id:'great_wolf'}], rescue:{...rescue.freshRescue(), seats}
 });
 const answer = q => {
@@ -41,7 +41,7 @@ test('SIM-01/02 • exactly the eligible 4-seat states can offer intervention', 
     if (eligible) {
       assert.equal(rescue.start(s),false);
       assert.equal(cue(s).id,'rescue-entry');
-      assert.equal(s.wolfHp,32);
+      assert.equal(s.wolfHp,55);
       assert.equal(s.gem,false);
       assert.equal(rescue.undo(s),true);
     }
@@ -145,8 +145,8 @@ test('SIM-03 • retreat, non-combat and combat resolutions have distinct readin
     assert.equal(rescue.canOffer(out),false);
     assert.equal(session.totals({...out,settleGem:200}).sum,0);
   }
-  assert.equal(cue({...s,wolfHp:26}).id,'wolf-wounded');
-  assert.equal(cue({...s,wolfHp:27}).id,'wolf-combat');
+  assert.equal(cue({...s,wolfHp:42}).id,'wolf-wounded');
+  assert.equal(cue({...s,wolfHp:43}).id,'wolf-combat');
 });
 
 test('SIM-04 • bloom exceptions, actual delivery and the separate optional paper card', () => {

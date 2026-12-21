@@ -61,9 +61,9 @@ test('Z2 missed-encounter backup includes the torn Starpath Church cord ornament
 });
 
 test('cave retrieval preserves wolf combat stats 100% unchanged and avoids any missable softlock for Oliver', async () => {
-  assert.deepEqual(data.wolfDefaults, { maxHp: 52, baseAc: 13, fleeAc: 16, gemGp: 200 });
+  assert.deepEqual(data.wolfDefaults, { maxHp: 85, baseAc: 14, fleeAc: 16, gemGp: 200 });
   assert.match(caveMd, /戦闘ギミック一切なし/);
-  assert.match(caveMd, /AC13（魔石吐き出し後はAC16）.*HP52.*移動60ft/);
+  assert.match(caveMd, /AC14（魔石吐き出し後はAC16）.*HP85.*移動60ft/);
   assert.match(caveMd, /DC10・鑑定士として有利/);
   assert.match(caveMd, /判定に失敗しても.*不自然なほど輪郭が整って/);
   assert.match(caveMd, /まったく光らない暗い青い石/);

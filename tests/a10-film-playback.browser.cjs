@@ -64,7 +64,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
     await click('[data-cave-tab="combat"]');
     assert.equal(await dm.locator("#btnManastoneSe").count(), 0);
     const dmg = dm.locator("#wolfDmgInput");
-    await dmg.fill("52");
+    await dmg.fill("85");
     await dmg.press("Enter");
     assert.equal(await dm.locator("#btnManastoneSe").count(), 1);
     await click("#btnManastoneSe");

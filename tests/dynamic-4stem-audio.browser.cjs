@@ -308,23 +308,23 @@ function sha256(fp) {
     await page.locator('#btnDuck').click();
     await page.waitForTimeout(420);
 
-    // Deal 26 damage (HP 52 -> 26, exactly 50%) -> triggers bar-quantized S4 fade-in!
-    await page.locator('#wolfDmgInput').fill('26');
+    // Deal 43 damage (HP 85 -> 42, <= 50%) -> triggers bar-quantized S4 fade-in!
+    await page.locator('#wolfDmgInput').fill('43');
     await page.locator('#btnWolfApplyDmg').click();
     const bloodiedState = await page.evaluate(() => window.__ruosuenAudio.bgm.getStemState());
     assert.equal(bloodiedState.tension, 1, 'Wolf HP<=50% must arm S4 tension=1');
     assert.equal(bloodiedState.lastTensionSchedule?.quantized, true, 'Wolf HP<=50% S4 fade-in must be bar-quantized');
 
-    // Heal back to >50% (HP 26 -> 31) -> S4 fades back out cleanly
+    // Heal back to >50% (HP 42 -> 47) -> S4 fades back out cleanly
     await page.locator('[data-dmg="-5"]').click();
     await page.waitForTimeout(950);
     const healedState = await page.evaluate(() => window.__ruosuenAudio.bgm.getStemState());
     assert.equal(healedState.tension, 0, 'Healing wolf >50% must clear S4 tension');
     assert.ok(healedState.stemGains.s4_tension <= 0.05, 'S4 gain must fade back to 0 when HP > 50%');
 
-    // Trigger 《不屈の吐き出し》 via lethal damage (31 dmg -> HP 1, AC 16)
+    // Trigger 《不屈の吐き出し》 via lethal damage (47 dmg -> HP 1, AC 16)
     // Verify instant 60ms all-stem break + manastone fired on sfxBus!
-    await page.locator('#wolfDmgInput').fill('31');
+    await page.locator('#wolfDmgInput').fill('47');
     await page.locator('#btnWolfApplyDmg').click();
     const spitImmediate = await page.evaluate(() => ({
       broken: window.__ruosuenAudio.bgm.broken,

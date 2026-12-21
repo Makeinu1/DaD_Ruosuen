@@ -109,9 +109,9 @@ const DEFAULT_STATE = () => ({
   whaleSelected: false,
   whaleSoundPlayed: false,
   returnOrigin: "",
-  wolfMaxHp: 52,
-  wolfHp: 52,
-  wolfAc: 13,
+  wolfMaxHp: 85,
+  wolfHp: 85,
+  wolfAc: 14,
   wolfRelentlessUsed: false,
   wolfReactionUsed: false,
   wolfRound: 1,
@@ -218,7 +218,7 @@ function unlockAudio() {
 
 // 巨狼戦の既存HPトラッカー／《不屈の吐き出し》へ動的4ステム音響を自動連動（DM専用ミキサーUIゼロ）
 function syncWolfAudio({ spitOutTriggered = false, restored = false } = {}) {
-  const halfHp = Math.floor((state.wolfMaxHp || 52) / 2);
+  const halfHp = Math.floor((state.wolfMaxHp || 85) / 2);
   const bloodied = state.wolfHp > 0 && state.wolfHp <= halfHp && !state.wolfRelentlessUsed && !state.wolfResult;
   if (spitOutTriggered) {
     bgm.setTension(0, { trackId: "duel", quantize: false, fadeSec: 0.06 });
@@ -2238,7 +2238,7 @@ function buildCaveStageHtml(cur) {
         ${fleeing ? `<div class="alert-banner flee">《不屈の吐き出し》発動済：魔石を吐き出し戦意喪失。直後、リアクションが残っていれば30ft後退。使用済みなら即時移動なし。<br>逃走中の狼への機会攻撃は不利。自身のターンに離脱または早足（最大120ft）で北東の裂け目へ。早足中は瓦礫を無視。</div>` : ""}
 
         <div class="action-item">
-          <span><strong>噛みつき</strong>：+5 命中 ／ 2d6+3 刺突</span>
+          <span><strong>マルチアタック（噛みつき×2）</strong>：+6 命中 ／ 2d6+3 刺突（別対象優先・HP42以下で即反撃噛み1回）</span>
           <span class="pill pill-muted">通常</span>
         </div>
         <div class="action-item">
