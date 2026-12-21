@@ -18,8 +18,8 @@
 |---|---|---|---|---|---|---|
 | **PC #1** | **オリバ・グレイロック**（"四つ目のオリバ"） | ロックノーム（小型） / モンク Lv2 / 職人 | **102 cm / 58%**（フード込 112） | 整理済み | **カラー採用・登録済**（95.6 KB (97,860 B)） | `dm/episode-01/session-console/assets/portraits/pc_oliver.webp` |
 | **PC #2** | **ロラン（Rolan）** | 人間（中型） / バーバリアン Lv2 / 衛兵 | **165 cm / 69%** | 整理済み（初期装備未入力） | **カラー採用・登録済**（91.0 KB (93,216 B)） | `dm/episode-01/session-console/assets/portraits/pc_rolan.webp` |
-| **PC #3** | **ファルシーク（Farseek）** | プラズモイド（小型選択） / アーティフィサー Lv2 / 賢者 | **85 cm / 52%**（荷・棒込 108） | 整理済み（準備呪文待ち） | **カラー採用・登録済**（124.2 KB (127,132 B)） | `dm/episode-01/session-console/assets/portraits/pc_farseek.webp` |
-| **PC #4** | **グロム・ペイファースト（Grom Payfirst）** | オーク（中型） / クレリック Lv2 / 侍祭 | **198 cm / 82%** | 整理済み（設定確定・準備呪文待ち） | **カラー採用・登録済**（100.8 KB (103,206 B)） | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
+| **PC #3** | **ファルシーク（Farseek）** | プラズモイド（小型選択） / アーティフィサー Lv2 / 賢者 | **85 cm / 52%**（荷・棒込 108） | 整理済み（準備呪文確定） | **カラー採用・登録済**（124.2 KB (127,132 B)） | `dm/episode-01/session-console/assets/portraits/pc_farseek.webp` |
+| **PC #4** | **グロム・ペイファースト（Grom Payfirst）** | オーク（中型） / クレリック Lv2 / 侍祭 | **198 cm / 82%** | 整理済み（設定・準備呪文確定） | **カラー採用・登録済**（100.8 KB (103,206 B)） | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
 
 ---
 
@@ -172,11 +172,11 @@ Create a full-body standing character portrait (立ち絵) of a young male Human
 | **習熟技能** | 魔法学 `+5`、歴史 `+5`、捜査 `+5`、自然 `+5` | 知識系 4 技能すべて `+5` |
 | **工具・言語** | 書道道具・地図作成道具・盗賊道具・細工師道具 ／ 共通語・地下共通語 | 所持金：**66 GP** ／ 重量：`86 / 120 lb.`（適正） |
 | **初級呪文** | *Mending*（常時準備）、*Mind Sliver*（INT 13・60 ft.）、*Aundair's Silent Sanctum*（ExEb）、*Orien Step*（FoEQ）、*Arcane Pulse*（WoW） | ※一部パートナー／サードパーティ出典あり（下記確認） |
-| **Lv1 呪文** | *Frost Nova*（WoW・Magic Initiate 1/大休憩無料）＋ アーティフィサー Lv1 呪文（※シート上は未チェックのため準備呪文の確定待ち） | 候補に *Cure Wounds*・*Faerie Fire*・*Grease*・*Detect Magic* 等 |
+| **Lv1 呪文** | **準備済み 3 種**：*Faerie Fire*（集中・DEX 13）・*Feather Fall*（リアクション）・*Sanctuary*（BA・WIS 13） ＋ *Frost Nova*（WoW・Magic Initiate 1/大休憩無料） | 2026-12-21 D&D Beyond 画面にて準備済み確認完了 |
 
 ### DM 確認・裁定メモ（#119 連携）
 - **承認済（パートナー出典呪文 5 種）**：`ExEb`（*Aundair's Silent Sanctum*）、`FoEQ`（*Orien Step* / *Absorb Elements (FoEQ)*）、`WoW`（*Arcane Pulse* / *Frost Nova*）はいずれも DM 許可済み。特に *Frost Nova*（15 ft. 放射・CON DC 13・`2d6` 冷気＋1T 拘束・非集中）と *Orien Step*（BA 5 ft. テレポート）の組み合わせは強力なので DM 側で把握しておく。
-- **要確認 2（Lv1 準備呪文の選択）**：アーティフィサー Lv1 呪文欄に準備チェック（`P`）がまだ入っていません。特に *Cure Wounds*（回復）・*Faerie Fire*（巨狼への有利付与）・*Grease*（足止め）のどれを準備するかで巨狼戦（`#119`）の生存性が大きく変わります。
+- **確認済み（Lv1 準備呪文）**：*Faerie Fire*・*Feather Fall*・*Sanctuary* の 3 種を準備済み（＋ *Frost Nova*）。*Faerie Fire*（攻撃有利付与）と *Sanctuary*（危機回避）で巨狼戦の支援性能が非常に高い構成。
 - **探索・シナリオ適性**：知識系 4 技能 `+5`・受動捜査 `15`・地図作成道具・地下共通語・`Wand of Magic Detection`・**息止め 1 時間**・10 ft. 偽足と、第一話の洞窟＆地底湖パートで強烈に光る構成。AC 17 で前衛寄りにも立てます。王立地図院（ニルス）との距離感を確認すると導入がより滑らか。
 
 ### 立ち絵仕様＆ChatGPT（GPT-Image）投入プロンプト
@@ -243,12 +243,12 @@ Synthesize the exact character design from Image 1 (front cloak and colors) and 
 | **習熟技能** | 看破 `+5`、医術 `+5`、宗教 `+5`、説得 `+3` | Thaumaturge 込で魔法学も `+3` |
 | **工具・言語** | 書道道具 ／ 共通語・共通手話・オーク語 | 所持金：**15 GP** ／ 重量：`73 / 120 lb.`（適正） |
 | **初級呪文（6種）** | *Toll the Dead*（WIS 13・60 ft.）、*Sacred Flame*（DEX 13・60 ft.）、*Guidance*、*Resistance*、*Light*、*Spare the Dying* | 6 種すべて PHB 2024 コア |
-| **Lv1 呪文** | *Cure Wounds*（Magic Initiate で 1/大休憩無料）＋ クレリック Lv1 準備呪文 5 種（※シート上は未チェックのため準備呪文の確定待ち） | 候補に *Healing Word*・*Bless*・*Guiding Bolt* 等 |
+| **Lv1 呪文** | **準備済み 5 種**：*Bane*（集中・CHA 13）・*Bless*（集中）・*Purify Food and Drink*（儀式）・*Sanctuary*（BA・WIS 13）・*Shield of Faith*（集中・BA） ＋ *Cure Wounds*（Magic Initiate 1/大休憩無料・`2d8+3`） | 2026-12-21 D&D Beyond 画面にて準備済み確認完了 |
 
 ### DM 確認・裁定メモ（#119・#264 連携）
 - **世界観との整合（良好）**：「対価＝奇跡を呼び出す索引」という解釈は、レウナ世界の「神の直接の神託はないが祈り・理念・法則で奇跡が動く」設定と非常に好相性。ワウキーンはレウナにも伝わる交易と循環の女神としてそのまま受け入れる。
 - **DM 専用フック「対価の行方」（第二話以降向け温存推奨）**：ある依頼で冒険者を治療した対価として受け取った希少な魔石が、実は別人物へ届けられるはずだった品だと判明。仲介したタッカーは「取引自体は成立している」と主張し、本来の受取人は返却を求める――「本人に差し出す権利はあったのか？交換は本当に成立していたのか？」という信仰ジレンマ。第一話ではタッカーとの会話で 1 行だけ匂わせ、本解決は第二話以降へ温めるのが自然。
-- **Lv1 準備呪文の確定**：D&D Beyond 上で準備チェック（`P`）がまだ未選択（Lv2 クレリックは 5 種準備）。PHB 2024 範囲で選ぶかも併せて確認推奨。
+- **確認済み（Lv1 準備呪文）**：*Bane*・*Bless*・*Purify Food and Drink*・*Sanctuary*・*Shield of Faith* の 5 種を準備済み（すべて PHB 2024 コア・＋ *Cure Wounds* `2d8+3`）。
 - **巨狼戦バランス（#119）**：AC 17・HP 17・**Relentless Endurance（HP 1 踏みとどまり）**・**Divine Spark ×2（`1d8+3` 回復）**・**Cure Wounds（無料1回＋Lv1枠3）**・*Spare the Dying*・**暗視 120 ft.** によりパーティ全体の生存力・視界を支える要。
 
 ### 立ち絵方針＆ChatGPT（GPT-Image）再作画プロンプト（グロム・ペイファースト仕様）
