@@ -141,9 +141,12 @@ with sync_playwright() as pw:
   assert not state()['witness'] and not state()['gem']
   for f in ['witness','gem']:
    click('[data-flag='+f+']');money(0)
-  for k,v in [('Route',20),('Whale',100),('Gem',200)]:
+  for k,v in [('Route',20),('Whale',100)]:
    click('[data-settle-key=settle'+k+'][data-settle-val="'+str(v)+'"]')
-  money(320);click('[data-flag=witness]');money(220);click('[data-flag=gem]');money(20)
+  assert p.locator('[data-settle-key=settleGem]').count()==0
+  assert '取得済・売却不可' in p.inner_text('#settleGemStatus')
+  money(120);click('[data-flag=witness]');money(20);click('[data-flag=gem]')
+  assert '未取得（0 GP）' in p.inner_text('#settleGemStatus');money(20)
   p.reload();p.wait_for_selector('.settle-total');black();money(20)
   assert state()['notes']=='DM限定'
   assert state()['rolls']=={'A':'37','B':'16','C':'83'},state()['rolls']

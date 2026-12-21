@@ -29,40 +29,34 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     await click('[data-jump-chap="return"]');
     await click('[data-beat-select="1"]');
     await click('[data-finish="skip"]');
-    assert.deepEqual(await options(), ['0 GP']);
+    assert.deepEqual(await options(), []);
+    assert.match(await dm.locator('#settleGemStatus').innerText(), /未取得（0 GP）/);
     await click('[data-flag="gem"]');
-    assert.deepEqual(await options(), ['0 GP', '200 GP']);
+    assert.deepEqual(await options(), []);
+    assert.match(await dm.locator('#settleGemStatus').innerText(), /取得済・売却不可（0 GP）/);
     await total(0);
-    await click('[data-settle-key="settleGem"][data-settle-val="200"]');
-    await total(200);
     await click('[data-settle-key="settleColony"][data-settle-val="40"]');
-    await total(240);
+    await total(40);
     await click('[data-flag="gem"]');
+    assert.match(await dm.locator('#settleGemStatus').innerText(), /未取得（0 GP）/);
     await total(40);
 
-    // Recreate only the two legacy fields. Keep the real settlement screen and colony choice.
-    async function loadLegacy(gem) {
-      await dm.evaluate(gem => {
+    // Recreate legacy settleGem fields (40 / 200 GP); they normalize cleanly to 0 GP without crashing.
+    async function loadLegacy(gem, settleGem) {
+      await dm.evaluate(([gem, settleGem]) => {
         const key = 'ruosuen_e01_dm_presenter_v32';
         const saved = JSON.parse(localStorage.getItem(key));
-        localStorage.setItem(key, JSON.stringify({ ...saved, gem, settleGem: 40 }));
-      }, gem);
+        localStorage.setItem(key, JSON.stringify({ ...saved, gem, settleGem }));
+      }, [gem, settleGem]);
       await dm.reload();
       await dm.locator('.settle-total').waitFor();
     }
-    await loadLegacy(false);
+    await loadLegacy(false, 40);
     await total(40);
-    await click('[data-flag="gem"]');
+    await loadLegacy(true, 200);
     await total(40);
-    await loadLegacy(true);
-    await total(80);
-    assert.match(await workspace(), /旧セーブ.*40GP.*合計.*200GP/);
-    assert.deepEqual(await options(), ['0 GP', '200 GP']);
-    await click('[data-settle-key="settleGem"][data-settle-val="200"]');
-    await dm.reload();
-    await total(240);
-    assert.doesNotMatch(await workspace(), /旧セーブ/);
-    assert.deepEqual(await options(), ['0 GP', '200 GP']);
+    assert.deepEqual(await options(), []);
+    assert.match(await dm.locator('#settleGemStatus').innerText(), /取得済・売却不可（0 GP）/);
 
     await dm.goto(base + '/field-guide.html');
     const memo = await dm.locator('#player').innerText();

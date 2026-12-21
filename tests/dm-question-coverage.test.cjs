@@ -77,8 +77,8 @@ test('natural questions, multi-hit keywords, whale rulings, and negative exclusi
   assert.equal(search('薬').length, 4);
 });
 
-test('wolfDefaults gemGp is 200 GP and outcomes distinguish noncombat removal from combat spit', async () => {
-  assert.equal(data.wolfDefaults.gemGp, 200);
+test('wolfDefaults gemGp is 0 (priceless / non-sellable) and outcomes distinguish noncombat removal from combat spit', async () => {
+  assert.equal(data.wolfDefaults.gemGp, 0);
   const { fresh, outcomes } = await import('../dm/episode-01/session-console/assets/session.js');
   const html = outcomes(fresh());
   assert.match(html, /data-result="異物除去"[^>]*>異物除去（非戦闘）/);

@@ -185,7 +185,7 @@ test('SIM-06/07 • movie, eyewitness, actual facts, consent to sell, and separa
     assert.equal(session.returnShotAllowed(s,'015'),'AB'.includes(whaleLink));
     assert.equal(session.totals(s).sum,30);
     assert.equal(session.totals({...s,witness:true}).sum,130);
-    assert.equal(session.totals({...s,gem:true,goods:5,paid:10}).sum,215);
+    assert.equal(session.totals({...s,gem:true,goods:5,paid:10}).sum,15);
   }
   assert.match(answer('ラウルに花を渡さない'),/発覚した時だけ/);
 });
