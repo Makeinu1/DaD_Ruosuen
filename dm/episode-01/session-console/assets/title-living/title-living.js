@@ -94,12 +94,15 @@ const CUES = [
 ];
 
 export function campDirector() {
-  let previous = null, active = null, started = 0;
+  let previous = null, lastTime = 0, active = null, started = 0;
   const pose = { id:null, cel:1, angle:0 };
   return (now, flight) => {
     // 音楽の同期補正や途中再開で過去の動作を追いかけない。手動発火時も
     // 開始済みの動作はローカルの単調時計で最後まで再生する。
-    if (!active && previous !== null && flight > previous && flight - previous < .5) {
+    // 短い描画停止では合図を拾う。音源だけが先へ飛んだ場合と長い休止は除く。
+    const delta = flight - previous;
+    const slowFrame = delta < 2 && Math.abs(delta - (now - lastTime)) < .1;
+    if (!active && previous !== null && delta > 0 && (delta < .5 || slowFrame)) {
       for (const [cue, name] of CUES) {
         if (previous < cue && cue <= flight) {
           active = GESTURES[name];
@@ -109,6 +112,7 @@ export function campDirector() {
       }
     }
     previous = flight;
+    lastTime = now;
     pose.id = null;
     pose.angle = 0;
     pose.cel = 1;
@@ -144,6 +148,67 @@ const CAST = [
 const FAR_SHIN = "M289 316L325 307L345 308L365 312L366 322L373 327L372 338L359 364L346 389L329 403L318 418L311 421L294 450H281Z";
 const NEAR_SHIN = "M370 321Q392 301 418 317L470 502H370Z";
 
+// 仕草の合図と独立した呼吸。BGM同期や竜の呼び出しで位相をリセットしない。
+// 変位は512角のセル座標。腰と接地面より下の画素は描き直さない。
+function mountBreath(id, ctx, x, y, size) {
+  const slime = id === "farseek";
+  const master = document.createElement("canvas");
+  master.width = 512;
+  master.height = 338;
+  master.dataset.breath = id;
+  const paint = master.getContext("2d");
+  // スライムは大きな気泡を横切らず胴を分ける。オリバは帯から肘の下を通る。
+  const cut = (slime
+    ? "M0 0H512V302L432 286L361 280L255 278Q219 266 187 261H135L0 306Z"
+    : "M0 0H512V282H320L285 301L232 302L180 315H0Z");
+  const upper = new Path2D(cut);
+  const light = {};
+  const k = size / 512;
+  const px = slime ? 265 : 223, py = slime ? 280 : 303;
+  // 上部を固定した窓の中で動かす。原画を転写するのは切替時のみ。
+  const windowLayer = document.createElement("div");
+  windowLayer.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:512px;height:338px;transform-origin:0 0;transform:scale(${k});clip-path:path("${cut}");pointer-events:none`;
+  master.style.cssText = `display:block;transform-origin:${px}px ${py}px;will-change:transform`;
+  windowLayer.appendChild(master);
+  ctx.canvas.after(windowLayer);
+  return (t, cel, changed, anchor) => {
+    if (changed) {
+      paint.clearRect(0,0,512,338);
+      paint.drawImage(ctx.canvas,0,0);
+      ctx.save();
+      ctx.translate(0,-1);
+      ctx.clip(upper);
+      ctx.clearRect(0,0,512,338);
+      ctx.restore();
+    }
+    let dx, dy, angle;
+    if (slime) {
+      // 張りが戻ってから水面が少し遅れて傾く。波が立つ芝居も同じ呼吸を保つ。
+      const phase = TAU*t/3.15 + .31*Math.sin(.67*t);
+      const lift = Math.sin(phase) - .13*Math.sin(2*phase);
+      dy = -5.9*lift;
+      angle = .011*Math.sin(phase-.66) + .002*Math.sin(2*phase);
+      dx = .22*(dy + 178*angle);
+    } else {
+      const phase = TAU*t/4.92 + .26*Math.sin(.48*t) + 1.3;
+      const amount = cel === 2 || cel === 3 ? .27 : 1;
+      dx = 0;
+      dy = -1.55*amount*Math.sin(phase);
+      angle = -.013*amount*(.81*Math.sin(phase-.48) + .19*Math.sin(.71*t));
+    }
+    master.style.transform = `translate(${dx.toFixed(3)}px,${dy.toFixed(3)}px) rotate(${angle.toFixed(6)}rad)`;
+    if (slime) return;
+    // 魔石とレンズの光を、各コマの手元と同じ関節に追従させる。
+    const a = Math.cos(angle), b = Math.sin(angle);
+    const ox = x + k*px, oy = y + k*py;
+    light.x = ox + dx*k + a*(anchor.x-ox) - b*(anchor.y-oy);
+    light.y = oy + dy*k + b*(anchor.x-ox) + a*(anchor.y-oy);
+    light.lx = ox + dx*k + a*(anchor.lx-ox) - b*(anchor.ly-oy);
+    light.ly = oy + dy*k + b*(anchor.lx-ox) + a*(anchor.ly-oy);
+    return light;
+  };
+}
+
 function mountCel(stage, actor, sheet) {
   const {id, x, y, size, shadows} = actor;
   for (const [cx,cy,rx,ry] of shadows) {
@@ -158,6 +223,7 @@ function mountCel(stage, actor, sheet) {
   stage.appendChild(canvas);
   const ctx = canvas.getContext("2d");
   const rest = id === "farseek" ? 6 : 1;
+  const breathe = (id === "farseek" || id === "oliver") && mountBreath(id,ctx,x,y,size);
   const light = {};
   let last = 0, lastAngle = 0;
   const leg = id === "rolan" && new Path2D(NEAR_SHIN);
@@ -174,10 +240,10 @@ function mountCel(stage, actor, sheet) {
     draw(cel,dx,dy);
     ctx.restore();
   };
-  return pose => {
+  return (pose, t=0) => {
     const cel = pose.id === id ? pose.cel : rest;
     const angle = pose.id === id ? pose.angle : 0;
-    if (last === cel && angle === lastAngle) return light;
+    if (last === cel && angle === lastAngle) return breathe ? breathe(t,cel,false,light) : light;
     const first = last === 0, changed = cel !== last;
     last = cel;
     lastAngle = angle;
@@ -220,7 +286,7 @@ function mountCel(stage, actor, sheet) {
       }
       if (id === "farseek" && cel !== rest) replace("M0 0H512V319H0Z",cel);
     }
-    return light;
+    return breathe ? breathe(t,cel,true,light) : light;
   };
 }
 
@@ -290,13 +356,21 @@ function motes(ctx, t, breeze, flick, glow, gem) {
     glow(x,y,4+4*near,"#29ccff",a*0.5);
     glow(x,y,1+1.9*near,"#abffff",a);
   }
-  // ファルシークの内側だけを静かに上がる小さな泡。底の輪郭は動かさない。
-  for (let i=0; i<3; i++) {
-    const u = (t/(6.4+i*.65) + i*.37) % 1;
-    const x = 605 + 23*i + 3*Math.sin(7*u+i), y = 782 - 90*u;
-    const a = Math.sin(Math.PI*u)**2;
-    glow(x,y,3+i,"#72c9fb",.36*a);
-    glow(x-1,y-1,1.6,"#f1fdff",.65*a);
+  // 大小の気泡。液面の動きに遅れて上昇し、縁に届く前に消える。
+  ctx.lineWidth = .85;
+  ctx.strokeStyle = "#b2e7ff";
+  for (let i=0; i<4; i++) {
+    const u = (t/(4.3+.57*i) + i*.39) % 1;
+    const x = 592 + 23*i + 4*Math.sin(7*u+i) + 1.4*Math.sin(2*t-.9);
+    const y = 781 - 89*u - 2.1*Math.sin(TAU*t/3.15-.65)*u;
+    const a = Math.sin(Math.PI*u)**1.5, r = 1.7 + (i%3)*.8 + u*.6;
+    ctx.globalAlpha = .46*a;
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,TAU);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    glow(x,y,1.8*r,"#72c9fb",.31*a);
+    glow(x-r*.46,y-r*.55,1.6,"#f1fdff",.8*a);
   }
   // 魔石の縁から指先とルーペへ。
   const pulse = (0.5 + 0.5*Math.sin(TAU*t/5.2))**2;
@@ -509,13 +583,13 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
     }
     ctx.globalAlpha = 1;
 
-    // 風景は連続描画。キャラクターは原画や膝の角度が変わったときのみ再描画。
+    // 身振りは一人ずつ。呼吸と気泡はその間も独立して続く。
     flame({t, breeze, flick});
     const pose = direct(t, flight);
     actors.priest?.(pose);
     actors.rolan?.(pose);
-    actors.farseek?.(pose);
-    const gem = actors.oliver?.(pose) || { x:314, y:612, lx:286, ly:610 };
+    actors.farseek?.(pose,t);
+    const gem = actors.oliver?.(pose,t) || { x:314, y:612, lx:286, ly:610 };
     motes(ctx, t, breeze, flick, glow, gem);
 
     // ── 竜。曲の静かな区間に、右から左へ。数回羽ばたいて滑空、を繰り返す。

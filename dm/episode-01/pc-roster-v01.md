@@ -289,9 +289,9 @@ Create a full-body standing character portrait (立ち絵) of a male Orc Cleric 
 
 光苔の天井と幾重にも落ち込む谷を大きく見せる。左の焚き火を唯一の強い暖色光源とし、鍋の向こうでオーク司祭が見張る。手前のオリバはルーペで紫魔石を鑑定。ファルシークは仮面と荷を外して休み、偽足を一本だけ地図に伸ばす。ロランは大剣を岩に寝かせて崖先に座る。容姿は仮設定のため、全編で後ろ姿を守る。
 
-- [人物なしの岩棚](session-console/assets/title-living/camp-empty.webp) に各人6枚の透過原画から場面に合う姿勢と部位を選んで重ねる。静止を基本に、一度に一人が仕草を終えて待機へ戻る。焚き火、湯気、光苔、胞子、ワルツ、題字は独立して再生する。
-- [オリバ](session-console/assets/title-living/cels-oliver.webp) は足元を動かさずルーペで魔石を覗き、ときどき瞬く。[司祭](session-console/assets/title-living/cels-priest.webp) は腕を組んだまま竜を目で追い、口元を緩めて見張りに戻る。
-- [ロラン](session-console/assets/title-living/cels-rolan.webp) は岩に掌と腰をつけ、奥の脚を岩の裏に隠す。竜の出現に合わせて膝下を小さく振り、マフラーがなびく。[ファルシーク](session-console/assets/title-living/cels-farseek.webp) は底面と偽足を残して水面が小さく波打つ。
+- [人物なしの岩棚](session-console/assets/title-living/camp-empty.webp) に各人6枚の透過原画から場面に合う姿勢と部位を選んで重ねる。目立つ仕草は一人ずつ待機に戻るまで再生する。呼吸と気泡は仕草と独立した周期で重ね、音楽や竜の合図でリセットしない。焚き火、湯気、光苔、胞子、ワルツ、題字は独立して再生する。
+- [オリバ](session-console/assets/title-living/cels-oliver.webp) は腰と足元を据えて約5秒で上体を小さく揺らす。ルーペで魔石を覗く間は揺れを抑え、ときどき瞬く。[司祭](session-console/assets/title-living/cels-priest.webp) は腕を組んだまま竜を目で追い、口元を緩めて見張りに戻る。
+- [ロラン](session-console/assets/title-living/cels-rolan.webp) は岩に掌と腰をつけ、奥の脚を岩の裏に隠す。竜の出現に合わせて膝下を小さく振り、マフラーがなびく。[ファルシーク](session-console/assets/title-living/cels-farseek.webp) は底面と偽足を岩に残し、約3秒で丸い背が膨らんで戻る。気泡の上昇と、ときおり立つ大きな波を別々に見せる。
 - DM コンソールのキュー 0 で再生。「はじめから」で暗転して地上の遠景へ。単体の [試写画面](session-console/title-living.html) で風と竜を呼び出せる。終幕の背景は従来どおり。
 
 ### 6.2 エピローグ構図案（確認待ち）：「モグラの寝床・帰還の乾杯（16:9）」

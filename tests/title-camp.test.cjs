@@ -49,3 +49,16 @@ test("manual flight or a clock correction cannot splice two unrelated poses", as
   assert.equal(direct(6.4, 6.75).id, null);
   assert.equal(direct(6.65, 7).id, null);
 });
+
+test("a slow paint retains the cue, but seeking or resuming much later skips it", async () => {
+  const { campDirector } = await load();
+  for (const [elapsed, advance, expected] of [
+    [1.37, 1.37, "rolan"],
+    [0.03, 1.37, null],
+    [3, 3, null],
+  ]) {
+    const direct = campDirector();
+    direct(0, 2.4);
+    assert.equal(direct(elapsed, 2.4 + advance).id, expected);
+  }
+});
