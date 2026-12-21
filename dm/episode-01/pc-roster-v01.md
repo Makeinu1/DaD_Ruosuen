@@ -18,7 +18,7 @@
 |---|---|---|---|---|---|---|
 | **PC #1** | **オリバ・グレイロック**（"四つ目のオリバ"） | ロックノーム（小型） / モンク Lv2 / 職人 | **102 cm / 58%**（フード込 112） | 整理済み | **カラー採用・登録済**（95.6 KB (97,860 B)） | `dm/episode-01/session-console/assets/portraits/pc_oliver.webp` |
 | **PC #2** | **ロラン（Rolan）** | 人間（中型） / バーバリアン Lv2 / 衛兵 | **165 cm / 69%** | 整理済み（初期装備未入力） | **カラー採用・登録済**（91.0 KB (93,216 B)） | `dm/episode-01/session-console/assets/portraits/pc_rolan.webp` |
-| **PC #3** | **ファルシーク（Farseek）** | プラズモイド（小型選択） / アーティフィサー Lv2 / 賢者 | **85 cm / 52%**（荷・棒込 108） | 整理済み（要確認点あり） | **カラー採用・登録済**（124.2 KB (127,132 B)） | `dm/episode-01/session-console/assets/portraits/pc_farseek.webp` |
+| **PC #3** | **ファルシーク（Farseek）** | プラズモイド（小型選択） / アーティフィサー Lv2 / 賢者 | **85 cm / 52%**（荷・棒込 108） | 整理済み（準備呪文待ち） | **カラー採用・登録済**（124.2 KB (127,132 B)） | `dm/episode-01/session-console/assets/portraits/pc_farseek.webp` |
 | **PC #4** | **グロム・ペイファースト（Grom Payfirst）** | オーク（中型） / クレリック Lv2 / 侍祭 | **198 cm / 82%** | 整理済み（設定確定・準備呪文待ち） | **カラー採用・登録済**（100.8 KB (103,206 B)） | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
 
 ---
@@ -175,7 +175,7 @@ Create a full-body standing character portrait (立ち絵) of a young male Human
 | **Lv1 呪文** | *Frost Nova*（WoW・Magic Initiate 1/大休憩無料）＋ アーティフィサー Lv1 呪文（※シート上は未チェックのため準備呪文の確定待ち） | 候補に *Cure Wounds*・*Faerie Fire*・*Grease*・*Detect Magic* 等 |
 
 ### DM 確認・裁定メモ（#119 連携）
-- **要確認 1（パートナー／サードパーティ呪文の許可範囲）**：シート上に D&D 2024 コア外のパートナー出典呪文が含まれています（`ExEb`: *Aundair's Silent Sanctum*、`FoEQ`: *Orien Step* / *Absorb Elements (FoEQ)*、`WoW`: *Arcane Pulse* / *Frost Nova*）。卓として許可するか、PHB 2024 準拠へ差し替えるか事前に一言確認しておくと当日スムーズです。
+- **承認済（パートナー出典呪文 5 種）**：`ExEb`（*Aundair's Silent Sanctum*）、`FoEQ`（*Orien Step* / *Absorb Elements (FoEQ)*）、`WoW`（*Arcane Pulse* / *Frost Nova*）はいずれも DM 許可済み。特に *Frost Nova*（15 ft. 放射・CON DC 13・`2d6` 冷気＋1T 拘束・非集中）と *Orien Step*（BA 5 ft. テレポート）の組み合わせは強力なので DM 側で把握しておく。
 - **要確認 2（Lv1 準備呪文の選択）**：アーティフィサー Lv1 呪文欄に準備チェック（`P`）がまだ入っていません。特に *Cure Wounds*（回復）・*Faerie Fire*（巨狼への有利付与）・*Grease*（足止め）のどれを準備するかで巨狼戦（`#119`）の生存性が大きく変わります。
 - **探索・シナリオ適性**：知識系 4 技能 `+5`・受動捜査 `15`・地図作成道具・地下共通語・`Wand of Magic Detection`・**息止め 1 時間**・10 ft. 偽足と、第一話の洞窟＆地底湖パートで強烈に光る構成。AC 17 で前衛寄りにも立てます。王立地図院（ニルス）との距離感を確認すると導入がより滑らか。
 
