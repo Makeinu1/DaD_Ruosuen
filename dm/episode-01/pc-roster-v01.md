@@ -19,7 +19,7 @@
 | **PC #1** | **オリバ・グレイロック**（"四つ目のオリバ"） | ロックノーム（小型） / モンク Lv2 / 職人 | **102 cm / 58%**（フード込 112） | 整理済み | **カラー採用・登録済**（95.6 KB (97,860 B)） | `dm/episode-01/session-console/assets/portraits/pc_oliver.webp` |
 | **PC #2** | **ロラン（Rolan）** | 人間（中型） / バーバリアン Lv2 | **165 cm / 69%** | シート待ち（設定整理済） | **カラー採用・登録済**（91.0 KB (93,216 B)） | `dm/episode-01/session-console/assets/portraits/pc_rolan.webp` |
 | **PC #3** | **ファルシーク（Farseek）** | プラズモイド（小型選択） / アーティフィサー Lv2 / 賢者 | **85 cm / 52%**（荷・棒込 108） | 整理済み（要確認点あり） | **カラー採用・登録済**（124.2 KB (127,132 B)） | `dm/episode-01/session-console/assets/portraits/pc_farseek.webp` |
-| **PC #4** | **グロム・ペイファースト（Grom Payfirst）** | オーク（中型） / クレリック Lv2 / 侍祭 | **198 cm / 82%** | 整理済み（設定確定・準備呪文待ち） | **再作画待ち**（旧仮版 105.3 KB 登録中 → 新プロンプト作成済） | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
+| **PC #4** | **グロム・ペイファースト（Grom Payfirst）** | オーク（中型） / クレリック Lv2 / 侍祭 | **198 cm / 82%** | 整理済み（設定確定・準備呪文待ち） | **カラー採用・登録済**（100.8 KB (103,206 B)） | `dm/episode-01/session-console/assets/portraits/pc_04.webp` |
 
 ---
 
@@ -194,7 +194,7 @@ Synthesize the exact character design from Image 1 (front cloak and colors) and 
 
 ---
 
-## 4. PC #4：グロム・ペイファースト（Grom Payfirst） `[設定確定・立ち絵再作画待ち]`
+## 4. PC #4：グロム・ペイファースト（Grom Payfirst） `[設定確定・立ち絵／三面図登録済]`
 
 ### 基本プロフィール
 - **名前**：グロム・ペイファースト（Grom Payfirst）
@@ -276,7 +276,7 @@ Create a full-body standing character portrait (立ち絵) of a male Orc Cleric 
 | [PC #1 オリバ](stills/pc-reference-v01/pc_oliver-turnaround.webp) | 左目に鎖付き単眼鏡。右手にルーペ、左手に紫魔石。右腰に工具。 |
 | [PC #2 ロラン](stills/pc-reference-v01/pc_rolan-turnaround.webp) | 左肩に錆赤の房、右腰に水筒とポーチ。大剣は [元の立ち絵](session-console/assets/portraits/pc_rolan.webp) を参照。 |
 | [PC #3 ファルシーク](stills/pc-reference-v01/pc_farseek-turnaround.webp) | 単眼は仮面の金色レンズ。荷の左脇に赤い瓶、その下に青・紫の瓶。瓶の位置を見せるため、この側面のみ左向き。 |
-| [PC #4 グロム（旧仮版）](stills/pc-reference-v01/pc_04-turnaround.webp) | ※グロム立ち絵再作画後に差し替え予定。左腕に丸盾、右腰にメイスと祈祷書／帳簿。 |
+| [PC #4 グロム・ペイファースト](stills/pc-reference-v01/pc_04-turnaround.webp) | 赤肌・もみあげ＆顎ひげの巨漢オーク。右手に帳簿、左腕に天秤紋章入り丸盾、胸に金貨天秤の聖印、腰に懐中天秤・金貨袋・巻物筒・メイス・インク瓶。深緑フードコート＋金縁。 |
 | [PC #3 完全スライム形態で休憩](stills/pc-reference-v01/pc_farseek-rest.webp) | 顔・手足のない空色の体。仮面は畳んだマントの上、荷はその奥。冒頭の集合絵でのみ偽足 1 本を足す。 |
 
 ### 5.1 共通アートスタイル・制約（全 4 キャラ共通）
@@ -287,7 +287,7 @@ Create a full-body standing character portrait (立ち絵) of a male Orc Cleric 
 - **PC #1 オリバ**：背面のダスティパープル深めフードの尖り・金縁マントのドレープ、側面の革ポーチ・小型ジェットハンマー・真鍮シリンダーの吊り位置を正確に描く。
 - **PC #2 ロラン**：服と装備の構造を見せるため三面図では大剣を外した素手立ち（または腰に手を当てた自然立ち）にし、川スレート色ベストの背面・錆赤マフラーの結び目と垂れ・腰の水筒と革ポーチの位置を明確化。
 - **PC #3 ファルシーク**：側面・背面で巨大なカーキ色地図リュック（巻物 4〜5 本・三叉測量ロッド・赤い薬瓶・青/紫インク瓶・パッチワーク）と茶色フードマント（サーモン裏地）のベルト構造・青いゼリー体の丸みを完全に整合させる。
-- **PC #4 オーク司祭**：背面の深緑マント（金縁・ドレープ）、アイボリー侍祭ローブの背面裾、左腕の木製鉄縁盾の裏側ストラップ、腰のメイス・祈祷書・巻物筒・巾着の配置を明確化。
+- **PC #4 グロム・ペイファースト**：登録済み（`pc_04-turnaround.webp`・1536×1024・182.1 KB）。背面の深緑フード付きロングコート（金縁・腰ギャザー）、右脇の帳簿、左腕の木製鉄縁丸盾（天秤紋章）を統一。
 
 ### 5.3 ファルシーク「完全スライム形態で休憩」仕様
 - Image 1（ファルシークカラー立ち絵）を添付。*Shape Self* で手足を引っ込めたぷるんと丸い半透明空色スライム（内部に水色・黄色の気泡）が、外して傍らに置いた丸い黄金単眼仮面・折りたたんだ茶マント・地図リュックの横でのんびり休んでいる 1 枚。
