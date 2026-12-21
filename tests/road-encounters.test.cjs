@@ -5,85 +5,103 @@ const test = require('node:test');
 
 const ep01 = join(__dirname, '../dm/episode-01');
 const source = readFileSync(join(ep01, 'road-encounters.md'), 'utf8');
-const { encounters, scenes } = require(join(ep01, 'session-console/data/episode01-data.json'));
-const weights = {
-  A: { 平穏: 20, 交流: 23, 余白: 29, 発見: 12, 奇妙: 10, 障害: 6 },
-  B: { 平穏: 15, 交流: 21, 余白: 30, 発見: 10, 奇妙: 13, 障害: 8, 警戒: 3 },
-  C: { 平穏: 14, 交流: 18, 余白: 27, 発見: 11, 奇妙: 17, 障害: 10, 警戒: 3 },
-};
-const counts = { A: 19, B: 19, C: 17 };
-const normalize = line => line.replaceAll('**', '').replaceAll('『', '「').replaceAll('』', '」');
-const hunter = (section, range) => section === 'B' && range === '16–20';
+const dmJs = readFileSync(join(ep01, 'session-console/assets/dm.js'), 'utf8');
+const { encounters, portraits, scenes } = require(join(ep01, 'session-console/data/episode01-data.json'));
+const counts = { A: 6, B: 6, C: 6 };
+const combatIds = new Set(['A-3', 'B-1', 'B-5', 'C-2']);
+const normalize = text => text.replaceAll('**', '').replaceAll('*', '').replaceAll('`', '').replaceAll('『', '「').replaceAll('』', '」').trim();
 
-function sourceTable() {
-  const table = source.split(/^## 3\. /m)[1]?.split(/^## /m)[0];
-  assert.ok(table, 'Missing canonical encounter table in §3');
+function parseMarkdownCards() {
   const rows = { A: [], B: [], C: [] };
-  let section;
-  for (const line of table.split('\n')) {
-    const heading = line.match(/^### ([ABC])[：:]/);
-    if (heading) section = heading[1];
-    if (!/^\|\s*\d/.test(line)) continue;
-    const row = line.match(/^\|\s*(\d{2,3}–\d{2,3})\s*\|\s*([^|]+?)\s*\|\s*\*\*([^*]+)\*\*：([^|]+?)\s*\|\s*([^|]+?)\s*\|$/);
-    assert.ok(row && section, 'Malformed encounter row: ' + line);
-    const [, range, kind, title, read, ruling] = row;
-    rows[section].push({ range, kind, title, read: normalize(read), ruling: normalize(ruling) });
+  const cardRegex = /^### ([ABC])-(\d+)（`1d6=(\d+)` \/ `(\d{2,3}–\d{2,3})`）｜(.+)$/gm;
+  const matches = [...source.matchAll(cardRegex)];
+  for (let i = 0; i < matches.length; i++) {
+    const m = matches[i];
+    const [full, section, num, d6, range, title] = m;
+    const start = m.index + full.length;
+    const end = i + 1 < matches.length ? matches[i + 1].index : source.indexOf('\n## 5. ', start);
+    const block = source.slice(start, end === -1 ? source.length : end);
+    const readMatch = block.match(/^- \*\*読み上げ\*\*：「([\s\S]+?)」$/m);
+    assert.ok(readMatch, `Missing read script in ${section}-${num}`);
+    rows[section].push({
+      id: `${section}-${num}`,
+      d6: Number(d6),
+      range,
+      title: title.trim(),
+      read: normalize(readMatch[1]),
+      hasNote: /^- \*\*ひとこと\*\*：/m.test(block),
+      hasReturn: /^- \*\*帰路15秒\*\*：/m.test(block),
+    });
   }
   return rows;
 }
 
-test('the console maps each of the 300 D100 outcomes to exactly one canonical encounter', () => {
-  const expected = sourceTable();
+test('v3.0 maps each of the 300 D100 outcomes to exactly one of 18 lightweight encounters with full console sync', () => {
+  const expected = parseMarkdownCards();
   assert.deepEqual(Object.keys(encounters).sort(), ['A', 'B', 'C']);
+
   for (const section of ['A', 'B', 'C']) {
     const rows = encounters[section];
-    assert.equal(rows.length, counts[section], section + ' count');
-    const comparable = ({range, kind, title, read, ruling}) => ({
-      range, kind, title, read: normalize(read),
-      // The short DM variant omits the farewell and shortens the quoted rumor, not the instructions.
-      ruling: hunter(section, range) ? normalize(ruling)
-        .replace(/星路教会の噂（「[^」]+」）/, '星路教会の噂')
-        .replace(/「[^」]+」と別れる。$/, '') : normalize(ruling),
-    });
-    assert.deepEqual(rows.map(comparable), expected[section].map(comparable), section + ' Markdown → data');
-    for (const {lo, hi, range} of rows) {
-      assert.ok(Number.isInteger(lo) && Number.isInteger(hi) && 1 <= lo && lo <= hi && hi <= 100, section + range);
-      assert.deepEqual([lo, hi], range.split('–').map(Number), section + range + ' boundaries');
+    assert.equal(rows.length, counts[section], `${section} count`);
+    assert.equal(expected[section].length, counts[section], `${section} markdown count`);
+
+    for (let i = 0; i < counts[section]; i++) {
+      const card = expected[section][i];
+      const item = rows[i];
+      assert.ok(card.hasNote, `${card.id} missing ひとこと`);
+      assert.ok(card.hasReturn, `${card.id} missing 帰路15秒`);
+
+      assert.equal(item.id, card.id, `${card.id} id`);
+      assert.equal(item.d6, card.d6, `${card.id} d6`);
+      assert.equal(item.range, card.range, `${card.id} range`);
+      assert.equal(item.title, card.title, `${card.id} title`);
+      assert.equal(normalize(item.read), card.read, `${card.id} read script`);
+      assert.equal(item.readExtra, undefined, `${card.id} should not duplicate read into readExtra`);
+      assert.equal(item.clock, undefined, `${card.id} should not carry time-tracking clock`);
+      assert.ok(item.npc && item.npc.length > 5, `${card.id} missing npc note`);
+      assert.ok(item.bg && item.bgm, `${card.id} missing bg/bgm cue`);
+      assert.doesNotMatch(item.read, /\*\*|`/ , `${card.id} read should not contain raw markdown`);
+      assert.ok(item.ruling && item.ruling.length > 15, `${card.id} ruling`);
+
+      for (const field of ['ask', 'check', 'success', 'failure', 'reward', 'next']) {
+        assert.ok(item.resolution?.[field]?.length > 3, `${card.id} missing resolution.${field}`);
+      }
+      assert.match(item.resolution.next, /^帰路15秒：/, `${card.id} missing 帰路15秒 in resolution.next`);
+
+      if (combatIds.has(card.id)) {
+        assert.ok(Array.isArray(item.combat) && item.combat.length >= 2, `${card.id} missing combat card`);
+      }
+
+      const [lo, hi] = item.range.split('–').map(Number);
+      assert.equal(item.lo, lo, `${card.id} lo`);
+      assert.equal(item.hi, hi, `${card.id} hi`);
+      for (const pid of item.portraitIds || []) {
+        assert.ok(portraits[pid], `${card.id} unknown portraitId: ${pid}`);
+      }
     }
-    const distribution = {};
+
     for (let roll = 1; roll <= 100; roll++) {
-      const choices = rows.filter(({lo, hi}) => lo <= roll && roll <= hi);
-      assert.equal(choices.length, 1, section + roll + ' overlap or gap');
-      const {kind} = choices[0];
-      distribution[kind] = (distribution[kind] || 0) + 1;
+      const choices = rows.filter(({ lo, hi }) => lo <= roll && roll <= hi);
+      assert.equal(choices.length, 1, `${section} roll ${roll} overlap or gap`);
     }
-    assert.deepEqual(distribution, weights[section], section + ' probabilities');
   }
-  const road = scenes.find(s => s.id === 'road');
-  assert.match(road.branch, /55枠/);
-  assert.match(road.spoiler, /帰路.*D100再抽選なし/);
 });
 
-// #189: test the approved player choices, not only agreement between two copies.
-const approvals = [
-  ['B', '16–20', [/5話.*まず1話/, /希望.*追加/, /PC.*話/, /通過.*\+0分/, /立ち話.*\+2分/, /鯨.*同列/, /伝聞|ホラ話/,
-    /カタツムリ/, /星路教会/, /大ガメ/, /笑い声/, /小トカゲ/], /2[〜~–-]4/],
-  ['B', '53–57', [/7本|七本/, /欠損/, /無判定/, /分からない|不明/, /意味.*場合だけ判定/, /真相.*(?:未確定|確定しない)/], /DC10/],
-  ['B', '81–84', [/端.*無判定/, /追加時間なし|\+0分/, /杖/, /不安定.*中央.*急.*場合のみ.*軽業.*DC10/, /失敗.*濡れ.*\+1分/]],
-  ['C', '38–43', [/空洞/, /裂け目.*無判定/, /区別.*意味.*場合のみ.*自然.*DC12/, /成功.*根拠/, /失敗.*失わない|失敗.*残/]],
-  ['C', '44–49', [/所有者.*な[いし]/, /拾.*無判定|無判定.*拾/, /材質.*任意.*自然.*DC12/, /普通.*水晶/, /魔法・特殊素材ではなく/, /売価0/]],
-  ['C', '79–83', [/迂回.*\+2分.*無判定/, /ロープ.*杖.*\+1分.*無判定/, /急.*場合のみ.*軽業.*DC12/,
-    /失敗.*1d4打撃.*一行\+1分/, /最大\+1分|重複なし/, /架空.*時間|時間.*作らない/]],
-];
-const writtenRows = sourceTable();
-for (const [section, range, positive, negative] of approvals) {
-  test(section + range + ' retains the approved ruling', () => {
-    const row = encounters[section].find(row => row.range === range);
-    assert.ok(row, section + range);
-    for (const entry of [row, writtenRows[section].find(row => row.range === range)]) {
-      const ruling = entry.ruling.normalize('NFKC').replace(/\s+/gu, '');
-      for (const pattern of positive) assert.match(ruling, pattern);
-      if (negative) assert.doesNotMatch(ruling, negative);
-    }
-  });
-}
+test('v3.0 enforces lightweight DM rules: no fixed slots, no time bookkeeping, 1d6 UI buttons, no 3-option spoiler menus', () => {
+  assert.equal(encounters.A[0].title, '陽気な珍獣ハンター・バルト');
+  assert.equal(encounters.C[0].title, '腰袋を奪われた星路教会の信徒・ミア');
+  assert.match(source, /固定枠なし・時間管理なし/);
+  assert.doesNotMatch(source, /\+10分|\+20分|作中時計：/);
+  assert.doesNotMatch(dmJs, /\+10分|\+20分/);
+  assert.match(dmJs, /data-d6=/);
+  assert.doesNotMatch(encounters.A[2].read, /赤い染み|泥だらけ|案内を信じるか/);
+  assert.doesNotMatch(encounters.A[1].read, /支え木を入れ公正に契約するか/);
+  assert.doesNotMatch(encounters.B[0].read, /杭を撃ち抜いて落とすか/);
+
+  const road = scenes.find(s => s.id === 'road');
+  assert.match(road.branch, /各6枠・全18枠/);
+  assert.match(road.branch, /時間管理・作中時計の加算なし/);
+  assert.match(road.spoiler, /帰路.*D100再抽選なし/);
+  assert.ok(!road.scripts.some(s => s.speaker.includes('固定①')));
+  assert.ok(!road.scripts.some(s => s.speaker.includes('固定②')));
+});

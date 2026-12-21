@@ -2086,11 +2086,6 @@ function roadDecisions(encounter) {
     if (encounter.resolution.failure === "判定不要のため失敗処理なし。") delete labels.failure;
     else labels.failure = "補足";
   }
-  const recovery = state.roadSec === "B" && encounter.lo === 98;
-  if (recovery) {
-    labels.success = "回収";
-    labels.failure = "見送り";
-  }
   function response(tag, summary, script = lines) {
     const paragraphs = script?.paragraphs.filter(p => p.tag === tag);
     return paragraphs?.length ? `<details class="road-response" name="road-response">
@@ -2105,9 +2100,6 @@ function roadDecisions(encounter) {
         detail += response(tag, esc(tag || reply.title), reply);
       }
     }
-    if (recovery && key === "check") {
-      detail += response("成功", "〈自然〉成功") + response("失敗", "〈自然〉失敗・錆は見える");
-    }
     return `<div><dt>${label}</dt><dd>${detail}</dd></div>`;
   }).join("");
 }
@@ -2117,12 +2109,7 @@ function buildRoadStageHtml(cur) {
 
   const [firstLine, ...extra] = encHit?.resolution && encHit.readExtra?.length
     ? encHit.readExtra : [encHit?.read, ...(encHit?.readExtra || [])];
-  let rareEnemyCard = "";
-  if (encHit && state.roadSec === "B" && encHit.lo >= 98) {
-    rareEnemyCard = `<div class="alert-banner">⚔ Rust Monster (CR1/2)：AC14 / HP33 / 移動40ft。噛みつき+3(1d8+1)＋触角2回(DEX DC11で非魔法金属-1)。HP16以下で逃走。反対側30ft離れれば無判定通過。</div>`;
-  } else if (encHit && state.roadSec === "C" && encHit.lo >= 98) {
-    rareEnemyCard = `<div class="alert-banner">⚔ Stirge (CR1/8)：AC13 / HP5 / 歩10ft・飛40ft。口吻+5(1d6+3)で付着、次ターン開始時2d4死霊（アクションで取外し可）。静かに離れれば無判定通過。</div>`;
-  }
+
 
   return `
     <div class="box">
@@ -2133,6 +2120,10 @@ function buildRoadStageHtml(cur) {
         ${state.guided ? `<button type="button" id="confirmRoll" class="primary" disabled>確定</button>
           ${!encHit ? '<button type="button" id="skipRoll">振らずに進む</button>' : ""}` : ""}
         <button id="btnRollRand" ${encHit ? 'disabled title="出目の訂正は手入力"' : 'class="primary"'} type="button">🎲 予備抽選</button>
+      </div>
+      <div class="d100-controls" style="margin-top:3px;gap:4px;">
+        <span style="font-size:11.5px;color:var(--muted);">1d6：</span>
+        ${(DATA.encounters[state.roadSec] || []).map((row, i) => `<button data-d6="${row.lo}" class="${encHit?.id === row.id ? "on" : ""}" style="min-height:24px;padding:2px 8px;font-size:12px;" type="button" title="${esc(row.title)}" ${state.guided && (state.blackout || state.pinnedMediaId || state.projectionHold) ? "disabled" : ""}>${i + 1}</button>`).join("")}
       </div>
       ${state.guided ? '<div id="rollStatus" role="status"></div>' : ""}
       ${state.roadRoll&&!encHit?'<div role="alert">出目は 1 から 100 までの整数です。</div>':''}
@@ -2152,9 +2143,11 @@ function buildRoadStageHtml(cur) {
             </details>
           ` : ""}
           ${encHit.resolution ? `<dl class="d100-decisions">${roadDecisions(encHit)}</dl>
+            ${encHit.npc ? `<div class="d100-result-meta" style="margin-top:4px;font-size:12px;color:var(--muted);">${encHit.bg || encHit.bgm ? `<b>演出：</b>背景 ${esc(encHit.bg || "—")} ／ BGM ${esc(encHit.bgm || "—")} ／ ` : ""}<b>ひとこと：</b>${esc(encHit.npc)}</div>` : ""}
             <details class="ref-conditions"><summary>裁定の全文</summary><div class="d100-result-rule">裁定：${esc(encHit.ruling)}</div></details>`
             : `<div class="d100-result-rule">裁定：${esc(encHit.ruling)}</div>`}
-          ${encHit.combat?.length ? `<details class="ref-conditions"><summary>戦闘に進んだら</summary><ul>${encHit.combat.map(text => `<li>${esc(text)}</li>`).join("")}</ul></details>` : rareEnemyCard}
+          ${encHit.qa?.length ? `<details class="ref-conditions"><summary>想定Q&amp;A（2手目の返し・${encHit.qa.length}本）</summary><ul>${encHit.qa.map(text => `<li>${esc(text)}</li>`).join("")}</ul></details>` : ""}
+          ${encHit.combat?.length ? `<details class="ref-conditions"><summary>⚔ 戦闘に進んだら</summary><ul>${encHit.combat.map(text => `<li>${esc(text)}</li>`).join("")}</ul></details>` : ""}
         </article>
       ` : `<p style="margin:10px 0 0;font-size:12.5px;color:var(--muted);">${esc(cur.guide)}</p>`}
     </div>
@@ -3243,6 +3236,16 @@ function bindWorkspaceEvents(ws, sc) {
     saveState();
     renderAll();
     revealEncounter();
+  });
+  ws.querySelectorAll("[data-d6]").forEach(b => {
+    b.addEventListener("click", () => {
+      if (state.guided && (state.blackout || state.pinnedMediaId || state.projectionHold)) return;
+      state.roadRoll = state.rolls[state.roadSec] = String(Number(b.dataset.d6));
+      commitRoadCast(cur);
+      saveState();
+      renderAll();
+      revealEncounter();
+    });
   });
 
   // Wolf combat

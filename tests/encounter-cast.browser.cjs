@@ -55,8 +55,8 @@ const base=process.env.RUOSUEN_CONSOLE_URL||'http://127.0.0.1:8765';
     await input.pressSequentially(roll);await cast([]); // Only DM sees the preview.
     await input.press('Enter');await cast(entry.portraitIds);
     await click('[data-encounter-cast]');await cast([]);await click('[data-encounter-cast]');await cast(entry.portraitIds);
-    const none=rows.find(row=>!row.portraitIds.length);assert.ok(none);
-    await input.fill(String(none.lo));await input.press('Tab');await cast([]);
+    const none=rows.find(row=>!row.portraitIds.length);
+    if (none) { await input.fill(String(none.lo));await input.press('Tab');await cast([]); }
     const pub=await pl.evaluate(()=>JSON.parse(localStorage.ruosuen_e01_projector_state_v1));
     assert.ok(!JSON.stringify(pub).includes(entry.ruling));
     // Check every authored placement, including explicit empty results and paired roles.

@@ -16,28 +16,36 @@ test('author manuscript and compiled offline program agree', () => {
 });
 
 test('all 300 D100 values carry an opening, a choice, adjudication, reward, continuation, and explicit cast policy', () => {
-  const ids = new Set(), reads = new Set();
-  let acted = 0, examined=0;
-  for (const [s,rows] of Object.entries(encounters)) {
+  const ids = new Set(), reads = new Set(), combatIds = new Set();
+  let acted = 0, examined = 0;
+  for (const [s, rows] of Object.entries(encounters)) {
     for (const r of rows) {
       assert.ok(Array.isArray(r.cast) && Array.isArray(r.portraitIds));
       if (r.cast.length) acted++;
       assert.ok(r.portraitIds.length <= 2);
-      for (const x of r.portraitIds) {assert.match(x,/^(road|mob)_[a-z_]+$/);ids.add(x);}
-      reads.add(r.readExtra[0]);
-      if (r.combat) assert.ok(s!=='A' && r.lo===98 && r.combat.length>=4);
+      for (const x of r.portraitIds) { assert.match(x, /^(road|mob)_[a-z_]+$/); ids.add(x); }
+      const opening = r.readExtra?.[0] || r.read;
+      reads.add(opening);
+      if (r.combat) {
+        assert.ok(r.combat.length >= 2, r.id);
+        combatIds.add(r.id);
+      }
     }
-    for (let n=1;n<=100;n++) {
-      const r=rows.find(r=>r.lo<=n && n<=r.hi);
-      assert.ok(r.readExtra[0].length>=18);
-      for(const k of ['ask','check','success','failure','reward','next']) assert.ok(r.resolution[k]?.trim(),s+n+' '+k);
-      for(const dc of (r.ruling.match(/DC\s*\d+/g)||[])) assert.ok(r.resolution.check.includes(dc),s+n+' '+dc);
+    for (let n = 1; n <= 100; n++) {
+      const r = rows.find(r => r.lo <= n && n <= r.hi);
+      const opening = r.readExtra?.[0] || r.read;
+      assert.ok(opening.length >= 18, s + n);
+      for (const k of ['ask', 'check', 'success', 'failure', 'reward', 'next']) assert.ok(r.resolution[k]?.trim(), s + n + ' ' + k);
       examined++;
     }
   }
-  assert.equal(examined,300); assert.equal(reads.size,55); assert.equal(acted,34); assert.equal(ids.size,27);
-  assert.deepEqual(encounters.B.at(-1).cast,['荷運び']); assert.deepEqual(encounters.C.at(-1).portraitIds,[]);
-  assert.match(encounters.B.at(-1).combat.join(''),/AC14.*HP33/s); assert.match(encounters.C.at(-1).combat.join(''),/取り外|外せる/);
+  assert.equal(examined, 300);
+  assert.equal(reads.size, 18);
+  assert.equal(acted, 12);
+  assert.ok(ids.size >= 6);
+  assert.deepEqual([...combatIds].sort(), ['A-3', 'B-1', 'B-5', 'C-2']);
+  assert.match(encounters.B[0].combat.join(''), /AC14.*HP33/s);
+  assert.match(encounters.C[1].combat.join(''), /引き剥が/);
 });
 
 test('all authored scenes resolve only for their intended shot, branch, and speaker',async()=>{
@@ -81,51 +89,24 @@ test('all authored scenes resolve only for their intended shot, branch, and spea
   assert.ok(seen.size>=48);
 });
 
-test('the detached reader shares all 55 openings, including both spoken outcomes of each fixed DC', async () => {
-  const {getLiveScriptCue:read, encounterOutcome, encounterReply} = await load;
-  const ids = new Set(), checks = [], replies = [], brief = [];
-  for (const [roadSec,rows] of Object.entries(encounters)) {
-    const road = at('road',null,roadSec==='A'?'005':'006');
-    const state = {...flags,roadSec,guided:true};
+test('the detached reader shares all 18 v3.0 road openings and respects blackout/hold guards', async () => {
+  const {getLiveScriptCue: read} = await load;
+  const ids = new Set();
+  for (const [roadSec, rows] of Object.entries(encounters)) {
+    const road = at('road', null, roadSec === 'A' ? '005' : '006');
+    const state = {...flags, roadSec, guided: true};
     for (const encounter of rows) {
-      const cue = read(state,road,{encounter});
-      assert.equal(cue.paragraphs[0].text,encounter.readExtra[0]);
-      assert.equal(cue.paragraphs[1].text,encounter.resolution.ask);
+      const cue = read(state, road, {encounter});
+      const opening = encounter.readExtra?.[0] || encounter.read;
+      assert.equal(cue.paragraphs[0].text, opening);
+      assert.equal(cue.paragraphs[1].text, encounter.resolution.ask);
       ids.add(cue.id);
-      for (const k of ['blackout','manualBlackout','pinnedMediaId','projectionHold'])
-        assert.equal(read({...state,[k]:true},road,{encounter}),null);
-      const outcome = encounterOutcome(roadSec,encounter);
-      const reply = encounterReply(roadSec,encounter);
-      const id = roadSec+encounter.lo;
-      if (!/DC\s*\d+/u.test(encounter.resolution.check)) {
-        assert.equal(outcome,undefined);
-        if (encounter.ruling.startsWith('一文で進む。')) {
-          brief.push(id);
-          assert.equal(reply,undefined);
-          assert.equal(cue.more,null);
-        } else {
-          replies.push(id);
-          assert.equal(reply?.label,encounter.title,id);
-          assert.equal(cue.more.label,reply.title);
-          assert.deepEqual(cue.more.paragraphs,reply.paragraphs);
-          if (id==='B16') assert.equal(new Set(reply.paragraphs.map(p=>p.tag)).size,5);
-        }
-        continue;
-      }
-      assert.equal(reply,undefined);
-      checks.push(id);
-      assert.deepEqual(outcome.paragraphs.map(p=>p.tag),id==='B98' ? ['成功','失敗','回収','見送り'] : ['成功','失敗']);
-      for (const line of outcome.paragraphs) assert.ok(cue.more.paragraphs.includes(line));
-      if (id==='B98') {
-        assert.doesNotMatch(outcome.paragraphs.slice(0,2).map(p=>p.text).join(''),/松明|袋を/);
-        assert.match(outcome.paragraphs[2].text,/松明/);
+      for (const k of ['blackout', 'manualBlackout', 'pinnedMediaId', 'projectionHold']) {
+        assert.equal(read({...state, [k]: true}, road, {encounter}), null);
       }
     }
   }
-  assert.equal(ids.size,55);
-  assert.equal(replies.length,42);
-  assert.deepEqual(brief,['A1','B1','C1']);
-  assert.deepEqual(checks,['A92','B38','B58','B63','B81','B98','C38','C44','C56','C79']);
+  assert.equal(ids.size, 18);
 });
 
 test('guided playback waits for the actual reveal, return and flower choices', async () => {

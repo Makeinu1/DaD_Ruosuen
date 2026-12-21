@@ -27,12 +27,14 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
         await input.fill(String(roll));
         // Read the same render produced by the DM's input; don't feed the renderer or localStorage.
         assert.equal(await result.locator('.d100-result-title').textContent(), section + ' ' + range + '：' + title);
-        assert.equal(await result.locator('.d100-result-read').textContent(), resolution ? readExtra[0] : read, section + roll);
+        assert.equal(await result.locator('.d100-result-read').textContent(), readExtra?.length ? readExtra[0] : read, section + roll);
         assert.equal(await result.locator('.d100-result-rule').textContent(), '裁定：' + ruling, section + roll);
       }
+      const combatRoll = section === 'A' ? '34' : section === 'B' ? '1' : '18';
+      await input.fill(combatRoll);
       const rare = result.locator('details').filter({hasText:'戦闘に進んだら'}).or(result.locator('.alert-banner'));
-      if (section === 'A') assert.equal(await rare.count(), 0);
-      else assert.match(await rare.textContent(), section === 'B' ? /Rust Monster|ラスト・モンスター/ : /Stirge|スタージ/);
+      assert.match(await rare.textContent(), section === 'A' ? /Bandit/ : section === 'B' ? /Rust Monster|ラスト・モンスター/ : /Stirge|スタージ/);
+      await input.fill('100');
     }
     // Verify the one-roll guard separately from the exhaustive manual input cases.
     const choose = section => dm.locator('[data-rsec="' + section + '"]').click();
@@ -47,14 +49,14 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     const corrected = rolled === 53 ? '54' : '53';
     await input.fill(corrected);
     assert.equal(await input.inputValue(), corrected);
-    assert.match(await result.locator('.d100-result-title').textContent(), /値段のつかない発見/);
+    assert.match(await result.locator('.d100-result-title').textContent(), /傷ついた採集人/);
     assert.equal(await fallback.isDisabled(), true);
     for (const [section, value] of [['A', '100'], ['C', '100'], ['B', corrected]]) {
       await choose(section);
       assert.equal(await input.inputValue(), value);
     }
     assert.equal(await screen.locator('.img-layer.visible[src*="ST-005-"]').count(), 1);
-    assert.doesNotMatch(await screen.locator('body').textContent(), /値段のつかない発見|D100の出目/);
+    assert.doesNotMatch(await screen.locator('body').textContent(), /傷ついた採集人|D100の出目/);
     assert.deepEqual(errors, []);
     console.log('PASS: physical D100 input selects the correct title, scene and ruling for all 300 A/B/C outcomes; fallback locked, manual correction retained');
   } finally {
