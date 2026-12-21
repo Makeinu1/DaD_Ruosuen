@@ -57,12 +57,14 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
     assert.equal(results.seq.at(-1), "1");
     // During the same cel, breathing continues without nudging a planted point.
     const idle = await p.evaluate(async () => {
-      const samples = ["oliver", "farseek"].map((id) => {
+      const samples = ["oliver", "farseek", "priest"].map((id) => {
         const el = document.querySelector("[data-camper=" + id + "]");
         const ctx = el.getContext("2d");
         const slime = id === "farseek";
-        const fixed = () =>
-          slime ? ctx.getImageData(13, 344, 445, 59).data : ctx.getImageData(31, 389, 447, 95).data;
+        const fixed = () => {
+          if (id === "priest") return ctx.getImageData(120, 185, 340, 320).data;
+          return slime ? ctx.getImageData(13, 344, 445, 59).data : ctx.getImageData(31, 389, 447, 95).data;
+        };
         const upper = document.querySelector("[data-breath=" + id + "]");
         const top = () => {
           const css = getComputedStyle(upper);
@@ -73,13 +75,24 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
         };
         const saved = fixed(),
           cel = el.dataset.cel;
-        const values = [];
+        const values = [], poses = new Set();
         return () => {
-          if (el.dataset.cel === cel) {
-            if (fixed().some((v, i) => i % 4 === 3 && (v >= 128) !== (saved[i] >= 128))) throw Error(id + " contact changed");
+          if (id === "priest" || el.dataset.cel === cel) {
+            poses.add(el.dataset.cel);
+            if (id === "priest") {
+              // Chrome can round RGB on translucent edges by one step on repeated reads.
+              const moved = fixed().some((v, i) => {
+                if (v === saved[i]) return false;
+                const alpha = saved[i - (i % 4) + 3];
+                return i % 4 === 3 || alpha === 255 || Math.abs(v - saved[i]) > 1;
+              });
+              if (moved) throw Error("ledger or boots moved");
+            } else if (fixed().some((v, i) => i % 4 === 3 && (v >= 128) !== (saved[i] >= 128))) {
+              throw Error(id + " contact changed");
+            }
             values.push(top());
           }
-          return { id, min: Math.min(...values), max: Math.max(...values) };
+          return { id, poses: [...poses], min: Math.min(...values), max: Math.max(...values) };
         };
       });
       const end = performance.now() + 5450;
@@ -91,7 +104,11 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
       return result;
     });
     console.log(idle);
-    for (const { id, min, max } of idle) {
+    for (const { id, poses, min, max } of idle) {
+      if (id === "priest") {
+        assert.ok(poses.includes("5") && poses.includes("1"), "Grom smiles and returns to the ledger");
+        assert.ok(max - min <= 2.81);
+      }
       assert.ok(min >= 0 && max - min > (id === "farseek" ? 7 : 1) && max - min <= (id === "farseek" ? 17 : 7), id + " breath range");
     }
     await p.locator("#btnStartGame").click();

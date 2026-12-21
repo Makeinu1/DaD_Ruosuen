@@ -78,8 +78,8 @@ const bell = (x, y) => ease(clamp01(1 - x*x - y*y));
 const GESTURES = {
   // 膝下が先に動き、マフラーが遅れて落ち着く。腰の浮く深い前傾は使わない。
   swing: { id: "rolan", keys: [[1,.32],[6,.16],[2,.16],[3,.34],[2,.17],[6,.21],[1,.94]] },
-  watch: { id: "priest", keys: [[3,.18],[4,1.48],[5,1.2],[4,.24],[3,.21],[6,.6]] },
-  glance: { id: "priest", keys: [[3,.23],[6,1.33]] },
+  watch: { id: "priest", keys: [[2,.25],[3,.30],[4,1.35],[5,1.1],[6,.61],[2,.2]] },
+  glance: { id: "priest", keys: [[2,.25],[3,1.1],[2,.29]] },
   blink: { id: "oliver", keys: [[6,.15]] },
   study: { id: "oliver", keys: [[2,.46],[3,1.82],[2,.65]] },
   ripple: { id: "farseek", keys: [[3,.19],[5,.14],[3,.26]] },
@@ -137,7 +137,7 @@ export function campDirector() {
 }
 
 const CAST = [
-  { id:"priest", x:366, y:315, size:380, shadows:[[547,661,147,26],[561,675,37,10],[683,655,43,10]] },
+  { id:"priest", x:367, y:302, size:380, shadows:[[544,659,170,27],[516,673,45,10],[674,666,60,11]] },
   { id:"rolan", x:902, y:347, size:254, shadows:[[1039,503,56,7],[1036,503,40,4],[990,502,19,4]] },
   { id:"oliver", x:21, y:500, size:361, shadows:[[197,786,105,24],[298,837,62,12],[99,832,67,13]] },
   { id:"farseek", x:515, y:616, size:235, shadows:[[637,794,113,13]] },
@@ -150,15 +150,16 @@ const NEAR_SHIN = "M370 321Q392 301 418 317L470 502H370Z";
 
 // 仕草の合図と独立した呼吸。BGM同期や竜の呼び出しで位相をリセットしない。
 // 変位は512角のセル座標。腰と接地面より下の画素は描き直さない。
-function mountBreath(id, ctx, x, y, size) {
-  const slime = id === "farseek";
+function mountBreath(id, ctx, x, y, size, sheet) {
+  const slime = id === "farseek", grom = id === "priest";
   const master = document.createElement("canvas");
   master.width = 512;
   master.height = 338;
   master.dataset.breath = id;
   const paint = master.getContext("2d");
   // スライムは大きな気泡を横切らず胴を分ける。オリバは帯から肘の下を通る。
-  const cut = (slime
+  // グロムは襟と肩だけを上下させ、胸の天秤から下は静止。
+  const cut = (grom ? "M0 0H512V143H0Z" : slime
     ? "M0 0H512V302L432 286L361 280L255 278Q219 266 187 261H135L0 306Z"
     : "M0 0H512V282H320L285 301L232 302L180 315H0Z");
   const upper = new Path2D(cut);
@@ -171,8 +172,15 @@ function mountBreath(id, ctx, x, y, size) {
   master.style.cssText = `display:block;transform-origin:${px}px ${py}px;will-change:transform`;
   windowLayer.appendChild(master);
   ctx.canvas.after(windowLayer);
+  let initialized = false;
   return (t, cel, changed, anchor) => {
-    if (changed) {
+    if (changed && grom && initialized) {
+      // 顔だけを呼吸レイヤー上で差し替える。帳簿・両手・靴の画素は初回から保持。
+      const i = cel - 1;
+      paint.clearRect(165,0,175,124);
+      paint.drawImage(sheet, (i%3)*512+165, Math.floor(i/3)*512, 175,124, 165,0,175,124);
+    } else if (changed) {
+      initialized = true;
       paint.clearRect(0,0,512,338);
       paint.drawImage(ctx.canvas,0,0);
       ctx.save();
@@ -182,7 +190,10 @@ function mountBreath(id, ctx, x, y, size) {
       ctx.restore();
     }
     let dx, dy, angle;
-    if (slime) {
+    if (grom) {
+      dx = angle = 0;
+      dy = -1.4*Math.sin(TAU*t/6.9 + .20*Math.sin(.38*t));
+    } else if (slime) {
       // 張りが戻ってから水面が少し遅れて傾く。波が立つ芝居も同じ呼吸を保つ。
       const phase = TAU*t/3.15 + .31*Math.sin(.67*t);
       const lift = Math.sin(phase) - .13*Math.sin(2*phase);
@@ -197,7 +208,7 @@ function mountBreath(id, ctx, x, y, size) {
       angle = -.013*amount*(.81*Math.sin(phase-.48) + .19*Math.sin(.71*t));
     }
     master.style.transform = `translate(${dx.toFixed(3)}px,${dy.toFixed(3)}px) rotate(${angle.toFixed(6)}rad)`;
-    if (slime) return;
+    if (slime || grom) return;
     // 魔石とレンズの光を、各コマの手元と同じ関節に追従させる。
     const a = Math.cos(angle), b = Math.sin(angle);
     const ox = x + k*px, oy = y + k*py;
@@ -223,7 +234,7 @@ function mountCel(stage, actor, sheet) {
   stage.appendChild(canvas);
   const ctx = canvas.getContext("2d");
   const rest = id === "farseek" ? 6 : 1;
-  const breathe = (id === "farseek" || id === "oliver") && mountBreath(id,ctx,x,y,size);
+  const breathe = (id === "farseek" || id === "oliver" || id === "priest") && mountBreath(id,ctx,x,y,size,sheet);
   const light = {};
   let last = 0, lastAngle = 0;
   const leg = id === "rolan" && new Path2D(NEAR_SHIN);
@@ -248,7 +259,9 @@ function mountCel(stage, actor, sheet) {
     last = cel;
     lastAngle = angle;
     canvas.dataset.cel = String(cel);
-    if (id === "rolan") {
+    if (id === "priest") {
+      if (first) draw(rest);
+    } else if (id === "rolan") {
       // 支点は初回に焼き込む。以降は上部のセルと膝下の小矩形しか更新しない。
       ctx.save();
       if (!first) {
@@ -274,7 +287,6 @@ function mountCel(stage, actor, sheet) {
       // 肩から肘まで動くため、靴底を合わせて上着ごと切り替える。
       if (inspecting) draw(cel,cel === 2 ? 7 : 13);
       else draw(rest);
-      if (id === "priest" && cel !== rest) replace("M0 0H512V129H0Z",cel);
       if (id === "oliver") {
         if (cel === 6) replace("M271 124L300 121L303 141L274 144Z",6,2,-2);
         const [gx,gy,lx,ly] = cel === 2 ? [412,155,369,161]
@@ -290,7 +302,7 @@ function mountCel(stage, actor, sheet) {
   };
 }
 
-// 司祭の手前にくる三脚・鍋と、スライムの手前の仮面を背景から一度だけ重ね直す。
+// グロムの手前にくる三脚・鍋と、スライムの手前の仮面を背景から一度だけ重ね直す。
 function foreground(stage, plate) {
   const canvas = document.createElement("canvas");
   canvas.width = 582; canvas.height = 322;
@@ -586,7 +598,7 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
     // 身振りは一人ずつ。呼吸と気泡はその間も独立して続く。
     flame({t, breeze, flick});
     const pose = direct(t, flight);
-    actors.priest?.(pose);
+    actors.priest?.(pose,t);
     actors.rolan?.(pose);
     actors.farseek?.(pose,t);
     const gem = actors.oliver?.(pose,t) || { x:314, y:612, lx:286, ly:610 };
@@ -609,7 +621,7 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
       const lift = flapping ? -5 * Math.sin(TAU * ph) : 4 * glideSag;  // 打ち下ろしで浮き、滑空で沈む
       // 遠くを飛ぶ：小さく、薄く、地平の霞の近くを。右の崖の向こうから現れ、左の岩壁の手前で霞に消える。
       const x = 1520 - ft * 1200;
-      const y = 286 + 22 * ft + lift * 0.6 - 10 * Math.sin(Math.PI * ft);   // 司祭の髪（y≈326）と輪郭が接しない高さ
+      const y = 286 + 22 * ft + lift * 0.6 - 10 * Math.sin(Math.PI * ft);   // グロムの頭（y≈314）と輪郭が接しない高さ
       const s = 0.19 + 0.02 * ft;
       const pitch = flapping ? -2 * Math.sin(TAU * ph) : 2 * glideSag;
       dragon.style.opacity = (0.55 * Math.min(1, ft * 7, (1 - ft) * 5)).toFixed(3);

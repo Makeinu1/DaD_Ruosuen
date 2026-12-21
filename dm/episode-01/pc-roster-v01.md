@@ -235,19 +235,19 @@ Synthesize the exact character design from Image 1 (front cloak and colors) and 
 - **巨狼戦バランス（#119）**：AC 17・HP 17・**Relentless Endurance（HP 1 踏みとどまり）**・**Divine Spark ×2（`1d8+3` 回復）**・**Cure Wounds（無料1回＋Lv1枠3）**・*Spare the Dying*・**暗視 120 ft.** によりパーティ全体の生存力・視界を支える要。
 
 ### 立ち絵方針＆ChatGPT（GPT-Image）再作画プロンプト（グロム・ペイファースト仕様）
-- **変更の狙い**：旧仮版（金髪ウェーブ・冷たい微笑み）から、確定設定 **「厳つい強面巨漢（渋くタフなベテラン顔・太いもみあげ＆顎ひげ）× 礼儀正しく丁寧な商売人聖職者（中立にして善）× 交易と循環の女神ワウキーン（金貨・天秤モチーフ）」** へ刷新。
+- **造形**：赤褐色の肌、頭頂部は禿頭、側頭部から続く黒いもみあげと顎ひげ、下顎の二本の牙。大柄で強面ながら、物腰の柔らかいワウキーンの聖職者。金貨と天秤を聖印に用いる。
 - **配色差別化**：パーティ全体の配色分離（オリバ＝灰紫、ロラン＝川スレート＋錆赤、ファルシーク＝空色＋茶）を維持するため、**アイボリー＋深緑（セージ）＋くすんだアンティークゴールド**の衣装基調はそのまま引き継ぐ。
-- **ChatGPT 投入時のコツ**：旧金髪オーク司祭の画像は添付せず、**テキスト単体（またはタッチ統一用にオリバ／ロランの立ち絵をスタイル参照のみとして添付）**で生成すると、前の顔つきが混ざらず綺麗に刷新できる。
+- **参照順**：[採用立ち絵](session-console/assets/portraits/pc_04.webp) と [三面図](stills/pc-reference-v01/pc_04-turnaround.webp) を必ず添付し、顔・肌・衣装・装備を合わせる。
 
 ```text
 [TASK]
 Create a full-body standing character portrait (立ち絵) of a male Orc Cleric of Trade & Commerce ("Grom Payfirst", Neutral Good, Thaumaturge & Acolyte) in a classic Japanese dungeon-crawler fantasy RPG character illustration style (Etrian Odyssey / Yuji Himukai inspired aesthetic), matching the exact art style of a party alongside a stylized Rock Gnome Monk, a Human Barbarian, and a cute Plasmoid Artificer.
 
 [CHARACTER DESIGN & POSE]
-- Species & Physique: Tall, massive, heavily built Medium-sized Orc (~5.5 heads tall, expressive stylized RPG proportions—very broad powerful shoulders, thick neck, heavy chest and large weathered hands). Muted sage-olive / earthy olive-grey Orc skin and sturdy, subtle lower tusks.
-- Face & Expression: Rugged, weathered, intimidating veteran face with a heavy prominent brow ridge, square chiseled jaw, broad nose, cropped dark-grey/black hair with a slightly receding hairline, thick rugged dark sideburns, and a neat dark goatee/chin beard. Despite his tough, formidable appearance, his keen warm-amber eyes and calm, composed, slightly wry polite half-smile radiate courtesy, integrity, and quiet mercantile shrewdness (approachable and trustworthy rather than villainous).
-- Outfit & Gear: A heavy, structured, tailored clerical long coat / hooded mantle in deep forest-sage green with muted antique-gold trim and warm ivory-cream lining, worn cleanly over a linked-steel chain shirt and a layered warm ivory acolyte tunic embroidered with subtle golden coin-and-starburst motifs. On his chest hangs a prominent antique-gold holy symbol pendant shaped like a balanced merchant's scale framed by a gold coin. Around his thick brown leather belt hang a compact brass pocket balance scale, a thick leather-bound ledger/prayer book with brass clasps, a heavy stitched coin pouch, a scroll tube with calligraphy ink pouch, and a simple flanged steel mace. A sturdy iron-rimmed wooden round shield (with a subtle embossed brass coin/scale emblem at the boss) is strapped to his left arm. Heavy worn brown leather lace-up boots.
-- Pose: Full-body standing three-quarter view facing slightly right in a grounded, dignified, courteous stance—his large right hand resting politely over his chest near the golden coin-and-scales pendant (or holding the small brass balance/ledger with calm precision), while his left arm holds the round shield steady at his side.
+- Species & Physique: Tall, massive, heavily built Medium-sized Orc (~5.5 heads tall, expressive stylized RPG proportions—very broad powerful shoulders, thick neck, heavy chest and large weathered hands). Warm brick-red skin and two prominent ivory lower tusks.
+- Face & Expression: Rugged, weathered, intimidating veteran face with a heavy prominent brow ridge, square chiseled jaw, broad nose, a bald crown with closely cropped charcoal hair at the sides and back, thick rugged dark sideburns, and a neat dark goatee/chin beard. Despite his tough, formidable appearance, his keen warm-amber eyes and calm, composed, slightly wry polite half-smile radiate courtesy, integrity, and quiet mercantile shrewdness (approachable and trustworthy rather than villainous).
+- Outfit & Gear: A heavy, structured, tailored clerical long coat / hooded mantle in deep forest-sage green with muted antique-gold trim and warm ivory-cream lining, worn cleanly over a linked-steel chain shirt and a layered warm ivory acolyte tunic embroidered with subtle golden coin-and-starburst motifs. On his chest hangs a prominent antique-gold holy symbol pendant shaped like a balanced merchant's scale framed by a gold coin. Around his thick brown leather belt hang a compact brass pocket balance scale, a heavy stitched coin pouch, a scroll tube with calligraphy ink pouch, and a simple flanged steel mace. A sturdy iron-rimmed wooden round shield (with a subtle embossed brass coin/scale emblem at the boss) is strapped to his left arm. Heavy worn brown leather lace-up boots.
+- Pose: Full-body standing three-quarter view facing slightly right in a grounded, dignified, courteous stance. His right hand carries a thick leather-bound ledger with brass fittings. His left arm holds the round shield, with the scales crest facing out.
 
 [ART STYLE & RENDERING]
 - Delicate, clean warm-brown / sepia hand-drawn ink outlines.
@@ -298,12 +298,12 @@ Create a full-body standing character portrait (立ち絵) of a male Orc Cleric 
 
 ### 6.1 地下世界の小休止（オープニング・16:9）
 
-[採用原画 v01](session-console/assets/title-living/camp-4pc-v01.webp)　[投影用の動き](session-console/assets/title-living/title-living.js)
+[静止画（アニメーション非対応時）](session-console/assets/title-living/camp-4pc-v01.webp)　[投影用の動き](session-console/assets/title-living/title-living.js)
 
-光苔の天井と幾重にも落ち込む谷を大きく見せる。左の焚き火を唯一の強い暖色光源とし、鍋の向こうでオーク司祭が見張る。手前のオリバはルーペで紫魔石を鑑定。ファルシークは仮面と荷を外して休み、偽足を一本だけ地図に伸ばす。ロランは大剣を岩に寝かせて崖先に座る。容姿は仮設定のため、全編で後ろ姿を守る。
+光苔の天井と幾重にも落ち込む谷を大きく見せる。左の焚き火を唯一の強い暖色光源とし、鍋の向こうでグロムが膝に開いた帳簿を読む。手前のオリバはルーペで紫魔石を鑑定。ファルシークは仮面と荷を外して休み、偽足を一本だけ地図に伸ばす。ロランは大剣を岩に寝かせて崖先に座る。容姿は仮設定のため、全編で後ろ姿を守る。
 
 - [人物なしの岩棚](session-console/assets/title-living/camp-empty.webp) に各人6枚の透過原画から場面に合う姿勢と部位を選んで重ねる。目立つ仕草は一人ずつ待機に戻るまで再生する。呼吸と気泡は仕草と独立した周期で重ね、音楽や竜の合図でリセットしない。焚き火、湯気、光苔、胞子、ワルツ、題字は独立して再生する。
-- [オリバ](session-console/assets/title-living/cels-oliver.webp) は腰と足元を据えて約5秒で上体を小さく揺らす。ルーペで魔石を覗く間は揺れを抑え、ときどき瞬く。[司祭](session-console/assets/title-living/cels-priest.webp) は腕を組んだまま竜を目で追い、口元を緩めて見張りに戻る。
+- [オリバ](session-console/assets/title-living/cels-oliver.webp) は腰と足元を据えて約5秒で上体を小さく揺らす。ルーペで魔石を覗く間は揺れを抑え、ときどき瞬く。[グロム](session-console/assets/title-living/cels-priest.webp) は約7秒かけて肩を小さく上下させる。竜に気づくと目を上げ、かすかに微笑んで帳簿に目を戻す。両手、帳簿、腰、靴は動かさない。
 - [ロラン](session-console/assets/title-living/cels-rolan.webp) は岩に掌と腰をつけ、奥の脚を岩の裏に隠す。竜の出現に合わせて膝下を小さく振り、マフラーがなびく。[ファルシーク](session-console/assets/title-living/cels-farseek.webp) は底面と偽足を岩に残し、約3秒で丸い背が膨らんで戻る。気泡の上昇と、ときおり立つ大きな波を別々に見せる。
 - DM コンソールのキュー 0 で再生。「はじめから」で暗転して地上の遠景へ。単体の [試写画面](session-console/title-living.html) で風と竜を呼び出せる。終幕の背景は従来どおり。
 
@@ -311,7 +311,7 @@ Create a full-body standing character portrait (立ち絵) of a male Orc Cleric 
 - **舞台**：`E01-ST-002`（モグラの寝床）の木梁・石造暖炉・壁のチクタク掲示板が見える温かい長卓。
 - **カメラ**：向かい席の目線高（プレイヤーが 5 人目として卓を囲む距離感）。右下隅に `Fin.` 用の暗部余白を確保。
 - **4 人配置（左→右・身長差と色相を交互に配置）**：
-  1. 左端（高）：**オーク司祭**（大ジョッキを掲げ、強面のまま珍しく満足げな不敵の笑みで乾杯）
+  1. 左端（高）：**グロム・ペイファースト**（天秤の聖印を胸に、大きな木製ジョッキを高く掲げ、仲間へ礼儀正しく微笑む）
   2. 中央左（低）：**オリバ**（フードを少し緩め、小さなマグを掲げつつ卓上の戦利品に目を細める）
   3. 中央右（中）：**ロラン**（立ち上がらんばかりの勢いでジョッキを中央へ突き出し満面の笑み）
   4. 右端（極小・卓上または木箱の上）：**ファルシーク**（単眼を嬉しそうに輝かせ、両偽足で小さな杯を掲げて参加）

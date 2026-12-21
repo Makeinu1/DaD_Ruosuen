@@ -16,7 +16,7 @@
 | **OP-PC-01** | `OP-PC-01-oliver-draft.webp` | ヒアリング 1人目：オリバ・グレイロック（地元店主・魔石鑑定士） | 仮絵 | モグラの寝床の席で、拡大鏡（四つ目）を掛けたロックノーム男性（130歳前後）が小さなクズ魔石を暖灯に透かして一息ついている。**背景の壁面に、チクタク掲示板から依頼票を外す作業中のタッカー（紳士狐人）**を小さく配置。 |
 | **OP-PC-02** | `OP-PC-02-cartographer-draft.webp` | ヒアリング 2人目：プラズモイドの地図屋（地元店主・アーティフィサー） | 仮絵 | 添付ラフ準拠：青い半透明スライム状の体（内部に淡い黄色の粒）、大きな丸い黄色い単眼、茶色の長マント（裏地くすんだオレンジ）、背中に巻いた地図の束と道具瓶。テーブルに地図や測量具を広げて一息ついている。**背景の壁面に作業中のタッカー**。 |
 | **OP-PC-03** | `OP-PC-03-traveler1-draft.webp` | ヒアリング 3人目：旅人 PC1（未確定枠） | 仮絵 | 厚手の冬旅マントと大きな荷物袋を傍らに置き、湯気の立つスープを前に一息つく旅人（本番キャラ未確定のため、フードや斜め後ろ姿で顔・種族を断定しすぎない）。**背景の壁面に作業中のタッカー**。 |
-| **OP-PC-04** | `OP-PC-04-traveler2-draft.webp` | ヒアリング 4人目：旅人 PC2（未確定枠） | 仮絵 | 別の席（またはカウンター寄り）で温かい飲み物を手に、店内の様子や掲示板の方へ視線を向けている旅装の人物（こちらも顔立ちを伏せ気味の仮絵）。**背景の壁面に作業中のタッカー**。 |
+| **OP-PC-04** | `OP-PC-04-grom.webp`（予定） | ヒアリング 4人目：グロム・ペイファースト | 構図案 | 木のカウンターで帳簿を開き、掲示板で作業中のタッカーへ視線を上げる。 |
 
 ### 4枚共通の演出・継続性ロック
 1. **背景タッカーの一貫性**：`OP-PC-01`〜`04` の 4 枚すべてで、中景〜遠景の壁面にある**チクタク掲示板の前で依頼票を外している紳士狐人タッカー**を必ず映り込ませる（4人目の語りが終わった瞬間のベル乱入への伏線）。タッカーは前景を奪わず、中景奥の生活動線に収める。
@@ -174,23 +174,23 @@ CONTINUITY: Match Image 1 brushwork and Image 2 Mole Inn interior. Keep Tucker c
 
 ---
 
-### 3.5 `OP-PC-04` 旅人 PC2（仮絵・背景に作業中のタッカー）
+### 3.5 `OP-PC-04` グロム・ペイファースト（構図案・背景に作業中のタッカー）
 
-添付参照：Image 1 = `E01-ST-001-r01.webp`（筆致・彩度）、Image 2 = `E01-ST-002-r01.webp`（モグラの寝床の内装）、Image 3 = タッカー参照画像（背景の狐人のみ）
+添付参照：Image 1 = `E01-ST-001-r01.webp`（筆致・彩度）、Image 2 = `E01-ST-002-r01.webp`（モグラの寝床の内装）、Image 3 = タッカー参照画像（背景の狐人のみ）、Image 4 = [グロムの立ち絵](assets/portraits/pc_04.webp)、Image 5 = [三面図](../stills/pc-reference-v01/pc_04-turnaround.webp)
 
 ```text
 [1. SCENE & GOAL]
-16:9 full-bleed tabletop projection character-introduction placeholder still inside the Mole Inn (モグラの寝床) at year-end.
-Scene: A second newly arrived traveler seated near the timber counter in the foreground-left with a warm mug, glancing curiously across the tavern toward the wall job board where a gentleman foxfolk broker is taking down the last notices.
+16:9 full-bleed tabletop projection character-introduction still inside the Mole Inn (モグラの寝床) at year-end.
+Scene: Grom Payfirst, a courteous orc cleric of Waukeen, looks up from his ledger toward Tucker, the foxfolk broker who introduces him to people in need of healing.
 Emotional read: Alert curiosity, quiet readiness for work in a labyrinth city, and the slight tension right before the tavern door bursts open.
 
 [2. SUBJECT, ACTION & 3-TIER CROWD]
-Foreground: Worn wooden counter edge with dry-brush wear, a pewter mug of warm spiced drink, and a compact leather satchel resting beside a travel cloak. Seen in three-quarter profile from slightly behind in the left-midground is a newly arrived traveler in practical layered winter wool and leather travel garb with a loose scarf and shoulder-draped hood (keeping specific facial features understated for placeholder flexibility), turned slightly toward the room as they observe the tavern and the job board.
+Foreground: Grom sits on the left by the worn timber counter. Match Images 4 and 5 for his broad build, brick-red skin, bald crown, dark sideburns and goatee, two lower tusks, ivory tunic, gold-edged deep green coat and coin-and-scales holy symbol. He keeps one hand on the ledger beside his warm mug. His expression is attentive and cordial. His round shield rests against his seat.
 Midground focus (2-3 figures max): In the right-midground background along the stone-and-timber wall, the gentleman foxfolk (Tucker, matching Image 3's coat and silhouette) stands at the "Tick-Tock" job board, reaching up to unpin one of the last remaining paper notices of the year.
 Background crowd: 3-4 faceless silhouettes of tavern patrons chatting quietly near the warm hearth in muted winter coats.
 
 [3. SPATIAL LAYOUT, CAMERA & LIGHTING]
-Camera: Human eye-level 35-50mm perspective, placing the traveler in the left foreground-midground and leading the viewer's eye directly across the cozy room to Tucker at the right background job board (setting up the beat right before Bell bursts through the door).
+Camera: Human eye-level 35-50mm perspective, placing Grom in the left foreground-midground and leading the viewer's eye directly across the cozy room to Tucker at the right background job board (setting up the beat right before Bell bursts through the door).
 Resting space: Keep at least 30% of the frame as quiet shadowed plaster-and-timber wall and soft warm upper shadows with simplified brushwork.
 Lighting & Palette: Warm amber practical light from hanging lanterns and the hearth (#544033, #8C6846, #B68A52, #E7B777), balanced with cool muted slate shadows near the tavern entrance edge.
 
@@ -218,4 +218,5 @@ CONTINUITY: Match Image 1 brushwork and Image 2 Mole Inn interior. Keep Tucker c
    * 掲示板や地図に読める文字・現代風の家具・プラスチック光沢（AI sheen）が出ていないか。
    * `OP-PC-01`（オリバ）：ロックノームの小柄な体格・拡大鏡（四つ目）・クズ魔石が過剰に光っていないか。
    * `OP-PC-02`（プラズモイド）：大きな黄色い単眼・青い体＋黄色の粒・茶マント＋オレンジ裏地・背中の巻物と道具瓶がラフと一致し、ゼリー光沢ではなくマットなガッシュに馴染んでいるか。
-   * `OP-PC-03`・`04`（旅人仮絵）：服に雪が付いていないか、特定キャラに寄りすぎず仮絵として使えるか。
+   * `OP-PC-03`（旅人仮絵）：服に雪が付いていないか。
+   * `OP-PC-04`：グロムの赤褐色の肌、禿頭、ひげ、牙、金貨と天秤の聖印が参照と一致するか。視線はタッカーに向いているか。
