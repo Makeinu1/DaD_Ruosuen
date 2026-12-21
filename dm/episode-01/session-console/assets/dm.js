@@ -86,8 +86,8 @@ const WHALE_ABCD_LINKS = [
 
 const DEFAULT_PARTY = () => ([
   { name: "オリバ・グレイロック", role: "ロックノーム／モンク・魔石鑑定士", pp: "12", darkvision: "60ft", light: "拡大鏡・ランタン等" },
-  { name: "地図屋（プラズモイド）", role: "アーティフィサー", pp: "12", darkvision: "60ft", light: "測量道具・光源確認" },
-  { name: "ロラン", role: "人間／バーバリアン（ヴェルダの渡し出身）", pp: "—", darkvision: "なし（光源確認）", light: "未確認" },
+  { name: "ファルシーク", role: "プラズモイド／アーティフィサー・地図屋", pp: "10", darkvision: "60ft", light: "暗視60ft・魔法探知のワンド" },
+  { name: "ロラン", role: "人間／バーバリアン（ヴェルダの渡し出身）", pp: "13", darkvision: "なし（光源確認）", light: "松明／グロムのライト連携" },
   { name: "グロム・ペイファースト", role: "オーク／クレリック（ワウキーン）", pp: "13", darkvision: "120ft", light: "ライト" }
 ]);
 
@@ -265,15 +265,27 @@ function loadState() {
         state.rescue = rescue.freshRescue();
       if (!Array.isArray(state.visitedCues)) state.visitedCues = [];
       if (!Array.isArray(state.party) || state.party.length !== 4) state.party = DEFAULT_PARTY();
-      // 仮枠のままの卓のみ移行する。紹介文と個別に調整した値はそのまま残す。
-      const pc = state.party[3];
-      if (pc?.name === "冒険者 4" && pc.role === "旅人") {
-        const grom = DEFAULT_PARTY()[3];
-        pc.name = grom.name;
-        pc.role = grom.role;
-        if (pc.pp === "—") pc.pp = grom.pp;
-        if (pc.darkvision === "未確認") pc.darkvision = grom.darkvision;
-        if (pc.light === "未確認") pc.light = grom.light;
+      // 仮枠・シート確定前の初期値のままの卓のみ移行する。個別に調整した値はそのまま残す。
+      const defaults = DEFAULT_PARTY();
+      const pc1 = state.party[1];
+      if (pc1?.name === "地図屋（プラズモイド）") {
+        pc1.name = defaults[1].name;
+        if (pc1.role === "アーティフィサー") pc1.role = defaults[1].role;
+        if (pc1.pp === "12") pc1.pp = defaults[1].pp;
+        if (pc1.light === "測量道具・光源確認") pc1.light = defaults[1].light;
+      }
+      const pc2 = state.party[2];
+      if (pc2?.name === "ロラン") {
+        if (pc2.pp === "—") pc2.pp = defaults[2].pp;
+        if (pc2.light === "未確認") pc2.light = defaults[2].light;
+      }
+      const pc3 = state.party[3];
+      if (pc3?.name === "冒険者 4" && pc3.role === "旅人") {
+        pc3.name = defaults[3].name;
+        pc3.role = defaults[3].role;
+        if (pc3.pp === "—") pc3.pp = defaults[3].pp;
+        if (pc3.darkvision === "未確認") pc3.darkvision = defaults[3].darkvision;
+        if (pc3.light === "未確認") pc3.light = defaults[3].light;
       }
     }
   } catch (_) {}
@@ -373,10 +385,10 @@ function buildTimeline() {
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
-      title: "相席4人：PC 2（地図屋）", kind: "op", opCue: 3, bgm: "m06", thumb: "E01-ST-002",
+      title: "相席4人：PC 2（ファルシーク）", kind: "op", opCue: 3, bgm: "m06", thumb: "E01-ST-002",
       seNote: "",
-      guide: "地図屋のPLへ「今この店で何をしているか？」を20〜30秒ヒアリング。",
-      speeches: [{ speaker: "ヒアリング（プラズモイドの地図屋）", lines: ["個人地図屋のアーティフィサー。背中の筒から地図や測量道具を広げ、店番終わりの整理をしている。"] }]
+      guide: "ファルシークのPLへ「今この店で何をしているか？」を20〜30秒ヒアリング。",
+      speeches: [{ speaker: "ヒアリング（ファルシーク）", lines: ["プラズモイドの個人地図屋（アーティフィサー）。背中の筒から地図や測量道具を広げ、店番終わりの整理をしている。"] }]
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
