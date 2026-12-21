@@ -76,7 +76,7 @@ const bell = (x, y) => ease(clamp01(1 - x*x - y*y));
 // 参照する番号は原画シートの左上から 1〜6。原画の保持時間は秒。
 // 1人の動作を最後まで再生し、待機姿勢を経てから次のきっかけを受け取る。
 const GESTURES = {
-  // 膝下が先に動き、マフラーが遅れて落ち着く。腰の浮く深い前傾は使わない。
+  // 膝下を振る間、少しだけ顔を上げる。腰の浮く深い前傾は使わない。
   swing: { id: "rolan", keys: [[1,.32],[6,.16],[2,.16],[3,.34],[2,.17],[6,.21],[1,.94]] },
   watch: { id: "priest", keys: [[2,.25],[3,.30],[4,1.35],[5,1.1],[6,.61],[2,.2]] },
   glance: { id: "priest", keys: [[2,.25],[3,1.1],[2,.29]] },
@@ -220,6 +220,42 @@ function mountBreath(id, ctx, x, y, size, sheet) {
   };
 }
 
+// ①の二本の布を隙間に沿って分離。x=168 より右の結び目・左肩は常に固定。
+// 風は上側の布から下側へ、さらに焚き火へ届く。曲や脚のセルと同期させない。
+function mountScarf(ctx, sheet) {
+  const root = 168, end = 24, step = 12;
+  const tails = [false, true].map(lower => {
+    const cloth = document.createElement("canvas");
+    cloth.width = root;
+    cloth.height = 260;
+    const cut = cloth.getContext("2d");
+    const edge = lower ? 260 : 90;
+    cut.clip(new Path2D(`M0 ${edge}H168V166L150 170L128 182L84 194L0 207Z`));
+    cut.drawImage(sheet,0,0);
+    return cloth;
+  });
+  return (t, windAge) => {
+    ctx.clearRect(end,80,root-end,196);
+    ctx.save();
+    for (let i = 1; i >= 0; i--) {
+      const wind = gust(windAge - .21*i);
+      const phase = TAU*(t-.24*i)/3.35 + .32*Math.sin(.89*t);
+      let last = 0;
+      for (let x = root-step; x >= end; x -= step) {
+        // 布の曲がりに沿って波を送る。自由端ほど振幅と遅れを大きくする。
+        const u = (root-x)/(root-end);
+        const wave = Math.sin(phase - 3.2*u) + .28*Math.sin(3.9*t - 5.1*u - i);
+        const y = u*u*((14+3*i+5*wind)*wave - (20+3*i)*wind);
+        const slope = (last-y)/step;
+        ctx.setTransform(1,slope,0,1,0,y-slope*x);
+        ctx.drawImage(tails[i], x,100,step,160, x,100,step,160);
+        last = y;
+      }
+    }
+    ctx.restore();
+  };
+}
+
 function mountCel(stage, actor, sheet) {
   const {id, x, y, size, shadows} = actor;
   for (const [cx,cy,rx,ry] of shadows) {
@@ -237,6 +273,7 @@ function mountCel(stage, actor, sheet) {
   const breathe = (id === "farseek" || id === "oliver" || id === "priest") && mountBreath(id,ctx,x,y,size,sheet);
   const light = {};
   let last = 0, lastAngle = 0;
+  const scarf = id === "rolan" && mountScarf(ctx,sheet);
   const leg = id === "rolan" && new Path2D(NEAR_SHIN);
   const body = id === "rolan" && new Path2D("M0 0H512V512H0Z" + FAR_SHIN + "M374 328H472V502H369L369 353Z");
   const draw = (cel, dx=0, dy=0) => {
@@ -251,9 +288,10 @@ function mountCel(stage, actor, sheet) {
     draw(cel,dx,dy);
     ctx.restore();
   };
-  return (pose, t=0) => {
+  return (pose, t=0, windAge=-99) => {
     const cel = pose.id === id ? pose.cel : rest;
     const angle = pose.id === id ? pose.angle : 0;
+    if (scarf && last) scarf(t,windAge);
     if (last === cel && angle === lastAngle) return breathe ? breathe(t,cel,false,light) : light;
     const first = last === 0, changed = cel !== last;
     last = cel;
@@ -273,7 +311,8 @@ function mountCel(stage, actor, sheet) {
       ctx.clip(body,"evenodd");
       draw(1);
       ctx.restore();
-      if (changed && !first) replace("M0 0H512V169H216L161 252H0Z",cel);
+      if (first) scarf(t,windAge);
+      if (changed && !first) replace("M204 0H325V114H204Z",cel);
       ctx.save();
       ctx.translate(394,316);
       ctx.rotate(angle);
@@ -599,7 +638,7 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
     flame({t, breeze, flick});
     const pose = direct(t, flight);
     actors.priest?.(pose,t);
-    actors.rolan?.(pose);
+    actors.rolan?.(pose,t,t-gustAt);
     actors.farseek?.(pose,t);
     const gem = actors.oliver?.(pose,t) || { x:314, y:612, lx:286, ly:610 };
     motes(ctx, t, breeze, flick, glow, gem);

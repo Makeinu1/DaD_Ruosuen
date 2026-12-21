@@ -55,8 +55,36 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
     assert(results.leg > 0);
     assert(results.seq.length > 1);
     assert.equal(results.seq.at(-1), "1");
+    // Independently moving tails during the quiet stretch after the leg swing.
+    // The knot stays put while the two ends flutter out of phase.
+    const scarf = async () => {
+      const c = document.querySelector("[data-camper=rolan]");
+      const ctx = c.getContext("2d");
+      const knot = () => ctx.getImageData(199, 110, 100, 38).data;
+      const fixed = knot();
+      const tip = (y) => {
+        const alpha = ctx.getImageData(62, y, 12, 56).data;
+        let mass = 0, moment = 0;
+        for (let i = 3; i < alpha.length; i += 4) {
+          mass += alpha[i];
+          moment += alpha[i] * Math.floor(i / 48);
+        }
+        return moment / mass;
+      };
+      const upper = [], lower = [];
+      const end = performance.now() + 3500;
+      do {
+        if (knot().some((v, i) => i % 4 === 3 && v !== fixed[i])) throw Error("scarf knot moved");
+        upper.push(tip(146));
+        lower.push(tip(202));
+        await new Promise(r => setTimeout(r, 110));
+      } while (performance.now() < end);
+      const range = a => Math.max(...a) - Math.min(...a);
+      return { upper: range(upper), lower: range(lower), lag: range(upper.map((v,i) => v - lower[i])) };
+    };
+
     // During the same cel, breathing continues without nudging a planted point.
-    const idle = await p.evaluate(async () => {
+    const breathing = async () => {
       const samples = ["oliver", "farseek", "priest"].map((id) => {
         const el = document.querySelector("[data-camper=" + id + "]");
         const ctx = el.getContext("2d");
@@ -102,8 +130,10 @@ const base = process.env.RUOSUEN_CONSOLE_URL || "http://127.0.0.1:8765";
         result = samples.map((s) => s());
       } while (performance.now() < end);
       return result;
-    });
-    console.log(idle);
+    };
+    const [idle, motion] = await Promise.all([p.evaluate(breathing), p.evaluate(scarf)]);
+    console.log(idle, motion);
+    assert.ok(motion.upper > 6 && motion.lower > 6 && motion.lag > 2);
     for (const { id, poses, min, max } of idle) {
       if (id === "priest") {
         assert.ok(poses.includes("5") && poses.includes("1"), "Grom smiles and returns to the ledger");
