@@ -12,7 +12,7 @@ test.before(async () => {
 });
 const battle = seats => ({
   ...session.fresh(), art:{wolf:true,torch:true}, picture:'E01-ST-009v', activeCamId:'wide',
-  wolfHp:32, wolfMaxHp:52, wolfRound:5, wolfAc:13, caveTab:'combat', guided:true,
+  wolfHp:32, wolfMaxHp:85, wolfRound:5, wolfAc:14, caveTab:'combat', guided:true,
   portraits:[{id:'great_wolf'}], rescue:{...rescue.freshRescue(), seats}
 });
 const answer = q => {

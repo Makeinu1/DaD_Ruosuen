@@ -86,7 +86,7 @@ const WHALE_ABCD_LINKS = [
 
 const DEFAULT_PARTY = () => ([
   { name: "オリバ・グレイロック", role: "ロックノーム／モンク・魔石鑑定士", pp: "12", darkvision: "60ft", light: "拡大鏡・ランタン等" },
-  { name: "ファルシーク", role: "プラズモイド／アーティフィサー・地図屋", pp: "10", darkvision: "60ft", light: "暗視60ft・魔法探知のワンド" },
+  { name: "遥か見", role: "プラズモイド／アーティフィサー（「先生」の下働き）", pp: "10", darkvision: "60ft", light: "暗視60ft・魔法探知のワンド" },
   { name: "ロラン", role: "人間／バーバリアン（ヴェルダの渡し出身）", pp: "13", darkvision: "なし（光源確認）", light: "松明／グロムのライト連携" },
   { name: "グロム・ペイファースト", role: "オーク／クレリック（ワウキーン）", pp: "13", darkvision: "120ft", light: "ライト" }
 ]);
@@ -268,9 +268,9 @@ function loadState() {
       // 仮枠・シート確定前の初期値のままの卓のみ移行する。個別に調整した値はそのまま残す。
       const defaults = DEFAULT_PARTY();
       const pc1 = state.party[1];
-      if (pc1?.name === "地図屋（プラズモイド）") {
+      if (pc1?.name === "地図屋（プラズモイド）" || pc1?.name === "ファルシーク") {
         pc1.name = defaults[1].name;
-        if (pc1.role === "アーティフィサー") pc1.role = defaults[1].role;
+        if (pc1.role === "アーティフィサー" || pc1.role === "プラズモイド／アーティフィサー・地図屋") pc1.role = defaults[1].role;
         if (pc1.pp === "12") pc1.pp = defaults[1].pp;
         if (pc1.light === "測量道具・光源確認") pc1.light = defaults[1].light;
       }
@@ -385,10 +385,10 @@ function buildTimeline() {
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
-      title: "相席4人：PC 2（ファルシーク）", kind: "op", opCue: 3, bgm: "m06", thumb: "E01-ST-002",
+      title: "相席4人：PC 2（遥か見）", kind: "op", opCue: 3, bgm: "m06", thumb: "E01-ST-002",
       seNote: "",
-      guide: "ファルシークのPLへ「今この店で何をしているか？」を20〜30秒ヒアリング。",
-      speeches: [{ speaker: "ヒアリング（ファルシーク）", lines: ["プラズモイドの個人地図屋（アーティフィサー）。背中の筒から地図や測量道具を広げ、店番終わりの整理をしている。"] }]
+      guide: "遥か見のPLへ「今この店で何をしているか？」を20〜30秒ヒアリング。",
+      speeches: [{ speaker: "ヒアリング（遥か見）", lines: ["魔石から自我を得たらしき粘体（プラズモイド）のアーティフィサー。「先生」のお使いの合間に相席へ。ベルにはお茶を出し、タッカーには仕事の恩義がある。"] }]
     },
     {
       chapter: "op", group: "オープニング", mode: "sequence", sceneId: "intro",
