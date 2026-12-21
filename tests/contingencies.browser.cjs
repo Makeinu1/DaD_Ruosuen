@@ -172,7 +172,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
       await pick('mins',15); await click('.journal > summary');
       assert.equal((await state()).minutes+(await state()).elapsed,1350);
       assert.equal((await state()).beatIndex,0);
-      await click('#lakeWithoutHarvest'); await spoken(/黒い影/);
+      await click('#lakeWithoutHarvest'); await spoken(/影が横切る/);
       assert.equal((await image()).mediaId,'E01-ST-010');
       assert.equal((await state()).flower,'unknown');
       await next(); assert.equal((await state()).timerSec,20);
