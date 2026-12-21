@@ -12,7 +12,7 @@ test.before(async () => {
 });
 const battle = seats => ({
   ...session.fresh(), art:{wolf:true,torch:true}, picture:'E01-ST-009v', activeCamId:'wide',
-  wolfHp:32, wolfMaxHp:85, wolfRound:5, wolfAc:14, caveTab:'combat', guided:true,
+  wolfHp:55, wolfMaxHp:85, wolfRound:5, wolfAc:14, caveTab:'combat', guided:true,
   portraits:[{id:'great_wolf'}], rescue:{...rescue.freshRescue(), seats}
 });
 const answer = q => {
@@ -41,7 +41,7 @@ test('SIM-01/02 • exactly the eligible 4-seat states can offer intervention', 
     if (eligible) {
       assert.equal(rescue.start(s),false);
       assert.equal(cue(s).id,'rescue-entry');
-      assert.equal(s.wolfHp,32);
+      assert.equal(s.wolfHp,55);
       assert.equal(s.gem,false);
       assert.equal(rescue.undo(s),true);
     }
