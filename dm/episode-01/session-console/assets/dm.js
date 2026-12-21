@@ -2138,7 +2138,7 @@ function buildRoadStageHtml(cur) {
               </div>
             </details>
           ` : ""}
-          ${encHit.npc ? `<div class="d100-result-rule" style="margin-top:6px;"><b>NPC・現場カルテ：</b>${esc(encHit.npc)}${encHit.clock ? `<br><b>作中時計：</b>${esc(encHit.clock)}（往路計+15分で松明1本消耗／+25分で洞窟初手隠密DC+1）` : ""}</div>` : ""}
+          ${encHit.npc ? `<div class="d100-result-rule" style="margin-top:6px;">${encHit.bg || encHit.bgm ? `<b>演出キュー：</b>背景 ${esc(encHit.bg || "—")} ／ BGM ${esc(encHit.bgm || "—")}<br>` : ""}<b>NPC・現場カルテ：</b>${esc(encHit.npc)}${encHit.clock ? `<br><b>作中時計：</b>${esc(encHit.clock)}（往路計+10分で洞窟初手隠密DC+1／+20分で巨狼の苛立ち増大：威嚇・観察DC+2＆初手イニシアチブ有利）` : ""}</div>` : ""}
           ${encHit.resolution ? `<dl class="d100-decisions">${roadDecisions(encHit)}</dl>
             <details class="ref-conditions"><summary>裁定の全文</summary><div class="d100-result-rule">裁定：${esc(encHit.ruling)}</div></details>`
             : `<div class="d100-result-rule">裁定：${esc(encHit.ruling)}</div>`}

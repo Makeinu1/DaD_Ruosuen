@@ -60,6 +60,9 @@ test('v2.2 maps each of the 300 D100 outcomes to exactly one of 18 elite encount
       assert.equal(item.readExtra, undefined, `${card.id} should not duplicate read into readExtra`);
       assert.ok(item.npc && item.npc.length > 15, `${card.id} missing npc summary`);
       assert.ok(item.clock && item.clock.includes('分'), `${card.id} missing clock summary`);
+      assert.ok(item.bg && item.bgm, `${card.id} missing bg/bgm cue`);
+      assert.doesNotMatch(item.read, /\*\*|`/ , `${card.id} read should not contain raw markdown`);
+      assert.doesNotMatch(item.clock, /\*\*|`/ , `${card.id} clock should not contain raw markdown`);
       assert.ok(Array.isArray(item.qa) && item.qa.length >= 2, `${card.id} missing Q&A array`);
       assert.ok(item.ruling && item.ruling.length > 20, `${card.id} ruling`);
 
@@ -90,16 +93,19 @@ test('v2.2 enforces Sakurai risk-reward rules, time thresholds, and no fixed slo
   assert.equal(encounters.A[0].title, '陽気な珍獣ハンター');
   assert.equal(encounters.C[0].title, '腰袋を奪われた星路教会の信徒');
   assert.match(source, /固定枠を廃止/);
-  assert.match(source, /合計 `\+15分` 以上/);
-  assert.match(source, /合計 `\+25分` 以上/);
+  assert.match(source, /合計 `\+10分` 以上/);
+  assert.match(source, /合計 `\+20分` 以上/);
   assert.match(source, /必ず②鯨の噂を含める/);
   assert.match(source, /星路の旅守り/);
   assert.doesNotMatch(source, /恐怖状態・動揺・精神ダメージ/);
-  assert.doesNotMatch(encounters.A[2].read, /赤い染み|泥だらけ/);
+  assert.doesNotMatch(encounters.A[2].read, /赤い染み|泥だらけ|案内を信じるか/);
+  assert.doesNotMatch(encounters.A[1].read, /支え木を入れ公正に契約するか/);
+  assert.doesNotMatch(encounters.B[0].read, /杭を撃ち抜いて落とすか/);
 
   const road = scenes.find(s => s.id === 'road');
   assert.match(road.branch, /各6枠・全18枠/);
-  assert.match(road.branch, /\+15分/);
+  assert.match(road.branch, /\+10分/);
+  assert.match(road.branch, /\+20分/);
   assert.match(road.spoiler, /帰路.*D100再抽選なし/);
   assert.ok(!road.scripts.some(s => s.speaker.includes('固定①')));
   assert.ok(!road.scripts.some(s => s.speaker.includes('固定②')));
