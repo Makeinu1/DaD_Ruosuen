@@ -536,7 +536,7 @@ import { setPortrait } from "./assets/portraits.js";
     "1/11 タイトル画面",
     "2/11 ルオスエンの街と迷宮",
     "3/11 相席4人：オリバ",
-    "4/11 相席4人：地図屋",
+    "4/11 相席4人：ファルシーク",
     "5/11 相席4人：ロラン",
     "6/11 相席4人：グロム",
     "7/11 掲示板を締めるタッカー",
@@ -779,6 +779,10 @@ import { setPortrait } from "./assets/portraits.js";
     });
   }
   const cast = JSON.parse(localStorage.getItem("e01_cast")||"null") || PARTY;
+  if (cast[1]?.name === "地図屋（プラズモイド）") {
+    cast[1].name = "ファルシーク";
+    if (cast[1].role === "アーティフィサー") cast[1].role = "プラズモイド／アーティフィサー・地図屋";
+  }
   if (cast[3]?.name === "冒険者 4" && (cast === PARTY || cast[3].role === "旅人")) {
     cast[3].name = "グロム・ペイファースト";
     cast[3].role = "オーク／クレリック（ワウキーン）";
