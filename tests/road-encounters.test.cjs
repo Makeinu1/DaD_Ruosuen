@@ -5,57 +5,84 @@ const test = require('node:test');
 
 const ep01 = join(__dirname, '../dm/episode-01');
 const source = readFileSync(join(ep01, 'road-encounters.md'), 'utf8');
-const { encounters, scenes } = require(join(ep01, 'session-console/data/episode01-data.json'));
-const counts = { A: 12, B: 12, C: 12 };
-const normalize = line => line.replaceAll('**', '').replaceAll('『', '「').replaceAll('』', '」');
+const { encounters, portraits, scenes } = require(join(ep01, 'session-console/data/episode01-data.json'));
+const counts = { A: 6, B: 6, C: 6 };
+const normalize = text => text.replaceAll('**', '').replaceAll('『', '「').replaceAll('』', '」').trim();
 
-function sourceTable() {
-  const table = source.split(/^## 3\. /m)[1]?.split(/^## /m)[0];
-  assert.ok(table, 'Missing canonical encounter table in §3');
+function parseMarkdownCards() {
   const rows = { A: [], B: [], C: [] };
-  let section;
-  for (const line of table.split('\n')) {
-    const heading = line.match(/^### ([ABC])[：:]/);
-    if (heading) section = heading[1];
-    if (!/^\|\s*\d/.test(line)) continue;
-    const row = line.match(/^\|\s*(\d{2,3}–\d{2,3})\s*\|\s*([^|]+?)\s*\|\s*\*\*([^*]+)\*\*：([^|]+?)\s*\|\s*([^|]+?)\s*\|$/);
-    assert.ok(row && section, 'Malformed encounter row: ' + line);
-    const [, range, kind, title, read, ruling] = row;
-    rows[section].push({ range, kind, title, read: normalize(read), ruling: normalize(ruling) });
+  const cardRegex = /^### ([ABC])-(\d+)（`1d6=\d+` \/ `(\d{2,3}–\d{2,3})`）｜(.+)$/gm;
+  const matches = [...source.matchAll(cardRegex)];
+  for (let i = 0; i < matches.length; i++) {
+    const m = matches[i];
+    const [full, section, num, range, title] = m;
+    const start = m.index + full.length;
+    const end = i + 1 < matches.length ? matches[i + 1].index : source.indexOf('\n## 6. ', start);
+    const block = source.slice(start, end === -1 ? source.length : end);
+    const readMatch = block.match(/^- \*\*読み上げ\*\*：「([\s\S]+?)」$/m);
+    assert.ok(readMatch, `Missing read script in ${section}-${num}`);
+    rows[section].push({
+      id: `${section}-${num}`,
+      range,
+      title: title.trim(),
+      read: normalize(readMatch[1]),
+      hasNpcOrScene: /^- \*\*(?:NPC・)?現場カルテ\*\*：/m.test(block),
+      hasQa: /^- \*\*想定Q&Aトリガー（2手目の返し）\*\*：/m.test(block),
+      hasClock: /^- \*\*作中時計\*\*：/m.test(block),
+      hasReturn: /^- \*\*帰路の15秒アンサー\*\*：/m.test(block),
+    });
   }
   return rows;
 }
 
-test('the console maps each of the 300 D100 outcomes to exactly one v1.0 encounter', () => {
-  const expected = sourceTable();
+test('v2.1 maps each of the 300 D100 outcomes to exactly one of 18 elite encounters (A6/B6/C6)', () => {
+  const expected = parseMarkdownCards();
   assert.deepEqual(Object.keys(encounters).sort(), ['A', 'B', 'C']);
+
   for (const section of ['A', 'B', 'C']) {
     const rows = encounters[section];
-    assert.equal(rows.length, counts[section], section + ' count');
-    const comparable = ({range, kind, title, read, ruling}) => ({
-      range, kind, title, read: normalize(read), ruling: normalize(ruling),
-    });
-    assert.deepEqual(rows.map(comparable), expected[section].map(comparable), section + ' Markdown → data');
-    for (const {lo, hi, range} of rows) {
-      assert.ok(Number.isInteger(lo) && Number.isInteger(hi) && 1 <= lo && lo <= hi && hi <= 100, section + range);
-      assert.deepEqual([lo, hi], range.split('–').map(Number), section + range + ' boundaries');
+    assert.equal(rows.length, counts[section], `${section} count`);
+    assert.equal(expected[section].length, counts[section], `${section} markdown count`);
+
+    for (let i = 0; i < counts[section]; i++) {
+      const card = expected[section][i];
+      const item = rows[i];
+      assert.ok(card.hasNpcOrScene, `${card.id} missing NPC/scene karte`);
+      assert.ok(card.hasQa, `${card.id} missing 2nd-beat Q&A`);
+      assert.ok(card.hasClock, `${card.id} missing clock`);
+      assert.ok(card.hasReturn, `${card.id} missing 15s return answer`);
+
+      assert.equal(item.range, card.range, `${card.id} range`);
+      assert.equal(item.title, card.title, `${card.id} title`);
+      assert.equal(normalize(item.read), card.read, `${card.id} read script`);
+      assert.ok(item.ruling && item.ruling.length > 20, `${card.id} ruling`);
+      assert.ok(item.resolution && item.resolution.reward && item.resolution.next, `${card.id} resolution`);
+
+      const [lo, hi] = item.range.split('–').map(Number);
+      assert.equal(item.lo, lo, `${card.id} lo`);
+      assert.equal(item.hi, hi, `${card.id} hi`);
+      for (const pid of item.portraitIds || []) {
+        assert.ok(portraits[pid], `${card.id} unknown portraitId: ${pid}`);
+      }
     }
+
     for (let roll = 1; roll <= 100; roll++) {
-      const choices = rows.filter(({lo, hi}) => lo <= roll && roll <= hi);
-      assert.equal(choices.length, 1, section + roll + ' overlap or gap');
+      const choices = rows.filter(({ lo, hi }) => lo <= roll && roll <= hi);
+      assert.equal(choices.length, 1, `${section} roll ${roll} overlap or gap`);
     }
   }
-  const road = scenes.find(s => s.id === 'road');
-  assert.match(road.branch, /ランダム36枠＋固定2枠/);
-  assert.match(road.spoiler, /帰路.*D100再抽選なし/);
 });
 
-test('both fixed story anchors (hunter whale rumor and church devotee blue stone) are present', () => {
-  assert.match(source, /固定①｜陽気な珍獣ハンター/);
+test('former fixed story anchors are integrated into elite A-1 and C-1 slots without separate fixed slots', () => {
+  assert.equal(encounters.A[0].title, '陽気な珍獣ハンター');
+  assert.equal(encounters.C[0].title, '腰袋を奪われた星路教会の信徒');
+  assert.match(source, /固定枠を廃止/);
   assert.match(source, /必ず②鯨の噂を含める/);
-  assert.match(source, /固定②｜腰袋を奪われた星路教会の信徒/);
   assert.match(source, /星路の旅守り/);
+
   const road = scenes.find(s => s.id === 'road');
-  assert.ok(road.scripts.some(s => s.speaker.includes('珍獣ハンター')));
-  assert.ok(road.scripts.some(s => s.speaker.includes('星路教会の信徒')));
+  assert.match(road.branch, /各6枠・全18枠/);
+  assert.match(road.spoiler, /帰路.*D100再抽選なし/);
+  assert.ok(!road.scripts.some(s => s.speaker.includes('固定①')));
+  assert.ok(!road.scripts.some(s => s.speaker.includes('固定②')));
 });
