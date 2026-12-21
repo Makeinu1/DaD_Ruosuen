@@ -2121,6 +2121,10 @@ function buildRoadStageHtml(cur) {
           ${!encHit ? '<button type="button" id="skipRoll">振らずに進む</button>' : ""}` : ""}
         <button id="btnRollRand" ${encHit ? 'disabled title="出目の訂正は手入力"' : 'class="primary"'} type="button">🎲 予備抽選</button>
       </div>
+      <div class="d100-controls" style="margin-top:6px;">
+        <span style="font-size:12px;color:var(--muted);">1d6：</span>
+        ${(DATA.encounters[state.roadSec] || []).map((row, i) => `<button data-d6="${row.lo}" class="${encHit?.id === row.id ? "on" : ""}" type="button" title="${esc(row.title)}" ${state.guided && (state.blackout || state.pinnedMediaId || state.projectionHold) ? "disabled" : ""}>${i + 1}</button>`).join("")}
+      </div>
       ${state.guided ? '<div id="rollStatus" role="status"></div>' : ""}
       ${state.roadRoll&&!encHit?'<div role="alert">出目は 1 から 100 までの整数です。</div>':''}
       ${encHit ? `
@@ -2138,7 +2142,7 @@ function buildRoadStageHtml(cur) {
               </div>
             </details>
           ` : ""}
-          ${encHit.npc ? `<div class="d100-result-rule" style="margin-top:6px;">${encHit.bg || encHit.bgm ? `<b>演出キュー：</b>背景 ${esc(encHit.bg || "—")} ／ BGM ${esc(encHit.bgm || "—")}<br>` : ""}<b>NPC・現場カルテ：</b>${esc(encHit.npc)}${encHit.clock ? `<br><b>作中時計：</b>${esc(encHit.clock)}（往路計+10分で洞窟初手隠密DC+1／+20分で巨狼の苛立ち増大：威嚇・観察DC+2＆初手イニシアチブ有利）` : ""}</div>` : ""}
+          ${encHit.npc ? `<div class="d100-result-meta" style="margin-top:6px;font-size:12.5px;color:var(--muted);">${encHit.bg || encHit.bgm ? `<b>演出：</b>背景 ${esc(encHit.bg || "—")} ／ BGM ${esc(encHit.bgm || "—")}<br>` : ""}<b>ひとこと：</b>${esc(encHit.npc)}</div>` : ""}
           ${encHit.resolution ? `<dl class="d100-decisions">${roadDecisions(encHit)}</dl>
             <details class="ref-conditions"><summary>裁定の全文</summary><div class="d100-result-rule">裁定：${esc(encHit.ruling)}</div></details>`
             : `<div class="d100-result-rule">裁定：${esc(encHit.ruling)}</div>`}
@@ -3232,6 +3236,16 @@ function bindWorkspaceEvents(ws, sc) {
     saveState();
     renderAll();
     revealEncounter();
+  });
+  ws.querySelectorAll("[data-d6]").forEach(b => {
+    b.addEventListener("click", () => {
+      if (state.guided && (state.blackout || state.pinnedMediaId || state.projectionHold)) return;
+      state.roadRoll = state.rolls[state.roadSec] = String(Number(b.dataset.d6));
+      commitRoadCast(cur);
+      saveState();
+      renderAll();
+      revealEncounter();
+    });
   });
 
   // Wolf combat
