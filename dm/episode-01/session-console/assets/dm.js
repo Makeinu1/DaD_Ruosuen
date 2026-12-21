@@ -259,7 +259,7 @@ function loadState() {
         state.pinnedCamId = state.activeCamId;
         state.activeCamId = "wide";
       }
-      if (!state.gem || ![0, 40, session.wolfStonePrice].includes(state.settleGem)) state.settleGem = 0;
+      state.settleGem = 0;
       if (!Array.isArray(state.wolfHistory)) state.wolfHistory = [];
       if (!Array.isArray(state.rescue?.seats) || state.rescue.seats.length !== 4 || !Array.isArray(state.rescue.log))
         state.rescue = rescue.freshRescue();
@@ -1846,6 +1846,7 @@ function buildSceneHeadHtml(cur, sc) {
           ${cur.chapter !== "op" ? `<button type="button" class="playback-switch" aria-pressed="${state.guided}" title="台本進行と自動選曲をまとめて切り替え。選曲だけの変更は設定から">${state.guided ? "台本進行 ✓" : "台本進行に切替"}</button>` : ""}
           <span>${state.autoScore ? "自動選曲" : "選曲"}　${esc(trackShortName(sceneBgm(cur)))}</span>
           ${manualSe ? `<button class="manual-se" id="btnManualSe" type="button" ${seDisabled ? "disabled" : ""}>${esc(manualSe)}</button>` : ""}
+          ${cur.chapter === "lake" && !state.pinnedMediaId ? `<button class="manual-se" id="btnLakeDropSe" type="button" ${seDisabled ? "disabled" : ""}>💧 水面に落ちる音</button>` : ""}
           ${buildCameraStripHtml(cur)}
         </div>
       </div>
@@ -2214,7 +2215,7 @@ function buildCaveStageHtml(cur) {
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <span class="pill pill-muted">AC ${state.wolfAc}${fleeing ? "（逃走↑16）" : ""}</span>
           <span class="pill pill-muted">移動 60ft</span>
-          <span class="pill ${hasSpat ? "pill-safe" : "pill-muted"}">魔石（買付${session.wolfStonePrice}GP）：${state.gem ? "取得済" : hasSpat ? "吐き出し済・未取得" : "未取得"}</span>
+          <span class="pill ${hasSpat ? "pill-safe" : "pill-muted"}">青い石（売却不可）：${state.gem ? "取得済" : hasSpat ? "吐き出し済・未取得" : "未取得"}</span>
           ${hasSpat ? `<button id="btnManastoneSe" class="btn-sub" type="button" ${bgm.muted || state.blackout ? "disabled" : ""}>💎 魔石の転がる音</button>` : ""}
         </div>
 
@@ -2384,7 +2385,10 @@ function buildSettlementHtml() {
     ${row("タッカー：群生地の発見（20）／撤退時の経路救済（10）", "settleRoute", [0, 10, 20])}
     ${row("タッカー：辿り着ける地図・詳細追加（+40／部分+20）", "settleColony", [0, 20, 40])}
     ${row("タッカー：年渡の鯨（直接目撃のみ）", "settleWhale", state.witness?[0,50,100]:[0])}
-    ${row("洞窟の巨狼：魔石（取得後に売却）", "settleGem", state.gem?[0,session.wolfStonePrice]:[0])}
+    <div class="settle-row">
+      <span>洞窟の青い石（値がつけられない特別な品）</span>
+      <span class="pill pill-muted" id="settleGemStatus">${state.gem ? "取得済・売却不可（0 GP）" : "未取得（0 GP）"}</span>
+    </div>
     ${session.account(state)}
     <div class="settle-total">
       <span>精算額 ${Number(total.toFixed(2))} GP</span>
@@ -2898,6 +2902,9 @@ function selectBeat(cur, index, cast = true) {
   stopCountdown();
   const prevBeat = state.beatIndex;
   state.beatIndex = index;
+  if (cur.chapter === "lake" && index === 4 && !state.blackout && !state.pinnedMediaId && state.picture === "E01-ST-011c") {
+    state.picture = "E01-ST-010";
+  }
   if (state.guided && cur.chapter === "lake" && !state.blackout && !state.pinnedMediaId) {
     if (index === 4) {
       fadeMusic();
@@ -3013,6 +3020,11 @@ function bindWorkspaceEvents(ws, sc) {
       saveState();
     }
     ambience.playManual(preset);
+  });
+
+  ws.querySelector("#btnLakeDropSe")?.addEventListener("click", () => {
+    unlockAudio();
+    ambience.playEffect("lakeDrop");
   });
 
   const contents = ws.querySelector(".ref-contents");

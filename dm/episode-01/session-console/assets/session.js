@@ -78,13 +78,13 @@ export function bellAmounts(s) {
  if (s.flower==="unknown") return s.guided && !s.settleBell ? [0] : [0,5,10];
  return [0,10];
 }
-export const wolfStonePrice=200;
+export const wolfStonePrice=0;
 export function totals(s){
  const bell=bellAmounts(s).includes(s.settleBell)?s.settleBell:0;
  const buy=s.settleRoute+s.settleColony+(s.witness?s.settleWhale:0);
  const goods=Math.min(buy,s.goods),paid=Math.min(bell+buy-goods,s.paid);
- // Preserve a previously agreed sale until the DM explicitly changes it.
- const gross=bell+buy+(s.gem?s.settleGem:0);
+ // The blue stone is priceless and non-sellable; never add settleGem to cash totals.
+ const gross=bell+buy;
  return {gross,sum:gross-goods-paid,goods,paid};
 }
 const cues={
@@ -95,7 +95,7 @@ const cues={
  '009v':[['wolf','巨狼を見せる／隠す'],['night','暗視'],['floor','灯を足元に置く']]
 };
 const shots={cave:[['007v','入口'],['008','接近通路'],['009v','広間（狼は発見後に表示）'],['012v','湖への道']],
- lake:[['010','① 到着（L0）'],['011a','② 閉蕾（B初）'],['011b','③ 単輪（A）'],['010b','④ 月光移動'],['011','⑤ 開花（B再訪）'],['012','⑥ 閉蕾（L3）'],['012b','⑦ 月光の縁'],['013','⑧ 開花後（L4）'],['011c','⑨ 10輪群生（C）']],
+ lake:[['010','① 到着（L0）'],['011a','② 閉蕾（B初）'],['011b','③ 単輪（A）'],['010b','④ 月光移動'],['011','⑤ 開花（B再訪）'],['012','⑥ 閉蕾（L3）'],['012b','⑦ 月光の縁'],['013','⑧ 開花後（L4）'],['011c','⑨ 十輪ほどの群生（C）']],
  return:[['015','散布が見える → 花びら'],['010','湖面'],['006','帰還 → 街道'],['016','HOME地上出口（西の広場・夜）']]};
 export function nextLakeShot(picture){
  const index=shots.lake.findIndex(([id])=>'E01-ST-'+id===picture);
@@ -188,13 +188,13 @@ export function outcomes(s){
  const edit = !fallen && !s.wolfRelentlessUsed ? '' : s.caveTab !== 'combat' && s.wolfHistory?.length
    ? '<button type="button" id="btnWolfUndo">↩ 直前の操作を戻す</button>' : '訂正は戦闘欄の「戻す」から。';
  return `<div class="take"><b id="wolfOutcome" tabindex="-1">${fallen ? '巨狼 HP0'+result : '結果を記録'}</b>${fallen ? '' : results.map(v=>button('result',v,({異物除去:'異物除去（非戦闘）',吐き出し:'吐き出し（戦闘・HP1）'})[v]||v,s.wolfResult===v)).join('')}${edit}
- <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 巨狼の魔石を取得</label></div>`;
+ <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 青い石を取得（売却不可）</label></div>`;
 }
 export function evidence(s){
  return `<div class="take"><label><input type="checkbox" data-flag="witness" ${s.witness?'checked':''}> PCが実際に鯨を目撃</label>
- <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 巨狼の魔石を取得</label>
+ <label><input type="checkbox" data-flag="gem" ${s.gem?'checked':''}> 青い石を取得（値がつけられない・売却不可）</label>
  ${s.signed?`<label><input type="checkbox" data-flag="reported" ${s.reported?'checked':''}> 塔に正直に報告済み</label>${s.latePickup?'翌朝でも履行。':''}未発見も報告可。`:''} 売却に同意した分だけ。上映のみの知識は除外。
- ${s.gem&&s.settleGem===40?'旧セーブの魔石売却額40GPを合計に含めています。変更する場合のみ、下で0GPか新価格200GPを選択。':''}</div>`;
+ ${s.gem?'青い石は値がつけられない特別な品のため精算の売却対象外（返還・保持・湖での処遇はメモ欄に記録）。':''}</div>`;
 }
 export function gifts(s){
  const help={unknown:'使える生花と、譲る余剰を一行に確認。蕾・散布体だけなら通常0GP。',none:'花なし・0GP。紙カードは任意。',kept:'手元に残す・0GP。前渡しがあれば返還方法を相談。',partial:'少量・5GP。花便りに優先し、カードは紙で。',paper:'十分・10GP。余剰なし、または譲渡なし。紙カードで。',few:'十分・10GP。余剰の数だけ花付き、残りは紙カード。',all:'十分・10GP。各自に一輪を添えたカード。'};
@@ -324,7 +324,7 @@ export function playbackStep(s, c, study = false) {
  }
  if (c.chapter === 'lake') {
   if (s.beatIndex === 4) return step('whale','低空接近へ','位置と退路を伝えたら・時計はまだ開始しない');
-  if (image === '011c') return step('beat','水面の異変を語る','採集や相談が一段落したら',4);
+  if (image === '011c') return step('beat','湖の全景へ → 水面の異変','採集や相談が一段落したら',4);
  }
  if (c.chapter === 'return') {
   if (image === '006') return step('shot','ゲートに戻る','既知の帰路は再抽選なし','004');

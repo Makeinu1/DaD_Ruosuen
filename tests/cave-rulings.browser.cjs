@@ -77,9 +77,10 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
       assert.ok(!(await pl.locator('body').textContent()).includes(secret), secret);
     }
 
-    // A cave outcome describes the wolf; the separate checkbox records the party's loot.
+    // A cave outcome describes the wolf; the separate checkbox records the party's priceless blue stone (non-sellable).
     const gem = () => dm.locator('[data-flag="gem"]').isChecked();
-    const sell = () => dm.locator('[data-settle-key="settleGem"][data-settle-val="200"]');
+    const sell = () => dm.locator('[data-settle-key="settleGem"]');
+    const gemStatus = () => dm.locator('#settleGemStatus').innerText();
     const total = () => dm.locator('.settle-total').innerText();
     const outcome = result => click(`[data-result="${result}"]`);
     const settlement = async () => {
@@ -92,14 +93,15 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     }
     await settlement();
     assert.equal(await sell().count(), 0);
+    assert.match(await gemStatus(), /未取得（0 GP）/);
     assert.match(await total(), /精算額 0 GP/);
     await click('[data-jump-chap="cave"]');
     await outcome('異物除去');
     await click('[data-flag="gem"]'); // Explicitly picked up after treatment.
     await settlement();
+    assert.equal(await sell().count(), 0);
+    assert.match(await gemStatus(), /取得済・売却不可（0 GP）/);
     assert.match(await total(), /精算額 0 GP/);
-    await sell().click(); // A separate agreement.
-    assert.match(await total(), /精算額 200 GP/);
     await click('[data-jump-chap="cave"]');
     for (const result of ['撤退', '回避']) {
       await outcome(result);
@@ -108,14 +110,16 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     await settlement();
     await dm.reload();
     assert.equal(await gem(), true);
-    assert.match(await total(), /精算額 200 GP/);
-    await click('[data-flag="gem"]');
+    assert.match(await gemStatus(), /取得済・売却不可（0 GP）/);
     assert.match(await total(), /精算額 0 GP/);
     await click('[data-flag="gem"]');
+    assert.match(await gemStatus(), /未取得（0 GP）/);
+    assert.match(await total(), /精算額 0 GP/);
+    await click('[data-flag="gem"]');
+    assert.match(await gemStatus(), /取得済・売却不可（0 GP）/);
     assert.match(await total(), /精算額 0 GP/);
 
-    // Cancel is safe, and confirming a battle reset cannot erase a settled transaction.
-    await sell().click();
+    // Cancel is safe, and confirming a battle reset cannot erase recorded loot.
     await click('[data-flag="witness"]');
     await click('#btnBlackout');
     await click('[data-jump-chap="cave"]');
@@ -155,7 +159,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
       assert.equal(cleared.witness, true);
     };
     await approve();
-    assert.equal((await state()).settleGem, 200);
+    assert.equal((await state()).settleGem, 0);
 
     // Only the last combat edit is undone. Reading, projection and loot have their own state.
     await pl.setViewportSize({ width: 854, height: 480 });
@@ -165,7 +169,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     const checkCombat = async (round, used, curHp) => {
       const s = await state();
       assert.deepEqual([s.wolfRound, s.wolfReactionUsed, s.wolfHp], [round, used, curHp]);
-      assert.deepEqual([s.witness, s.gem, s.settleGem], [true, true, 200]);
+      assert.deepEqual([s.witness, s.gem, s.settleGem], [true, true, 0]);
       assert.equal(await reaction(), used ? '使用済' : '未使用');
       assert.match(await dm.locator('.box-title').first().innerText(), new RegExp('Round ' + round));
       assert.equal(await pending.inputValue(), '17');
@@ -287,7 +291,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     await click('[data-cave-tab="combat"]');
     console.log('PASS: lethal thresholds, no resurrection or flight after defeat, two-step undo');
 
-    // Simulate loading a pre-200 GP save; reset must leave the explicitly recorded 40 GP alone.
+    // Simulate loading a legacy save with settleGem: 40; it normalizes safely to 0 GP (non-sellable).
     await dm.evaluate(() => {
       const key = 'ruosuen_e01_dm_presenter_v32';
       const saved = JSON.parse(localStorage.getItem(key));
@@ -297,7 +301,7 @@ const base = process.env.RUOSUEN_CONSOLE_URL || 'http://127.0.0.1:8765';
     await click('#btnBlackout');
     await approve();
     await settlement();
-    assert.match(await total(), /精算額 40 GP/);
+    assert.match(await total(), /精算額 0 GP/);
     assert.deepEqual(errors, []);
     console.log('PASS: DM-only wolf reaction timing, normal/escape opportunity attacks, retreat/rescue references, damage/Undo, retained explicit loot and sale, reset confirmation');
   } finally {
