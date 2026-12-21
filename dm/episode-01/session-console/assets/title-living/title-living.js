@@ -71,51 +71,113 @@ function patch(stage, plate, x0, y0, width, height, displacement) {
   };
 }
 
-const ramp = (a, b, x) => ease(clamp01((x-a)/(b-a)));
 const bell = (x, y) => ease(clamp01(1 - x*x - y*y));
 
-function campers(stage, plate) {
-  return [
-    // ロラン。手、腰と剣は固定。竜の気配でわずかに背筋を伸ばす。
-    patch(stage, plate, 876, 324, 220, 156, (x, y, {t, wind, sway, watch}) => {
-      const chest = bell((x-1022)/74, (y-387)/89);
-      const tip = clamp01((1009-x)/107);
-      const edge = ramp(876, 901, x) * ramp(380, 411, y) * ramp(480, 462, y);
-      const lower = ramp(0, 13, y - 401 - (1009-x)*0.40);
-      const phase = 4.3*t - 5.6*tip - 1.1*lower;
-      const wave = 3.1*Math.sin(phase) + wind * (5*Math.sin(phase*1.8) - 8);
-      const lift = watch*2 + 1.1*Math.sin(1.74*t);
-      return [chest*sway - edge*tip*wind*1.5, -lift*chest + edge*tip*wave];
-    }),
-    // 司祭はゆっくりと一拍目にうなずく。組んだ腕の上で収める。
-    patch(stage, plate, 396, 304, 208, 168, (x, y, {t, nod, sway}) => {
-      const head = bell((x-492)/99, (y-373)/85);
-      return [head*(0.7*sway + nod), head*(1.55*nod - 1.6*Math.sin(1.53*t))];
-    }),
-    // オリバの鑑定の手元はぶらさず、フードと裾に別の重さを持たせる。
-    patch(stage, plate, 100, 508, 192, 168, (x, y, {t, nod}) => {
-      const hood = bell((x-194)/97, (y-590)/82);
-      return [hood*(0.6*nod + 0.7*Math.sin(1.83*t)), hood*(nod - 1.2*Math.sin(1.83*t))];
-    }),
-    patch(stage, plate, 24, 680, 152, 176, (x, y, {t, breeze}) => {
-      const tip = bell((x-86)/80, (y-801)/77)*ramp(848, 830, y);
-      const ripple = Math.sin(3*t + x*0.049 - y*0.018);
-      return [-2.5*tip*breeze, tip*((1.65 + 2.5*breeze)*ripple - 3*breeze)];
-    }),
-    // ファルシーク。押しつぶすと横へ、体の底と偽足は静止。背の波は遅れて伝わる。
-    patch(stage, plate, 548, 656, 208, 144, (x, y, {t, breath}) => {
-      const h = ramp(794, 688, y) * ramp(656, 674, y);
-      const edge = ramp(548, 580, x)*ramp(734, 708, x);
-      const spread = ramp(784, 758, y)*ramp(670, 728, y);
-      return [-edge*spread*(x-652)*breath*0.045, edge*h*(-5.4*breath + 1.25*Math.sin(t*3.4-x*0.058))];
-    }),
-    // 薪と鍋の間の炎。根元から舌先へ流れる。
-    patch(stage, plate, 380, 680, 84, 60, (x, y, {t, breeze, flick}) => {
+// 1人6枚。各シートは左上から横3×縦2。位置は原画座標、尺はワルツの拍数。
+// 座面・靴底・偽足の接点を合わせ、ポーズの間は前の原画を保持する。
+const CAST = [
+  {
+    id: "priest", x: 366, y: 315, size: 380, offset: [0,0,0,0,0,0],
+    cycle: [8.5, 8.93, 10, 14.5, 16.3, 24], delay: 0,
+    reaction: [4, 8.8, 10.4], shadows: [[547,661,147,26],[561,675,37,10],[683,655,43,10]],
+  },
+  {
+    id: "rolan", x: 895, y: 341, size: 254, offset: [0,0,0,1,1,0],
+    cycle: [3.6, 4.1, 4.7, 5.35, 7.9, 9, 12.75, 13.4, 14.2, 14.75, 16], delay: 1.5,
+    order: [1,2,3,4,5,6,1,2,3,2,1],
+    reaction: [2.3, 5.4, 7], shadows: [[1024,495,62,10]],
+  },
+  {
+    id: "oliver", x: 21, y: 500, size: 361, offset: [0,5,9,-2,1,-4],
+    cycle: [2.8, 3.3, 6.7, 7.1, 8.6, 10, 15.3, 16, 19.8, 20.7, 24], delay: 0,
+    order: [1,2,3,4,5,6,1,2,3,2,1],
+    reaction: [8.7, 11.3, 12.4], shadows: [[197,786,105,24],[298,837,62,12],[99,832,67,13]],
+  },
+  {
+    id: "farseek", x: 507, y: 616, size: 235, offset: [0,9,7,0,8,8],
+    cycle: [3.4, 4.05, 4.48, 4.99, 5.54, 8], delay: 0.85,
+    shadows: [[637,794,113,13]],
+  },
+];
+
+function celIndex(actor, beats, flight) {
+  if (actor.reaction) {
+    const [start, hold, end] = actor.reaction;
+    if (flight >= start && flight < end) {
+      if (actor.id === "priest" && flight < start + 0.14) return 1;
+      if (actor.id === "oliver") return flight < hold ? 4 : 5;
+      if (flight < start + 0.36) return 2;
+      return flight < hold ? 3 : 4;
+    }
+  }
+  const period = actor.cycle.at(-1);
+  const phase = ((beats + actor.delay) % period + period) % period;
+  const step = actor.cycle.findIndex(stop => phase < stop);
+  return actor.order ? actor.order[step] - 1 : step;
+}
+
+// 魔石とルーペの光は手の位置に追随する。
+const GEMS = [[405,156],[405,155],[401,133],[383,86],[382,78],[390,162]];
+const LENSES = [[355,180],[362,161],[364,157],[337,156],[324,162],[348,182]];
+
+function mountCel(stage, actor, sheet) {
+  const {id, x, y, size, shadows} = actor;
+  for (const [cx,cy,rx,ry] of shadows) {
+    const shade = document.createElement("div");
+    shade.style.cssText = `position:absolute;left:${cx-rx}px;top:${cy-ry}px;width:${rx*2}px;height:${ry*2}px;background:radial-gradient(ellipse,rgba(16,8,22,.62),transparent 72%)`;
+    stage.appendChild(shade);
+  }
+  const canvas = document.createElement("canvas");
+  canvas.dataset.camper = id;
+  canvas.width = canvas.height = 512;
+  canvas.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${size}px;height:${size}px`;
+  stage.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  let last = -1;
+  const light = {};
+  return (beats, flight) => {
+    const i = celIndex(actor, beats, flight);
+    if (last !== i) {
+      last = i;
+      const left = x + actor.offset[i];
+      canvas.style.left = left + "px";
+      canvas.dataset.cel = String(i+1);
+      ctx.clearRect(0,0,512,512);
+      ctx.drawImage(sheet, (i%3)*512, Math.floor(i/3)*512, 512,512, 0,0,512,512);
+      if (id === "oliver") {
+        light.x = left + GEMS[i][0]*size/512;
+        light.y = y + GEMS[i][1]*size/512;
+        light.lx = left + LENSES[i][0]*size/512;
+        light.ly = y + LENSES[i][1]*size/512;
+      }
+    }
+    return light;
+  };
+}
+
+// 司祭の手前にくる三脚・鍋と、スライムの手前の仮面を背景から一度だけ重ね直す。
+function foreground(stage, plate) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 582; canvas.height = 322;
+  canvas.style.cssText = "position:absolute;left:340px;top:490px";
+  const ctx = canvas.getContext("2d");
+  ctx.translate(-340,-490);
+  ctx.clip(new Path2D(
+    "M402 498L408 494L419 518L428 494L436 496L426 524L539 751L528 755L422 540L420 539L346 741L340 740L411 527Z " +
+    "M416 526H424V622H416Z M390 627Q421 610 457 625L455 636Q483 690 422 686Q362 690 391 635Z " +
+    "M731 779Q728 764 757 756L775 722L909 717L920 809H738Q726 799 731 779Z"
+  ));
+  ctx.drawImage(plate,0,0);
+  stage.appendChild(canvas);
+}
+
+function mountFlame(stage, plate) {
+  // 薪と鍋の間の炎。根元から舌先へ流れる。
+  return patch(stage, plate, 380, 680, 84, 60, (x, y, {t, breeze, flick}) => {
       const heat = bell((x-422)/42, (y-705)/25);
       return [heat*(3.6*Math.sin(15*t + y/6 + x/8)-6*breeze),
               heat*(5*Math.sin(13*t+x/5) + 3 - 7*flick)];
-    }),
-  ];
+    });
 }
 
 // 光苔は新しい天井の明るい青い画素から拾う。旧背景の座標は使わない。
@@ -137,7 +199,7 @@ function ceiling(plate) {
   return points;
 }
 
-function motes(ctx, t, breeze, flick, glow) {
+function motes(ctx, t, breeze, flick, glow, gem) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
   // 火の粉。鍋の両脇から巻き上がり、風下へ流れる。
@@ -161,22 +223,9 @@ function motes(ctx, t, breeze, flick, glow) {
   }
   // 魔石の縁から指先とルーペへ。
   const pulse = (0.5 + 0.5*Math.sin(TAU*t/5.2))**2;
-  glow(314,612,35,"#ac52ff",0.14 + 0.38*pulse);
-  glow(314,611,9,"#feacff",0.16 + 0.55*pulse);
-  glow(286,610,5,"#e7beff",0.46*pulse);
-
-  // 透明な体内。丸い背の内側で小さい気泡が生まれ、表面の手前で消える。
-  for (let i = 0; i < 12; i++) {
-    const u = (t/(4.2 + (i%5)*0.95) + i*0.618) % 1;
-    const x = 595 + (i*47)%116 + 4*Math.sin(u*8+i);
-    const y = 784 - u*(94 - (x-652)**2/135);
-    const r = (1.8 + (i*7)%4)*(0.7+0.5*u);
-    ctx.globalAlpha = 0.56*Math.sin(Math.PI*u);
-    ctx.strokeStyle = i%4 ? "#75d7fa" : "#ffc457";
-    ctx.lineWidth = 0.9;
-    ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.stroke();
-    glow(x-r*0.35,y-r*0.47,r*0.7,"#ffffff",0.84*Math.sin(Math.PI*u));
-  }
+  glow(gem.x,gem.y,35,"#ac52ff",0.14 + 0.38*pulse);
+  glow(gem.x,gem.y,9,"#feacff",0.16 + 0.55*pulse);
+  glow(gem.lx,gem.ly,5,"#e7beff",0.46*pulse);
   ctx.restore();
 }
 
@@ -197,13 +246,32 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
     el.decoding = "async";
     el.draggable = false;
     el.style.cssText = `position:absolute;pointer-events:none;${css}`;
-    parent.appendChild(el);
+    parent?.appendChild(el);
     return el;
   };
 
-  const plate = img("camp-4pc-v01.webp", `left:0;top:0;width:${W}px;height:${H}px;`);
-  await plate.decode();
-  const poses = campers(stage, plate);
+  // 全員をデコードしてから一度に表示。転送不良なら採用静止画で開幕できる。
+  const sheets = CAST.map(actor => img("cels-" + actor.id + ".webp", "display:none", null));
+  let plate = img("camp-empty.webp", "left:0;top:0;visibility:hidden");
+  const actors = {};
+  try {
+    await Promise.all([plate, ...sheets].map(el => el.decode()));
+    if (sheets.some(el => el.naturalWidth !== 1536 || el.naturalHeight !== 1024)) {
+      throw new Error("Unexpected cel sheet dimensions");
+    }
+    CAST.forEach((actor,i) => {
+      actors[actor.id] = mountCel(stage, actor, sheets[i]);
+      actors[actor.id](0, -1);
+    });
+    foreground(stage, plate);
+    plate.style.visibility = "visible";
+  } catch (err) {
+    console.warn("[title-living] 静止画に切り替えます", err);
+    stage.replaceChildren();
+    plate = img("camp-4pc-v01.webp", "left:0;top:0");
+    await plate.decode();
+  }
+  const flame = mountFlame(stage, plate);
   const moss = ceiling(plate);
 
   // 竜：胴体と2枚の翼（400 × 197 の原寸を縮小して遠くに置く）
@@ -311,7 +379,7 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
     const t = (now - t0) / 1000;
     const mt = musicTime(t);
     const beats = (mt - MUSIC.offset) / MUSIC.beat;
-    const bars = beats / 3;
+    const flight = forceDragonAt === null ? (mt - DRAGON.at + MUSIC.loop) % MUSIC.loop : t - forceDragonAt;
     ctx.clearRect(0, 0, W, H);
 
     // ── 風：ときどき洞窟の奥から吹き抜ける。いくつもの部品が同じ風に反応する（因果でつなぐ）。
@@ -319,7 +387,7 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
       gustAt = t;
       nextGust = t + GUST.min + (GUST.max-GUST.min)*(0.5 + 0.5*noise(81, t));
     }
-    const wind = gust(t-gustAt), breeze = gust(t-gustAt-0.68);
+    const breeze = gust(t-gustAt-0.68);
     // 幕開け遷移：0〜0.25秒でボタン反応とタイトル引きを受け、0.25〜0.85秒でクリーンに黒暗転する。
     const du = douseAt === null ? -1 : t - douseAt;
     if (du >= 0) {
@@ -364,11 +432,16 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
     }
     ctx.globalAlpha = 1;
 
-    motes(ctx, t, breeze, flick, glow);
+    // 風景は連続描画。各人は原画が変わったときだけ再描画する。
+    flame({t, breeze, flick});
+    actors.priest?.(beats, flight);
+    actors.rolan?.(beats, flight);
+    actors.farseek?.(beats, flight);
+    const gem = actors.oliver?.(beats, flight) || { x:314, y:612, lx:286, ly:610 };
+    motes(ctx, t, breeze, flick, glow, gem);
 
     // ── 竜。曲の静かな区間に、右から左へ。数回羽ばたいて滑空、を繰り返す。
-    let ft = ((mt - DRAGON.at + MUSIC.loop) % MUSIC.loop) / DRAGON.duration;
-    if (forceDragonAt !== null) ft = (t - forceDragonAt) / DRAGON.duration;
+    const ft = flight / DRAGON.duration;
     if (forceDragonAt !== null && ft >= 1) forceDragonAt = null;
     const flying = ft > 0 && ft < 1;
     if (flying) {
@@ -390,17 +463,6 @@ export async function mountTitleLiving(host, base = "/assets/title-living", prev
       dragon.style.opacity = (0.55 * Math.min(1, ft * 7, (1 - ft) * 5)).toFixed(3);
       dragon.style.transform = `translate(${x - 200}px,${y - 98}px) scale(${s.toFixed(3)}) rotate(${(pitch - 3).toFixed(2)}deg)`;
     } else dragon.style.opacity = "0";
-    // 竜が通る間は、みんな拍を取るのをやめて見入る（同時に大きく動くのは1つまで）
-    const hush = flying ? ease(clamp01(ft / 0.12)) * ease(clamp01((1 - ft) / 0.15)) : 0;
-
-    const state = {
-      t, wind, breeze, flick,
-      watch: hush,
-      sway: 1.25*Math.sin(Math.PI*bars)*(1-hush),
-      nod: (0.5 + 0.5*Math.cos(TAU*bars))**4 * (1-hush),
-      breath: 0.84*Math.sin(TAU*t/4.7) + 0.16*Math.sin(TAU*t/2.35 - 0.8),
-    };
-    for (const pose of poses) pose(state);
   }
   syncPlayback();
 

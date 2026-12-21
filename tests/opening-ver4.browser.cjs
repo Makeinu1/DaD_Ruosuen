@@ -124,6 +124,11 @@ const short = process.env.INTERRUPTS === "1";
     const guided = process.env.GUIDED_PLAYBACK === "1";
     await click("#btnLaunchAudio"); await click(guided ? "#btnGuidedStart" : "#btnLaunchStart");
     await op.locator("#titleOverlay.on .title-common").filter({hasText:/^Ruosuen$/}).waitFor();
+    // A missing atlas falls back to a usable still. Catch that silent regression in rehearsal.
+    await op.locator('#titleLiving.on canvas[data-camper][data-cel]').nth(3).waitFor();
+    const cast = await op.locator('#titleLiving canvas[data-camper]').evaluateAll(actors =>
+      actors.map(c => c.dataset.camper).sort());
+    assert.deepEqual(cast, ["farseek", "oliver", "priest", "rolan"]);
     if (!short) {
       if (!guided) await click("#btnApplySuggestedBgm");
       await dm.waitForFunction(() => document.querySelector("#bgmSelect").value === "waltz");
