@@ -2121,9 +2121,9 @@ function buildRoadStageHtml(cur) {
           ${!encHit ? '<button type="button" id="skipRoll">振らずに進む</button>' : ""}` : ""}
         <button id="btnRollRand" ${encHit ? 'disabled title="出目の訂正は手入力"' : 'class="primary"'} type="button">🎲 予備抽選</button>
       </div>
-      <div class="d100-controls" style="margin-top:6px;">
-        <span style="font-size:12px;color:var(--muted);">1d6：</span>
-        ${(DATA.encounters[state.roadSec] || []).map((row, i) => `<button data-d6="${row.lo}" class="${encHit?.id === row.id ? "on" : ""}" type="button" title="${esc(row.title)}" ${state.guided && (state.blackout || state.pinnedMediaId || state.projectionHold) ? "disabled" : ""}>${i + 1}</button>`).join("")}
+      <div class="d100-controls" style="margin-top:3px;gap:4px;">
+        <span style="font-size:11.5px;color:var(--muted);">1d6：</span>
+        ${(DATA.encounters[state.roadSec] || []).map((row, i) => `<button data-d6="${row.lo}" class="${encHit?.id === row.id ? "on" : ""}" style="min-height:24px;padding:2px 8px;font-size:12px;" type="button" title="${esc(row.title)}" ${state.guided && (state.blackout || state.pinnedMediaId || state.projectionHold) ? "disabled" : ""}>${i + 1}</button>`).join("")}
       </div>
       ${state.guided ? '<div id="rollStatus" role="status"></div>' : ""}
       ${state.roadRoll&&!encHit?'<div role="alert">出目は 1 から 100 までの整数です。</div>':''}
@@ -2142,8 +2142,8 @@ function buildRoadStageHtml(cur) {
               </div>
             </details>
           ` : ""}
-          ${encHit.npc ? `<div class="d100-result-meta" style="margin-top:6px;font-size:12.5px;color:var(--muted);">${encHit.bg || encHit.bgm ? `<b>演出：</b>背景 ${esc(encHit.bg || "—")} ／ BGM ${esc(encHit.bgm || "—")}<br>` : ""}<b>ひとこと：</b>${esc(encHit.npc)}</div>` : ""}
           ${encHit.resolution ? `<dl class="d100-decisions">${roadDecisions(encHit)}</dl>
+            ${encHit.npc ? `<div class="d100-result-meta" style="margin-top:4px;font-size:12px;color:var(--muted);">${encHit.bg || encHit.bgm ? `<b>演出：</b>背景 ${esc(encHit.bg || "—")} ／ BGM ${esc(encHit.bgm || "—")} ／ ` : ""}<b>ひとこと：</b>${esc(encHit.npc)}</div>` : ""}
             <details class="ref-conditions"><summary>裁定の全文</summary><div class="d100-result-rule">裁定：${esc(encHit.ruling)}</div></details>`
             : `<div class="d100-result-rule">裁定：${esc(encHit.ruling)}</div>`}
           ${encHit.qa?.length ? `<details class="ref-conditions"><summary>想定Q&amp;A（2手目の返し・${encHit.qa.length}本）</summary><ul>${encHit.qa.map(text => `<li>${esc(text)}</li>`).join("")}</ul></details>` : ""}
