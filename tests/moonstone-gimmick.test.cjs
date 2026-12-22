@@ -92,14 +92,17 @@ test('underground lake cues cover Oliver & Harukami two-channel resonance, water
   const { getLiveScriptCue } = await loadCues;
   const lakeFlags = { blackout: false, manualBlackout: false, pinnedMediaId: null, projectionHold: false, skippedVisit: false, art: {} };
   const lake010 = getLiveScriptCue({ ...lakeFlags, picture: 'E01-ST-010' }, { chapter: 'lake', mediaId: 'E01-ST-010' });
+  const lake011b = getLiveScriptCue({ ...lakeFlags, picture: 'E01-ST-011b' }, { chapter: 'lake', mediaId: 'E01-ST-010' });
   const lake010b = getLiveScriptCue({ ...lakeFlags, picture: 'E01-ST-010b' }, { chapter: 'lake', mediaId: 'E01-ST-010' });
   const lake012 = getLiveScriptCue({ ...lakeFlags, picture: 'E01-ST-012' }, { chapter: 'lake', mediaId: 'E01-ST-010' });
   const lake013 = getLiveScriptCue({ ...lakeFlags, picture: 'E01-ST-013' }, { chapter: 'lake', mediaId: 'E01-ST-010' });
   const shadow = getLiveScriptCue({ ...lakeFlags, picture: 'E01-ST-010' }, { chapter: 'lake', mediaId: 'E01-ST-010', beats: [{ title: 'W　水面の異変' }] });
 
   const lake010Text = lake010.paragraphs.map(p => p.text).join('\n');
-  assert.match(lake010Text, /銀白/);
-  assert.match(lake010Text, /遥か見/);
+  assert.doesNotMatch(lake010Text, /銀白/);
+  const lake011bText = lake011b.paragraphs.map(p => p.text).join('\n');
+  assert.match(lake011bText, /銀白/);
+  assert.match(lake011bText, /遥か見/);
   const lake010bText = lake010b.paragraphs.map(p => p.text).join('\n');
   assert.match(lake010bText, /銀白/);
   assert.match(lake012.paragraphs.map(p => p.text).join('\n'), /淡い銀白色の光/);
