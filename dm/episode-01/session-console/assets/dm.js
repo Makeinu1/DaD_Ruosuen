@@ -2179,7 +2179,7 @@ function buildCaveStageHtml(cur) {
            : `受動〈知覚〉12以上　${state.party.filter(pc=>Number(pc.pp)>=12).map(pc=>esc(pc.name)).join('、')||'該当者なし・未入力'}<br>苦しそうに咽せる。〈自然〉か〈生存〉DC12 なら、体長3m級の巨狼が一頭。`}</div>`:''}
     ${session.outcomes(state)}
     <div class="mode-tabs" role="tablist">
-      <button class="mode-tab ${isAvoid ? "active" : ""}" data-cave-tab="avoid" type="button">1. 非戦闘・回避ルート</button>
+      <button class="mode-tab ${isAvoid ? "active" : ""}" data-cave-tab="avoid" type="button">1. 異物除去・偵察（例外参考）</button>
       <button class="mode-tab ${!isAvoid ? "active" : ""}" data-cave-tab="combat" type="button">2. 戦闘コックピット（HP ${state.wolfHp}）</button>
     </div>
 
@@ -2187,15 +2187,16 @@ function buildCaveStageHtml(cur) {
     ${state.wolfResult === "撤退" ? `<div class="take withdraw-options">
       <button type="button" id="retryWolf">態勢を立て直して再挑戦（狼 HP ${state.wolfHp}）</button>
       <button type="button" id="withdrawHome">街へ引き返す</button>
-      時計と消耗はそのまま。通路Bへ離れて攻撃をやめれば原則追ってこない。</div>` : ""}
+      消耗はそのまま。通路Bへ離れて攻撃をやめれば原則追ってこない。</div>` : ""}
     ${isAvoid ? `
       <div class="box">
-        <div class="box-title"><span>戦わずに抜ける 3ルート ＋ 特殊解</span></div>
+        <div class="box-title"><span>基本2路線（戦闘 or 異物除去）＋ 例外裁量参考</span></div>
+        <p style="margin:0 0 8px;">標準の回避 3 ルートは基本なし。<strong>戦闘（HP85→吐き出し）</strong>または<strong>異物除去（wolf-treated）</strong>を主軸とし、街道報酬の〈隠密〉有利は北西岩棚（+2.5m）確保や先手取りの偵察に活かす。</p>
         <div class="avoid-grid">
-          <div class="avoid-chip"><strong>隠密 DC12（必要時）</strong>覆いランタン・暗視・遮蔽は実際の位置で扱う。視線・光・音で発見が明白なら振らない。不確かな接近だけ原則1回。</div>
-          <div class="avoid-chip"><strong>餌で釣る DC10</strong>干し肉などで注意を逸らし、脇を抜ける</div>
-          <div class="avoid-chip"><strong>威嚇 DC14 / 動物使い DC13</strong>工夫でDC12 or 有利。追い払い可</div>
-          <div class="avoid-chip"><strong>特殊解（戦わず治療）</strong>対話＋動物使い13＋医術13で異物除去</div>
+          <div class="avoid-chip"><strong>［主軸・非戦闘］異物除去（wolf-treated）</strong>グロム医術+5等の胃痛観察・対話＋動物使い13＋医術13で異物除去</div>
+          <div class="avoid-chip"><strong>［偵察／例外参考］隠密 DC12（必要時）</strong>覆いランタン・暗視・遮蔽は実際の位置で扱う。視線・光・音で発見が明白なら振らない。不確かな接近だけ原則1回。</div>
+          <div class="avoid-chip"><strong>［例外参考］餌で釣る DC10</strong>よほど特殊な工夫のみDM例外裁量</div>
+          <div class="avoid-chip"><strong>［例外参考］威嚇 DC14 / 動物使い DC13</strong>よほど特殊な工夫のみDM例外裁量</div>
         </div>
         <p>撤退：攻撃をやめ、広間Cから接近通路Bへ退けば原則追わない。広間内は救助・機会攻撃・死亡セーヴを通常どおり扱う。</p>
         <div style="margin-top:12px;display:flex;justify-content:flex-end;">
