@@ -22,6 +22,7 @@ const innNameEnded = 1.30; // OP-06 only. OP-05 never speaks the name.
 const innRoomBegins = 2.78;
 const crystalBegins = 5.08;
 const crystalDuration = 2.22;
+const REGIONAL_ZOOM_LEAD_MS = 4800; // 4.5s CSS zoom + 0.3s settle before OP-01 narration begins
 
 function loadVoiceVolume() {
   try {
@@ -46,9 +47,10 @@ function captionAt(row, time) {
   return text.slice(offset);
 }
 
-export function openingVer4({ files, muted, unlock, update, mouth, context, entrance, speaking, finish, legacy, ambienceLevel = () => .35, onVolumeChange = () => {} }) {
+export function openingVer4({ files, muted, unlock, update, mouth, context, entrance, speaking, finish, legacy, motion = () => true, ambienceLevel = () => .35, onVolumeChange = () => {} }) {
   let cue, index, mode = "ready", reason = "", hold = false, scoreTime = 0, lastFrame = "";
   let audio, prepared, timer, watchdog, due, remaining = 0, releaseMeter;
+  let zooming = false, zoomDone = false;
   let voiceVol = loadVoiceVolume();
   let voiceGainCtx = null, voiceGain = null;
   const routed = new WeakMap();
@@ -135,7 +137,7 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
   const last = () => index === (dialogue() ? files().length - 1 : cuts.length - 1);
   const active = () => cue === 1 || dialogue();
   const running = () => ["playing", "loading", "gap"].includes(mode);
-  const message = () => ({
+  const message = () => mode === "gap" && zooming ? "都市へズーム中" : ({
     playing: "再生中", loading: "読込中", gap: "間", ready: "待機",
     paused: "一時停止", live: "生演技", failed: "再生できません。台詞を生で読むか再試行",
     ended: dialogue() ? "返答を待つ。受諾は自由" : "次はDMの合図で"
@@ -197,7 +199,7 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
 
   function set(value, why = "") {
     mode = value;
-    speaking(running());
+    speaking(running() && !zooming);
     if (!running()) cutEffects();
     if (mode === "live" || mode === "failed") forgetNext();
     reason = why;
@@ -226,6 +228,10 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
     timer = setTimeout(() => {
       if (mode !== "gap") return;
       remaining = 0;
+      if (zooming) {
+        zooming = false;
+        zoomDone = true;
+      }
       play();
     }, ms);
     set("gap");
@@ -253,6 +259,18 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
     if (remaining) return wait(remaining);
     if (row().id === "OP-T3") index++;
     if (!row().src) return set("failed", "音源がありません");
+    if (!dialogue() && row().id === "OP-01" && !zoomDone) {
+      if (motion()) {
+        zooming = true;
+        if (!prepared || prepared.getAttribute("src") !== row().src) {
+          forgetNext();
+          prepared = new Audio(row().src);
+          prepared.preload = "auto";
+        }
+        return wait(REGIONAL_ZOOM_LEAD_MS);
+      }
+      zoomDone = true;
+    }
     const primed = prepared?.getAttribute("src") === row().src && !prepared.error;
     const a = audio || (primed ? prepared : new Audio(row().src));
     if (a === prepared) prepared = null;
@@ -320,6 +338,8 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
     release();
     cutEffects();
     awaitingDoor = false;
+    zooming = false;
+    if (!dialogue() && row()?.id === "OP-01") zoomDone = true;
     scoreTime = 0;
     lastFrame = "";
     play();
@@ -331,6 +351,7 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
     release();
     cutEffects();
     awaitingDoor = false;
+    zooming = false;
     hold = false;
     scoreTime = 0;
     lastFrame = "";
@@ -349,6 +370,8 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
     forgetNext();
     cutEffects();
     awaitingDoor = false;
+    zooming = false;
+    zoomDone = false;
     hold = false;
     index--;
     if (!wasLive && row()?.id === "OP-T3" && index > baseIndex()) index--;
@@ -386,7 +409,7 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
       const isBlack = id === "OP-05" && (done || live) ||
         id === "OP-06" && !live && !done && scoreTime < innRoomBegins;
       const nameSpoken = id === "OP-06" && isBlack && scoreTime >= innNameEnded;
-      const caption = !isBlack && (advancing || done || mode === "paused")
+      const caption = !isBlack && !zooming && (advancing || done || mode === "paused")
         ? captionAt(row(), scoreTime) : "";
       const beat = (scoreTime - crystalBegins) / crystalDuration;
       const crystalGlow = advancing && id === "OP-02" && beat > 0 && beat < 1
@@ -397,7 +420,8 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
         black: isBlack,
         caption,
         crystalGlow,
-        regionalZoom: id === "OP-01" && (advancing || done || live),
+        regionalZoom: id === "OP-01" && (zooming || zoomDone || advancing || done || live),
+        regionalZoomInstant: id === "OP-01" && !zooming && (zoomDone || done || live),
         titleCard: nameSpoken ? "モグラの寝床" : ""
       };
     }
@@ -457,6 +481,8 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
     document.getElementById("v4Live").onclick = () => {
       release();
       awaitingDoor = hold = false;
+      zooming = false;
+      if (!dialogue() && row()?.id === "OP-01") zoomDone = true;
       set("live");
     };
     document.getElementById("v4ReturnAudio").onclick = returnToAudio;
@@ -471,6 +497,8 @@ export function openingVer4({ files, muted, unlock, update, mouth, context, entr
     forgetNext();
     cutEffects();
     awaitingDoor = false;
+    zooming = false;
+    zoomDone = false;
     cue = nextCue;
     speaking(false);
     index = dialogue() ? cuts.length : 0;

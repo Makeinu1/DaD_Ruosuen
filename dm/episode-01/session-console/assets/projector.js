@@ -493,6 +493,7 @@ import { createLivingBackground } from "./living-bg.js";
       const text = typeof payload.caption === "string" ? payload.caption.trim() : "";
       if (projCaption.textContent !== text) projCaption.textContent = text;
       projCaption.classList.toggle("op-top", Boolean(payload.captionAtTop));
+      projCaption.classList.toggle("op-band", Boolean(payload.captionBand));
       projCaption.classList.toggle("on", Boolean(text) && payload.mode !== "blackout");
     }
     if (projTitleCard) {

@@ -238,12 +238,12 @@
   #regionalOverlay img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   #regionalView {
     background: #060505;
-    transform-origin: 59% 34%;
+    transform-origin: 58% 31%;
     transform: scale(1);
-    transition: transform 15.5s cubic-bezier(0.22, 0.08, 0.18, 1);
+    transition: transform 4.5s cubic-bezier(0.25, 0.08, 0.2, 1);
     will-change: transform;
   }
-  #regionalView.zoom { transform: scale(1.55); }
+  #regionalView.zoom { transform: scale(2.35); }
   #regionalView.instant { transition: none; }
   @media (prefers-reduced-motion: reduce) {
     #regionalView { transition: none; }
@@ -889,9 +889,14 @@ import { setPortrait } from "./assets/portraits.js";
     const rvEl = document.getElementById("regionalView");
     if (rvEl) {
       const wantZoom = currentCue === 1 && (frame ? Boolean(frame.regionalZoom) : true);
+      const instantZoom = Boolean(opts.silent || frame?.regionalZoomInstant);
       if (currentCue !== 1 || !wantZoom) {
         rvEl.classList.add("instant");
         rvEl.classList.remove("zoom");
+        void rvEl.offsetWidth;
+        rvEl.classList.remove("instant");
+      } else if (instantZoom) {
+        rvEl.classList.add("instant", "zoom");
         void rvEl.offsetWidth;
         rvEl.classList.remove("instant");
       } else {

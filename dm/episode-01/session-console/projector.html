@@ -198,6 +198,27 @@
   }
   @media (prefers-reduced-motion: reduce) { #opCrystalGlow { display: none; } }
   #projCaption.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #projCaption.op-band {
+    box-sizing: border-box;
+    left: 0; right: 0; bottom: 0; top: auto;
+    width: 100%; max-width: none;
+    transform: translateY(10px);
+    border-radius: 0;
+    border: none;
+    border-top: 1px solid rgba(230, 191, 115, 0.44);
+    background: linear-gradient(180deg, rgba(10, 8, 7, 0.78) 0%, rgba(8, 6, 5, 0.93) 100%);
+    box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.58);
+    padding: clamp(12px, 2.2vh, 24px) clamp(24px, 5vw, 72px) max(clamp(14px, 2.6vh, 28px), env(safe-area-inset-bottom));
+    font-size: clamp(1.15rem, 3.1vmin, 2.05rem);
+    line-height: 1.48;
+    letter-spacing: 0.08em;
+    color: #fffaf0;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  }
+  #projCaption.op-band.on {
+    opacity: 1;
+    transform: translateY(0);
+  }
   #projTitleCard {
     position: fixed; inset: 0; z-index: 12; pointer-events: none;
     display: grid; place-items: center;

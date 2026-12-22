@@ -167,6 +167,7 @@ const ver4 = openingVer4({
   files: () => ASSETS.ver4,
   muted: () => bgm.muted || state.blackout || state.projectionHold || !!state.pinnedMediaId,
   unlock: unlockAudio,
+  motion: motionAllowed,
   ambienceLevel: () => !state.ambienceEnabled ? 0 : state.ambienceVolume * (bgm.ducked ? bgm.duckingGain : 1),
   context: () => bgm.context,
   mouth: bc && ((id, level) => bc.postMessage({type:"op-command",payload:{command:"mouth", id, level}})),
@@ -1020,7 +1021,7 @@ function projectionFor(cue) {
   if (cue.kind === "op" && !state.pinnedMediaId) {
     const frame = ver4.snapshot();
     const overlay = {
-      ...(frame?.caption ? { caption: frame.caption, captionAtTop: true } : {}),
+      ...(frame?.caption ? { caption: frame.caption, captionBand: true } : {}),
       ...(frame?.titleCard ? { titleCard: frame.titleCard } : {})
     };
     if (frame?.black) return { mode: "blackout", ...overlay };

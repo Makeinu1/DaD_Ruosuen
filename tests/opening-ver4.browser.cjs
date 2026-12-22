@@ -142,8 +142,8 @@ const short = process.env.INTERRUPTS === "1";
     }
     assert.deepEqual(await lines(),[]);
     if (short) await dm.route("**/media/voice/ver4/OP-02", r => r.abort());
-    await click("#v4Play"); await at("01","playing");
     if (short) {
+      await click("#v4Play"); await at("01","playing");
       assert(await dm.evaluate(() => document.body.scrollWidth <= innerWidth));
       await dm.waitForTimeout(600); await click("#v4Play"); await at("01","paused");
       const t = await dm.evaluate(() => speech.currentTime);
@@ -215,16 +215,36 @@ const short = process.env.INTERRUPTS === "1";
       assert.equal(await dm.locator("#helpDuckPct").innerText(), "28%");
       console.log("PASS: narrow, stop/resume, mute, blackout, reconnect toast, voice slider, replay, 1-cut prev, return-to-audio, preflight, failed media, live, reload, break wait and exit");
     } else {
+      // OP-01: zoom into Ruosuen completes BEFORE narration starts, then captions appear in bottom band.
+      const zoomStart = Date.now();
+      await click("#v4Play");
+      await at("01","gap");
+      assert.match(await dm.locator("#v4State").innerText(), /都市へズーム中/);
+      await op.locator("#regionalView.zoom").waitFor();
+      assert.deepEqual(await lines(), []);
+      assert.equal(await p.locator("#projCaption.on").count(), 0);
+      await at("01","playing");
+      assert.ok(Date.now() - zoomStart >= 4300, "narration must wait until city zoom finishes");
+      const zoomScale = await op.locator("#regionalView").evaluate(el => {
+        const m = getComputedStyle(el).transform.match(/matrix\(([^,]+)/);
+        return m ? Number(m[1]) : 1;
+      });
+      assert.ok(zoomScale >= 2.2, "city zoom scale must be >= 2.2, got " + zoomScale);
       for (let n = 1; n <= 6; n++) {
-        if (n > 1) await next();
-        await at("0" + n,"playing");
+        if (n > 1) {
+          await next();
+          await at("0" + n,"playing");
+        }
         if (n >= 2 && n <= 4) {
           await p.locator('.img-layer.visible[src*="ST-'+ ["030","027","029"][n-2] +'-"]').waitFor();
         }
-        const caption = p.locator("#projCaption.on.op-top");
+        const caption = p.locator("#projCaption.on.op-band");
         if (n === 1) {
           await caption.filter({hasText:/^大地を深く裂く、巨大な谷。$/}).waitFor();
-          assert.ok((await caption.boundingBox()).y < 50);
+          const box = await caption.boundingBox();
+          assert.ok(box.y > 350, "caption must sit in bottom band, got y=" + box.y);
+          assert.ok(Math.abs(box.width - 854) <= 2, "bottom band must match viewport width, got width=" + box.width);
+          assert.ok(box.y + box.height >= 478 && box.y + box.height <= 492, "bottom band must anchor to bottom edge, got bottom=" + (box.y + box.height));
           await caption.filter({hasText:/^その両岸に築かれた街。$/}).waitFor();
           assert.ok(await dm.evaluate(() => speech.currentTime >= 4.9));
         }
