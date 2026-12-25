@@ -25,7 +25,7 @@ ChatGPT・Claude・Gemini いずれのLLMも、まずこのファイルだけを
 | **プレイヤー向け公式Pages（`site/`）** | [`guides/web-design-spec.md`](guides/web-design-spec.md) | `frontend-design`, `web-interface-review` |
 | **画像生成・美術設定** | [`campaign/visual-bible/VISUAL_BIBLE.md`](campaign/visual-bible/VISUAL_BIBLE.md) | `ruosuen-chatgpt-still-art`, `illustration-composition`, `gemini-consistent-image` |
 | **音楽・ループBGM・効果音** | [`campaign/audio-library/README.md`](campaign/audio-library/README.md) | `ruosuen-music-loop-direction` |
-| **Cloudflare R2・容量・マニフェスト** | [`guides/storage-and-r2.md`](guides/storage-and-r2.md) | `ruosuen-r2-media-ops` |
+| **メディア配信・容量・マニフェスト** | [`guides/storage-and-r2.md`](guides/storage-and-r2.md) | `ruosuen-r2-media-ops` |
 | **DMコンソール v4（第2話以降）** | [`campaign/dm-ux-principles.md`](campaign/dm-ux-principles.md), [`guides/dm-console-v4-spec.md`](guides/dm-console-v4-spec.md) | `frontend-design`, `sakurai` |
 | **遭遇表・戦闘設計** | [`guides/encounter-design-guide.md`](guides/encounter-design-guide.md) | `sakurai` |
 | **完了報告・検証** | — | `verification-before-completion` |
