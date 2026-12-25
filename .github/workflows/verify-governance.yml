@@ -17,11 +17,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check repository hygiene, binary limits, boundaries, and manifests
+      - name: Check repository hygiene, binary limits, boundaries, manifests, and skill routing
         run: node scripts/verify-repo-hygiene.mjs
-      - name: Audit episode template schema
-        run: node scripts/audit-episode.mjs episodes/_template/episode.json --template
+      - name: Audit episode template and rehearsal demo schemas
+        run: |
+          node scripts/audit-episode.mjs episodes/_template/episode.json --template
+          node scripts/audit-episode.mjs apps/dm-console/demo.json
       - name: Run governance tests
-        run: node --test tests/governance/repo-hygiene.test.mjs
+        run: node --test tests/governance/*.test.mjs
+      - name: Run episode exploration & schema tests
+        run: node --test tests/episodes/*.test.mjs
       - name: Run Episode 1 post-session kit tests
-        run: node --test tests/ep01/post-session-kit.test.mjs
+        run: node --test tests/ep01/*.test.mjs

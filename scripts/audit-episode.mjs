@@ -4,6 +4,7 @@
  * Usage:
  *   node scripts/audit-episode.mjs <episode.json> [--template] [--render-review <out.html>]
  */
+import { auditRoute } from './exploration.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -154,6 +155,10 @@ export function auditEpisode(ep, { knownAssetIds = new Set(), isTemplate = false
   }
 
   const totalMinutes = requiredMinutes + expandableMinutes + cuttableMinutes;
+  if (ep.schema_version === "1.1" || ep.route) {
+    errors.push(...auditRoute(ep));
+    if (totalMinutes < ep.target_duration_minutes) warnings.push("planned time below target");
+  }
   if (typeof ep?.target_duration_minutes === 'number' && requiredMinutes > ep.target_duration_minutes + 30) {
     warnings.push(`requiredMinutes (${requiredMinutes}m) exceeds target_duration_minutes (${ep.target_duration_minutes}m) by >30m`);
   }

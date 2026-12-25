@@ -1,6 +1,6 @@
 # 汎用 DM コンソール v4 仕様（第2話以降で構築）
 
-> 状態：**設計仕様**（実装は第2話着手時に `apps/dm-console/` で新規構築。第1話用コンソールは `Makeinu1/DaD_Ruosuen-ep01-archive` と Cloudflare Pages `ruosuen-opening` に凍結保全済み）。
+> 状態：**設計仕様**（ブラウザ版実装は第2話着手時に構築。第1話用コンソールは `Makeinu1/DaD_Ruosuen-ep01-archive` と Cloudflare Pages `ruosuen-opening` に凍結保全済み。先行試作として1人試遊CLI `apps/dm-console/rehearse.mjs`＋`demo.json` が稼働中）。
 
 上位原則：[`campaign/dm-ux-principles.md`](../campaign/dm-ux-principles.md)。
 
