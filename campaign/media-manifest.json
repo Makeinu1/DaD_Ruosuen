@@ -1,8 +1,10 @@
 {
   "schema_version": "1.0",
   "scope": "campaign",
+  "storage_backend": "cloudflare_pages",
+  "cloudflare_pages_project": "ruosuen-assets",
   "r2_bucket_suggested": "ruosuen-assets",
-  "r2_public_base_url": null,
+  "r2_public_base_url": "https://ruosuen-assets.pages.dev",
   "source_archive_repo": "Makeinu1/DaD_Ruosuen-ep01-archive",
   "source_commit": "8fac2e8a39214ab26226247c9d54b9e7dfb1d7d0",
   "summary": {
@@ -19,7 +21,7 @@
       "bytes": 3075884,
       "content_type": "audio/mpeg",
       "description": "Campaign shared stereo BGM master (waltz)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm:theme",
@@ -30,7 +32,7 @@
       "bytes": 4072844,
       "content_type": "audio/mpeg",
       "description": "Campaign shared stereo BGM master (theme)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm:plaza",
@@ -41,7 +43,7 @@
       "bytes": 3071468,
       "content_type": "audio/mpeg",
       "description": "Campaign shared stereo BGM master (plaza)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm:underfield",
@@ -52,7 +54,7 @@
       "bytes": 2175020,
       "content_type": "audio/mpeg",
       "description": "Campaign shared stereo BGM master (underfield)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm:dungeon",
@@ -63,7 +65,7 @@
       "bytes": 2956604,
       "content_type": "audio/mpeg",
       "description": "Campaign shared stereo BGM master (dungeon)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm:duel",
@@ -74,7 +76,7 @@
       "bytes": 2433548,
       "content_type": "audio/mpeg",
       "description": "Campaign shared stereo BGM master (duel)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm-stem:plaza:s1_pad",
@@ -85,7 +87,7 @@
       "bytes": 1775900,
       "content_type": "audio/mpeg",
       "description": "Phase-locked 4-stem layer for plaza (s1_pad)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm-stem:plaza:s2_pulse",
@@ -96,7 +98,7 @@
       "bytes": 1677788,
       "content_type": "audio/mpeg",
       "description": "Phase-locked 4-stem layer for plaza (s2_pulse)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm-stem:plaza:s3_melody",
@@ -107,7 +109,7 @@
       "bytes": 1373588,
       "content_type": "audio/mpeg",
       "description": "Phase-locked 4-stem layer for plaza (s3_melody)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm-stem:plaza:s4_tension",
@@ -118,7 +120,7 @@
       "bytes": 1076468,
       "content_type": "audio/mpeg",
       "description": "Phase-locked 4-stem layer for plaza (s4_tension)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm-stem:underfield:s1_pad",
@@ -129,7 +131,7 @@
       "bytes": 1430372,
       "content_type": "audio/mpeg",
       "description": "Phase-locked 4-stem layer for underfield (s1_pad)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm-stem:underfield:s2_pulse",
@@ -140,7 +142,7 @@
       "bytes": 1356788,
       "content_type": "audio/mpeg",
       "description": "Phase-locked 4-stem layer for underfield (s2_pulse)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm-stem:underfield:s3_melody",
@@ -151,7 +153,7 @@
       "bytes": 972020,
       "content_type": "audio/mpeg",
       "description": "Phase-locked 4-stem layer for underfield (s3_melody)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm-stem:underfield:s4_tension",
@@ -162,7 +164,7 @@
       "bytes": 810524,
       "content_type": "audio/mpeg",
       "description": "Phase-locked 4-stem layer for underfield (s4_tension)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm-stem:duel:s1_pad",
@@ -173,7 +175,7 @@
       "bytes": 2017484,
       "content_type": "audio/mpeg",
       "description": "Phase-locked 4-stem layer for duel (s1_pad)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm-stem:duel:s2_pulse",
@@ -184,7 +186,7 @@
       "bytes": 1839644,
       "content_type": "audio/mpeg",
       "description": "Phase-locked 4-stem layer for duel (s2_pulse)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm-stem:duel:s3_melody",
@@ -195,7 +197,7 @@
       "bytes": 1267724,
       "content_type": "audio/mpeg",
       "description": "Phase-locked 4-stem layer for duel (s3_melody)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm-stem:duel:s4_tension",
@@ -206,7 +208,7 @@
       "bytes": 1566260,
       "content_type": "audio/mpeg",
       "description": "Phase-locked 4-stem layer for duel (s4_tension)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm-bonus:the-quiet-road-r17a",
@@ -222,7 +224,7 @@
       "bytes": 5761610,
       "content_type": "audio/mpeg",
       "description": "Reassembled legacy bonus BGM: The Quiet Road R17-A (4 min)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "bgm-bonus:the-citys-little-secrets-r12",
@@ -239,7 +241,7 @@
       "bytes": 1536878,
       "content_type": "audio/mpeg",
       "description": "Reassembled legacy bonus BGM: The City's Little Secrets R12",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "foley:contacts",
@@ -250,7 +252,7 @@
       "bytes": 550329,
       "content_type": "audio/flac",
       "description": "CC0-1.0 foley pack (15 sound effects, 24kHz mono FLAC)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "voice-anchor:bell_anchor",
@@ -261,7 +263,7 @@
       "bytes": 231212,
       "content_type": "audio/mpeg",
       "description": "Irodori-TTS v5 voice reference anchor (bell_anchor)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "voice-anchor:goddess_narrator_anchor",
@@ -272,7 +274,7 @@
       "bytes": 138668,
       "content_type": "audio/mpeg",
       "description": "Irodori-TTS v5 voice reference anchor (goddess_narrator_anchor)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "voice-anchor:tucker_anchor_primary",
@@ -283,7 +285,7 @@
       "bytes": 183212,
       "content_type": "audio/mpeg",
       "description": "Irodori-TTS v5 voice reference anchor (tucker_anchor_primary)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "voice-anchor:tucker_anchor_secondary",
@@ -294,7 +296,7 @@
       "bytes": 91820,
       "content_type": "audio/mpeg",
       "description": "Irodori-TTS v5 voice reference anchor (tucker_anchor_secondary)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "anchor:bell-tucker-character-sheet",
@@ -305,7 +307,7 @@
       "bytes": 2469090,
       "content_type": "image/webp",
       "description": "Approved Bell & Tucker character design sheet",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "anchor:raul-reference",
@@ -316,7 +318,7 @@
       "bytes": 284120,
       "content_type": "image/webp",
       "description": "Approved Raul visual reference (from E01-ST-017-r02)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "anchor:style-parent-001",
@@ -327,7 +329,7 @@
       "bytes": 443692,
       "content_type": "image/webp",
       "description": "Style parent painting anchor (Ruosuen year-end vista)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "party-portrait:pc_oliver",
@@ -338,7 +340,7 @@
       "bytes": 97860,
       "content_type": "image/webp",
       "description": "4PC standing portrait (pc_oliver, 800x1024 RGBA WebP)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "party-portrait:pc_rolan",
@@ -349,7 +351,7 @@
       "bytes": 93216,
       "content_type": "image/webp",
       "description": "4PC standing portrait (pc_rolan, 800x1024 RGBA WebP)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "party-portrait:pc_farseek",
@@ -360,7 +362,7 @@
       "bytes": 127132,
       "content_type": "image/webp",
       "description": "4PC standing portrait (pc_farseek, 800x1024 RGBA WebP)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "party-portrait:pc_04",
@@ -371,7 +373,7 @@
       "bytes": 103206,
       "content_type": "image/webp",
       "description": "4PC standing portrait (pc_04, 800x1024 RGBA WebP)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "party-ref:pc_04-turnaround",
@@ -382,7 +384,7 @@
       "bytes": 186420,
       "content_type": "image/webp",
       "description": "4PC turnaround / reference sheet (pc_04-turnaround)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "party-ref:pc_farseek-rest",
@@ -393,7 +395,7 @@
       "bytes": 190912,
       "content_type": "image/webp",
       "description": "4PC turnaround / reference sheet (pc_farseek-rest)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "party-ref:pc_farseek-turnaround",
@@ -404,7 +406,7 @@
       "bytes": 223576,
       "content_type": "image/webp",
       "description": "4PC turnaround / reference sheet (pc_farseek-turnaround)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "party-ref:pc_oliver-turnaround",
@@ -415,7 +417,7 @@
       "bytes": 203978,
       "content_type": "image/webp",
       "description": "4PC turnaround / reference sheet (pc_oliver-turnaround)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "party-ref:pc_rolan-turnaround",
@@ -426,7 +428,7 @@
       "bytes": 161490,
       "content_type": "image/webp",
       "description": "4PC turnaround / reference sheet (pc_rolan-turnaround)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:a03-gate-01-r01",
@@ -437,7 +439,7 @@
       "bytes": 141206,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (A03-GATE-01-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:a04-r3-r01",
@@ -448,7 +450,7 @@
       "bytes": 178080,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (A04-R3-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:cost-01-r01",
@@ -459,7 +461,7 @@
       "bytes": 268764,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (COST-01-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:cost-03-r01",
@@ -470,7 +472,7 @@
       "bytes": 413430,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (COST-03-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:cost-04-r01",
@@ -481,7 +483,7 @@
       "bytes": 483298,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (COST-04-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:e01-st-001-draft",
@@ -492,7 +494,7 @@
       "bytes": 397076,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (E01-ST-001-draft)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:job-01-r01",
@@ -503,7 +505,7 @@
       "bytes": 299096,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (JOB-01-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:job-02-r01",
@@ -514,7 +516,7 @@
       "bytes": 297880,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (JOB-02-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:job-03-r01",
@@ -525,7 +527,7 @@
       "bytes": 307448,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (JOB-03-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:job-04-r01",
@@ -536,7 +538,7 @@
       "bytes": 303024,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (JOB-04-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:job-05-r01",
@@ -547,7 +549,7 @@
       "bytes": 332932,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (JOB-05-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:job-06-r01",
@@ -558,7 +560,7 @@
       "bytes": 328686,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (JOB-06-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:job-07-r01",
@@ -569,7 +571,7 @@
       "bytes": 320062,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (JOB-07-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:job-08-r01",
@@ -580,7 +582,7 @@
       "bytes": 345962,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (JOB-08-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:job-09-r01",
@@ -591,7 +593,7 @@
       "bytes": 373538,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (JOB-09-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:loc-01-r01",
@@ -602,7 +604,7 @@
       "bytes": 298832,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (LOC-01-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:loc-01-r02",
@@ -613,7 +615,7 @@
       "bytes": 425212,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (LOC-01-r02)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:loc-01-r03",
@@ -624,7 +626,7 @@
       "bytes": 461604,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (LOC-01-r03)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:loc-01-r04",
@@ -635,7 +637,7 @@
       "bytes": 428234,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (LOC-01-r04)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:race-01-r01",
@@ -646,7 +648,7 @@
       "bytes": 238588,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (RACE-01-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:race-02-r01",
@@ -657,7 +659,7 @@
       "bytes": 229770,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (RACE-02-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:race-03-r01",
@@ -668,7 +670,7 @@
       "bytes": 218972,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (RACE-03-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:race-04-r01",
@@ -679,7 +681,7 @@
       "bytes": 224320,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (RACE-04-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:race-05-r01",
@@ -690,7 +692,7 @@
       "bytes": 245470,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (RACE-05-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:race-07-r01",
@@ -701,7 +703,7 @@
       "bytes": 449238,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (RACE-07-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:ug-p01-r02",
@@ -712,7 +714,7 @@
       "bytes": 522734,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (UG-P01-r02)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:ug-p01b-r01",
@@ -723,7 +725,7 @@
       "bytes": 501854,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (UG-P01b-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:ug-p02-r02",
@@ -734,7 +736,7 @@
       "bytes": 405436,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (UG-P02-r02)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:ug-p04-a-base-r02",
@@ -745,7 +747,7 @@
       "bytes": 517820,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (UG-P04-A-base-r02)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:ug-p04-a-r01",
@@ -756,7 +758,7 @@
       "bytes": 476482,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (UG-P04-A-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:ug-p04-b01-r05",
@@ -767,7 +769,7 @@
       "bytes": 381438,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (UG-P04-B01-r05)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:ug-p04-b02-r01",
@@ -778,7 +780,7 @@
       "bytes": 254758,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (UG-P04-B02-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:ug-p04-c01-r01",
@@ -789,7 +791,7 @@
       "bytes": 436856,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (UG-P04-C01-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:ug-p04-c02-r01",
@@ -800,7 +802,7 @@
       "bytes": 235520,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (UG-P04-C02-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:ug-p04-c03-r01",
@@ -811,7 +813,7 @@
       "bytes": 232286,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (UG-P04-C03-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "visual-ref:ug-port-04-r01",
@@ -822,7 +824,7 @@
       "bytes": 254270,
       "content_type": "image/webp",
       "description": "Campaign visual bible reference (UG-PORT-04-r01)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "map:area1-r04-a3-pdf",
@@ -833,7 +835,7 @@
       "bytes": 2910886,
       "content_type": "application/pdf",
       "description": "AREA 1 Institute hand-drawn map rev 04 (A3 print PDF)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "map:area1-r04-webp",
@@ -844,7 +846,7 @@
       "bytes": 683662,
       "content_type": "image/webp",
       "description": "AREA 1 Institute hand-drawn map rev 04 (WebP)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "map:regional-v3-a3-pdf",
@@ -855,7 +857,7 @@
       "bytes": 5076319,
       "content_type": "application/pdf",
       "description": "Ruosuen regional map v3 (A3 print PDF)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "map:regional-v3-webp",
@@ -866,7 +868,7 @@
       "bytes": 1147108,
       "content_type": "image/webp",
       "description": "Ruosuen regional map v3 labeled (WebP)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "map:regional-v3-clean-webp",
@@ -877,7 +879,7 @@
       "bytes": 1083364,
       "content_type": "image/webp",
       "description": "Ruosuen regional map v3 clean (WebP)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "map:town-west-plaza",
@@ -888,7 +890,7 @@
       "bytes": 567882,
       "content_type": "image/webp",
       "description": "Ruosuen West Plaza player town map (WebP)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:bell_normal",
@@ -899,7 +901,7 @@
       "bytes": 152924,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (bell_normal)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:bell_rush",
@@ -910,7 +912,7 @@
       "bytes": 166140,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (bell_rush)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:bell_smile",
@@ -921,7 +923,7 @@
       "bytes": 136472,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (bell_smile)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:cave_traces",
@@ -932,7 +934,7 @@
       "bytes": 92956,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (cave_traces)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:great_wolf",
@@ -943,7 +945,7 @@
       "bytes": 122916,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (great_wolf)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:liv",
@@ -954,7 +956,7 @@
       "bytes": 224466,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (liv)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:map_scholar",
@@ -965,7 +967,7 @@
       "bytes": 152964,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (map_scholar)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:mob_citizen",
@@ -976,7 +978,7 @@
       "bytes": 156448,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (mob_citizen)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:mob_explorer",
@@ -987,7 +989,7 @@
       "bytes": 158590,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (mob_explorer)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:mob_innkeeper",
@@ -998,7 +1000,7 @@
       "bytes": 150122,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (mob_innkeeper)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:mob_lamplighter",
@@ -1009,7 +1011,7 @@
       "bytes": 126984,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (mob_lamplighter)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:mob_scholar",
@@ -1020,7 +1022,7 @@
       "bytes": 133000,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (mob_scholar)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:raul_normal",
@@ -1031,7 +1033,7 @@
       "bytes": 216546,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (raul_normal)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:raul_smile",
@@ -1042,7 +1044,7 @@
       "bytes": 223460,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (raul_smile)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_angler",
@@ -1053,7 +1055,7 @@
       "bytes": 130498,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_angler)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_bard",
@@ -1064,7 +1066,7 @@
       "bytes": 151748,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_bard)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_captain",
@@ -1075,7 +1077,7 @@
       "bytes": 149558,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_captain)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_cargo_owner",
@@ -1086,7 +1088,7 @@
       "bytes": 123604,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_cargo_owner)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_druid",
@@ -1097,7 +1099,7 @@
       "bytes": 133952,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_druid)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_elder",
@@ -1108,7 +1110,7 @@
       "bytes": 144878,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_elder)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_engineer",
@@ -1119,7 +1121,7 @@
       "bytes": 139248,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_engineer)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_gatherer",
@@ -1130,7 +1132,7 @@
       "bytes": 134378,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_gatherer)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_giftbearer",
@@ -1141,7 +1143,7 @@
       "bytes": 125582,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_giftbearer)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_goblin",
@@ -1152,7 +1154,7 @@
       "bytes": 142094,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_goblin)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_hunter",
@@ -1163,7 +1165,7 @@
       "bytes": 169934,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_hunter)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_mage",
@@ -1174,7 +1176,7 @@
       "bytes": 134150,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_mage)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_mimic_carrier",
@@ -1185,7 +1187,7 @@
       "bytes": 146604,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_mimic_carrier)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_pilgrim",
@@ -1196,7 +1198,7 @@
       "bytes": 127288,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_pilgrim)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_plant_keeper",
@@ -1207,7 +1209,7 @@
       "bytes": 172580,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_plant_keeper)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_porter",
@@ -1218,7 +1220,7 @@
       "bytes": 140614,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_porter)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_pouch_victim",
@@ -1229,7 +1231,7 @@
       "bytes": 153080,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_pouch_victim)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_researcher",
@@ -1240,7 +1242,7 @@
       "bytes": 148010,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_researcher)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_returner",
@@ -1251,7 +1253,7 @@
       "bytes": 166818,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_returner)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_rookie",
@@ -1262,7 +1264,7 @@
       "bytes": 139024,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_rookie)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_sailor",
@@ -1273,7 +1275,7 @@
       "bytes": 142478,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_sailor)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_shipwright",
@@ -1284,7 +1286,7 @@
       "bytes": 148928,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_shipwright)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_surveyor",
@@ -1295,7 +1297,7 @@
       "bytes": 138942,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_surveyor)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_warn_returner",
@@ -1306,7 +1308,7 @@
       "bytes": 108210,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_warn_returner)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:road_worker",
@@ -1317,7 +1319,7 @@
       "bytes": 136232,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (road_worker)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:route_guide",
@@ -1328,7 +1330,7 @@
       "bytes": 110528,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (route_guide)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:station_guide",
@@ -1339,7 +1341,7 @@
       "bytes": 129102,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (station_guide)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:tucker_normal",
@@ -1350,7 +1352,7 @@
       "bytes": 118928,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (tucker_normal)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     },
     {
       "id": "portrait:tucker_talk",
@@ -1361,7 +1363,7 @@
       "bytes": 117142,
       "content_type": "image/webp",
       "description": "Shared NPC / encounter portrait (tucker_talk)",
-      "upload_status": "pending_r2_upload"
+      "upload_status": "verified"
     }
   ]
 }

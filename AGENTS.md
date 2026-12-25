@@ -9,7 +9,7 @@ ChatGPT・Claude・Gemini いずれのLLMも、まずこのファイルだけを
 
 ## 5つの絶対ルール（作者・DM／制作作業時）
 
-1. **単一正本・外部依存ゼロ**：テキスト正本は **GitHub（本リポジトリ）**、重いバイナリ（動画・音声・高解像度原画・PDF・原本）は **Cloudflare R2**（GitHub側には `media-manifest.json` のみ）。Notion・Google Drive は正本として参照しない。
+1. **単一正本・軽量GitHub**：テキスト正本は **GitHub（本リポジトリ）**、25 MiB 以下の配信メディア（BGM・声・静止画・PDF・マップ）は **Cloudflare Pages（`ruosuen-assets`）**、25 MiB 超の動画正本・大型マスターは **Google Drive（`DaD_Ruosuen_Media/`、非公開フォルダ管理）** に分離し、GitHub 側には `media-manifest.json` のみ置く。Notion は正本として参照しない。
 2. **バイナリ禁止ガード**：GitHub に **2 MB超のファイル**、および `.mp4` / `.mov` / `.wav` / `.blend` / `.glb` / `.fbx` / `.psd` / `.zip` / `.part*` をコミットしない。
 3. **逆転依存禁止**：`site/`・`world/`・`campaign/`・`episodes/`・`scripts/` から `notes/`（未承認メモ帳）を参照・リンクしない。
 4. **確度タグと承認境界**：`world/` や設定の提案は **採用 / 暫定採用 / 未決 / 伝承・噂 / D&D卓限定** を区別し、作者承認なしに「採用」へ昇格させない。

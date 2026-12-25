@@ -7,7 +7,8 @@ description: Cloudflare R2 binary asset governance, WebP/MP3 optimization, and m
 
 ## Golden Rules
 - **GitHub holds text + manifests only.** Never commit files > 2 MB or forbidden extensions (`.mp4`, `.mov`, `.wav`, `.blend`, `.glb`, `.fbx`, `.psd`, `.zip`, `.part*`).
-- **Cloudflare R2 (`ruosuen-assets`)** stores all campaign and episode binaries per `guides/storage-and-r2.md`.
+- **Cloudflare Pages (`ruosuen-assets` -> `https://ruosuen-assets.pages.dev`)** serves all campaign and episode web binaries `<= 25 MiB` (credit-card-free, unlimited bandwidth) per `guides/storage-and-r2.md`.
+- **Google Drive (`DaD_Ruosuen_Media/`)** stores videos and large original masters `> 25 MiB` privately in structured folders mirroring repository paths (`campaign/`, `episodes/<ep>/video/`).
 - **Public portal (`site/`)** keeps its small active WebP set directly inside `site/assets/` so GitHub Pages remains self-contained.
 
 ## Adding or Replacing Media
@@ -19,8 +20,9 @@ description: Cloudflare R2 binary asset governance, WebP/MP3 optimization, and m
    - Exact lowercase SHA-256 (64 hex chars), byte size, MIME `content_type`, and canonical `r2_key` (`campaign/...` or `episodes/epXX/...`).
 3. **Update manifest**:
    - Add/update entry in `campaign/media-manifest.json` or `episodes/epXX/media-manifest.json` with `upload_status: "pending_r2_upload"`.
-4. **Upload & verify on R2**:
-   - Since Cloudflare integration lives in the user's Gemini app (when no local `CLOUDFLARE_API_TOKEN` is configured), output a concise copy-paste handoff prompt listing exact `r2_key`, `source_path`, `sha256`, `bytes`, and `content_type`.
+4. **Upload & verify**:
+   - Files `<= 25 MiB`: deploy to Cloudflare Pages project `ruosuen-assets` (`https://ruosuen-assets.pages.dev`) with CORS + `Cache-Control: public, max-age=31536000, immutable` and verify live HTTP 200 + SHA-256.
+   - Files `> 25 MiB` (videos / heavy masters): upload to Google Drive under `DaD_Ruosuen_Media/<scope>/<category>/` (private owner-only), verify round-trip SHA-256, and record `storage_backend: "google_drive"`, `gdrive_folder_path`, `gdrive_file_id`, `gdrive_web_view_link`, and `sharing: "private_owner_only"`.
    - Once uploaded and verified, set `upload_status: "verified"` and ensure `r2_public_base_url` is populated.
 5. **Run hygiene gate**:
    ```sh
