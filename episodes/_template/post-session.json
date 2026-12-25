@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "episode_id": "epXX-template",
+  "session_date": null,
+  "actual_play_minutes": null,
+  "lunch_break_at": null,
+  "highlights_from_players": [],
+  "keep": [],
+  "problem": [],
+  "try_next": [],
+  "pc_updates": {
+    "oliver": "",
+    "rolan": "",
+    "farseek": "",
+    "grom": ""
+  },
+  "atlas_observations": [],
+  "world_threads_changed": [],
+  "published_to_site": false
+}

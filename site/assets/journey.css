@@ -1,0 +1,584 @@
+/* A film, then an illustrated walk. Reading and preparation keep their own pace. */
+.film-start-action { margin-top: 28px; }
+.film-frame .film-title { max-width: 22em; text-wrap: balance; }
+#opening .film-title { font-size: clamp(42px, 7vw, 92px); line-height: 1.55; }
+#territory .film-image { object-position: 76% center; }
+#depths .film-image { object-position: 30% center; }
+#next .film-title { font-size: clamp(30px, 4.4vw, 64px); }
+#reader-view .reader-layout { display: block; }
+.reading-layout .reader-layout { max-width: 960px; }
+.story-layout { background: #030810; }
+.story-layout #reader-view { background: #030810; color: #e3f8ff; }
+.story-layout .reader-layout { width: min(100%, 1500px); max-width: 1500px; padding-top: 36px; padding-inline: clamp(16px, 4vw, 54px); }
+.story-layout .article-hero { padding: 28px 0 36px; border: 0; margin: 0; }
+.story-layout .article-hero h1 { color: #e3f8ff; font-size: clamp(30px, 4vw, 52px); }
+.story-layout .article-label { color: #80bbde; font: 13px/1.7 var(--serif); letter-spacing: .08em; }
+.story-layout .article-summary { color: #b8ccd9; }
+.story-layout .article-body { color: #c8d9e5; }
+.story-layout .article-body > p { max-width: 44em; margin: 16px 0 32px; }
+.story-layout .article-body strong { color: inherit; }
+.story-layout .article-body a { color: #c0e1f1; }
+.story-panel { position: relative; isolation: isolate; margin: 0 0 64px; scroll-margin-top: 105px; }
+.story-art { margin: 0; }
+.story-art a { display: block; }
+.story-art img { display: block; width: 100%; height: auto; }
+.story-caption { position: absolute; z-index: 1; bottom: 0; left: 0; right: 0; padding: clamp(24px, 4vw, 58px); pointer-events: none; color: #fff; text-shadow: 0 1px 7px #000; }
+.story-caption::before { content: ''; position: absolute; z-index: -1; inset: -80px 0 0; background: linear-gradient(0deg, #030810eb, #03081099 60%, transparent); }
+.article-body .story-caption h2,.article-body .story-caption h3 { margin: 0 0 14px; padding: 0; border: 0; color: #fff; font: 600 clamp(22px, 2.4vw, 34px)/1.65 var(--serif); text-wrap: balance; }
+.article-body .story-caption p { max-width: 42em; margin: 0; font-size: clamp(14px, 1.2vw, 17px); line-height: 2; }
+.story-corner .story-caption { padding: 28px 36px; }
+.story-corner .story-caption h3 { font-size: 15px; font-weight: 400; color: #d9e5ec; margin-bottom: 8px; }
+.story-corner .story-caption p { font-size: clamp(20px, 2.3vw, 30px); }
+.story-layout .reader-bottom { border-color: #24445b; margin-top: 44px; }
+.story-layout .reader-bottom a { color: #c0e1f1; min-height: 44px; display: inline-flex; align-items: center; }
+.story-layout .reader-related p { color: #b8ccd9; }
+.story-layout .article-body > p:last-child > a { display: inline-flex; min-height: 48px; align-items: center; padding: 14px 22px; border: 1px solid #80bbde; text-decoration: none; }
+.story-layout .article-body > p:last-child > a:hover { background: #173a55; }
+.story-layout .table-wrap { color: #34332d; }
+
+.story-layout .reader { max-width: none; width: 100%; }
+.article-hero h1:focus { outline: none; }
+.story-panel.caption-below .story-caption { position: relative; text-shadow: none; }
+.story-panel.caption-below .story-caption::before { display: none; }
+
+.article-body .story-caption .story-hook { margin-bottom: 8px; font-size: clamp(16px, 1.6vw, 22px); color: #fff; }
+
+/* The city title is part of the same scroll-driven dissolve as every scene. */
+.brand-city { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; text-decoration: none; }
+.brand-city-kind { font: 11px/1.3 var(--serif); letter-spacing: .14em; color: #b8ccd9; }
+.brand-city-name { font: 600 22px/1.3 var(--serif); letter-spacing: .12em; color: #e3f8ff; }
+#opening.film-city-title .film-title { line-height: 1.6; max-width: 12em; }
+#opening.film-city-title .film-image { object-position: 68% center; }
+#opening.film-city-title .film-shot-shade { background: linear-gradient(90deg,#03081099,transparent 72%),linear-gradient(0deg,#030810a6,transparent 50%); }
+#world .film-image { object-position: 58% center; }
+#cargo .film-image { object-position: 65% center; }
+#depths .film-image { object-position: 58% center; }
+#explorers .film-image { object-position: 52% center; }
+#territory .film-image { object-position: 65% center; }
+#next .film-image { object-position: 60% center; }
+.is-scroll-story #cargo .film-shot-shade { background: linear-gradient(90deg,#030810b3,transparent 78%); }
+.is-scroll-story .film-frame { padding-bottom: 64px; }
+.is-scroll-story .film-story-hud { inset: auto 20px 16px; margin: 0; max-width: none; display: flex; justify-content: flex-end; pointer-events: none; }
+.film-story-hud::before { display: none; }
+.film-story-controls { gap: 10px; align-items: center; justify-content: flex-end; flex-shrink: 0; pointer-events: auto; }
+.film-story-controls a { width: 44px; height: 44px; padding: 0; font-size: 22px; color: #edf6fa; background: #03081055; border: 1px solid #d5e8f366; border-radius: 50%; }
+.film-story-controls a.film-guide-link { width: auto; padding: 0 12px; font-size: 12px; letter-spacing: .06em; color: #c6e2f1; border-color: #80bbde55; border-radius: 999px; white-space: nowrap; }
+.film-story-controls a:hover { background: #173a55; text-decoration: none; }
+#film-next { margin-left: 0; }
+@media (max-width: 720px) {
+  .brand-city-kind { font-size: 9px; letter-spacing: .06em; }
+  .brand-city-name { font-size: 18px; letter-spacing: .08em; }
+  .brand-city { gap: 3px; }
+  #explorers .film-image { object-position: 100% center; }
+  .is-scroll-story .film-story-hud { inset-inline: 16px; bottom: 14px; }
+}
+
+/* The city's exterior opens the film; its underground world is the second view. */
+.city-title-kind,.city-title-name { display: block; }
+#opening .city-title-kind { font-size: clamp(19px,2.3vw,32px); letter-spacing: .14em; margin-bottom: 10px; }
+#opening .city-title-name { font-size: clamp(46px,7vw,96px); letter-spacing: .12em; }
+@media (min-width: 721px) { #explorers .film-image { object-position: 76% center; } }
+#vista .film-image { object-position: 58% center; }
+.scroll-effects .film-archive,
+.scroll-effects .article-hero,
+.scroll-effects .reading-section,
+.scroll-effects #reader-bottom { transform: translate3d(0,var(--reveal-y,0px),0); opacity: var(--reveal-opacity,1); }
+.scroll-effects .story-art { overflow: hidden; }
+.scroll-effects .story-art img { transform: translate3d(0,var(--art-shift-y,0px),0) scale(1.04); }
+.scroll-effects .story-caption { transform: translate3d(0,var(--reveal-y,0px),0); opacity: var(--reveal-opacity,1); }
+.scroll-effects [data-scroll-reveal]:focus-within { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  [data-scroll-reveal],.story-art img,.story-caption { transform: none !important; opacity: 1 !important; }
+}
+
+/* A single quiet downward gesture introduces the film without a caption. */
+.film-scroll-cue {
+  position: absolute;
+  z-index: 4;
+  left: calc(50% - 24px);
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: #e3f8ff;
+  opacity: var(--scene-caption, 1);
+  text-decoration: none;
+}
+.film-scroll-cue svg { overflow: visible; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; animation: scroll-cue-down 2.4s ease-in-out 2; }
+.film-scroll-cue:hover { color: #fff; }
+.film-scroll-cue:focus-visible { border-radius: 4px; }
+.is-scroll-story[data-active-scene="opening"] #film-next { visibility: hidden; pointer-events: none; }
+@keyframes scroll-cue-down {
+  0%, 65%, 100% { transform: translateY(0); }
+  32% { transform: translateY(6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-scroll-cue svg { animation: none; }
+}
+
+/* Storybook pages: let every painting be seen, then give its story room to read. */
+.story-layout .storybook { max-width: 1160px; margin-inline: auto; }
+.storybook .story-panel { margin-bottom: clamp(56px, 8vw, 112px); }
+.storybook .story-caption { position: relative; padding: 30px clamp(24px, 5vw, 72px) 0; text-shadow: none; pointer-events: auto; }
+.storybook .story-caption::before { display: none; }
+.article-body.storybook .story-caption h2 { color: #e3f8ff; font-size: clamp(23px, 2.7vw, 36px); margin-bottom: 20px; }
+.article-body.storybook .story-caption p { color: #d0dfe9; max-width: 44em; font-size: clamp(15px, 1.3vw, 18px); line-height: 2; margin-bottom: 12px; }
+.article-body.storybook-walk .story-caption p:last-child { color: #a9c6d7; font-size: clamp(14px, 1.15vw, 16px); margin-top: 20px; }
+.story-layout .article-body.storybook > p { max-width: 44em; margin: 24px auto; padding-inline: 24px; }
+.story-layout .article-body.storybook > p:last-child { margin-top: 40px; }
+.storybook .story-art a:focus-visible { outline: 3px solid #80bbde; outline-offset: 4px; }
+@media (max-width: 700px) {
+  .storybook .story-caption { padding: 24px 24px 0; }
+  .article-body.storybook .story-caption h2 { font-size: 24px; }
+  .story-layout .article-body.storybook > p { max-width: 100%; margin-inline: 0; }
+}
+
+/* World history: the turns of the story remain visible while reading at
+   a native pace. Phase colors belong to the page, never to the paintings. */
+.article-body.world-history .history-chapter {
+  --history-accent: #b8ccd9;
+  --history-heading: #e3f8ff;
+  margin: 0 0 clamp(36px, 5vw, 64px);
+  padding-top: clamp(30px, 4vw, 48px);
+  background: transparent;
+}
+.article-body.world-history .history-chapter > h2 {
+  margin: 0;
+  padding: 0 clamp(24px, 5vw, 72px);
+  border: 0;
+  color: var(--history-heading);
+  font: 600 clamp(30px, 3.6vw, 48px)/1.55 var(--serif);
+  letter-spacing: .045em;
+  text-wrap: balance;
+  scroll-margin-top: 105px;
+}
+.article-body.world-history .history-era {
+  max-width: 48em;
+  margin: 14px 0 34px;
+  padding: 0 clamp(24px, 5vw, 72px);
+  color: var(--history-accent);
+  font: 400 clamp(13px, 1.15vw, 15px)/1.9 var(--serif);
+  letter-spacing: .03em;
+}
+.article-body.world-history .history-chapter > h2 + .story-panel { margin-top: 30px; }
+.article-body.world-history .history-chapter > .story-panel {
+  margin-bottom: clamp(36px, 5vw, 64px);
+}
+.article-body.world-history .history-chapter > .story-panel:last-child {
+  margin-bottom: 0;
+  padding-bottom: clamp(30px, 4vw, 48px);
+}
+.article-body.world-history .story-caption {
+  position: relative;
+  inset: auto;
+  padding: 30px clamp(24px, 5vw, 72px) 0;
+  text-shadow: none;
+  pointer-events: auto;
+}
+.article-body.world-history .story-caption::before { display: none; }
+.article-body.world-history .story-caption h3 {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  color: var(--history-heading);
+  font: 600 clamp(23px, 2.7vw, 36px)/1.65 var(--serif);
+  letter-spacing: .025em;
+  text-wrap: balance;
+}
+.article-body.world-history .story-caption p {
+  max-width: 44em;
+  margin: 0 0 12px;
+  color: #d0d8de;
+  font-size: clamp(15px, 1.3vw, 18px);
+  line-height: 2;
+}
+.article-body.world-history .history-chapter[data-history-phase="fall"] {
+  --history-accent: #b8ccd9;
+  --history-heading: #e3f8ff;
+  margin-top: clamp(40px, 6vw, 72px);
+  padding-top: clamp(40px, 5vw, 64px);
+  border-top: 0;
+  background: transparent;
+}
+.article-body.world-history .history-chapter[data-history-phase="fall"] > h2 {
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.article-body.world-history .history-chapter[data-history-phase="renewal"] {
+  --history-accent: #b8ccd9;
+  --history-heading: #e3f8ff;
+  margin-top: clamp(40px, 6vw, 72px);
+  padding-top: clamp(40px, 5vw, 64px);
+  border-top: 0;
+  background: transparent;
+}
+.article-body.world-history .history-chapter[data-history-phase="city"] {
+  --history-accent: #b8ccd9;
+  --history-heading: #e3f8ff;
+  background: transparent;
+}
+.article-body.world-history .history-chapter[data-history-phase="city"] .story-caption p {
+  color: #d0dfe9;
+}
+@media (max-width: 700px) {
+  .article-body.world-history .history-chapter { padding-top: 30px; margin-bottom: 36px; }
+  .article-body.world-history .history-chapter > h2 { font-size: clamp(28px, 8vw, 34px); scroll-margin-top: 105px; }
+  .article-body.world-history .history-era { margin-top: 12px; margin-bottom: 26px; }
+  .article-body.world-history .story-caption { padding: 24px 24px 0; }
+  .article-body.world-history .story-caption h3 { font-size: 23px; line-height: 1.7; margin-bottom: 16px; }
+  .article-body.world-history .story-caption p { font-size: 15px; line-height: 2; }
+  .article-body.world-history .history-chapter > .story-panel { margin-bottom: 36px; }
+  .article-body.world-history .history-chapter > .story-panel:last-child { padding-bottom: 30px; }
+  .article-body.world-history .history-chapter[data-history-phase="fall"],
+  .article-body.world-history .history-chapter[data-history-phase="renewal"] { margin-top: 44px; padding-top: 40px; }
+    }
+
+
+/* The underground triptych leads into the six sites; artwork remains the focus. */
+.article-body.storybook-walk > h2 {
+  max-width: 1030px; margin: 0 auto 22px; padding: 30px clamp(24px,5vw,72px) 0;
+  color: #e3f8ff; font: 600 clamp(26px,3vw,38px)/1.55 var(--serif); scroll-margin-top: 105px;
+}
+.article-body.storybook-walk > h2 + p {
+  max-width: 52em; margin: 0 auto clamp(34px,5vw,62px);
+  padding: 0 clamp(24px,5vw,72px);
+}
+.storybook-walk .story-corner .story-caption { padding: 28px clamp(24px,5vw,72px) 0; }
+.article-body.storybook-walk .story-corner .story-caption h3 {
+  font: 600 clamp(23px,2.7vw,34px)/1.6 var(--serif);
+  color: #e3f8ff; margin-bottom: 18px;
+}
+.article-body.storybook-walk .story-corner .story-caption p {
+  color: #d0dfe9; font-size: clamp(15px,1.3vw,18px); line-height: 2;
+}
+/* Film position is supplemental to the image and native scrolling. */
+.is-scroll-story .film-story-hud { align-items: end; justify-content: space-between; gap: 24px; }
+.film-story-status {
+  display: flex; flex-direction: column; gap: 9px; min-width: 180px;
+  width: min(32vw,340px); color: #c6e2f1;
+  font: 12px/1.4 var(--serif); letter-spacing: .06em;
+  text-shadow: 0 1px 5px #030810; pointer-events: none;
+}
+.film-story-progress { height: 2px; background: #80bbde40; }
+.film-story-progress > span { background: #a6dcf8; }
+@media (max-width:700px) {
+  .article-body.storybook-walk > h2 { padding-inline: 24px; }
+  .article-body.storybook-walk > h2 + p { padding-inline: 24px; }
+  .film-story-status { flex: 1 1 0; min-width: 0; width: auto; max-width: 240px; font-size: 10px; }
+  .film-story-controls { gap: 8px; }
+  .film-story-controls a.film-guide-link { padding: 0 10px; font-size: 11px; }
+  .is-scroll-story .film-story-hud { gap: 8px; }
+}
+
+/* Keep meaningful Japanese phrases together, including on Safari.
+   Override concept.css's block-span rule only for these headline spans. */
+.film-frame .film-title .film-phrase {
+  display: inline-block;
+  white-space: nowrap;
+}
+/* Shared chapter doors: a quiet typographic turn in every reader article. */
+.article-body .chapter-divider {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  max-width: 1030px;
+  margin: clamp(20px, 4vw, 56px) auto clamp(60px, 9vw, 120px);
+  padding: clamp(64px, 10vw, 140px) clamp(24px, 5vw, 64px);
+  border-block: 1px solid #334959;
+  background: radial-gradient(ellipse at center, #10243866, transparent 74%);
+}
+.chapter-divider::before {
+  content: "";
+  width: min(240px, 64%);
+  height: 18px;
+  margin-bottom: 26px;
+  background: linear-gradient(90deg, transparent, #7598ad) left center / calc(50% - 15px) 1px no-repeat,
+              linear-gradient(90deg, #7598ad, transparent) right center / calc(50% - 15px) 1px no-repeat,
+              linear-gradient(45deg, transparent 49%, #a6cde2 50%, transparent 51%) center / 16px 16px no-repeat;
+}
+.chapter-divider::after {
+  content: "";
+  position: absolute;
+  top: calc(clamp(64px, 10vw, 140px) + 5px);
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: #a6cde2;
+  transform: translateX(-50%) rotate(45deg);
+}
+.article-body .chapter-divider h2 {
+  order: 1;
+  margin: 0 0 28px;
+  padding: 0;
+  border: 0;
+  color: #e3edf5;
+  font: 600 clamp(26px, 4vw, 44px)/1.6 var(--serif);
+  letter-spacing: .045em;
+  text-wrap: balance;
+  scroll-margin-top: 105px;
+}
+.article-body .chapter-divider .walk-divider-kicker {
+  order: 0;
+  margin: 0 0 12px;
+  color: #96b7ca;
+  font: 400 12px/1.8 Cinzel, var(--serif);
+  letter-spacing: .14em;
+}
+.walk-divider-kicker em { font-style: normal; }
+.article-body .chapter-divider .walk-divider-copy {
+  order: 2;
+  margin: 0;
+  max-width: 38em;
+  color: #c0d2df;
+  font: 400 clamp(14px, 1.3vw, 17px)/2.35 var(--serif);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .article-body .chapter-divider {
+    margin-inline: 20px;
+    padding-inline: 16px;
+  }
+  .article-body .chapter-divider h2 { font-size: clamp(23px, 6.5vw, 30px); }
+}
+
+/* Navigation: global header and one onward action. */
+.top-nav a[aria-current="page"] {
+  color: #f0faff;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+}
+.top-nav .nav-start[aria-current="page"] { border-color: #b5e4ff; }
+.top-nav a:focus-visible,
+.reader-onward-link:focus-visible { outline: 2px solid #80bbde; outline-offset: 4px; }
+.article-body.storybook-walk { --chapter-line: #334959; }
+#reader-bottom[hidden] { display: none; }
+#reader-bottom {
+  display: block;
+  max-width: 780px;
+  margin: clamp(62px, 9vw, 140px) auto 56px;
+  padding: clamp(30px, 5vw, 58px) 20px 0;
+  border-top: 1px solid #426078;
+  text-align: center;
+  position: relative;
+}
+#reader-bottom::before {
+  content: "";
+  position: absolute; top: -5px; left: calc(50% - 4px);
+  width: 9px; height: 9px; background: #9bc6df; transform: rotate(45deg);
+}
+#reader-bottom .reader-onward-link {
+  display: inline-flex; flex-direction: column; align-items: center;
+  gap: 13px; min-height: 44px; padding: 18px 20px;
+  color: #e3edf5; font: 600 clamp(21px, 3vw, 32px)/1.6 var(--serif);
+  text-decoration: none;
+}
+#reader-bottom .reader-onward-link:hover { color: #b5e4ff; }
+.reader-onward-kicker { color: #85a9bd; font: 400 11px/1.8 Cinzel,var(--serif); letter-spacing: .14em; }
+.reader-onward-arrow { color: #a6cde2; font-size: 23px; }
+#reader-bottom.optional-onward .reader-onward-link { font-size: clamp(16px, 2vw, 21px); font-weight: 400; }
+@media (max-width: 700px) {
+  #reader-bottom { margin-inline: 24px; }
+}
+
+/* One book: width may vary by content, but the page palette and heading do not. */
+#reader-view {
+  background: #030810;
+  color: #e3f8ff;
+}
+#reader-view .reader-layout {
+  width: min(100%, 1500px);
+  max-width: 1500px;
+  padding: clamp(28px, 4vw, 64px) clamp(20px, 4vw, 54px) clamp(64px, 8vw, 120px);
+}
+#reader-view .reader { max-width: none; width: 100%; }
+#reader-view .article-hero {
+  padding: 0 0 clamp(30px, 4vw, 54px);
+  border: 0;
+  margin: 0;
+}
+#reader-view .article-hero h1 {
+  color: #e3f8ff;
+  font: 700 clamp(32px, 4vw, 52px)/1.5 var(--serif);
+  letter-spacing: .035em;
+  margin: 14px 0 17px;
+}
+#reader-view .article-label { color: #80bbde; font: 500 14px/1.8 var(--serif); letter-spacing: .08em; }
+#reader-view .article-summary { color: #b8ccd9; font: 16px/2 var(--serif); }
+#reader-view .article-body { color: #d0dfe9; font: clamp(16px, 1.35vw, 18px)/2.15 var(--serif); }
+.reading-layout #article-content { max-width: 45em; margin-inline: auto; }
+#reader-view .article-body h2 { border-bottom: 0; }
+#reader-view .article-body.storybook .story-caption p,
+#reader-view .article-body.world-history .story-caption p,
+#reader-view .article-body.storybook-walk .story-caption p:last-child,
+#reader-view .article-body.storybook-walk .story-corner .story-caption p {
+  font-size: clamp(16px, 1.35vw, 18px);
+}
+#reader-view .article-body.world-history .history-era { font-size: clamp(14px, 1.15vw, 16px); }
+#reader-view .article-body.world-history .history-chapter {
+  background: transparent; border: 0;
+  padding-top: clamp(28px, 5vw, 64px);
+  margin-bottom: clamp(48px, 8vw, 100px);
+}
+#reader-view .article-body.world-history .history-chapter > h2 { color: #e3f8ff; }
+#reader-view .article-body .walk-divider-copy { font-size: clamp(16px, 1.35vw, 18px); }
+#reader-view .article-body .walk-divider-kicker { font-size: 13px; }
+#reader-view .article-body table { font-size: 16px; }
+#reader-view .article-map, #reader-view .article-map img {
+  background: #030810;
+}
+#reader-view .article-map { margin-inline: 0; border: 0; box-shadow: none; }
+#reader-view .article-map a:focus-visible { outline: 2px solid #80bbde; outline-offset: -3px; }
+#reader-view #article-content.prologue > .article-map {
+  margin: 0 auto clamp(38px, 5vw, 68px);
+}
+#reader-view #article-content.prologue .reading-section > h2 {
+  text-align: center;
+  font-size: clamp(24px, 3vw, 36px);
+  margin: 0 0 clamp(30px, 4vw, 52px);
+  padding: 0;
+}
+#reader-view #article-content.prologue .reading-section > p { margin-bottom: 1.65em; }
+#reader-view .reader-onward-kicker { font-size: 13px; }
+.footer-inner,.footer-logo span { font-size: 14px; }
+/* Text that must be read is at least 14px; only compact secondary labels
+   such as scene progress may use 12px. Keep the scene headline scale. */
+.top-nav a,.top-nav .nav-start,.header-menu summary,.header-menu-links a { font-size: 14px; }
+.brand-city-kind { font-size: 12px; }
+.film-archive-links strong { font-size: 16px; }
+.film-archive-links span,.film-archive > p { font-size: 14px; }
+.film-story-status { font-size: 12px; }
+.film-kicker,.is-scroll-story .film-kicker,.film-worldname { font-size: 13px; }
+.film-copy,.is-scroll-story .film-copy,.is-scroll-story .film-hook .film-copy,
+.film-intertitle-copy,.is-scroll-story .film-intertitle-copy,
+.film-opening-intro,.film-session-note,.is-scroll-story .film-session-note,
+.film-character-action p,.film-character-heading p { font-size: clamp(14px, 1.2vw, 16px); }
+@media (max-width: 1180px) {
+  .top-nav > .header-desktop-link { display: none; }
+  .header-menu { display: block; }
+}
+@media (max-width: 720px) {
+  .top-nav { gap: 10px; }
+  .brand-city-kind { font-size: 12px; letter-spacing: 0; }
+  .brand-city-name { font-size: 18px; }
+  .top-nav .nav-start { white-space: normal; text-align: center; line-height: 1.5; letter-spacing: 0; padding: 5px 8px; }
+  .header-menu summary { font-size: 14px; }
+  .is-scroll-story .film-copy,.is-scroll-story .film-hook .film-copy { line-height: 1.8; margin-top: 14px; }
+}
+@media (max-width: 480px) {
+  .header-inner { padding-inline: 12px; gap: 9px; }
+  .top-nav { gap: 8px; }
+  .top-nav .nav-start { width: 114px; max-width: 38vw; justify-content: center; }
+  .brand-city { flex-shrink: 0; }
+}
+
+/* The fleet portrait is a full uncropped painting, not a landscape crop. */
+.storybook .story-art.portrait-art { width: min(100%, 700px); margin-inline: auto; overflow: visible; }
+.scroll-effects .story-art.portrait-art img { transform: none; }
+.storybook .story-art.portrait-art img { width: 100%; height: auto; object-fit: contain; }
+
+/* Reading rhythm (2026-11-18): paintings take one of four sizes so a page
+   alternates between wide scenes, text-width scenes, side illustrations and
+   pairs instead of repeating one frame. Set in Markdown with an image title. */
+.storybook .story-panel.panel-medium { max-width: 860px; margin-inline: auto; }
+.storybook .story-panel.panel-medium .story-caption { padding-inline: clamp(24px, 3vw, 32px); }
+.storybook .story-panel.panel-small {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+  max-width: 1060px;
+  margin-inline: auto;
+}
+.storybook .story-panel.panel-small .story-caption,
+.article-body.world-history .story-panel.panel-small .story-caption { padding: 0 clamp(16px, 2vw, 24px) 0 0; }
+.storybook .story-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 48px);
+  max-width: 1160px;
+  margin: 0 auto clamp(56px, 8vw, 112px);
+}
+.storybook .story-pair > .story-panel { margin: 0; }
+.storybook .story-pair .story-caption { padding: 26px 0 0; }
+.article-body.storybook .story-pair .story-caption h2,
+.article-body.storybook .story-panel.panel-small .story-caption h2 { font-size: clamp(21px, 2.1vw, 28px); }
+@media (max-width: 700px) {
+  .storybook .story-panel.panel-small { display: block; }
+  .storybook .story-panel.panel-small .story-caption,
+  .article-body.world-history .story-panel.panel-small .story-caption,
+  .storybook .story-pair .story-caption { padding: 24px 24px 0; }
+  .storybook .story-pair { grid-template-columns: 1fr; gap: clamp(56px, 8vw, 112px); }
+}
+
+/* Keep the shared decoration at the same rhythm in the history and prose layouts. */
+#reader-view .article-body.world-history .history-chapter { padding-top: 0; }
+#reader-view .article-body .chapter-divider { box-sizing: border-box; }
+#reader-view .article-body .chapter-divider h2 { overflow-wrap: anywhere; }
+#reader-view .article-body .chapter-divider .walk-divider-kicker { overflow-wrap: anywhere; max-width: 100%; }
+#reader-view .article-body .chapter-divider .walk-divider-copy { max-width: 38em; }
+#reader-view .article-body .chapter-divider:not(:has(.walk-divider-copy)) h2 { margin-bottom: 0; }
+@media (max-width: 700px) {
+  .reading-layout #article-content .chapter-divider { margin-inline: 0; }
+  #reader-view .article-body .chapter-divider { padding-block: 64px; }
+}
+
+/* City walk: landscapes stand alone; only the vertical Matenrou painting
+   shares a row with its prose on a sufficiently wide display. */
+.storybook.storybook-walk .story-panel > .story-caption {
+  box-sizing: border-box;
+  width: min(100%, 760px);
+  margin-inline: auto;
+  padding: clamp(22px, 3vw, 36px) clamp(12px, 2vw, 24px) 0;
+}
+.storybook.storybook-walk .story-panel {
+  margin-bottom: clamp(56px, 7vw, 100px);
+}
+.storybook.storybook-walk .story-panel.panel-small {
+  display: block;
+  max-width: 1060px;
+}
+.storybook.storybook-walk .panel-small .story-art {
+  width: min(100%, 460px);
+  margin-inline: auto;
+  overflow: visible;
+}
+.scroll-effects .storybook-walk .panel-small .story-art img {
+  transform: none;
+}
+@media (min-width: 1101px) {
+  .storybook.storybook-walk .story-panel.panel-small {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(32px, 4vw, 56px);
+    align-items: center;
+  }
+  .storybook.storybook-walk .story-panel.panel-small > .story-caption {
+    width: 100%;
+    padding: 0;
+  }
+}
+
+/* Chapter titles use author-selected Japanese phrase boundaries. The inline
+   blocks wrap between phrases, with a safe fallback for enlarged text. */
+#reader-view .article-body .chapter-divider h2 {
+  width: 100%;
+  min-width: 0;
+  text-wrap: wrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  line-break: strict;
+}
+#reader-view .article-body .chapter-divider h2 .chapter-phrase {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: wrap;
+}

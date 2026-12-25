@@ -1,0 +1,27 @@
+name: Verify repo hygiene & episode QA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check repository hygiene, binary limits, boundaries, and manifests
+        run: node scripts/verify-repo-hygiene.mjs
+      - name: Audit episode template schema
+        run: node scripts/audit-episode.mjs episodes/_template/episode.json --template
+      - name: Run governance tests
+        run: node --test tests/governance/repo-hygiene.test.mjs
+      - name: Run Episode 1 post-session kit tests
+        run: node --test tests/ep01/post-session-kit.test.mjs

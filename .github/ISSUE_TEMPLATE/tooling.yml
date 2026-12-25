@@ -1,0 +1,15 @@
+name: ツール・CI・スキル改善
+description: DMコンソール v4、自動監査スクリプト、CI、.agents/skills の改善
+title: "[TOOLING] 内容"
+labels: ["type:tooling", "autonomy:gate"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 課題・改善内容
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: 検証方法・完了条件

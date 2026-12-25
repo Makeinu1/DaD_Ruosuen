@@ -1,0 +1,21 @@
+name: アセット制作・R2移管
+description: 2D静止画・立ち絵・BGM・印刷マップのバッチ制作またはR2同期
+title: "[ASSETS] 対象名"
+labels: ["type:assets", "phase:assets", "autonomy:gate"]
+body:
+  - type: textarea
+    id: scope
+    attributes:
+      label: 対象アセット一覧・R2キー先
+      placeholder: 例：episodes/ep02/stills/ に3枚、WebP q85、VISUAL_BIBLE準拠
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 完了条件
+      options:
+        - label: WebP品質85 / MP3 VBR 軽量化済み
+        - label: VISUAL_BIBLE 10項目QC通過
+        - label: R2アップロード・SHA-256照合・media-manifest.json 更新済み
+        - label: node scripts/verify-repo-hygiene.mjs 通過

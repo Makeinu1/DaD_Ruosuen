@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0",
+  "episode_id": "epXX-template",
+  "title": "エピソードタイトル（テンプレート）",
+  "status": "template",
+  "target_duration_minutes": 240,
+  "party_ref": "campaign/party/roster.md",
+  "rewards_and_prices": {
+    "quest_reward_summary": "例：40 GP（安宿40泊分／1人10 GP）。細かな通行料・入館料は依頼主負担で省略。",
+    "why_not_in_town_faq": "例：地下の未測量区画でしか採取／確認できないため街の商店には並ばない。"
+  },
+  "scenes": [
+    {
+      "id": "S01-intro",
+      "chapter": "導入",
+      "title": "王立地図院・出発の依頼",
+      "mode": "roleplay",
+      "stretch_tag": "required",
+      "estimated_minutes": 25,
+      "still_id": "example:still-town",
+      "bgm_id": "bgm:plaza",
+      "portraits": [
+        {
+          "id": "portrait:map_scholar",
+          "position": "right",
+          "note": "本文の性別・年齢・種族と立ち絵が一致することを確認"
+        }
+      ],
+      "read_aloud": [
+        "（ここにそのまま声に出して読める短い台本を1行1話者で記載。難読漢字にはひらがなまたは括弧ふりがなを付ける。）"
+      ],
+      "dm_notes": [
+        "街で行ける場所の候補を2〜3択で提示する。",
+        "依頼の報酬は宿代・食事代と比較して相場感を伝える。"
+      ],
+      "qa_hooks": [
+        {
+          "heading": "なぜ街で手に入らないのか？",
+          "summary": "未踏区画でのみ確認された対象のため。",
+          "reply": "地図院の資料にもまだ載っていない場所なんだ。"
+        }
+      ],
+      "pc_hooks": [
+        {
+          "pc": "オリバ",
+          "trigger": "未鑑定の古い地図の端にある印",
+          "clue": "かつての魔石鑑定記号に似ている。"
+        }
+      ],
+      "safety_valve": "報酬交渉が長引いても出発のきっかけを失わない。",
+      "reflection_beat": false
+    },
+    {
+      "id": "S02-explore-a",
+      "chapter": "探索",
+      "title": "地下区画A（ポイントクロール起点）",
+      "mode": "exploration",
+      "stretch_tag": "expandable",
+      "estimated_minutes": 45,
+      "still_id": "example:still-cavern",
+      "bgm_id": "bgm:underfield",
+      "portraits": [],
+      "read_aloud": [
+        "ひんやりした風が、ふたつの横穴から流れてくる。左は古い石畳、右は細い割れ目だ。"
+      ],
+      "dm_notes": [
+        "印刷地図（エリア分割版）を見せて、どちらへ進むかPLに選ばせる。"
+      ],
+      "qa_hooks": [],
+      "pc_hooks": [
+        {
+          "pc": "遥か見",
+          "trigger": "右の細い割れ目",
+          "clue": "プラズモイドなら通り抜けられる裏ルート。"
+        }
+      ],
+      "safety_valve": "どちらか一方だけでも本筋へ合流可能。",
+      "reflection_beat": false
+    },
+    {
+      "id": "S03-reflection",
+      "chapter": "余韻",
+      "title": "帰り道・余韻のPC会話タイム",
+      "mode": "roleplay",
+      "stretch_tag": "required",
+      "estimated_minutes": 10,
+      "still_id": "example:still-return",
+      "bgm_id": "bgm:theme",
+      "portraits": [],
+      "read_aloud": [
+        "街の灯りが見えてきた。今日いちばん心に残った場面について、隣の仲間にひとこと話してみないか？"
+      ],
+      "dm_notes": [
+        "DMの休息タイム兼・次回に向けたPL感想ヒアリング。"
+      ],
+      "qa_hooks": [],
+      "pc_hooks": [],
+      "safety_valve": "撤収15分前になったら1人一言で切り上げ。",
+      "reflection_beat": true
+    }
+  ],
+  "encounters": [
+    {
+      "id": "E01-sample-combat",
+      "section": "B",
+      "title": "例：地形を活かした小競り合い",
+      "combat_possible": true,
+      "estimated_minutes": 25,
+      "enemies": [
+        {
+          "name": "地下の斥候（例）",
+          "count": 2,
+          "cr": "1/2",
+          "ac": 13,
+          "hp": 22,
+          "special": "HP半分以下で退却または援軍呼び（HP膨張を避け2〜3Rで判断変化）"
+        }
+      ],
+      "initial_layout": "中央に崩れた石柱（半遮蔽）、左右に高低差1.5mの段差。敵は距離30ftから明瞭な敵意で接近。",
+      "avoidance_condition": "先手で隠密DC13、または別経路の迂回で戦闘回避可。"
+    }
+  ]
+}

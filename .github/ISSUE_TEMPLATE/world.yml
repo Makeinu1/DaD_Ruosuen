@@ -1,0 +1,25 @@
+name: 世界設定・地下地理・公開Pages
+description: world/ 設定改訂、atlas.json 更新、または site/ 公開内容の変更提案
+title: "[WORLD] 対象項目"
+labels: ["type:world", "autonomy:approval"]
+body:
+  - type: dropdown
+    id: target
+    attributes:
+      label: 対象領域
+      options:
+        - world/（世界設定正本）
+        - world/underground/（地下地理台帳）
+        - site/（公式プレイヤーポータル）
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 提案内容・確度タグ（採用/暫定採用/未決/伝承・噂/D&D卓限定）
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: 影響範囲・ネタバレ境界確認

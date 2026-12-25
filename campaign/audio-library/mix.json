@@ -1,0 +1,74 @@
+{
+  "waltz": {
+    "source": "01_The_Cobblestone_Waltz.mp3",
+    "seconds": 142.8953,
+    "splice": [
+      3.65,
+      146.5453,
+      2.7
+    ],
+    "lufs": -18.0,
+    "truePeak": -5.2,
+    "sha256": "6c5a4fabcaa004e1bf7604e8d402a6dcb8a5a37657bf9c6c85e6faec39c26a50"
+  },
+  "theme": {
+    "source": "02_Ruosuen_Main_Theme_Cover_v1.mp3",
+    "seconds": 181.2308,
+    "splice": [
+      0.8,
+      182.0308,
+      2.7
+    ],
+    "lufs": -18.0,
+    "truePeak": -5.1,
+    "sha256": "d8761b9a6b09f9488dd0660664a6f3c5ffd8d98ad9d8d6d41ec2c30ac4084c62"
+  },
+  "plaza": {
+    "source": "03_Lanterns_at_the_Plaza.mp3",
+    "version": "B",
+    "masterSha256": "e8bf0ace93fad75c308b102c4ac14235d9a4cd4990a93d3a71e2b499dbd0948f",
+    "sampleRate": 48000,
+    "loopStartFrame": 1897898,
+    "loopEndFrame": 7435658,
+    "seconds": 155.17,
+    "lufs": -23.0,
+    "truePeak": -10.6,
+    "sha256": "98c51e1c9e0e41b033c3319e452c08cd06457022d2e794c4591d7cb99026e89b"
+  },
+  "underfield": {
+    "source": "04_Ruosen_UnderField.mp3",
+    "version": "C1b",
+    "masterSha256": "d429f61426c8f8d8f3842c2641e7c218a46c286054f8df5e61f4d09020f2cb6f",
+    "sampleRate": 48000,
+    "loopStartFrame": 287669,
+    "loopEndFrame": 5019029,
+    "seconds": 104.82,
+    "lufs": -22.0,
+    "truePeak": -7.5,
+    "sha256": "5df97638cf6cc4250582200fb232bc1111a1c793f7303d9662024523ace76c67"
+  },
+  "dungeon": {
+    "source": "05_dungeon1.mp3",
+    "version": "D2g",
+    "masterSha256": "a0db56caa39e6cdf7dabb36a676897bde5d04f66f46e020716e16acc6d0cea59",
+    "sampleRate": 48000,
+    "loopStartFrame": 146009,
+    "loopEndFrame": 7914089,
+    "seconds": 165.085,
+    "lufs": -22.0,
+    "truePeak": -7.4,
+    "sha256": "f0431395accce6781234e91fb5e2132d84921526e889b078194ad8e3a48fa479"
+  },
+  "duel": {
+    "source": "06_Baroque_Duel.mp3",
+    "version": "RepriseA",
+    "masterSha256": "103ef1476f8f1bbe3645580b30a68de546051f9603b58f0d8c3bd63d27b65dac",
+    "sampleRate": 48000,
+    "loopStartFrame": 625627,
+    "loopEndFrame": 6169627,
+    "seconds": 128.801,
+    "lufs": -21.0,
+    "truePeak": -6.0,
+    "sha256": "430a287a3a28623a7cc00cfba939f08245792f023830f9c83a5d5c20ed377128"
+  }
+}

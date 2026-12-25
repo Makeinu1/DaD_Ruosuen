@@ -1,0 +1,23 @@
+name: エピソード親Issue（Phase 0〜5）
+description: 第2話以降の1話まるごとを一元管理する親Issue
+title: "[EPXX] エピソード仮題"
+labels: ["type:episode", "phase:brief", "autonomy:gate"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: コンセプト・プレイヤー要望
+      placeholder: 例：地下フリーマップ探索を主軸に、コンパクトな街導入＋印刷分割マップで構成
+    validations:
+      required: true
+  - type: checkboxes
+    id: phases
+    attributes:
+      label: Phase ゲート進捗
+      options:
+        - label: "Phase 0: キャンペーン状態同期（roster / hooks-and-threads / atlas）"
+        - label: "Phase 1: brief.md 作成＋桜井流Critic審査（Gate ①）"
+        - label: "Phase 2: episode.json 執筆＋audit-episode.mjs 0 errors＋1画面レビューHTML（Gate ②）"
+        - label: "Phase 3: 2D静止画/立ち絵/分割マップ/R2同期（Gate ③）"
+        - label: "Phase 4: DMコンソール流し込み・版数/有線音出し確認（Gate ④）"
+        - label: "Phase 5: 実卓完了・post-session.json・伏線/地理更新"

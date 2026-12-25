@@ -1,0 +1,50 @@
+name: Verify player portal (site)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'scripts/verify-public-sources.mjs'
+      - 'scripts/sync-reader-release.mjs'
+      - 'tests/site/**'
+      - '.github/workflows/verify-site.yml'
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'scripts/verify-public-sources.mjs'
+      - 'scripts/sync-reader-release.mjs'
+      - 'tests/site/**'
+      - '.github/workflows/verify-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-site:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate reader JavaScript syntax
+        run: node --check site/assets/site.js
+      - name: Test reversible scroll scene transitions
+        run: node --test tests/site/scroll-story.test.mjs
+      - name: Validate curated Pages source paths
+        run: node scripts/verify-public-sources.mjs
+      - name: Validate reader release fingerprints
+        run: node scripts/sync-reader-release.mjs --check
+      - name: Install browser regression dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Test chapter doors and stale releases on mobile browsers
+        run: |
+          python3 -m http.server 8819 --bind 127.0.0.1 --directory site > /tmp/ruosuen-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8819/ >/dev/null && break; sleep 1; done
+          node tests/site/reader-release.browser.cjs
