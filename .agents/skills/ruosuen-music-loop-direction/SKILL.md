@@ -23,5 +23,5 @@ description: Tabletop BGM selection, loop design, mixing, and quality-check rule
   - Town/Talk (`plaza`-class): ~−23 LUFS, True Peak ≤ −1.5 dBTP
   - Exploration (`underfield`/`dungeon`-class): ~−22 LUFS, True Peak ≤ −1.5 dBTP
   - Combat (`duel`-class): ~−21 LUFS, True Peak ≤ −1.5 dBTP
-- **Storage**: Masters (WAV) are NOT committed to GitHub. Compress delivery tracks from WAV to MP3 VBR (`-q:a 3` stereo / `-q:a 5` phase-locked stems), upload to Cloudflare R2 under `campaign/audio/` or `episodes/epXX/audio/`, and record SHA-256/bytes/loop frames in `media-manifest.json`.
+- **Storage**: Masters (WAV) are NOT committed to GitHub. Compress delivery tracks from WAV to MP3 VBR (`-q:a 3` stereo / `-q:a 5` phase-locked stems), store delivery files per `guides/storage-and-r2.md` under `campaign/audio/` or `episodes/epXX/audio/`, and record SHA-256/bytes/loop frames in `media-manifest.json`.
 - **Verification**: Distinguish technical measurements (LUFS, dBTP, decode frame count, splice amplitude) from human listening approval and live room speaker testing. Never claim a track is "good for the table" from metrics alone.

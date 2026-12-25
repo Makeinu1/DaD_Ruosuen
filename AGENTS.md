@@ -19,6 +19,7 @@ ChatGPT・Claude・Gemini いずれのLLMも、まずこのファイルだけを
 
 | 作業内容 | 最初に読むファイル | 使うスキル（`.agents/skills/`） |
 |---|---|---|
+| **文書整理・スキル調査・引き継ぎ** | [制作管理](studio/README.md) | `ruosuen-studio-librarian` |
 | **第2話以降の企画・台本・一括制作** | [`guides/production-pipeline.md`](guides/production-pipeline.md), [`campaign/party/hooks-and-threads.md`](campaign/party/hooks-and-threads.md) | `ruosuen-episode-director`, `ruosuen-script-and-dm-qa`, `sakurai` |
 | **Issue / PR の起票・分類・自律判断** | [`guides/issue-pr-workflow.md`](guides/issue-pr-workflow.md) | — |
 | **世界設定・地下地理台帳の更新** | [`WORLD_POLICY.md`](WORLD_POLICY.md), [`world/README.md`](world/README.md), [`world/underground/README.md`](world/underground/README.md) | — |
