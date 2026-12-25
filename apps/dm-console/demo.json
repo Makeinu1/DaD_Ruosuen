@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.1",
+  "episode_id": "rehearsal",
+  "title": "潮の鐘（非正史）",
+  "target_duration_minutes": 20,
+  "route": {
+    "start": "dock",
+    "climax": "bell",
+    "end": "shore"
+  },
+  "scenes": [
+    {
+      "id": "dock",
+      "title": "桟橋",
+      "mode": "exploration",
+      "exits": [
+        "rift",
+        "stairs"
+      ],
+      "safety_valve": "進まない場合は次の水位の変化を描写し、撤収も認める。",
+      "estimated_minutes": 4,
+      "stretch_tag": "required",
+      "read_aloud": [
+        "足元から水が引いていく。左に細い裂け目、右に石段。どちらからも鐘の音がする。"
+      ],
+      "reflection_beat": false,
+      "pc_hooks": [],
+      "revisit": [
+        "再び桟橋だ。裂け目と石段のどちらへ向かう？"
+      ]
+    },
+    {
+      "id": "rift",
+      "title": "裂け目",
+      "mode": "exploration",
+      "exits": [
+        "dock",
+        "bell"
+      ],
+      "safety_valve": "手が届かないなら風上から棒で押し出せる。紙には鐘を引く手の絵。",
+      "estimated_minutes": 4,
+      "stretch_tag": "cuttable",
+      "read_aloud": [
+        "壁の隙間で、紙の端が風に揺れている。桟橋へ戻る道と、鐘の下へ続く穴がある。"
+      ],
+      "reflection_beat": false,
+      "pc_hooks": [
+        {
+          "pc": "オリバ",
+          "trigger": "紙を調べる",
+          "clue": "古い測量図の断片だ。鐘の支点が読める。"
+        },
+        {
+          "pc": "遥か見",
+          "trigger": "隙間を調べる",
+          "clue": "柔らかな体なら紙の裏へ回り込める。"
+        }
+      ]
+    },
+    {
+      "id": "stairs",
+      "title": "石段",
+      "mode": "exploration",
+      "exits": [
+        "dock",
+        "bell"
+      ],
+      "safety_valve": "星印の下に救助用の巻き上げ機。引くと鐘の下まで鎖が伸びる。",
+      "estimated_minutes": 4,
+      "stretch_tag": "required",
+      "read_aloud": [
+        "柱に二筋の刃傷。暗い奥壁に星印が見える。背後は桟橋、正面は鐘の真下だ。"
+      ],
+      "reflection_beat": false,
+      "pc_hooks": [
+        {
+          "pc": "ロラン",
+          "trigger": "柱に二筋の刃傷",
+          "clue": "二撃目だけ浅い。兄弟子の訓練の癖と似ている。"
+        },
+        {
+          "pc": "グロム",
+          "trigger": "暗い奥壁の星印",
+          "clue": "星路教会の救護所を示す古い印だ。"
+        }
+      ]
+    },
+    {
+      "id": "bell",
+      "title": "鐘",
+      "mode": "exploration",
+      "exits": [
+        "shore"
+      ],
+      "safety_valve": "鐘を傾ける、鎖で引く、文字だけ写す、撤収を認める。結果を一文で描写してから岸へ。",
+      "estimated_minutes": 4,
+      "stretch_tag": "required",
+      "read_aloud": [
+        "吊り鐘の中に測量札が引っかかっている。水が戻り始めた。どうする？"
+      ],
+      "reflection_beat": false,
+      "pc_hooks": []
+    },
+    {
+      "id": "shore",
+      "title": "岸",
+      "mode": "roleplay",
+      "exits": [],
+      "safety_valve": "回答を強制しない。",
+      "estimated_minutes": 4,
+      "stretch_tag": "required",
+      "read_aloud": [
+        "波音が静まる。今日の探索で、誰かに話したくなったことはある？"
+      ],
+      "reflection_beat": true,
+      "pc_hooks": []
+    }
+  ],
+  "encounters": []
+}

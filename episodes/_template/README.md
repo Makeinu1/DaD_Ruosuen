@@ -15,3 +15,9 @@
 node scripts/audit-episode.mjs episodes/epXX-<slug>/episode.json \
   --render-review tmp/epXX-review.html
 ```
+
+## 第2話の台本をロックする前に
+
+Phase 1の直後に[試遊と品質判断](../../guides/rehearsal.md)を実施し、15〜30分の範囲で操作と裁定を確認してからPhase 2の全編執筆へ進む。
+
+schema_version 1.1 はシーンを地点として扱う。route.start から各 exits のIDへ一方向に進む。戻れる道は逆方向も書く。再訪文は revisit に置く。route.climax の次は必ず route.end の余韻。3地点は required。テンプレートの80分は記入例で、240分目標に対する不足警告は意図したもの。フックの pc 表記はオリバ、ロラン、遥か見、グロムに揃える。既存の1.0は旧検査を維持する。

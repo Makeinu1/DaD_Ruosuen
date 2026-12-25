@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "episode_id": "epXX-template",
   "title": "エピソードタイトル（テンプレート）",
   "status": "template",
@@ -48,14 +48,17 @@
         }
       ],
       "safety_valve": "報酬交渉が長引いても出発のきっかけを失わない。",
-      "reflection_beat": false
+      "reflection_beat": false,
+      "exits": [
+        "S02-explore-a"
+      ]
     },
     {
       "id": "S02-explore-a",
       "chapter": "探索",
       "title": "地下区画A（ポイントクロール起点）",
       "mode": "exploration",
-      "stretch_tag": "expandable",
+      "stretch_tag": "required",
       "estimated_minutes": 45,
       "still_id": "example:still-cavern",
       "bgm_id": "bgm:underfield",
@@ -72,10 +75,23 @@
           "pc": "遥か見",
           "trigger": "右の細い割れ目",
           "clue": "プラズモイドなら通り抜けられる裏ルート。"
+        },
+        {
+          "pc": "ロラン",
+          "trigger": "柱に二筋の刃傷",
+          "clue": "二撃目だけ浅い。兄弟子の訓練の癖と似ている。"
+        },
+        {
+          "pc": "グロム",
+          "trigger": "暗い奥壁の星印",
+          "clue": "星路教会の救護所を示す古い印だ。"
         }
       ],
       "safety_valve": "どちらか一方だけでも本筋へ合流可能。",
-      "reflection_beat": false
+      "reflection_beat": false,
+      "exits": [
+        "S03-reflection"
+      ]
     },
     {
       "id": "S03-reflection",
@@ -96,7 +112,8 @@
       "qa_hooks": [],
       "pc_hooks": [],
       "safety_valve": "撤収15分前になったら1人一言で切り上げ。",
-      "reflection_beat": true
+      "reflection_beat": true,
+      "exits": []
     }
   ],
   "encounters": [
@@ -119,5 +136,10 @@
       "initial_layout": "中央に崩れた石柱（半遮蔽）、左右に高低差1.5mの段差。敵は距離30ftから明瞭な敵意で接近。",
       "avoidance_condition": "先手で隠密DC13、または別経路の迂回で戦闘回避可。"
     }
-  ]
+  ],
+  "route": {
+    "start": "S01-intro",
+    "climax": "S02-explore-a",
+    "end": "S03-reflection"
+  }
 }
