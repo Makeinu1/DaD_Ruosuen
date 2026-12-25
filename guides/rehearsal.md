@@ -20,6 +20,7 @@ Node 22.16以降。LLMがDM役で下記を実行し、ユーザーは仮PCの名
 node apps/dm-console/rehearse.mjs apps/dm-console/demo.json --dm
 node apps/dm-console/rehearse.mjs apps/dm-console/demo.json rift dock
 node apps/dm-console/rehearse.mjs apps/dm-console/demo.json rift dock stairs bell shore --dm
+node apps/dm-console/rehearse.mjs apps/dm-console/demo.json stairs retreat
 ```
 
 1. DMは非公開の作業環境で --dm を使う。出力が共有される環境では別セッションに分ける。プレイヤーには lines と既に知った事実だけを伝え「どうする？」で止める。選択肢を先に列挙しない。

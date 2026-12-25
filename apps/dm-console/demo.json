@@ -3,10 +3,19 @@
   "episode_id": "rehearsal",
   "title": "潮の鐘（非正史）",
   "target_duration_minutes": 20,
+  "party_pcs": [
+    "オリバ",
+    "ロラン",
+    "遥か見",
+    "グロム"
+  ],
   "route": {
     "start": "dock",
     "climax": "bell",
-    "end": "shore"
+    "endings": [
+      "shore",
+      "retreat"
+    ]
   },
   "scenes": [
     {
@@ -15,7 +24,8 @@
       "mode": "exploration",
       "exits": [
         "rift",
-        "stairs"
+        "stairs",
+        "retreat"
       ],
       "safety_valve": "進まない場合は次の水位の変化を描写し、撤収も認める。",
       "estimated_minutes": 4,
@@ -26,7 +36,7 @@
       "reflection_beat": false,
       "pc_hooks": [],
       "revisit": [
-        "再び桟橋だ。裂け目と石段のどちらへ向かう？"
+        "再び桟橋だ。裂け目と石段、引き返す道がある。どうする？"
       ]
     },
     {
@@ -63,7 +73,8 @@
       "mode": "exploration",
       "exits": [
         "dock",
-        "bell"
+        "bell",
+        "retreat"
       ],
       "safety_valve": "星印の下に救助用の巻き上げ機。引くと鐘の下まで鎖が伸びる。",
       "estimated_minutes": 4,
@@ -103,7 +114,7 @@
     },
     {
       "id": "shore",
-      "title": "岸",
+      "title": "岸（踏破帰還）",
       "mode": "roleplay",
       "exits": [],
       "safety_valve": "回答を強制しない。",
@@ -111,6 +122,20 @@
       "stretch_tag": "required",
       "read_aloud": [
         "波音が静まる。今日の探索で、誰かに話したくなったことはある？"
+      ],
+      "reflection_beat": true,
+      "pc_hooks": []
+    },
+    {
+      "id": "retreat",
+      "title": "帰路の段丘（早期撤収）",
+      "mode": "roleplay",
+      "exits": [],
+      "safety_valve": "深追いしなかった判断を肯定し、次回へつなげる。",
+      "estimated_minutes": 4,
+      "stretch_tag": "required",
+      "read_aloud": [
+        "水位が上がる前に引き返した。今日持ち帰れた手がかりを、隣の仲間にどう語る？"
       ],
       "reflection_beat": true,
       "pc_hooks": []

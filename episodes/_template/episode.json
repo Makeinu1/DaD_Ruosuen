@@ -5,6 +5,7 @@
   "status": "template",
   "target_duration_minutes": 240,
   "party_ref": "campaign/party/roster.md",
+  "party_pcs": ["オリバ", "ロラン", "遥か見", "グロム"],
   "rewards_and_prices": {
     "quest_reward_summary": "例：40 GP（安宿40泊分／1人10 GP）。細かな通行料・入館料は依頼主負担で省略。",
     "why_not_in_town_faq": "例：地下の未測量区画でしか採取／確認できないため街の商店には並ばない。"
@@ -50,7 +51,8 @@
       "safety_valve": "報酬交渉が長引いても出発のきっかけを失わない。",
       "reflection_beat": false,
       "exits": [
-        "S02-explore-a"
+        "S02-explore-a",
+        "S03-reflection"
       ]
     },
     {
@@ -139,7 +141,8 @@
   ],
   "route": {
     "start": "S01-intro",
-    "climax": "S02-explore-a",
-    "end": "S03-reflection"
+    "endings": [
+      "S03-reflection"
+    ]
   }
 }
