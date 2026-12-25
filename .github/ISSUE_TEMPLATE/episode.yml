@@ -18,6 +18,6 @@ body:
         - label: "Phase 0: キャンペーン状態同期（roster / hooks-and-threads / atlas）"
         - label: "Phase 1: brief.md 作成＋桜井流Critic審査（Gate ①）"
         - label: "Phase 2: episode.json 執筆＋audit-episode.mjs 0 errors＋1画面レビューHTML（Gate ②）"
-        - label: "Phase 3: 2D静止画/立ち絵/分割マップ/R2同期（Gate ③）"
+        - label: "Phase 3: 2D静止画/立ち絵/分割マップ/素材保存・台帳同期（Gate ③）"
         - label: "Phase 4: DMコンソール流し込み・版数/有線音出し確認（Gate ④）"
         - label: "Phase 5: 実卓完了・post-session.json・伏線/地理更新"

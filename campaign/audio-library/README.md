@@ -1,8 +1,8 @@
-# キャンペーン共通オーディオライブラリ（R2参照）
+# キャンペーン共通オーディオライブラリ（台帳参照）
 
-第1話で完成・承認済みの卓用BGM・4ステム・効果音・声アンカーを**全話共通ライブラリ**として再利用します。実体バイナリは **Cloudflare R2** に保管し、台帳は [`../media-manifest.json`](../media-manifest.json) を正本とします。
+第1話で完成・承認済みの卓用BGM・4ステム・効果音・声アンカーを**全話共通ライブラリ**として再利用します。保存先は[配信規約](../../guides/storage-and-r2.md)に従い、台帳は [`../media-manifest.json`](../media-manifest.json) を正本とします。
 
-## 収録音源（R2 `campaign/audio/`）
+## 収録音源（台帳キー `campaign/audio/`）
 
 | ID (`media-manifest.json`) | 用途 | 仕様・ループ |
 |---|---|---|

@@ -14,7 +14,7 @@
 | [`world/`](world/README.md) | 永続的な世界設定正本（01〜06・公開NPC・地下地理台帳） | ネタバレなし・自動公開しない |
 | [`campaign/`](campaign/README.md) | キャンペーン横断DM資産（4PC・伏線・裏設定・美術・音楽・設計原則） | 第2話以降も共通利用 |
 | [`episodes/`](episodes/_template/README.md) | 単話パッケージ（`_template/` と凍結済み `ep01-winter-flower/`） | 1話1フォルダ・単一正本 `episode.json` |
-| [`guides/`](guides/production-pipeline.md) | 現行の制作・運用規約（追記日記なし） | Issue/PR自律判断・R2・Web・コンソール仕様 |
+| [`guides/`](guides/production-pipeline.md) | 現行の制作・運用規約（追記日記なし） | Issue/PR自律判断・メディア配信・Web・コンソール仕様 |
 | [`scripts/`](scripts/) / [`tests/`](tests/) | 検証・衛生ガード・台本自動レビュー・テスト | 依存なし（Node.js 22標準） |
 | [`.agents/skills/`](.agents/skills/) | 厳選＋自律制作コア4スキル | GitHubに完全一本化 |
 | [`notes/`](notes/README.md) | 未承認の自由メモ帳 | 本番コードからの参照はCIで禁止 |

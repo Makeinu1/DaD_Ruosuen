@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { checkRepoHygiene, validateManifest } from '../../scripts/verify-repo-hygiene.mjs';
+import { checkRepoHygiene, checkSkillsRouting, validateManifest } from '../../scripts/verify-repo-hygiene.mjs';
 import { auditEpisode, findUnrubiedKanji, renderFullReviewHtml } from '../../scripts/audit-episode.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -88,4 +88,27 @@ test('episode audit catches missing stretch tag, incomplete combat, and missing 
   assert.ok(res.errors.some((e) => e.includes('missing initial_layout')));
   assert.ok(res.errors.some((e) => e.includes('missing avoidance_condition')));
   assert.ok(res.errors.some((e) => e.includes('reflection_beat')));
+});
+
+test('skill routing guard validates current repo and catches missing/mismatched skills', () => {
+  const current = checkSkillsRouting(REPO_ROOT);
+  assert.deepEqual(current.errors, []);
+  assert.ok(current.skills.includes('ruosuen-librarian'));
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ruosuen-skill-'));
+  try {
+    fs.mkdirSync(path.join(tmp, '.agents/skills/good-skill'), { recursive: true });
+    fs.mkdirSync(path.join(tmp, '.agents/skills/bad-skill'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, '.agents/skills/good-skill/SKILL.md'), '---\nname: good-skill\n---\n');
+    fs.writeFileSync(path.join(tmp, '.agents/skills/bad-skill/SKILL.md'), '---\nname: wrong-name\n---\n');
+    fs.writeFileSync(
+      path.join(tmp, 'AGENTS.md'),
+      '| 作業内容 | 最初に読むファイル | 使うスキル（`.agents/skills/`） |\n|---|---|---|\n| **Test** | `a.md` | `good-skill`, `ghost-skill` |\n'
+    );
+    const res = checkSkillsRouting(tmp);
+    assert.ok(res.errors.some((e) => e.includes('bad-skill') && e.includes('does not match')));
+    assert.ok(res.errors.some((e) => e.includes('missing skill "ghost-skill"')));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
