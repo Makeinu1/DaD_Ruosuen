@@ -7,6 +7,7 @@
  *  3. Player-portal boundary: site/ must not link to campaign/, episodes/, or dm/
  *  4. media-manifest.json integrity (campaign/ and episodes/<ep>/)
  *  5. AGENTS.md size cap (<= 8,192 bytes)
+ *  6. Skill frontmatter & AGENTS.md routing consistency (.agents/skills/<name>/SKILL.md)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -153,7 +154,53 @@ export function checkRepoHygiene(rootDir) {
     }
   }
 
-  return { errors, filesChecked: files.length, manifestsChecked: manifestCount };
+  // 6. Skill frontmatter & AGENTS.md routing table consistency
+  const skillCheck = checkSkillsRouting(root);
+  errors.push(...skillCheck.errors);
+
+  return { errors, filesChecked: files.length, manifestsChecked: manifestCount, skillsChecked: skillCheck.skills.length };
+}
+
+export function checkSkillsRouting(rootDir) {
+  const root = path.resolve(rootDir);
+  const errors = [];
+  const skills = [];
+  const skillsDir = path.join(root, '.agents', 'skills');
+  if (fs.existsSync(skillsDir)) {
+    for (const entry of fs.readdirSync(skillsDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const skillFile = path.join(skillsDir, entry.name, 'SKILL.md');
+      if (!fs.existsSync(skillFile)) {
+        errors.push(`missing skill entry file: .agents/skills/${entry.name}/SKILL.md`);
+        continue;
+      }
+      const text = fs.readFileSync(skillFile, 'utf8');
+      const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      const nameMatch = fm?.[1].match(/^name:[ \t]*(?:\|-?[ \t]*\r?\n[ \t]+)?([A-Za-z0-9_-]+)[ \t]*$/m);
+      const declared = nameMatch?.[1];
+      if (declared !== entry.name) {
+        errors.push(`skill frontmatter name "${declared || ''}" does not match directory "${entry.name}"`);
+      }
+      skills.push(entry.name);
+    }
+  }
+  const skillSet = new Set(skills);
+  const agentsPath = path.join(root, 'AGENTS.md');
+  if (fs.existsSync(agentsPath) && skillSet.size > 0) {
+    const lines = fs.readFileSync(agentsPath, 'utf8').split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line.startsWith('| **')) continue;
+      const cols = line.split('|');
+      const skillCol = cols.at(-2) || '';
+      for (const [, name] of skillCol.matchAll(/`([a-z0-9-]+)`/g)) {
+        if (!skillSet.has(name)) {
+          errors.push(`AGENTS.md:${i + 1} routes to missing skill "${name}"`);
+        }
+      }
+    }
+  }
+  return { skills: skills.sort(), errors };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
