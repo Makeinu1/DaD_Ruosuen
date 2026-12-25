@@ -5,8 +5,8 @@
 ## 1. 単一正本の原則（GitHub 一本化）
 
 - レウナ世界／自由迷宮都市ルオスエンの**テキスト正本は本GitHubリポジトリのみ**に置く。
-- 重いバイナリ（動画・音声・高解像度画像・PDF・原本）は **Cloudflare R2** を倉庫とし、GitHub 側には SHA-256・バイト数・R2キー・承認状態を記した `media-manifest.json` のみを保持する。
-- **旧 Notion・Google Drive は正本として廃止**（人間の一時的な走り書きに留め、LLMの参照元にしない）。
+- 25 MiB 以下の配信メディア（BGM・声・静止画・PDF・マップ）は **Cloudflare Pages（`ruosuen-assets` / `https://ruosuen-assets.pages.dev`）**、25 MiB 超の動画正本・大型マスターは **Google Drive（`DaD_Ruosuen_Media/`、オーナー限定非公開）** を保管先とし、GitHub 側には SHA-256・バイト数・キー（R2互換 `r2_key`）・承認状態を記した `media-manifest.json` のみを保持する。
+- **Notion はテキスト正本として廃止**（人間の一時的な走り書きに留め、LLMの参照元にしない）。
 - `site/` は `world/` からプレイヤー向けに編集した公開表示層であり、第二の世界設定正本にしない。
 
 ## 2. 領域ごとの責任

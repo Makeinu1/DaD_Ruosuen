@@ -22,7 +22,8 @@
 ## ストレージと履歴保全
 
 - **GitHub（本リポジトリ）**：テキスト正本・コード・マニフェスト（`<= 2 MB/ファイル`）。
-- **Cloudflare R2**：動画・BGM/ステム・音声・立ち絵/投影原画・印刷PDF等のメディア倉庫（台帳：`campaign/media-manifest.json`・`episodes/*/media-manifest.json`）。
+- **Cloudflare Pages（`ruosuen-assets`）**：25 MiB 以下の配信メディア（BGM/ステム・音声・立ち絵/投影原画・印刷PDF等、`https://ruosuen-assets.pages.dev`）。
+- **Google Drive（`DaD_Ruosuen_Media/`・非公開）**：25 MiB 超の動画正本・大型マスター（台帳：`campaign/media-manifest.json`・`episodes/*/media-manifest.json`、R2互換 `r2_key` 維持）。
 - **Private アーカイブ**：第1話までの全Git履歴・Blender/3D原本・旧試作は `Makeinu1/DaD_Ruosuen-ep01-archive`（タグ `ep01-final-2026-12-24` / コミット `8fac2e8`）に完全保全済み。
 
 ## クイックスタート

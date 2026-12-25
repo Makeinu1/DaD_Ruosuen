@@ -1,6 +1,6 @@
 ---
 name: ruosuen-r2-media-ops
-description: Cloudflare R2 binary asset governance, WebP/MP3 optimization, and media-manifest.json synchronization for DaD_Ruosuen. Use whenever adding, replacing, auditing, or handing off binary media (images, audio, video, PDFs) so GitHub stays lightweight (<30MB).
+description: Binary asset governance for DaD_Ruosuen using Cloudflare Pages (<=25 MiB), Google Drive (>25 MiB private), WebP/MP3 optimization, and R2-compatible media-manifest.json synchronization. Use whenever adding, replacing, auditing, or handing off binary media (images, audio, video, PDFs) so GitHub stays lightweight (<30MB).
 ---
 
 # ruosuen-r2-media-ops
