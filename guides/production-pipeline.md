@@ -23,9 +23,9 @@ Phase 2: 台本・遭遇・戦闘の単一正本生成（episodes/epXX/episode.j
   └ ★ node scripts/audit-episode.mjs ... --render-review で自動監査＆1画面HTML生成
   ──▶ [Gate ②: 1画面レビューHTML確認]（2画面往復禁止）
 
-Phase 3: 美術・地図・音響バッチ制作（R2格納）
+Phase 3: 美術・地図・音響バッチ制作（保存先は guides/storage-and-r2.md に従う）
   └ VISUAL_BIBLE（テキスト＋最小アンカー）準拠で2D静止画・立ち絵・分割マップを作成
-  └ WebP品質85軽量化＋10項目QC＋R2アップロード＋SHA-256照合＋media-manifest.json更新
+  └ WebP品質85軽量化＋10項目QC＋素材の保存＋SHA-256照合＋media-manifest.json更新
   ──▶ [Gate ③: コンタクトシート＆試聴確認]
 
 Phase 4: DMコンソール流し込み・ビルド・E2E確認
@@ -43,7 +43,7 @@ Phase 5: 実卓 → クローズ・次話接続
 | レベル | 作者の役割 | LLMの役割 |
 |---|---|---|
 | **L1（初期・現在）** | Gate ①〜④で要点判断 | 各Phaseの生成・自動監査・Critic修正・PR整理 |
-| **L2（安定後）** | Gate ①企画＋Gate ②1画面レビューのみ | Phase 3〜4のバッチ生成・R2同期・CI通過まで自律完了 |
+| **L2（安定後）** | Gate ①企画＋Gate ②1画面レビューのみ | Phase 3〜4のバッチ生成・台帳同期・CI通過まで自律完了 |
 | **L3（目標）** | 気になったPRへのコメント＋本番プレイのみ | 企画〜監査〜ビルド〜デプロイまでほぼ全自動 |
 
 ## 第1話からの鉄則（再発防止）
